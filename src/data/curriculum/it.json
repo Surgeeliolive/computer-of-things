@@ -1,0 +1,484 @@
+{
+  "id": "it",
+  "name": "Information Technology",
+  "short": "IT",
+  "tagline": "From networks to the SOC",
+  "description": "An infrastructure-first path. Hardware support and Linux/Windows administration come first, then enterprise networking and server infrastructure with Active Directory. On top of that: penetration testing, Active Directory attack and defence, SOC operations, SIEM, incident response and cloud security, ending in full red-vs-blue operations.",
+  "color": "#88cc14",
+  "careers": [
+    "SOC Analyst (Tier 1 → 3)",
+    "Penetration Tester / Red Teamer",
+    "Systems & Network Security Administrator",
+    "Incident Responder / DFIR Analyst",
+    "Cloud Security Engineer"
+  ],
+  "phases": [
+    {
+      "id": "it-p0",
+      "index": 0,
+      "title": "What is a Computer?",
+      "subtitle": "The operator's view: hardware, users and networks",
+      "level": "Foundation",
+      "weeks": 6,
+      "tier": "free",
+      "outcomes": [
+        "Identify every major PC component and what it does",
+        "Manage files, users and permissions on Windows and Linux",
+        "Explain IP addresses, DNS, DHCP and how a home network works",
+        "Troubleshoot systematically and document your work"
+      ],
+      "capstone": "Diagnose and fix three broken lab machines (hardware, OS and network faults) and write a ticket for each.",
+      "modules": [
+        {
+          "id": "it-p0-m1",
+          "title": "Computing from the Ground Up",
+          "summary": "What a computer is, what's inside, and how an OS manages it.",
+          "topics": ["Input, processing, output and storage", "PC components", "Operating systems and accounts", "Files, folders and permissions"],
+          "security": "Most breaches start with an ordinary misconfiguration, so know what a healthy system looks like.",
+          "rooms": [
+            { "id": "room-01", "title": "Room 01: What is a Computer & Shell Basics", "difficulty": "Easy", "playable": true, "free": true, "minutes": 60 },
+            { "id": "it-p0-m1-r2", "title": "Hardware Components & Building a PC", "difficulty": "Easy" },
+            { "id": "it-p0-m1-r3", "title": "Operating Systems & User Accounts", "difficulty": "Easy" },
+            { "id": "it-p0-m1-r4", "title": "Files, Folders & Permissions", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "it-p0-m2",
+          "title": "How Networks Work",
+          "summary": "From your PC to the internet and back.",
+          "topics": ["LANs, WANs and the internet", "IP addresses, DNS and DHCP", "Wi-Fi and home routers"],
+          "security": "You cannot defend a network you cannot draw.",
+          "rooms": [
+            { "id": "it-p0-m2-r1", "title": "Networks 101: From Your PC to the Internet", "difficulty": "Easy" },
+            { "id": "it-p0-m2-r2", "title": "IP Addresses, DNS & DHCP in Plain English", "difficulty": "Easy" },
+            { "id": "it-p0-m2-r3", "title": "Wi-Fi & Home Router Basics", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "it-p0-m3",
+          "title": "IT Professional Habits",
+          "summary": "How professionals work.",
+          "topics": ["Troubleshooting methodology", "Ticketing and documentation", "Ethics and authorization"],
+          "security": "Change control and documentation are security controls too.",
+          "rooms": [
+            { "id": "it-p0-m3-r1", "title": "The Troubleshooting Methodology", "difficulty": "Easy" },
+            { "id": "it-p0-m3-r2", "title": "Documentation & Ticketing", "difficulty": "Easy" },
+            { "id": "it-p0-m3-r3", "title": "Ethics, Law & Safe Lab Practices", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p1",
+      "index": 1,
+      "title": "IT Fundamentals & System Administration",
+      "subtitle": "Support, Linux, Windows and automation",
+      "level": "Beginner",
+      "weeks": 14,
+      "tier": "pro",
+      "outcomes": [
+        "Install, configure and troubleshoot Windows and Linux systems",
+        "Administer users, services, packages and logs",
+        "Use PowerShell, the registry and Event Viewer",
+        "Automate admin tasks with Bash, PowerShell and Python"
+      ],
+      "certs": ["CompTIA A+"],
+      "capstone": "Build a small-office environment (a Linux file server and two Windows clients) with automated user onboarding.",
+      "modules": [
+        {
+          "id": "it-p1-m1",
+          "title": "Hardware & OS Support",
+          "summary": "Help-desk fundamentals that build intuition.",
+          "topics": ["Hardware troubleshooting", "Windows installation and configuration", "Drivers and updates", "Mobile devices"],
+          "security": "Patching, secure configuration and backups are the first line of defence.",
+          "rooms": [
+            { "id": "it-p1-m1-r1", "title": "Hardware Troubleshooting Lab", "difficulty": "Easy", "free": true },
+            { "id": "it-p1-m1-r2", "title": "Installing & Configuring Windows", "difficulty": "Easy", "free": true },
+            { "id": "it-p1-m1-r3", "title": "Drivers, Updates & Backups", "difficulty": "Easy", "free": true },
+            { "id": "it-p1-m1-r4", "title": "Challenge: The Help-Desk Queue", "difficulty": "Medium", "kind": "challenge", "free": true }
+          ]
+        },
+        {
+          "id": "it-p1-m2",
+          "title": "Linux Administration I",
+          "summary": "Run Linux like a sysadmin.",
+          "topics": ["CLI mastery", "Users, groups and permissions", "Packages", "systemd services", "Logs and journald"],
+          "security": "Misconfigured permissions and services are a top cause of privilege escalation.",
+          "rooms": [
+            { "id": "it-p1-m2-r1", "title": "Linux Command Line Mastery", "difficulty": "Easy" },
+            { "id": "it-p1-m2-r2", "title": "Users, Groups & Permissions", "difficulty": "Easy" },
+            { "id": "it-p1-m2-r3", "title": "Packages, Services & systemd", "difficulty": "Medium" },
+            { "id": "it-p1-m2-r4", "title": "Linux Logs & journald", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p1-m3",
+          "title": "Windows Administration I",
+          "summary": "Manage Windows like a sysadmin.",
+          "topics": ["PowerShell", "Registry", "Services and scheduled tasks", "Event Viewer", "Local security policy"],
+          "security": "Windows event logs are the raw material of every detection you'll write later.",
+          "rooms": [
+            { "id": "it-p1-m3-r1", "title": "PowerShell Fundamentals", "difficulty": "Easy" },
+            { "id": "it-p1-m3-r2", "title": "Registry, Services & Scheduled Tasks", "difficulty": "Medium" },
+            { "id": "it-p1-m3-r3", "title": "Event Viewer & Windows Logging", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p1-m4",
+          "title": "Scripting & Automation",
+          "summary": "Stop doing it by hand.",
+          "topics": ["Bash scripting", "PowerShell scripting", "Python for sysadmins", "Scheduling jobs"],
+          "security": "Automation removes human error, but stored credentials in scripts become a target.",
+          "rooms": [
+            { "id": "it-p1-m4-r1", "title": "Bash Scripting for Admins", "difficulty": "Medium" },
+            { "id": "it-p1-m4-r2", "title": "PowerShell Scripting", "difficulty": "Medium" },
+            { "id": "it-p1-m4-r3", "title": "Python for Sysadmins", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p2",
+      "index": 2,
+      "title": "Enterprise Networking",
+      "subtitle": "TCP/IP, routing, services and network defence",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Subnet IPv4 networks and explain TCP, UDP, ARP and ICMP",
+        "Configure VLANs, routing protocols and NAT",
+        "Deploy and troubleshoot DNS, DHCP, VPNs and proxies",
+        "Build firewall rules and IDS/IPS signatures"
+      ],
+      "certs": ["CompTIA Network+", "Cisco CCNA"],
+      "capstone": "Design and secure a segmented three-site company network, with a firewall policy and IDS alerts.",
+      "modules": [
+        {
+          "id": "it-p2-m1",
+          "title": "TCP/IP Deep Dive",
+          "summary": "The protocols that run everything.",
+          "topics": ["IPv4/IPv6 and CIDR subnetting", "TCP vs UDP", "Ports and sockets", "ARP and ICMP"],
+          "security": "Scanning, spoofing and MITM attacks are all abuses of these core protocols.",
+          "rooms": [
+            { "id": "it-p2-m1-r1", "title": "Subnetting & CIDR", "difficulty": "Easy" },
+            { "id": "it-p2-m1-r2", "title": "TCP, UDP & the Three-Way Handshake", "difficulty": "Easy" },
+            { "id": "it-p2-m1-r3", "title": "ARP, ICMP & Network Discovery", "difficulty": "Medium" },
+            { "id": "it-p2-m1-r4", "title": "IPv6 Essentials", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p2-m2",
+          "title": "Routing & Switching",
+          "summary": "Moving packets across the enterprise.",
+          "topics": ["VLANs and trunking", "Spanning tree", "Static routing, OSPF and BGP basics", "NAT"],
+          "security": "VLAN hopping and routing-protocol abuse show why segmentation must be designed deliberately.",
+          "rooms": [
+            { "id": "it-p2-m2-r1", "title": "Switching, VLANs & Spanning Tree", "difficulty": "Medium" },
+            { "id": "it-p2-m2-r2", "title": "Routing: Static, OSPF & BGP Basics", "difficulty": "Medium" },
+            { "id": "it-p2-m2-r3", "title": "NAT & Port Forwarding", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "it-p2-m3",
+          "title": "Network Services",
+          "summary": "The services users depend on.",
+          "topics": ["DNS", "DHCP", "HTTP(S) and proxies", "Email (SMTP/IMAP)", "VPNs"],
+          "security": "DNS, email and VPNs are favourite initial-access and exfiltration channels.",
+          "rooms": [
+            { "id": "it-p2-m3-r1", "title": "DNS in Depth", "difficulty": "Medium" },
+            { "id": "it-p2-m3-r2", "title": "DHCP, NTP & Core Services", "difficulty": "Easy" },
+            { "id": "it-p2-m3-r3", "title": "Email Infrastructure & Security (SPF, DKIM, DMARC)", "difficulty": "Medium" },
+            { "id": "it-p2-m3-r4", "title": "VPNs & Proxies", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p2-m4",
+          "title": "Network Defense",
+          "summary": "Firewalls, segmentation and intrusion detection.",
+          "topics": ["iptables/nftables and pfSense", "ACLs and segmentation", "Snort and Suricata", "Packet analysis"],
+          "security": "This is the first dedicated defence module, built on solid networking knowledge.",
+          "rooms": [
+            { "id": "it-p2-m4-r1", "title": "Firewalls: iptables, nftables & pfSense", "difficulty": "Medium" },
+            { "id": "it-p2-m4-r2", "title": "Network Segmentation Design", "difficulty": "Medium" },
+            { "id": "it-p2-m4-r3", "title": "IDS/IPS with Snort & Suricata", "difficulty": "Medium" },
+            { "id": "it-p2-m4-r4", "title": "Challenge: Catch the Scanner", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p3",
+      "index": 3,
+      "title": "Server Infrastructure & Security Foundations",
+      "subtitle": "Active Directory, hardening, risk and vulnerability management",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Deploy Active Directory with OUs, GPOs and Kerberos",
+        "Harden Linux and Windows servers against CIS benchmarks",
+        "Apply risk management, IAM and compliance frameworks",
+        "Run a vulnerability-management programme with scanning and CVSS"
+      ],
+      "certs": ["CompTIA Security+"],
+      "capstone": "Harden a deliberately weak Windows/Linux domain to CIS level and prove it with before/after scan reports.",
+      "modules": [
+        {
+          "id": "it-p3-m1",
+          "title": "Windows Server & Active Directory",
+          "summary": "The identity backbone of the enterprise.",
+          "topics": ["Domains, forests and OUs", "Group Policy", "AD-integrated DNS", "Kerberos and NTLM"],
+          "security": "AD compromise usually means total compromise, so learn how it works before you attack it.",
+          "rooms": [
+            { "id": "it-p3-m1-r1", "title": "Active Directory Fundamentals", "difficulty": "Easy" },
+            { "id": "it-p3-m1-r2", "title": "Group Policy Management", "difficulty": "Medium" },
+            { "id": "it-p3-m1-r3", "title": "Kerberos & NTLM Explained", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p3-m2",
+          "title": "Linux Server Hardening",
+          "summary": "Lock it down.",
+          "topics": ["SSH hardening", "sudoers", "SELinux and AppArmor", "CIS benchmarks", "Auditd"],
+          "security": "Hardening shrinks the attack surface before an attacker ever arrives.",
+          "rooms": [
+            { "id": "it-p3-m2-r1", "title": "SSH & sudo Hardening", "difficulty": "Medium" },
+            { "id": "it-p3-m2-r2", "title": "SELinux & AppArmor", "difficulty": "Medium" },
+            { "id": "it-p3-m2-r3", "title": "CIS Benchmarks & auditd", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p3-m3",
+          "title": "Security Fundamentals",
+          "summary": "Governance, risk and identity.",
+          "topics": ["CIA triad and controls", "Risk management", "IAM and MFA", "ISO 27001 and NIST CSF"],
+          "security": "Security formally enters here as a discipline: controls, risk and accountability.",
+          "rooms": [
+            { "id": "it-p3-m3-r1", "title": "Security Controls & the CIA Triad", "difficulty": "Easy" },
+            { "id": "it-p3-m3-r2", "title": "Risk Management & Compliance Frameworks", "difficulty": "Easy" },
+            { "id": "it-p3-m3-r3", "title": "Identity & Access Management", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p3-m4",
+          "title": "Vulnerability Management",
+          "summary": "Find and fix weaknesses continuously.",
+          "topics": ["Nmap and service enumeration", "OpenVAS/Nessus scanning", "CVSS scoring", "Patch programmes"],
+          "security": "Unpatched known vulnerabilities still cause a large share of breaches.",
+          "rooms": [
+            { "id": "it-p3-m4-r1", "title": "Nmap for Defenders", "difficulty": "Easy" },
+            { "id": "it-p3-m4-r2", "title": "Vulnerability Scanning with OpenVAS", "difficulty": "Medium" },
+            { "id": "it-p3-m4-r3", "title": "CVSS & Risk-Based Patching", "difficulty": "Medium" },
+            { "id": "it-p3-m4-r4", "title": "Challenge: Patch Tuesday Triage", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p4",
+      "index": 4,
+      "title": "Offense & Defense Operations",
+      "subtitle": "Penetration testing and Active Directory attack and defence",
+      "level": "Advanced",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Run structured penetration tests from recon to report",
+        "Attack Active Directory: Kerberoasting, AS-REP roasting, pass-the-hash and delegation",
+        "Defend AD with tiering, LAPS and attack detection",
+        "Escalate privileges on Linux and Windows"
+      ],
+      "certs": ["TCM PNPT", "OffSec OSCP (aligned skills)", "Altered Security CRTP"],
+      "capstone": "Deliver a full internal penetration test of a simulated company domain, plus a remediation roadmap.",
+      "modules": [
+        {
+          "id": "it-p4-m1",
+          "title": "Penetration Testing Methodology",
+          "summary": "Professional, repeatable testing.",
+          "topics": ["Scoping and rules of engagement", "Recon and enumeration", "Exploitation and post-exploitation", "Reporting (PTES)"],
+          "security": "Methodology turns hacking into a professional service.",
+          "rooms": [
+            { "id": "it-p4-m1-r1", "title": "Scoping, Rules of Engagement & PTES", "difficulty": "Easy" },
+            { "id": "it-p4-m1-r2", "title": "Recon & Service Enumeration", "difficulty": "Medium" },
+            { "id": "it-p4-m1-r3", "title": "Exploitation with Metasploit & Manual Techniques", "difficulty": "Medium" },
+            { "id": "it-p4-m1-r4", "title": "Writing the Pentest Report", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p4-m2",
+          "title": "Active Directory Attacks",
+          "summary": "How domains fall.",
+          "topics": ["BloodHound enumeration", "Kerberoasting and AS-REP roasting", "Pass-the-hash and pass-the-ticket", "Delegation abuse"],
+          "security": "AD attack paths chain small misconfigurations into domain admin.",
+          "rooms": [
+            { "id": "it-p4-m2-r1", "title": "AD Enumeration with BloodHound", "difficulty": "Medium" },
+            { "id": "it-p4-m2-r2", "title": "Kerberoasting & AS-REP Roasting", "difficulty": "Hard" },
+            { "id": "it-p4-m2-r3", "title": "Pass-the-Hash & Lateral Movement", "difficulty": "Hard" },
+            { "id": "it-p4-m2-r4", "title": "Challenge: Road to Domain Admin", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "it-p4-m3",
+          "title": "Active Directory Defense",
+          "summary": "Make the attack paths disappear.",
+          "topics": ["Tiered administration", "LAPS and gMSA", "Detecting AD attacks", "Hardening and auditing"],
+          "security": "Each attack from the previous module gets a matching detection and mitigation here.",
+          "rooms": [
+            { "id": "it-p4-m3-r1", "title": "Tiered Admin Model & Privileged Access", "difficulty": "Medium" },
+            { "id": "it-p4-m3-r2", "title": "LAPS, gMSA & Credential Hygiene", "difficulty": "Medium" },
+            { "id": "it-p4-m3-r3", "title": "Detecting Kerberos Attacks", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "it-p4-m4",
+          "title": "Privilege Escalation",
+          "summary": "From user to root/SYSTEM.",
+          "topics": ["Linux privesc (SUID, sudo, cron, capabilities)", "Windows privesc (services, tokens, UAC)"],
+          "security": "Privesc separates initial access from full compromise.",
+          "rooms": [
+            { "id": "it-p4-m4-r1", "title": "Linux Privilege Escalation", "difficulty": "Medium" },
+            { "id": "it-p4-m4-r2", "title": "Windows Privilege Escalation", "difficulty": "Hard" },
+            { "id": "it-p4-m4-r3", "title": "Challenge: Escalate Everything", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p5",
+      "index": 5,
+      "title": "SOC, Detection & Cloud",
+      "subtitle": "Monitor, detect, respond, and secure the cloud",
+      "level": "Expert",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Triage alerts and run playbooks in a SOC mapped to MITRE ATT&CK",
+        "Write SIEM searches and Sigma detection rules; hunt threats",
+        "Run incident response with memory and disk forensics",
+        "Secure AWS/Azure IAM, storage, logging and Kubernetes"
+      ],
+      "certs": ["CompTIA CySA+", "Security Blue Team BTL1", "Microsoft AZ-500 (optional)"],
+      "capstone": "Run a full incident: detect a simulated breach in the SIEM, contain it, collect forensics, and brief leadership.",
+      "modules": [
+        {
+          "id": "it-p5-m1",
+          "title": "SOC Operations",
+          "summary": "Life inside a Security Operations Center.",
+          "topics": ["SOC tiers and workflows", "Alert triage", "Playbooks", "MITRE ATT&CK"],
+          "security": "Defenders need a shared language; ATT&CK maps every alert to adversary behaviour.",
+          "rooms": [
+            { "id": "it-p5-m1-r1", "title": "Inside the SOC: Roles & Workflows", "difficulty": "Easy" },
+            { "id": "it-p5-m1-r2", "title": "Alert Triage Fundamentals", "difficulty": "Medium" },
+            { "id": "it-p5-m1-r3", "title": "MITRE ATT&CK in Practice", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "it-p5-m2",
+          "title": "SIEM & Log Analysis",
+          "summary": "Find the needle in a million logs.",
+          "topics": ["Splunk, ELK and Wazuh", "Windows event IDs", "Sigma rules", "Threat hunting"],
+          "security": "Detection engineering turns attacker knowledge into automated alerts.",
+          "rooms": [
+            { "id": "it-p5-m2-r1", "title": "SIEM Fundamentals with Splunk & ELK", "difficulty": "Medium" },
+            { "id": "it-p5-m2-r2", "title": "Windows Event IDs Every Analyst Knows", "difficulty": "Medium" },
+            { "id": "it-p5-m2-r3", "title": "Writing Sigma Detection Rules", "difficulty": "Hard" },
+            { "id": "it-p5-m2-r4", "title": "Challenge: Hunt the Intruder in 1M Logs", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "it-p5-m3",
+          "title": "Incident Response & Forensics",
+          "summary": "Contain, eradicate, recover and learn.",
+          "topics": ["NIST SP 800-61 lifecycle", "Memory forensics with Volatility", "Disk forensics", "Timeline analysis"],
+          "security": "Good IR turns a breach into a contained incident with lessons learned.",
+          "rooms": [
+            { "id": "it-p5-m3-r1", "title": "The Incident Response Lifecycle", "difficulty": "Medium" },
+            { "id": "it-p5-m3-r2", "title": "Memory Forensics with Volatility", "difficulty": "Hard" },
+            { "id": "it-p5-m3-r3", "title": "Disk Forensics & Timelines", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "it-p5-m4",
+          "title": "Cloud Infrastructure Security",
+          "summary": "Secure what you don't physically own.",
+          "topics": ["AWS and Azure IAM", "Storage misconfigurations", "Cloud logging (CloudTrail, Azure Monitor)", "Containers and Kubernetes"],
+          "security": "In the cloud, identity is the perimeter, and misconfiguration is the main cause of breaches.",
+          "rooms": [
+            { "id": "it-p5-m4-r1", "title": "Cloud IAM Deep Dive", "difficulty": "Medium" },
+            { "id": "it-p5-m4-r2", "title": "Cloud Storage Misconfigurations", "difficulty": "Medium" },
+            { "id": "it-p5-m4-r3", "title": "Container & Kubernetes Security", "difficulty": "Hard" },
+            { "id": "it-p5-m4-r4", "title": "Challenge: Leaky Bucket Breach", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-p6",
+      "index": 6,
+      "title": "Extreme Mastery: Red vs Blue at Scale",
+      "subtitle": "Adversary emulation, detection engineering and unguided Insane scenarios",
+      "level": "Extreme",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Plan and run red-team operations with OPSEC and C2 concepts",
+        "Attack AD forests, trusts and certificate services (ADCS)",
+        "Lead detection engineering and purple-team exercises",
+        "Architect zero-trust enterprise and cloud environments"
+      ],
+      "certs": ["OffSec OSEP (aligned skills)", "Zero-Point CRTO (aligned skills)", "GIAC GCIH / GCFA (aligned skills)"],
+      "capstone": "Unguided final exam: red-team a multi-forest hybrid environment, then switch sides and write the detections that would have caught you.",
+      "modules": [
+        {
+          "id": "it-p6-m1",
+          "title": "Advanced Red Teaming",
+          "summary": "Adversary emulation at enterprise scale.",
+          "topics": ["C2 infrastructure concepts", "OPSEC", "Forest trusts", "ADCS abuse"],
+          "security": "Red teams test people, process and technology together, not just vulnerabilities.",
+          "rooms": [
+            { "id": "it-p6-m1-r1", "title": "Red Team Operations & OPSEC", "difficulty": "Hard" },
+            { "id": "it-p6-m1-r2", "title": "Attacking Forest Trusts", "difficulty": "Insane" },
+            { "id": "it-p6-m1-r3", "title": "AD Certificate Services Abuse", "difficulty": "Insane" }
+          ]
+        },
+        {
+          "id": "it-p6-m2",
+          "title": "Advanced Blue Teaming",
+          "summary": "Detection engineering and purple teaming.",
+          "topics": ["Detection-as-code", "Purple-team exercises", "Threat intelligence", "EDR internals"],
+          "security": "Mature defence is measured, tested and continuously improved.",
+          "rooms": [
+            { "id": "it-p6-m2-r1", "title": "Detection Engineering as Code", "difficulty": "Hard" },
+            { "id": "it-p6-m2-r2", "title": "Purple Team Exercises", "difficulty": "Hard" },
+            { "id": "it-p6-m2-r3", "title": "EDR Internals & Evasion Detection", "difficulty": "Insane" }
+          ]
+        },
+        {
+          "id": "it-p6-m3",
+          "title": "Enterprise Architecture & Zero Trust",
+          "summary": "Design security in from the start.",
+          "topics": ["Zero-trust principles", "Cloud landing zones", "Secure DevOps pipelines"],
+          "security": "Architecture decisions remove whole classes of attack paths at once.",
+          "rooms": [
+            { "id": "it-p6-m3-r1", "title": "Zero Trust Architecture", "difficulty": "Hard" },
+            { "id": "it-p6-m3-r2", "title": "Secure Cloud Landing Zones", "difficulty": "Hard" },
+            { "id": "it-p6-m3-r3", "title": "DevSecOps Pipelines", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "it-p6-m4",
+          "title": "Extreme Capstones (Unguided)",
+          "summary": "Hack The Box-style scenarios with no walkthroughs and no hints.",
+          "topics": ["Full red-team engagements", "Large-scale threat hunts", "Cloud breach response"],
+          "security": "Prove mastery on both sides of the fence.",
+          "rooms": [
+            { "id": "it-p6-m4-r1", "title": "Insane: Phish to Forest Root (Simulated)", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "it-p6-m4-r2", "title": "Insane: APT Hunt Across 1M Events", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "it-p6-m4-r3", "title": "Insane: Leaked Key to Org Takeover & IR Report", "difficulty": "Insane", "kind": "capstone" }
+          ]
+        }
+      ]
+    }
+  ]
+}

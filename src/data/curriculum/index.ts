@@ -1,0 +1,153 @@
+import type { CurriculumModule, CurriculumPhase, Pace, RoomStub, Tier, Track, TrackId } from '../../types/content'
+import { KIND_XP_MULTIPLIER, ROOM_DEFAULTS } from '../../config/economy'
+import type { RoomSeedRow } from '../../lib/db/repo'
+import { ROOMS } from '../rooms'
+import cce from './cce.json'
+import cs from './cs.json'
+import it from './it.json'
+
+export const TRACKS: Record<TrackId, Track> = {
+  cce: cce as Track,
+  cs: cs as Track,
+  it: it as Track,
+}
+
+export const TRACK_ORDER: TrackId[] = ['cce', 'cs', 'it']
+
+export const PACES: Record<Pace, { label: string; multiplier: number; hoursPerWeek: string; total: string }> = {
+  fast: { label: 'Fast', multiplier: 0.5, hoursPerWeek: '15–20 h/week', total: '≈ 1 year' },
+  standard: { label: 'Standard', multiplier: 1, hoursPerWeek: '8–10 h/week', total: '≈ 2 years' },
+  relaxed: { label: 'Relaxed', multiplier: 1.5, hoursPerWeek: '4–6 h/week', total: '≈ 3 years' },
+}
+
+const WEEKS_PER_MONTH = 4.345
+
+export interface PhaseWindow {
+  phase: CurriculumPhase
+  startMonth: number
+  endMonth: number
+}
+
+/** "Month 1" or "Months 2–4". */
+export function monthRange(from: number, to: number): string {
+  return from === to ? `Month ${from}` : `Months ${from}–${to}`
+}
+
+/** Month ranges for each phase at the chosen pace (1-based, inclusive-ish for display). */
+export function phaseTimeline(track: Track, pace: Pace): PhaseWindow[] {
+  const mult = PACES[pace].multiplier
+  let weeks = 0
+  return track.phases.map((phase) => {
+    const start = weeks
+    weeks += phase.weeks * mult
+    return {
+      phase,
+      startMonth: Math.floor(start / WEEKS_PER_MONTH) + 1,
+      endMonth: Math.max(Math.floor(start / WEEKS_PER_MONTH) + 1, Math.round(weeks / WEEKS_PER_MONTH)),
+    }
+  })
+}
+
+export function totalMonths(track: Track, pace: Pace): number {
+  const weeks = track.phases.reduce((sum, p) => sum + p.weeks, 0) * PACES[pace].multiplier
+  return Math.round(weeks / WEEKS_PER_MONTH)
+}
+
+export interface RoomMeta extends RoomStub {
+  minutes: number
+  xp: number
+  kind: NonNullable<RoomStub['kind']>
+  tier: Tier
+  track: TrackId
+  phaseIndex: number
+  moduleId: string
+}
+
+/** Fills in difficulty-based defaults; playable rooms take XP from their real content. */
+export function roomMeta(stub: RoomStub, track: TrackId, phase: CurriculumPhase, module: CurriculumModule): RoomMeta {
+  const kind = stub.kind ?? 'walkthrough'
+  const defaults = ROOM_DEFAULTS[stub.difficulty]
+  const content = ROOMS[stub.id]
+  const contentXp = content
+    ? content.tasks.reduce((sum, t) => sum + t.questions.reduce((s, q) => s + q.xp, 0), 0) + content.completionXp
+    : null
+  return {
+    ...stub,
+    kind,
+    minutes: stub.minutes ?? content?.minutes ?? defaults.minutes,
+    xp: stub.xp ?? contentXp ?? Math.round(defaults.xp * KIND_XP_MULTIPLIER[kind]),
+    tier: stub.free ? 'free' : phase.tier,
+    track,
+    phaseIndex: phase.index,
+    moduleId: module.id,
+  }
+}
+
+export function trackRooms(trackId: TrackId): RoomMeta[] {
+  const track = TRACKS[trackId]
+  return track.phases.flatMap((phase) => phase.modules.flatMap((m) => m.rooms.map((r) => roomMeta(r, trackId, phase, m))))
+}
+
+export function trackStats(trackId: TrackId) {
+  const rooms = trackRooms(trackId)
+  return {
+    rooms: rooms.length,
+    modules: TRACKS[trackId].phases.reduce((n, p) => n + p.modules.length, 0),
+    hours: Math.round(rooms.reduce((sum, r) => sum + r.minutes, 0) / 60),
+    xp: rooms.reduce((sum, r) => sum + r.xp, 0),
+  }
+}
+
+/** Rows for the SQLite `rooms` table. Shared rooms (room-01) are stored once as 'common'. */
+export function buildRoomSeed(): { rows: RoomSeedRow[]; fingerprint: string } {
+  const rows = new Map<string, RoomSeedRow>()
+  let order = 0
+  for (const trackId of TRACK_ORDER) {
+    for (const room of trackRooms(trackId)) {
+      order += 1
+      const existing = rows.get(room.id)
+      if (existing) {
+        existing.track = 'common'
+        continue
+      }
+      rows.set(room.id, {
+        id: room.id,
+        track: trackId,
+        phase: room.phaseIndex,
+        module_id: room.moduleId,
+        title: room.title,
+        difficulty: room.difficulty,
+        kind: room.kind,
+        est_minutes: room.minutes,
+        xp_reward: room.xp,
+        tier: room.tier,
+        playable: room.playable ? 1 : 0,
+        sort_order: order,
+      })
+    }
+  }
+  const list = [...rows.values()]
+  return { rows: list, fingerprint: djb2(JSON.stringify(list)) }
+}
+
+function djb2(text: string): string {
+  let h = 5381
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0
+  return `v1-${(h >>> 0).toString(16)}-${text.length}`
+}
+
+/** Where a room sits inside a track (for breadcrumbs). */
+export function locateRoom(roomId: string, trackId: TrackId) {
+  for (const phase of TRACKS[trackId].phases) {
+    for (const module of phase.modules) {
+      const index = module.rooms.findIndex((r) => r.id === roomId)
+      if (index >= 0) return { phase, module, index }
+    }
+  }
+  return null
+}
+
+/** The first rooms of a track, used for "what you'd study first" on the matcher results. */
+export function firstModules(trackId: TrackId, count = 3): CurriculumModule[] {
+  return TRACKS[trackId].phases.flatMap((p) => p.modules).slice(0, count)
+}

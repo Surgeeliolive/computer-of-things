@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "c01", "section": "cce", "topic": "Digital Logic",
+      "prompt": "An AND gate has inputs A = 1 and B = 0. What is its output?",
+      "options": ["1", "0", "It oscillates", "It depends on the clock"],
+      "correct": 1,
+      "explanation": "AND outputs 1 only when every input is 1. With B = 0, the output is 0.",
+      "weights": { "cce": 0.9, "cs": 0.4, "it": 0.1 }, "targetSeconds": 15
+    },
+    {
+      "id": "c02", "section": "cce", "topic": "Number Systems",
+      "prompt": "What is the binary number 1101 in decimal?",
+      "options": ["11", "13", "14", "15"],
+      "correct": 1,
+      "explanation": "1101 in binary = 8 + 4 + 0 + 1 = 13.",
+      "weights": { "cce": 0.6, "cs": 0.7, "it": 0.2 }, "targetSeconds": 25
+    },
+    {
+      "id": "c03", "section": "cce", "topic": "Digital Logic",
+      "prompt": "Which single gate type can be combined to build every other logic gate?",
+      "options": ["XOR", "OR", "NAND", "NOT"],
+      "correct": 2,
+      "explanation": "NAND (like NOR) is functionally complete. You could build an entire CPU out of NAND gates alone.",
+      "weights": { "cce": 1, "cs": 0.4, "it": 0 }, "targetSeconds": 20
+    },
+    {
+      "id": "c04", "section": "cce", "topic": "Electronics",
+      "prompt": "A 12 V supply is connected across a 4 Ω resistor. How much current flows?",
+      "options": ["48 A", "3 A", "0.33 A", "16 A"],
+      "correct": 1,
+      "explanation": "Ohm's law: I = V / R = 12 V / 4 Ω = 3 A.",
+      "weights": { "cce": 1, "cs": 0.1, "it": 0 }, "targetSeconds": 25
+    },
+    {
+      "id": "c05", "section": "cce", "topic": "Computer Architecture",
+      "prompt": "Which part of the CPU performs arithmetic and logic operations?",
+      "options": ["MMU", "ALU", "PSU", "DMA controller"],
+      "correct": 1,
+      "explanation": "The Arithmetic Logic Unit does the maths and logic. The MMU translates addresses, the PSU supplies power, and DMA moves data without the CPU.",
+      "weights": { "cce": 0.8, "cs": 0.5, "it": 0.3 }, "targetSeconds": 15
+    },
+    {
+      "id": "c06", "section": "cce", "topic": "Computer Architecture",
+      "prompt": "Which of these is the fastest storage available to a running program?",
+      "options": ["L3 cache", "Main memory (RAM)", "CPU registers", "NVMe SSD"],
+      "correct": 2,
+      "explanation": "Registers live inside the CPU core and are read in about one clock cycle. Caches come next, then RAM, then the SSD.",
+      "weights": { "cce": 0.8, "cs": 0.6, "it": 0.3 }, "targetSeconds": 15
+    },
+    {
+      "id": "c07", "section": "cce", "topic": "Signals",
+      "prompt": "A signal's highest frequency is 4 kHz. What is the theoretical minimum (Nyquist) sampling rate needed to capture it?",
+      "options": ["2 kHz", "4 kHz", "8 kHz", "16 kHz"],
+      "correct": 2,
+      "explanation": "The Nyquist rate is twice the highest frequency: 2 × 4 kHz = 8 kHz. Real systems sample a little faster for margin.",
+      "weights": { "cce": 1, "cs": 0.3, "it": 0 }, "targetSeconds": 25
+    },
+    {
+      "id": "c08", "section": "cce", "topic": "Embedded Systems",
+      "prompt": "Which bus uses just two shared wires (SDA and SCL) to talk to many chips?",
+      "options": ["SPI", "UART", "I²C", "JTAG"],
+      "correct": 2,
+      "explanation": "I²C uses a data line (SDA) and a clock line (SCL), and every device has an address. SPI needs a chip-select line per device, and UART is point-to-point.",
+      "weights": { "cce": 1, "cs": 0.1, "it": 0.1 }, "targetSeconds": 20
+    },
+    {
+      "id": "c09", "section": "cce", "topic": "Number Systems",
+      "prompt": "What is 0xFF in decimal?",
+      "options": ["15", "255", "256", "1024"],
+      "correct": 1,
+      "explanation": "0xFF = 15 × 16 + 15 = 255, the largest value a single unsigned byte can hold.",
+      "weights": { "cce": 0.6, "cs": 0.7, "it": 0.3 }, "targetSeconds": 20
+    },
+    {
+      "id": "c10", "section": "cce", "topic": "Digital Logic",
+      "prompt": "What is a flip-flop mainly used for in digital circuits?",
+      "options": ["Amplifying analog signals", "Storing a single bit of state", "Converting AC to DC", "Generating random numbers"],
+      "correct": 1,
+      "explanation": "A flip-flop is a 1-bit memory element. Registers and counters are groups of flip-flops sharing a clock.",
+      "weights": { "cce": 1, "cs": 0.4, "it": 0 }, "targetSeconds": 15
+    },
+    {
+      "id": "c11", "section": "cce", "topic": "Signals",
+      "prompt": "Which modulation encodes information by varying the carrier's frequency?",
+      "options": ["AM", "FM", "Phase modulation", "Pulse-width modulation"],
+      "correct": 1,
+      "explanation": "Frequency Modulation varies the carrier's frequency. AM varies amplitude, PM varies phase, and PWM varies pulse width.",
+      "weights": { "cce": 1, "cs": 0.1, "it": 0.1 }, "targetSeconds": 15
+    },
+    {
+      "id": "c12", "section": "cce", "topic": "Computer Architecture",
+      "prompt": "How many distinct memory addresses can a 16-bit address bus select?",
+      "options": ["16", "256", "65,536", "4,294,967,296"],
+      "correct": 2,
+      "explanation": "2^16 = 65,536 addresses. A 32-bit bus can select 2^32, about 4.29 billion.",
+      "weights": { "cce": 0.8, "cs": 0.6, "it": 0.1 }, "targetSeconds": 25
+    },
+    {
+      "id": "c13", "section": "cce", "topic": "Hardware Hacking",
+      "prompt": "On embedded boards, which debug interface is commonly used to halt the CPU and read or write memory?",
+      "options": ["HDMI", "JTAG", "VGA", "PS/2"],
+      "correct": 1,
+      "explanation": "JTAG (and ARM's SWD) can halt the core, single-step it and dump memory. Leaving it enabled in production is a classic hardware vulnerability.",
+      "weights": { "cce": 1, "cs": 0.3, "it": 0.1 }, "targetSeconds": 15
+    },
+    {
+      "id": "c14", "section": "cce", "topic": "Number Systems",
+      "prompt": "In 8-bit two's complement, what value does 11111111 represent?",
+      "options": ["255", "-1", "-127", "-128"],
+      "correct": 1,
+      "explanation": "All ones is −1 in two's complement. Invert the bits (00000000) and add 1 (00000001): the magnitude is 1, so the value is −1.",
+      "weights": { "cce": 0.7, "cs": 0.8, "it": 0.1 }, "targetSeconds": 30
+    },
+    {
+      "id": "c15", "section": "cce", "topic": "Electronics",
+      "prompt": "An LED circuit stays dark, but the LED itself has been tested and works. What's the best first check?",
+      "options": ["Reinstall the operating system", "Raise the supply to 50 V", "Check LED orientation and circuit continuity with a multimeter", "Replace the microcontroller"],
+      "correct": 2,
+      "explanation": "LEDs are polarised diodes. Do the cheapest checks first: orientation, then continuity. Raising the voltage would just destroy parts.",
+      "weights": { "cce": 1, "cs": 0.1, "it": 0.4 }, "targetSeconds": 20
+    },
+    {
+      "id": "i01", "section": "it", "topic": "Networking",
+      "prompt": "Which protocol translates domain names (like example.com) into IP addresses?",
+      "options": ["DHCP", "DNS", "ARP", "FTP"],
+      "correct": 1,
+      "explanation": "DNS resolves names to IP addresses. DHCP hands out addresses, ARP maps IPs to MAC addresses, and FTP transfers files.",
+      "weights": { "cce": 0.2, "cs": 0.3, "it": 1 }, "targetSeconds": 12
+    },
+    {
+      "id": "i02", "section": "it", "topic": "Networking",
+      "prompt": "What is the default TCP port for HTTPS?",
+      "options": ["80", "22", "443", "3389"],
+      "correct": 2,
+      "explanation": "443 is HTTPS. 80 is HTTP, 22 is SSH, and 3389 is Windows Remote Desktop.",
+      "weights": { "cce": 0.1, "cs": 0.3, "it": 1 }, "targetSeconds": 10
+    },
+    {
+      "id": "i03", "section": "it", "topic": "Networking",
+      "prompt": "How many usable host addresses does an IPv4 /24 subnet provide?",
+      "options": ["256", "255", "254", "24"],
+      "correct": 2,
+      "explanation": "A /24 has 2^8 = 256 addresses. Subtract the network and broadcast addresses: 254 usable hosts.",
+      "weights": { "cce": 0.3, "cs": 0.4, "it": 1 }, "targetSeconds": 25
+    },
+    {
+      "id": "i04", "section": "it", "topic": "Troubleshooting",
+      "prompt": "A user can reach a website by its IP address but not by its name. What's the most likely problem?",
+      "options": ["A broken network cable", "DNS resolution", "An expired antivirus licence", "A full hard drive"],
+      "correct": 1,
+      "explanation": "IP connectivity works, so the cable and routing are fine. Only name resolution fails, so check the DNS settings (try nslookup).",
+      "weights": { "cce": 0.1, "cs": 0.2, "it": 1 }, "targetSeconds": 20
+    },
+    {
+      "id": "i05", "section": "it", "topic": "Linux",
+      "prompt": "Which Linux command prints the directory you are currently in?",
+      "options": ["ls", "pwd", "cd", "whoami"],
+      "correct": 1,
+      "explanation": "pwd stands for print working directory. ls lists files, cd changes directory, and whoami prints your username.",
+      "weights": { "cce": 0.3, "cs": 0.6, "it": 0.8 }, "targetSeconds": 10
+    },
+    {
+      "id": "i06", "section": "it", "topic": "Linux",
+      "prompt": "After running chmod 600 secrets.txt, who can access the file?",
+      "options": ["Everyone can read and write it", "Only the owner can read and write it", "Only the owner can execute it", "The owner's group can read and write it"],
+      "correct": 1,
+      "explanation": "6 = read (4) + write (2) for the owner, and 0 for group and others. It's the standard mode for private keys.",
+      "weights": { "cce": 0.2, "cs": 0.6, "it": 0.9 }, "targetSeconds": 25
+    },
+    {
+      "id": "i07", "section": "it", "topic": "Network Services",
+      "prompt": "What does a DHCP server do?",
+      "options": ["Encrypts traffic between sites", "Automatically assigns IP addresses and network settings to devices", "Blocks malicious websites", "Stores user passwords"],
+      "correct": 1,
+      "explanation": "DHCP leases each client an IP address, subnet mask, default gateway and DNS servers automatically.",
+      "weights": { "cce": 0.2, "cs": 0.1, "it": 1 }, "targetSeconds": 15
+    },
+    {
+      "id": "i08", "section": "it", "topic": "Incident Response",
+      "prompt": "A workstation is beaconing to a known malicious IP. What's the best first response?",
+      "options": ["Reboot it and keep monitoring", "Isolate it from the network and preserve evidence", "Delete the user's account", "Wipe and reinstall it immediately"],
+      "correct": 1,
+      "explanation": "Contain first: isolate the host to stop spread and data theft, but keep memory and disk evidence for the investigation. Wiping it destroys that evidence.",
+      "weights": { "cce": 0.1, "cs": 0.3, "it": 1 }, "targetSeconds": 20
+    },
+    {
+      "id": "i09", "section": "it", "topic": "Networking",
+      "prompt": "At which OSI layer do routers primarily operate?",
+      "options": ["Layer 1 – Physical", "Layer 2 – Data Link", "Layer 3 – Network", "Layer 7 – Application"],
+      "correct": 2,
+      "explanation": "Routers forward packets by IP address (Layer 3). Switches forward frames by MAC address (Layer 2).",
+      "weights": { "cce": 0.5, "cs": 0.3, "it": 1 }, "targetSeconds": 15
+    },
+    {
+      "id": "i10", "section": "it", "topic": "Security Principles",
+      "prompt": "What is the principle of giving users only the access they need to do their job called?",
+      "options": ["Defense in depth", "Least privilege", "Security through obscurity", "Separation of duties"],
+      "correct": 1,
+      "explanation": "Least privilege limits the damage a compromised account can do. Separation of duties is related, but it splits critical tasks between different people.",
+      "weights": { "cce": 0.2, "cs": 0.5, "it": 1 }, "targetSeconds": 15
+    },
+    {
+      "id": "i11", "section": "it", "topic": "Log Analysis",
+      "prompt": "Which command finds every line containing \"Failed password\" in /var/log/auth.log?",
+      "options": ["cat --find \"Failed password\" /var/log/auth.log", "grep \"Failed password\" /var/log/auth.log", "chmod \"Failed password\" /var/log/auth.log", "ping /var/log/auth.log"],
+      "correct": 1,
+      "explanation": "grep searches text for a pattern. Add -c to count the matches, or pipe into sort | uniq -c to spot the attacking IPs.",
+      "weights": { "cce": 0.2, "cs": 0.6, "it": 0.9 }, "targetSeconds": 15
+    },
+    {
+      "id": "i12", "section": "it", "topic": "Windows & Active Directory",
+      "prompt": "In a Windows company network, which service centrally stores users, groups and computers?",
+      "options": ["Task Scheduler", "Active Directory", "BitLocker", "Windows Update"],
+      "correct": 1,
+      "explanation": "Active Directory Domain Services is the identity backbone of most companies, which also makes it a prime target for attackers.",
+      "weights": { "cce": 0, "cs": 0.1, "it": 1 }, "targetSeconds": 12
+    },
+    {
+      "id": "i13", "section": "it", "topic": "Troubleshooting",
+      "prompt": "Which command is the quickest basic test of whether a host is reachable?",
+      "options": ["ping", "chmod", "mkdir", "tar"],
+      "correct": 0,
+      "explanation": "ping sends ICMP echo requests. Firewalls can block ICMP, though, so no reply doesn't always mean the host is down.",
+      "weights": { "cce": 0.3, "cs": 0.2, "it": 1 }, "targetSeconds": 10
+    },
+    {
+      "id": "i14", "section": "it", "topic": "Networking",
+      "prompt": "What is the order of the TCP three-way handshake?",
+      "options": ["ACK → SYN → FIN", "SYN → SYN-ACK → ACK", "SYN → ACK → RST", "HELLO → ACK → BYE"],
+      "correct": 1,
+      "explanation": "The client sends SYN, the server replies SYN-ACK, and the client confirms with ACK. SYN scans (nmap -sS) take advantage of this exchange.",
+      "weights": { "cce": 0.4, "cs": 0.5, "it": 1 }, "targetSeconds": 15
+    },
+    {
+      "id": "i15", "section": "it", "topic": "SOC & Detection",
+      "prompt": "Within five minutes, one IP address fails to log in to 300 different user accounts. What does this most likely indicate?",
+      "options": ["Normal user behavior", "A password-spraying or brute-force attack", "A DNS outage", "A failing hard drive"],
+      "correct": 1,
+      "explanation": "Many accounts, few attempts each, from one source: classic password spraying. Alert, block the source, and check whether any of the logins succeeded.",
+      "weights": { "cce": 0.1, "cs": 0.3, "it": 1 }, "targetSeconds": 15
+    }
+  ],
+  "style": [
+    {
+      "id": "s1",
+      "prompt": "Something stops working. Your first instinct is to…",
+      "options": [
+        { "text": "Open it up and measure what the hardware and signals are doing", "track": "cce" },
+        { "text": "Read the code or logic and trace it step by step", "track": "cs" },
+        { "text": "Check logs, configs and the network to get it back up fast", "track": "it" }
+      ]
+    },
+    {
+      "id": "s2",
+      "prompt": "Which weekend project sounds the most fun?",
+      "options": [
+        { "text": "Build a smart sensor with a microcontroller and a radio", "track": "cce" },
+        { "text": "Write a tool or a game that automates something clever", "track": "cs" },
+        { "text": "Set up a home lab with a firewall, a server and a VPN", "track": "it" }
+      ]
+    },
+    {
+      "id": "s3",
+      "prompt": "In a capture-the-flag competition, which challenge do you open first?",
+      "options": [
+        { "text": "Hardware/RF: dump the firmware from a device", "track": "cce" },
+        { "text": "Reverse engineering/pwn: crack a binary", "track": "cs" },
+        { "text": "Network/forensics: hunt the attacker in logs and packet captures", "track": "it" }
+      ]
+    },
+    {
+      "id": "s4",
+      "prompt": "You learn best when…",
+      "options": [
+        { "text": "I can touch, wire up and measure physical things", "track": "cce" },
+        { "text": "I can reason through abstract puzzles and maths", "track": "cs" },
+        { "text": "I can follow, then improve, real-world procedures", "track": "it" }
+      ]
+    },
+    {
+      "id": "s5",
+      "prompt": "Pick your ideal first security job.",
+      "options": [
+        { "text": "Embedded / IoT security engineer", "track": "cce" },
+        { "text": "Application security engineer or exploit developer", "track": "cs" },
+        { "text": "SOC analyst, sysadmin or penetration tester", "track": "it" }
+      ]
+    },
+    {
+      "id": "s6",
+      "prompt": "Which sentence sounds most like you?",
+      "options": [
+        { "text": "I want to know how electrons become information.", "track": "cce" },
+        { "text": "I want to know why an algorithm is correct and fast.", "track": "cs" },
+        { "text": "I want systems to stay up, secure and well-run.", "track": "it" }
+      ]
+    }
+  ]
+}

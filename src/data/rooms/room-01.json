@@ -1,0 +1,968 @@
+{
+  "id": "room-01",
+  "code": "Room 01",
+  "title": "What is a Computer & Shell Basics",
+  "subtitle": "Computing from the ground up",
+  "description": "Start from absolute zero. Learn what a computer really is, how transistors become bits, how the CPU and memory work together and what an operating system does. Then take your first steps in a shell and capture your first flags.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Phase 0",
+    "Fundamentals",
+    "Linux",
+    "Networking"
+  ],
+  "completionXp": 50,
+  "lab": {
+    "hostname": "cot-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to CoT Linux 1.0, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "cot-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\nsys:x:3:3:sys:/dev:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\nstudent:$y$j9T$n0tR3al$Hash:20000:0:99999:7:::\n",
+        "motd": "Welcome to CoT Linux 1.0 (simulated)\n"
+      },
+      "home": {
+        "student": {
+          ".bashrc": "# ~/.bashrc: executed by bash for interactive shells\nexport PS1='\\u@\\h:\\w\\$ '\nalias ll='ls -la'\n# TIP: files that start with a dot are hidden. Use `ls -a` to see them.\n",
+          "welcome.txt": "Welcome to your first lab, student!\n\nThis machine is a SIMULATION that runs entirely inside the app.\nNothing you type here can affect your real computer, so explore freely.\n\nUseful commands:  help, whoami, pwd, ls, cd, cat, grep, clear\nYour first flag is waiting in this directory. Good luck!\n",
+          "flag1.txt": "THM{h3ll0_fr0m_th3_sh3ll}\n",
+          "notes": {
+            "todo.txt": "TODO (left by the previous student)\n[x] learn what pwd does\n[ ] find the hidden file in ~/documents   (hint: hidden files start with a dot)\n[ ] grep /var/log/syslog for anything that looks like a flag\n[ ] bonus: our lab target 10.10.13.37 is AUTHORIZED for scanning. Check it out!\n"
+          },
+          "documents": {
+            "report.txt": "Quarterly report\n================\nEverything is fine. Nothing to see here.\n",
+            "shopping.txt": "- coffee\n- more coffee\n- a better password manager\n",
+            ".hidden_flag.txt": "THM{d0tf1l3s_ar3_n0t_1nv1s1bl3}\n"
+          },
+          "scripts": {
+            "hello.py": "print(\"Hello from Python! Now try: python3 binary_to_text.py\")\n",
+            "binary_to_text.py": "# Convert a list of 8-bit binary strings into text.\nmessage = [\"01000010\", \"01101001\", \"01110100\", \"01110011\", \"00100000\",\n           \"01100001\", \"01110010\", \"01100101\", \"00100000\", \"01101010\",\n           \"01110101\", \"01110011\", \"01110100\", \"00100000\", \"01101110\",\n           \"01110101\", \"01101101\", \"01100010\", \"01100101\", \"01110010\",\n           \"01110011\", \"00100001\"]\n\ntext = \"\"\nfor byte in message:\n    value = int(byte, 2)   # binary string -> number\n    text += chr(value)     # number -> character\nprint(text)\n"
+          }
+        }
+      },
+      "root": {
+        ".flag": "Nice try! /root belongs to the administrator.\n"
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "syslog": "Dec 21 07:58:12 cot-lab kernel: [    0.000000] Linux version 6.8.0-cot (builder@cot) (gcc 13.2.0) #1 SMP PREEMPT_DYNAMIC\nDec 21 07:58:12 cot-lab kernel: [    0.104227] smpboot: Allowing 4 CPUs, 0 hotplug CPUs\nDec 21 07:58:13 cot-lab kernel: [    1.381920] EXT4-fs (sda1): mounted filesystem with ordered data mode\nDec 21 07:58:14 cot-lab systemd[1]: Starting Journal Service...\nDec 21 07:58:14 cot-lab systemd[1]: Started Journal Service.\nDec 21 07:58:15 cot-lab systemd[1]: Reached target Network.\nDec 21 07:58:15 cot-lab NetworkManager[612]: <info>  device (eth0): state change: activated\nDec 21 07:58:16 cot-lab dhclient[640]: bound to 10.10.13.5 -- renewal in 1728 seconds.\nDec 21 07:58:17 cot-lab sshd[701]: Server listening on 0.0.0.0 port 22.\nDec 21 07:58:18 cot-lab systemd[1]: Started Daily apt download activities.\nDec 21 07:58:20 cot-lab cron[733]: (CRON) INFO (Running @reboot jobs)\nDec 21 08:00:01 cot-lab CRON[1042]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.daily ))\nDec 21 08:05:44 cot-lab kernel: [  452.213301] usb 1-1: new high-speed USB device number 4 using xhci_hcd\nDec 21 08:05:44 cot-lab kernel: [  452.364810] usb 1-1: New USB device found, idVendor=0781, idProduct=5583\nDec 21 08:05:45 cot-lab kernel: [  453.012118] sd 2:0:0:0: [sdb] 60088320 512-byte logical blocks: (30.8 GB/28.7 GiB)\nDec 21 08:05:47 cot-lab kernel: [  454.870233] sd 2:0:0:0: [sdb] I/O error while reading sector 2048, retrying\nDec 21 08:10:01 cot-lab CRON[1311]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 08:15:22 cot-lab systemd[1]: Starting Cleanup of Temporary Directories...\nDec 21 08:15:22 cot-lab systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.\nDec 21 08:20:01 cot-lab CRON[1502]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:31:09 cot-lab backup-agent[2210]: starting nightly backup job #4471\nDec 21 08:31:10 cot-lab backup-agent[2210]: connecting to storage node 10.10.13.37 ...\nDec 21 08:31:11 cot-lab backup-agent[2210]: Error: storage node did not answer, trying again\nDec 21 08:31:12 cot-lab backup-agent[2210]: warning: storage node is serving /backup/ over plain HTTP\nDec 21 08:31:15 cot-lab backup-agent[2210]: debug: temporary upload token = THM{gr3p_f1nds_th3_n33dl3}\nDec 21 08:31:16 cot-lab backup-agent[2210]: backup job #4471 finished in 6.2s\nDec 21 08:40:01 cot-lab CRON[1655]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:44:37 cot-lab kernel: [ 2645.551203] audit: type=1400 apparmor=\"STATUS\" operation=\"profile_load\"\nDec 21 08:52:18 cot-lab systemd[1]: Started Session 3 of User student.\nDec 21 08:52:19 cot-lab systemd-logind[588]: New session 3 of user student.\nDec 21 09:00:01 cot-lab CRON[1801]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\nDec 21 09:03:55 cot-lab packagekitd[1840]: daemon start\nDec 21 09:04:02 cot-lab packagekitd[1840]: 3 security updates available\nDec 21 09:12:40 cot-lab kernel: [ 4328.120044] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex\nDec 21 09:15:01 cot-lab CRON[1923]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 09:20:31 cot-lab systemd[1]: Starting Message of the Day...\nDec 21 09:20:31 cot-lab systemd[1]: motd-news.service: Deactivated successfully.\nDec 21 09:30:01 cot-lab CRON[2077]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:41:13 cot-lab systemd[1]: Starting Rotate log files...\nDec 21 09:41:13 cot-lab logrotate[2101]: Error: skipping /var/log/old.log because it does not exist\nDec 21 09:41:14 cot-lab systemd[1]: logrotate.service: Deactivated successfully.\nDec 21 09:50:01 cot-lab CRON[2240]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:58:47 cot-lab kernel: [ 7175.009311] perf: interrupt took too long (2503 > 2500), lowering kernel.perf_event_max_sample_rate to 79800\nDec 21 10:00:01 cot-lab CRON[2391]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\n",
+          "auth.log": "Dec 21 08:52:11 cot-lab sshd[2481]: Failed password for invalid user admin from 10.10.13.66 port 51122 ssh2\nDec 21 08:52:13 cot-lab sshd[2481]: Failed password for invalid user admin from 10.10.13.66 port 51122 ssh2\nDec 21 08:52:15 cot-lab sshd[2483]: Failed password for root from 10.10.13.66 port 51130 ssh2\nDec 21 08:52:18 cot-lab sshd[2490]: Accepted password for student from 10.10.13.1 port 40022 ssh2\nDec 21 08:52:18 cot-lab sshd[2490]: pam_unix(sshd:session): session opened for user student(uid=1000) by (uid=0)\nDec 21 09:03:01 cot-lab sudo:  student : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow\n"
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.13.5",
+      "gateway": "10.10.13.1",
+      "hosts": [
+        {
+          "ip": "10.10.13.37",
+          "hostname": "nova",
+          "os": "Linux 5.x (Ubuntu)",
+          "latencyMs": 18,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6p1 Ubuntu 3ubuntu13.5 (Ubuntu Linux; protocol 2.0)"
+            },
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "Apache httpd 2.4.58 ((Ubuntu))"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<!DOCTYPE html>\n<html>\n<head><title>Nova Research Station</title></head>\n<body>\n  <h1>Nova Research Station</h1>\n  <p>Our site is down for maintenance while we restore files from backup.</p>\n  <!-- note to self: remember to remove the backup folder when the migration is done -->\n</body>\n</html>\n"
+              },
+              "/robots.txt": {
+                "contentType": "text/plain",
+                "body": "User-agent: *\nDisallow: /backup/\n"
+              },
+              "/backup": {
+                "status": 301,
+                "contentType": "text/html",
+                "headers": {
+                  "Location": "http://10.10.13.37/backup/"
+                },
+                "body": "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head><title>301 Moved Permanently</title></head><body>\n<h1>Moved Permanently</h1>\n<p>The document has moved <a href=\"http://10.10.13.37/backup/\">here</a>.</p>\n</body></html>\n"
+              },
+              "/backup/": {
+                "contentType": "text/html",
+                "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 3.2 Final//EN\">\n<html>\n <head><title>Index of /backup</title></head>\n <body>\n<h1>Index of /backup</h1>\n<pre>Name                    Last modified      Size\n<a href=\"/\">Parent Directory</a>                             -\n<a href=\"creds.txt\">creds.txt</a>               2026-12-20 23:14  112\n</pre>\n<address>Apache/2.4.58 (Ubuntu) Server at 10.10.13.37 Port 80</address>\n</body></html>\n"
+              },
+              "/backup/creds.txt": {
+                "contentType": "text/plain",
+                "body": "# temporary access for the maintenance contractor\n# TODO: delete this file after the migration!!\nuser: guest\npass: nova2026!\n"
+              }
+            }
+          },
+          "ssh": {
+            "users": {
+              "guest": {
+                "password": "nova2026!",
+                "home": "/home/guest"
+              }
+            },
+            "motd": "Welcome to Ubuntu 24.04 LTS (GNU/Linux 6.8.0-nova x86_64)\n\n * Nova Research Station: maintenance window in progress\n\nLast login: Sun Dec 20 23:15:02 2026 from 10.10.13.66\n",
+            "denied": [
+              "/home/admin",
+              "/root"
+            ],
+            "filesystem": {
+              "etc": {
+                "hostname": "nova\n",
+                "passwd": "root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nadmin:x:1000:1000:Nova Admin:/home/admin:/bin/bash\nguest:x:1001:1001:Maintenance Contractor:/home/guest:/bin/bash\n"
+              },
+              "home": {
+                "admin": {
+                  "notes.txt": "Admin-only notes.\n"
+                },
+                "guest": {
+                  "flag.txt": "THM{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}\n",
+                  "README.txt": "You got in with credentials someone left in a public backup folder.\nLesson for defenders: never store secrets anywhere a web server can serve them.\nType `exit` to return to your own machine.\n"
+                }
+              },
+              "root": {},
+              "var": {
+                "www": {
+                  "html": {
+                    "index.html": "<h1>Nova Research Station</h1>\n",
+                    "robots.txt": "User-agent: *\nDisallow: /backup/\n",
+                    "backup": {
+                      "creds.txt": "user: guest\npass: nova2026!\n"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Introduction: What is a Computer?",
+      "gist": "A computer is any machine that takes something in, works on it by following instructions, keeps what it needs for later, and gives something back. Pick a device near you, even a microwave, and try to name those four parts for it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Welcome to your very first room! Before we can secure or hack anything, we need to understand what we're dealing with. So: **what is a computer?**"
+        },
+        {
+          "type": "p",
+          "text": "A computer is a machine that **takes input**, **processes** it by following a list of instructions called a **program**, **stores** data, and **produces output**. That's the whole idea. Your phone, a smart thermostat, a game console, a datacenter server and the tiny chip inside a car key are all computers."
+        },
+        {
+          "type": "widget",
+          "widget": "ipo-diagram"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "The IPO+S model",
+          "text": "**I**nput → **P**rocessing → **O**utput, with **S**torage alongside. Every computer, from a pocket calculator to a supercomputer, fits this model."
+        },
+        {
+          "type": "video",
+          "youtubeId": "O5nskjZ_GoI",
+          "title": "Early Computing: Crash Course Computer Science #1",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "h",
+          "text": "Why should a hacker care?"
+        },
+        {
+          "type": "p",
+          "text": "Every attack, and every defence, targets one of these parts:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Input** the program didn't expect (injection attacks, malformed files)",
+            "**Processing** that can be tricked (logic bugs, race conditions)",
+            "**Memory** that can be read or overwritten (buffer overflows)",
+            "**Storage** that can be stolen (databases, password files)",
+            "**Output** that leaks secrets (verbose error messages, side channels)"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "How rooms work",
+          "text": "Answer the questions under each task to earn XP. On the Free plan, submitting an answer uses one of your daily moves, so read carefully first. Hints are always free, and so are slips that can't fit the answer format."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do we call the list of instructions a computer follows?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b303b2435f454850ce2722657a6470df91e54bab6f2ab2217f0785c76b93fef9",
+              "b7099ffb734f11bfcb88a39894b115b819a41f3783b43ef8a38e8de95f30b27d",
+              "a5982e5067d9ed5c2862c0f6110efbd5f7e095d9afc556693b398eb5bdc22e44",
+              "838a5f4c6571dbd7bf518e0304fcaf8c67f24c6eaebea13b5665740e95ca1ae1"
+            ]
+          },
+          "hints": [
+            "It's what you 'run' or 'install'.",
+            "Software is made of these. Re-read the second paragraph."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In the IPO+S model, what does the S stand for?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17522e1a3b1fe649b8e28bc46ec847acc6a0567e94190e9c6ac8571b4c72fdad"
+            ]
+          },
+          "hints": [
+            "Input, Processing, Output... and the place where data is kept.",
+            "Hard drives and SSDs provide it."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "I've read the introduction and I'm ready to begin.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "From Transistors to Bits",
+      "gist": "Everything inside a computer is switches that are on or off. One switch is a bit and eight of them are a byte. Each position is worth twice the one to its right, so to read a number you add up the positions that are switched on.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Deep inside every chip are billions of **transistors**: microscopic electronic switches. A switch has exactly two states, **off** and **on**, which we write as **0** and **1**. One of these values is called a **bit** (short for *binary digit*)."
+        },
+        {
+          "type": "p",
+          "text": "One bit can only answer yes or no, but string bits together and you can represent anything. Eight bits make a **byte**, which can hold 2⁸ = 256 different values. Flip the switches below and watch the value change."
+        },
+        {
+          "type": "widget",
+          "widget": "binary-switches"
+        },
+        {
+          "type": "h",
+          "text": "Reading binary"
+        },
+        {
+          "type": "p",
+          "text": "Binary is a positional number system, just like decimal, except each position is worth a power of **2** instead of a power of 10:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "position values:   8    4    2    1\nbinary digits:     1    0    1    1\n                   8 +  0 +  2 +  1  =  11",
+          "caption": "1011 in binary is 11 in decimal"
+        },
+        {
+          "type": "p",
+          "text": "Programmers also love **hexadecimal** (base 16, digits 0–9 and A–F) because one hex digit is exactly 4 bits: `0x41` = `0100 0001` = 65. Text is stored as numbers too. In the **ASCII** table, the number 65 means the letter at the start of the alphabet."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Try it in the Code Sandbox",
+          "text": "Open the practice terminal and switch to the **Code Sandbox** tab. Try `print(bin(11))`, `print(int('1011', 2))`, `print(hex(65))` and `print(chr(0x41))`. Python is a hacker's calculator."
+        },
+        {
+          "type": "video",
+          "youtubeId": "1GSjbWt0c9M",
+          "title": "Representing Numbers and Letters with Binary: Crash Course Computer Science #4",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "video",
+          "youtubeId": "LN0ucKNX0hc",
+          "title": "Electronic Computing: Crash Course Computer Science #2",
+          "channel": "CrashCourse"
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the binary number 1011 in decimal?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7536e7d2384ea322383db8cd09025ee4def9c39101fc7254a9c8712e38ecb4b1"
+            ]
+          },
+          "hints": [
+            "Right to left, the positions are worth 1, 2, 4 and 8.",
+            "Add up the position values wherever there's a 1."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many different values can 8 bits (one byte) represent?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dbd14471cd4f6adb68b41227e3efd5ebca81945f4c8df3d68b645f15382b2b4d"
+            ]
+          },
+          "hints": [
+            "Each extra bit doubles the number of possible values.",
+            "Work out 2 to the power of 8. Try `print(2**8)` in the Code Sandbox."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which ASCII character has the hex value 0x41? (one character, case matters)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "cf8b702ae787616dabec220cae058137d904dd9097a1816c21e59892e50bc7d2"
+            ]
+          },
+          "hints": [
+            "0x41 is 65 in decimal.",
+            "In the Code Sandbox, run `print(chr(0x41))`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "CPU, Memory & Storage",
+      "gist": "Three parts share the work. The CPU does the thinking, RAM holds what it's working on right now, and the SSD keeps things for later. The CPU repeats one small loop, billions of times a second: get an instruction, work out what it means, do it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **CPU** (Central Processing Unit) is the part that actually runs programs. Inside it you'll find:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Control unit**: reads instructions and directs the other parts",
+            "**ALU** (Arithmetic Logic Unit): does maths (add, subtract) and logic (AND, OR, compare)",
+            "**Registers**: a handful of tiny, ultra-fast storage slots",
+            "**Clock**: ticks billions of times per second, and every tick moves the work forward"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For every single instruction, the CPU repeats the same three steps: it **fetches** the instruction from memory, **decodes** what it means and **executes** it. Step through a tiny real program below and watch the registers change."
+        },
+        {
+          "type": "widget",
+          "widget": "fde-cycle"
+        },
+        {
+          "type": "h",
+          "text": "The memory hierarchy"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Level",
+            "Typical size",
+            "Speed",
+            "Keeps data without power?"
+          ],
+          "rows": [
+            [
+              "Registers",
+              "bytes",
+              "~1 clock cycle",
+              "No"
+            ],
+            [
+              "CPU cache (L1–L3)",
+              "KB to MB",
+              "a few nanoseconds",
+              "No"
+            ],
+            [
+              "RAM",
+              "GB",
+              "~100 nanoseconds",
+              "No (volatile)"
+            ],
+            [
+              "SSD / HDD",
+              "hundreds of GB to TB",
+              "microseconds to milliseconds",
+              "Yes (non-volatile)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "RAM is **volatile**: its contents fade when the power goes, but not instantly. *Cold boot attacks* chill memory chips to read encryption keys that were left in RAM. That's also why forensic analysts capture memory **before** they switch a suspicious machine off."
+        },
+        {
+          "type": "video",
+          "youtubeId": "FZGugFqdr60",
+          "title": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
+          "channel": "CrashCourse"
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which part of the CPU performs arithmetic and logic operations? (abbreviation)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9c7ab1bdb7c2dfb6aa71b0462b4ab3c13383c281d101a658b279880e85df099c",
+              "9b966cbc3ae43565aec162ae316f0561b060913213c24da7f2919a3c8ac0559b",
+              "96004f83a82151e14c5ced20adc59b9895394f1763aae003c211c1924439a54b"
+            ]
+          },
+          "hints": [
+            "It does the Arithmetic and the Logic.",
+            "Check the bullet list at the top of this task."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Name the three-step cycle the CPU repeats for every instruction.",
+          "kind": "answer",
+          "format": "*****-******-*******",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "99386ae7bd303a6adef4a6915128e89d31bbc01d85d7a8aac461debd1fc9212b"
+            ]
+          },
+          "hints": [
+            "Get the instruction, work out what it means, then run it.",
+            "Step through the widget and read the three stage names."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Is RAM volatile or non-volatile?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "92e98f807fb12b06ffa3af69eb31a193de01327f12b0e4abca7cca0651dab799"
+            ]
+          },
+          "hints": [
+            "What happens to RAM's contents when the power goes off?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Operating System & Your First Shell",
+      "gist": "The operating system stands between your programs and the hardware. A shell is where you type a command and the system answers. In the lab you ask it three things: who am I, where am I, and what's in this file?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Raw hardware is hard to use directly. The **operating system** (Windows, Linux, macOS, Android...) manages it for you. It shares the CPU between programs, hands out memory, organises files and keeps users apart from each other."
+        },
+        {
+          "type": "widget",
+          "widget": "os-layers"
+        },
+        {
+          "type": "p",
+          "text": "The heart of the OS is the **kernel**, the only software that talks to the hardware directly. Your programs run in *user space* and have to ask the kernel, through **system calls**, whenever they want to read a file, open a network connection or start another program."
+        },
+        {
+          "type": "h",
+          "text": "Meet the shell"
+        },
+        {
+          "type": "p",
+          "text": "A **shell** is a program that reads the commands you type and asks the OS to run them. The window it runs in is called the *terminal*. Hackers, sysadmins and developers live in the shell because it's fast, scriptable and works on remote machines."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "`whoami`",
+              "Print the current user"
+            ],
+            [
+              "`pwd`",
+              "Print the working directory (where am I?)"
+            ],
+            [
+              "`ls`",
+              "List the files in a directory"
+            ],
+            [
+              "`cd <dir>`",
+              "Change directory"
+            ],
+            [
+              "`cat <file>`",
+              "Print a file's contents"
+            ],
+            [
+              "`clear`",
+              "Clear the screen"
+            ],
+            [
+              "`help`",
+              "List every command in this lab"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@cot-lab:~$ whoami\nstudent\nstudent@cot-lab:~$ ls\ndocuments  flag1.txt  notes  scripts  welcome.txt",
+          "caption": "An example session"
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "Your turn",
+          "text": "Click **Launch Lab Exercise** to open a terminal beside this task. It's a safe, simulated Linux machine: nothing you type can hurt your real computer."
+        },
+        {
+          "type": "video",
+          "youtubeId": "26QPDBe-NB8",
+          "title": "Operating Systems: Crash Course Computer Science #18",
+          "channel": "CrashCourse"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `whoami` to see who you are",
+          "Run `pwd` to see where you are",
+          "List your home directory with `ls`",
+          "Read `flag1.txt` with `cat`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Click **Launch Lab Exercise**. The terminal opens on the right.",
+          "Type `whoami` and press Enter. It prints your username.",
+          "Type `pwd` straight away. It prints the full path of your home directory.",
+          "Type `ls` to see the files, then `cat flag1.txt`.",
+          "Copy the whole flag, including `THM{` and `}`, into the answer box."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the core part of the operating system that talks directly to the hardware?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ec816a7667069fde332091e8e32a3b18cef9ab1aec95056aacf1cc2b133de41f",
+              "3e533610b1ed7651fb023ea1073f0d7a0aad7363a707faf24c977ec672946f0e"
+            ]
+          },
+          "hints": [
+            "Like the core of a nut or a seed.",
+            "Linus Torvalds wrote this part of Linux."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Launch the lab and run `whoami`. What is your username?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "998b7abf70f09b7b779015bd1cfa55bd835a7a2c3d3e5525079a25b6dd5c2aaf"
+            ]
+          },
+          "hints": [
+            "Open the lab with the green Launch Lab Exercise button, then type `whoami` and press Enter."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Run `pwd` before changing directory. What is the full path of your home directory?",
+          "kind": "answer",
+          "format": "/****/*******",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "caa19ed3e7fe0d784513f047101eb6bfb4340cdea9648c5e9547edfa85bcacd0",
+              "4a49c10a3143903736014c990e83be8ffaa6343d47dfd3036b291beb649c1b7e"
+            ]
+          },
+          "hints": [
+            "Home directories on Linux live under `/home/`.",
+            "Run `pwd` right after the lab opens and copy the output."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "Read flag1.txt in your home directory. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_****_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f2988a9838b3ca0f053df033993c90e7d7844a7960e1a2129a58d56df19cabaa"
+            ]
+          },
+          "hints": [
+            "Run `ls` to find the file.",
+            "`cat` prints a file's contents. Copy the whole THM{...} string."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Navigating & Searching the Filesystem",
+      "gist": "Linux keeps everything in one tree of folders that starts at `/`. You move around with `cd`, look with `ls`, read with `cat`, and let `grep` do the searching. Some files stay out of sight because their name starts with a dot.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Linux organises everything in a single tree that starts at the **root directory**, `/`. Every file has a **path**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Absolute paths** start at the root: `/home/student/notes/todo.txt`",
+            "**Relative paths** start from where you are: `notes/todo.txt`",
+            "`.` means *this directory*, `..` means *the parent directory*, and `~` means *your home directory*"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Files whose names start with a dot (like `.bashrc`) are **hidden**: a plain `ls` skips them. Use `ls -a` to show **a**ll files, or `ls -la` for a detailed long listing with permissions, owners and sizes."
+        },
+        {
+          "type": "h",
+          "text": "Searching like a pro"
+        },
+        {
+          "type": "p",
+          "text": "Log files can run to thousands of lines. Instead of reading them, **search** them with `grep`, which prints only the lines that match a pattern:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "grep \"error\" /var/log/syslog         # lines containing 'error'\ngrep -i \"error\" /var/log/syslog      # ignore upper/lower case\ngrep -n \"error\" /var/log/syslog      # show line numbers\ngrep -r \"password\" /home/student     # search a whole directory tree\ncat /var/log/syslog | grep cron      # pipe one command's output into another"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Real-world habit",
+          "text": "On a real system `rm -rf` deletes things permanently. There's no recycle bin. You can't break anything in this lab, but build careful habits now."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Start by reading `~/notes/todo.txt`. The previous student left you a to-do list."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `~/notes/todo.txt`",
+          "Use `ls -a` inside `~/documents` to reveal the hidden file",
+          "Search `/var/log/syslog` with `grep` for anything flag-shaped"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cd ~/documents`, then `ls -a`. A dot-file appears that plain `ls` didn't show.",
+          "`cat` the hidden file and submit its flag.",
+          "Run `grep THM /var/log/syslog`. grep prints only the one matching line out of 40+.",
+          "Copy the flag from that line and submit it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which option makes `ls` show hidden files?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "f7e1f447439da3c5653988a89c5a08200f8617d430e7f847a88d43d7016ca7cd",
+              "cb7cefc41c1e19159fd4aa28212acf6973a6bf48d98136202a21c473417cd172",
+              "fd73b8732bd1b2b65880e062fa2f99738b3ed0035f7991dec0729376a4d3a888",
+              "c8c2d10c230807b5dd1e82653ebc06ff96e11e13ebad191b057aea5ff4b2d203"
+            ]
+          },
+          "hints": [
+            "Think: show *all* files.",
+            "Options start with a dash, like `-l`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Find the hidden file inside ~/documents. What flag does it contain?",
+          "kind": "flag",
+          "format": "THM{********_***_***_*********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "a64c6496a31eb238ce0bc2898127d97c62ddb4a5228a8cfec48b31a749030249"
+            ]
+          },
+          "hints": [
+            "`cd ~/documents`, then list the files with the show-hidden option.",
+            "Hidden files start with a dot. `cat` it."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Search /var/log/syslog for the flag. What is it?",
+          "kind": "flag",
+          "format": "THM{****_*****_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c860a69474fdd4822afee0d4406abdd258ff8ff369394f9841c2ebf2d924dfb4"
+            ]
+          },
+          "hints": [
+            "Every flag starts with the same three letters. Search for them.",
+            "`grep <pattern> <file>`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Bonus: Talking to Another Computer",
+      "gist": "Every computer on a network has an address, and each service on it listens on a numbered port. You find out which ports are open, see what the web server gives away, and use that to log in. Only ever do this to machines you have permission to test.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Computers become far more powerful, and far more attackable, once they're **networked**. Each machine gets an **IP address** like `10.10.13.37`, and each network service listens on a numbered **port**: 22 for SSH, 80 for HTTP, 443 for HTTPS."
+        },
+        {
+          "type": "widget",
+          "widget": "network-path"
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Rules of engagement",
+          "text": "Only scan or connect to machines you **own** or are **explicitly authorized** to test. In this lab, `10.10.13.37` is your authorized target. Scanning other people's systems without permission is illegal in most countries."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tool",
+            "What it does",
+            "Try"
+          ],
+          "rows": [
+            [
+              "`ping`",
+              "Is the host alive?",
+              "`ping -c 3 10.10.13.37`"
+            ],
+            [
+              "`nmap`",
+              "Which ports and services are open?",
+              "`nmap -sV 10.10.13.37`"
+            ],
+            [
+              "`curl`",
+              "Talk HTTP to a web server",
+              "`curl http://10.10.13.37/`"
+            ],
+            [
+              "`ssh`",
+              "Log in to a remote shell",
+              "`ssh user@10.10.13.37`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Web servers often publish a `robots.txt` file that tells search engines what **not** to index. Attackers read it too, because it's effectively a list of things somebody wanted hidden."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "The first SSH connection asks a question",
+          "text": "The first time you connect to a new server, SSH shows its **key fingerprint** and asks whether to trust it. Type `yes` to continue. SSH remembers the key in `~/.ssh/known_hosts` and warns you loudly if it ever changes, which could mean someone is impersonating the server. When the password prompt appears, nothing shows as you type. That is normal."
+        },
+        {
+          "type": "video",
+          "youtubeId": "3QhU9jd03a0",
+          "title": "Computer Networks: Crash Course Computer Science #28",
+          "channel": "CrashCourse"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Scan the target with `nmap`",
+          "Explore the website with `curl`, starting with `/robots.txt`",
+          "Use any credentials you find to `ssh` in and read the flag",
+          "Type `exit` to come back to your own machine"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`nmap 10.10.13.37` lists the open TCP ports and their services.",
+          "`curl http://10.10.13.37/robots.txt` reveals a Disallow line.",
+          "`curl` the disallowed directory, then the file it lists.",
+          "`ssh guest@10.10.13.37`, answer `yes` to the fingerprint question, then type the leaked password (it isn't echoed, which is normal).",
+          "`ls`, then `cat flag.txt` on the remote host. Type `exit` when you're done."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "Scan 10.10.13.37 with nmap. How many TCP ports are open?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7dddb73449cb845940f467465332b39e437c40058b13c1a175eacdd0565d7244",
+              "8d3b4fd0376ba60e5d963e9882ee53f05ed8be964aa69bc082c7e34847537eaa"
+            ]
+          },
+          "hints": [
+            "Run `nmap 10.10.13.37` and count the lines that say open."
+          ]
+        },
+        {
+          "id": "t6-q2",
+          "prompt": "Which directory does the web server's robots.txt try to hide?",
+          "kind": "answer",
+          "format": "/******/",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dcbf72db7ce88e420c7588d320c38d3c338ca6fe95ef9caf2be2fced39b0aecf"
+            ]
+          },
+          "hints": [
+            "Run `curl http://10.10.13.37/robots.txt`.",
+            "Read the Disallow line."
+          ]
+        },
+        {
+          "id": "t6-q3",
+          "prompt": "Log in over SSH with the leaked credentials and read the flag in your remote home directory.",
+          "kind": "flag",
+          "format": "THM{***_***_***_*_*******_********}",
+          "xp": 40,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "2d469e3a643a2a03eead17869874075f667922ab7c41230a7826c77715bf8f40"
+            ]
+          },
+          "hints": [
+            "The hidden directory lists a file. `curl` it.",
+            "`ssh <user>@10.10.13.37`, then `ls` and `cat`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Conclusion",
+      "gist": "That was the whole room, from switches to logging in to another computer. Look back at the flags you captured, then carry on along your roadmap.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You did it! In one room you went from *what is a computer?* to reading files, searching logs and logging in to a remote machine with leaked credentials. That's the same core workflow professional penetration testers use every day."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A computer takes input, processes it, produces output, and stores data alongside",
+            "Transistors become bits, bits become bytes, and bytes become numbers and text",
+            "The CPU fetches, decodes and executes instructions, and RAM is volatile",
+            "The kernel controls the hardware, and the shell lets you control the OS",
+            "`ls -a`, `cat`, `grep`, `nmap`, `curl` and `ssh` are everyday hacker tools"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Head back to your roadmap. The next Phase 0 rooms in your major go deeper into each of these topics."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t7-q1",
+          "prompt": "Room complete! Mark this task done to collect your completion bonus.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

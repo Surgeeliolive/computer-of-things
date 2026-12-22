@@ -1,0 +1,492 @@
+{
+  "id": "cce",
+  "name": "Computer & Communications Engineering",
+  "short": "CCE",
+  "tagline": "From electrons to exploits",
+  "description": "A hardware-first path. Electronics, digital logic, computer architecture and signals come first. They lead into embedded systems, IoT, RF and telecom security, hardware hacking, firmware reverse engineering and low-level exploit development. Security is introduced only once you can explain the machine underneath it.",
+  "color": "#f59e0b",
+  "careers": [
+    "Embedded / IoT Security Engineer",
+    "Hardware Security Researcher",
+    "Firmware Reverse Engineer",
+    "Telecom & RF Security Analyst",
+    "Automotive / ICS Security Engineer"
+  ],
+  "phases": [
+    {
+      "id": "cce-p0",
+      "index": 0,
+      "title": "What is a Computer?",
+      "subtitle": "The engineer's view: electrons, bits and machines",
+      "level": "Foundation",
+      "weeks": 6,
+      "tier": "free",
+      "outcomes": [
+        "Explain how transistors become logic gates and bits",
+        "Describe how the CPU, memory, storage and buses cooperate",
+        "Use a Linux shell confidently inside a safe lab",
+        "Explain how two devices exchange signals and packets"
+      ],
+      "capstone": "Trace one keypress from the keyboard's switch matrix to a character on screen, as a labelled block diagram.",
+      "modules": [
+        {
+          "id": "cce-p0-m1",
+          "title": "Computing from the Ground Up",
+          "summary": "What a computer is, how electricity becomes information, and your first shell session.",
+          "topics": ["Input, processing, output and storage", "Voltage, current and resistance", "Transistors as switches", "Binary, hexadecimal and two's complement"],
+          "security": "Every attack targets input, processing, memory, storage or output. Learn the parts before you try to break them.",
+          "rooms": [
+            { "id": "room-01", "title": "Room 01: What is a Computer & Shell Basics", "difficulty": "Easy", "playable": true, "free": true, "minutes": 60 },
+            { "id": "cce-p0-m1-r2", "title": "Electricity for Hackers: Volts, Amps & Ohms", "difficulty": "Easy" },
+            { "id": "cce-p0-m1-r3", "title": "From Relays to Transistors", "difficulty": "Easy" },
+            { "id": "cce-p0-m1-r4", "title": "Binary, Hex & Two's Complement", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "cce-p0-m2",
+          "title": "Inside the Machine",
+          "summary": "Open the box: processor, memory, buses, storage, firmware and the operating system.",
+          "topics": ["CPU, registers and the clock", "RAM vs storage", "System buses and peripherals", "BIOS/UEFI and booting", "What an OS does"],
+          "security": "Boot firmware and the OS kernel are the most privileged code on a device, so they are the most valuable targets.",
+          "rooms": [
+            { "id": "cce-p0-m2-r1", "title": "CPU, Memory & the System Bus", "difficulty": "Easy" },
+            { "id": "cce-p0-m2-r2", "title": "Storage, I/O & Peripherals", "difficulty": "Easy" },
+            { "id": "cce-p0-m2-r3", "title": "Firmware, BIOS/UEFI & the Boot Process", "difficulty": "Easy" },
+            { "id": "cce-p0-m2-r4", "title": "Operating Systems 101", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "cce-p0-m3",
+          "title": "How Machines Talk",
+          "summary": "Signals, packets and the rules of engagement for ethical hacking.",
+          "topics": ["Analog vs digital signals", "Packets, addresses and protocols", "Lab safety and legal boundaries"],
+          "security": "Ethics before exploits: authorization, scope and responsible disclosure.",
+          "rooms": [
+            { "id": "cce-p0-m3-r1", "title": "Signals 101: Analog vs Digital", "difficulty": "Easy" },
+            { "id": "cce-p0-m3-r2", "title": "Networks 101: Packets, Addresses & Protocols", "difficulty": "Easy" },
+            { "id": "cce-p0-m3-r3", "title": "Your Safe Hacking Lab & the Rules of Engagement", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p1",
+      "index": 1,
+      "title": "Digital Logic & Electronics",
+      "subtitle": "Circuits, gates and the code that drives them",
+      "level": "Beginner",
+      "weeks": 14,
+      "tier": "pro",
+      "outcomes": [
+        "Analyse DC/RC circuits and use a multimeter, oscilloscope and logic analyser",
+        "Design combinational and sequential logic, including state machines",
+        "Write C that manipulates memory and bits directly",
+        "Work productively in Linux with gcc, make and gdb"
+      ],
+      "capstone": "Design a 4-bit ALU in a logic simulator, then drive a real LED display from C over GPIO.",
+      "modules": [
+        {
+          "id": "cce-p1-m1",
+          "title": "Circuit Analysis Essentials",
+          "summary": "The electronics every hardware hacker relies on.",
+          "topics": ["Ohm's and Kirchhoff's laws", "Capacitors and RC timing", "Diodes, BJTs, MOSFETs and op-amps", "Bench instruments"],
+          "security": "Measuring voltages and timing is the first step of every hardware attack, and of every fault-injection defence.",
+          "rooms": [
+            { "id": "cce-p1-m1-r1", "title": "Ohm's & Kirchhoff's Laws in Practice", "difficulty": "Easy", "free": true },
+            { "id": "cce-p1-m1-r2", "title": "Capacitors, RC Timing & Filters", "difficulty": "Easy", "free": true },
+            { "id": "cce-p1-m1-r3", "title": "Diodes, Transistors & Op-Amps", "difficulty": "Easy", "free": true },
+            { "id": "cce-p1-m1-r4", "title": "Lab Tools: Multimeter, Oscilloscope & Logic Analyzer", "difficulty": "Easy", "free": true }
+          ]
+        },
+        {
+          "id": "cce-p1-m2",
+          "title": "Digital Logic Design",
+          "summary": "From Boolean algebra to finite state machines and HDL.",
+          "topics": ["Boolean algebra and Karnaugh maps", "Adders, multiplexers and decoders", "Latches, flip-flops and counters", "Finite state machines", "Intro to Verilog"],
+          "security": "Glitches, metastability and badly designed state machines are where hardware logic bugs come from.",
+          "rooms": [
+            { "id": "cce-p1-m2-r1", "title": "Boolean Algebra & Karnaugh Maps", "difficulty": "Easy" },
+            { "id": "cce-p1-m2-r2", "title": "Combinational Circuits: Adders, Muxes & Decoders", "difficulty": "Easy" },
+            { "id": "cce-p1-m2-r3", "title": "Sequential Logic: Latches, Flip-Flops & Counters", "difficulty": "Medium" },
+            { "id": "cce-p1-m2-r4", "title": "Finite State Machines & Intro to Verilog", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p1-m3",
+          "title": "C & Python for Engineers",
+          "summary": "Program the hardware: C for the metal, Python for the lab bench.",
+          "topics": ["C types, control flow and functions", "Pointers and memory layout", "Bitwise operations and masks", "Python for instrument automation"],
+          "security": "Pointer arithmetic is where memory-corruption bugs are born, so learn to write it correctly first.",
+          "rooms": [
+            { "id": "cce-p1-m3-r1", "title": "C Fundamentals for Hardware People", "difficulty": "Easy" },
+            { "id": "cce-p1-m3-r2", "title": "Pointers, Memory & Bitwise Operations", "difficulty": "Medium" },
+            { "id": "cce-p1-m3-r3", "title": "Python for Lab Automation", "difficulty": "Easy" },
+            { "id": "cce-p1-m3-r4", "title": "Challenge: Bit-Banging a Protocol", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cce-p1-m4",
+          "title": "Linux for Engineers",
+          "summary": "The command line, processes and the embedded toolchain.",
+          "topics": ["Shell power tools and pipelines", "Users, permissions and processes", "gcc, make and gdb"],
+          "security": "File permissions and process isolation are the first security boundaries you will meet in embedded Linux.",
+          "rooms": [
+            { "id": "cce-p1-m4-r1", "title": "Linux Shell Power Tools", "difficulty": "Easy" },
+            { "id": "cce-p1-m4-r2", "title": "Users, Permissions & Processes", "difficulty": "Easy" },
+            { "id": "cce-p1-m4-r3", "title": "Toolchains: gcc, make & gdb", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p2",
+      "index": 2,
+      "title": "Computer Architecture & Communications",
+      "subtitle": "How processors execute, and how bits cross a channel",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Explain pipelines, caches and virtual memory in hardware terms",
+        "Read and write x86-64 and ARM assembly",
+        "Apply sampling theory, Fourier analysis and modulation",
+        "Dissect Ethernet, Wi-Fi and TCP/IP traffic in Wireshark"
+      ],
+      "certs": ["Cisco CCNA (optional)", "CompTIA Network+ (optional)"],
+      "capstone": "Build a software modem that transmits text over audio with FSK, then capture and decode it.",
+      "modules": [
+        {
+          "id": "cce-p2-m1",
+          "title": "Computer Architecture",
+          "summary": "ISAs, pipelines, caches and the MMU.",
+          "topics": ["RISC vs CISC", "Pipelining and hazards", "Cache organisation", "Virtual memory and the MMU"],
+          "security": "Speculative execution and cache-timing attacks (Spectre, Meltdown) live entirely at this layer.",
+          "rooms": [
+            { "id": "cce-p2-m1-r1", "title": "Instruction Set Architectures: RISC vs CISC", "difficulty": "Easy" },
+            { "id": "cce-p2-m1-r2", "title": "Pipelining & Hazards", "difficulty": "Medium" },
+            { "id": "cce-p2-m1-r3", "title": "Caches & the Memory Hierarchy", "difficulty": "Medium" },
+            { "id": "cce-p2-m1-r4", "title": "Virtual Memory & the MMU", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p2-m2",
+          "title": "Assembly Language",
+          "summary": "Speak the processor's language on x86-64, ARM and RISC-V.",
+          "topics": ["Registers and addressing modes", "ARM and RISC-V basics", "Calling conventions and stack frames", "Reading compiler output"],
+          "security": "Every reverse-engineering and exploitation skill later in the track rests on fluent assembly.",
+          "rooms": [
+            { "id": "cce-p2-m2-r1", "title": "x86-64 Assembly Basics", "difficulty": "Medium" },
+            { "id": "cce-p2-m2-r2", "title": "ARM & RISC-V Assembly", "difficulty": "Medium" },
+            { "id": "cce-p2-m2-r3", "title": "Calling Conventions & the Stack", "difficulty": "Medium" },
+            { "id": "cce-p2-m2-r4", "title": "Challenge: Read the Compiler's Mind", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cce-p2-m3",
+          "title": "Signals & Systems",
+          "summary": "The mathematics of communication.",
+          "topics": ["Sampling, aliasing and Nyquist", "Fourier transforms", "AM, FM, PSK and QAM", "Noise, SNR and Shannon capacity"],
+          "security": "You cannot attack, or defend, a radio link until you can describe its signal mathematically.",
+          "rooms": [
+            { "id": "cce-p2-m3-r1", "title": "Sampling, Aliasing & Nyquist", "difficulty": "Easy" },
+            { "id": "cce-p2-m3-r2", "title": "Fourier Analysis for Engineers", "difficulty": "Medium" },
+            { "id": "cce-p2-m3-r3", "title": "Modulation: AM, FM, PSK & QAM", "difficulty": "Medium" },
+            { "id": "cce-p2-m3-r4", "title": "Noise, SNR & Channel Capacity", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p2-m4",
+          "title": "Data Communications & Networking",
+          "summary": "From the physical layer to TCP/IP.",
+          "topics": ["OSI and TCP/IP models", "Ethernet framing and switching", "CRC and error detection", "802.11 and Bluetooth", "Packet analysis"],
+          "security": "Protocol design flaws such as ARP spoofing and weak link-layer auth show up the moment you read raw frames.",
+          "rooms": [
+            { "id": "cce-p2-m4-r1", "title": "OSI & TCP/IP for Engineers", "difficulty": "Easy" },
+            { "id": "cce-p2-m4-r2", "title": "Ethernet, Switching & Error Detection (CRC)", "difficulty": "Medium" },
+            { "id": "cce-p2-m4-r3", "title": "Wireless Fundamentals: 802.11 & Bluetooth", "difficulty": "Medium" },
+            { "id": "cce-p2-m4-r4", "title": "Packet Analysis with Wireshark", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p3",
+      "index": 3,
+      "title": "Embedded Systems & Security Foundations",
+      "subtitle": "Microcontrollers, buses, IoT, and security as engineering",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Program Cortex-M microcontrollers with interrupts and an RTOS",
+        "Analyse UART, SPI, I2C, CAN and USB traffic",
+        "Threat-model a connected device and apply core cryptography",
+        "Map the attack surface of an IoT product from chip to cloud"
+      ],
+      "certs": ["CompTIA Security+"],
+      "capstone": "Threat-model a smart lock end to end (hardware, firmware, BLE, cloud API) and write a design-review report.",
+      "modules": [
+        {
+          "id": "cce-p3-m1",
+          "title": "Microcontrollers & Embedded C",
+          "summary": "Bare-metal and RTOS firmware development.",
+          "topics": ["GPIO, timers and interrupts", "ARM Cortex-M architecture", "FreeRTOS tasks and queues", "Memory-mapped I/O and linker scripts"],
+          "security": "You must understand how firmware is laid out in flash and RAM before you can extract or exploit it.",
+          "rooms": [
+            { "id": "cce-p3-m1-r1", "title": "GPIO, Timers & Interrupts", "difficulty": "Medium" },
+            { "id": "cce-p3-m1-r2", "title": "ARM Cortex-M Architecture", "difficulty": "Medium" },
+            { "id": "cce-p3-m1-r3", "title": "Real-Time Operating Systems (FreeRTOS)", "difficulty": "Medium" },
+            { "id": "cce-p3-m1-r4", "title": "Memory-Mapped I/O & Linker Scripts", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p3-m2",
+          "title": "Embedded Interfaces & Buses",
+          "summary": "The wires chips use to talk, and how to listen in.",
+          "topics": ["UART framing and baud rates", "SPI and I2C transactions", "CAN bus arbitration", "USB descriptors and classes"],
+          "security": "These buses carry secrets in plaintext between chips on the same board.",
+          "rooms": [
+            { "id": "cce-p3-m2-r1", "title": "UART Deep Dive", "difficulty": "Easy" },
+            { "id": "cce-p3-m2-r2", "title": "SPI & I2C Protocol Analysis", "difficulty": "Medium" },
+            { "id": "cce-p3-m2-r3", "title": "CAN Bus Fundamentals", "difficulty": "Medium" },
+            { "id": "cce-p3-m2-r4", "title": "USB Internals", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p3-m3",
+          "title": "Security Foundations for Engineers",
+          "summary": "Security principles and cryptography for device builders.",
+          "topics": ["CIA triad and STRIDE threat modelling", "Symmetric, asymmetric and hash primitives", "Secure boot and chain of trust", "Signed firmware updates"],
+          "security": "This is where security formally enters the track: once you understand the hardware it protects.",
+          "rooms": [
+            { "id": "cce-p3-m3-r1", "title": "The CIA Triad & Threat Modeling for Devices", "difficulty": "Easy" },
+            { "id": "cce-p3-m3-r2", "title": "Cryptography Essentials: Symmetric, Asymmetric & Hashes", "difficulty": "Medium" },
+            { "id": "cce-p3-m3-r3", "title": "Secure Boot & the Chain of Trust", "difficulty": "Medium" },
+            { "id": "cce-p3-m3-r4", "title": "Secure Firmware Updates", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p3-m4",
+          "title": "IoT Architecture & Attack Surface",
+          "summary": "Connected devices from the sensor to the cloud.",
+          "topics": ["MQTT, CoAP, BLE and Zigbee", "Device-to-cloud architectures", "OWASP IoT Top 10"],
+          "security": "IoT breaks the perimeter: physical access, radios and cloud APIs all become entry points.",
+          "rooms": [
+            { "id": "cce-p3-m4-r1", "title": "IoT Protocols: MQTT, CoAP & BLE", "difficulty": "Medium" },
+            { "id": "cce-p3-m4-r2", "title": "Device-to-Cloud Architectures", "difficulty": "Medium" },
+            { "id": "cce-p3-m4-r3", "title": "OWASP IoT Top 10", "difficulty": "Medium" },
+            { "id": "cce-p3-m4-r4", "title": "Challenge: Pwn the Smart Plug", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p4",
+      "index": 4,
+      "title": "Hardware Hacking & Firmware Analysis",
+      "subtitle": "Open the case, find the debug port, own the firmware",
+      "level": "Advanced",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Identify components, test points and debug headers on unknown PCBs",
+        "Gain shells over UART and control CPUs over JTAG/SWD",
+        "Extract, unpack and reverse-engineer embedded firmware",
+        "Exploit command injection and memory corruption on devices"
+      ],
+      "capstone": "Take an off-the-shelf router from sealed box to root shell, then write a full disclosure-ready report.",
+      "modules": [
+        {
+          "id": "cce-p4-m1",
+          "title": "Hardware Reconnaissance",
+          "summary": "Reading a board like a map.",
+          "topics": ["PCB teardown", "Chip identification and datasheets", "Locating test points and headers"],
+          "security": "Recon decides whether an attack takes minutes or months.",
+          "rooms": [
+            { "id": "cce-p4-m1-r1", "title": "PCB Teardown & Component Identification", "difficulty": "Medium" },
+            { "id": "cce-p4-m1-r2", "title": "Reading Datasheets Like an Attacker", "difficulty": "Medium" },
+            { "id": "cce-p4-m1-r3", "title": "Finding Test Points & Debug Headers", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cce-p4-m2",
+          "title": "Debug Interfaces",
+          "summary": "UART, JTAG, SWD and flash memory access.",
+          "topics": ["Baud-rate discovery and console access", "JTAG/SWD with OpenOCD", "SPI flash dumping with flashrom"],
+          "security": "Debug ports left enabled in production are among the most common hardware vulnerabilities.",
+          "rooms": [
+            { "id": "cce-p4-m2-r1", "title": "Getting a Root Shell over UART", "difficulty": "Medium" },
+            { "id": "cce-p4-m2-r2", "title": "JTAG & SWD with OpenOCD", "difficulty": "Hard" },
+            { "id": "cce-p4-m2-r3", "title": "Dumping SPI Flash", "difficulty": "Hard" },
+            { "id": "cce-p4-m2-r4", "title": "Challenge: Wake the Sleeping Bootloader", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cce-p4-m3",
+          "title": "Firmware Reverse Engineering",
+          "summary": "From a flash dump to readable logic.",
+          "topics": ["binwalk extraction", "Embedded Linux filesystems", "Ghidra for ARM and MIPS", "Hunting hardcoded secrets"],
+          "security": "Firmware routinely ships with keys, passwords and backdoors that only reverse engineering reveals.",
+          "rooms": [
+            { "id": "cce-p4-m3-r1", "title": "Firmware Extraction with binwalk", "difficulty": "Medium" },
+            { "id": "cce-p4-m3-r2", "title": "Analyzing Embedded Linux Filesystems", "difficulty": "Medium" },
+            { "id": "cce-p4-m3-r3", "title": "Ghidra for ARM & MIPS", "difficulty": "Hard" },
+            { "id": "cce-p4-m3-r4", "title": "Hunting Hardcoded Secrets", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "cce-p4-m4",
+          "title": "Embedded Exploitation",
+          "summary": "Turning findings into control of the device.",
+          "topics": ["Command injection in web UIs", "Stack and heap bugs on MCUs", "Bootloader and recovery-mode bypasses"],
+          "security": "Embedded targets often lack ASLR, NX and canaries, so classic bugs stay exploitable.",
+          "rooms": [
+            { "id": "cce-p4-m4-r1", "title": "Command Injection in Device Web UIs", "difficulty": "Medium" },
+            { "id": "cce-p4-m4-r2", "title": "Memory Corruption on Microcontrollers", "difficulty": "Hard" },
+            { "id": "cce-p4-m4-r3", "title": "Bootloader & Recovery Mode Bypasses", "difficulty": "Hard" },
+            { "id": "cce-p4-m4-r4", "title": "Challenge: Router Takeover", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p5",
+      "index": 5,
+      "title": "RF, Telecom & Wireless Security",
+      "subtitle": "Software-defined radio, cellular networks and industrial systems",
+      "level": "Expert",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Capture, demodulate and reverse unknown radio protocols with SDR",
+        "Assess Wi-Fi, BLE and sub-GHz systems against real attacks",
+        "Explain cellular core weaknesses (SS7, Diameter) and their detection",
+        "Attack and defend CAN, Modbus and DNP3 in safe lab conditions"
+      ],
+      "certs": ["GIAC GICSP (ICS, optional)"],
+      "capstone": "Reverse-engineer a wireless sensor's protocol from raw IQ samples and build both a spoofer and a detector.",
+      "modules": [
+        {
+          "id": "cce-p5-m1",
+          "title": "Software-Defined Radio",
+          "summary": "See and decode the invisible spectrum.",
+          "topics": ["SDR hardware and IQ samples", "GNU Radio flowgraphs", "Demodulation", "Protocol reversing from RF"],
+          "security": "Proprietary radio protocols often rely on obscurity, which SDR removes.",
+          "rooms": [
+            { "id": "cce-p5-m1-r1", "title": "SDR Fundamentals & Hardware", "difficulty": "Medium" },
+            { "id": "cce-p5-m1-r2", "title": "GNU Radio Flowgraphs", "difficulty": "Hard" },
+            { "id": "cce-p5-m1-r3", "title": "Capturing & Demodulating Signals", "difficulty": "Hard" },
+            { "id": "cce-p5-m1-r4", "title": "Reversing Unknown Radio Protocols", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "cce-p5-m2",
+          "title": "Wireless Attacks",
+          "summary": "Wi-Fi, Bluetooth Low Energy and sub-GHz.",
+          "topics": ["WPA2/WPA3 handshakes and attacks", "BLE sniffing and GATT abuse", "Replay and rolling codes"],
+          "security": "Wireless links are attackable from a car park. Learn how they fail and how to harden them.",
+          "rooms": [
+            { "id": "cce-p5-m2-r1", "title": "Wi-Fi Security: WPA2, WPA3 & Handshakes", "difficulty": "Hard" },
+            { "id": "cce-p5-m2-r2", "title": "Bluetooth Low Energy Sniffing & Spoofing", "difficulty": "Hard" },
+            { "id": "cce-p5-m2-r3", "title": "Sub-GHz Replay & Rolling Codes", "difficulty": "Hard" },
+            { "id": "cce-p5-m2-r4", "title": "Challenge: Garage Door Signal Lab", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cce-p5-m3",
+          "title": "Cellular & Telecom Security",
+          "summary": "GSM to 5G: architecture, weaknesses and detection.",
+          "topics": ["GSM, LTE and 5G core", "SS7 and Diameter signalling", "Rogue base stations"],
+          "security": "Telecom signalling was designed for trusted operators, and that trust can be abused.",
+          "rooms": [
+            { "id": "cce-p5-m3-r1", "title": "GSM, LTE & 5G Architecture", "difficulty": "Medium" },
+            { "id": "cce-p5-m3-r2", "title": "SS7 & Diameter Weaknesses", "difficulty": "Hard" },
+            { "id": "cce-p5-m3-r3", "title": "Rogue Base Stations: Theory & Detection", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "cce-p5-m4",
+          "title": "Automotive & Industrial Systems",
+          "summary": "Cars, plants and the cyber-physical world.",
+          "topics": ["CAN bus attacks and defences", "Modbus and DNP3", "Safety instrumented systems and OT network design"],
+          "security": "In cyber-physical systems a bug can move metal, so safety and security become one discipline.",
+          "rooms": [
+            { "id": "cce-p5-m4-r1", "title": "CAN Bus Attacks & Defenses", "difficulty": "Hard" },
+            { "id": "cce-p5-m4-r2", "title": "ICS/SCADA Protocols: Modbus & DNP3", "difficulty": "Hard" },
+            { "id": "cce-p5-m4-r3", "title": "Safety Systems & OT Network Design", "difficulty": "Medium" },
+            { "id": "cce-p5-m4-r4", "title": "Challenge: Water Plant Incident", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cce-p6",
+      "index": 6,
+      "title": "Extreme Mastery: Low-Level Exploitation",
+      "subtitle": "Unguided, Insane-difficulty hardware and firmware challenges",
+      "level": "Extreme",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Develop reliable exploits for ARM and MIPS targets without debug symbols",
+        "Run timing, power-analysis and glitching attacks against secure hardware",
+        "Assess TPM, TrustZone and secure-boot implementations",
+        "Chain hardware, RF and software bugs into full compromises"
+      ],
+      "certs": ["OffSec OSED (aligned skills)", "OffSec OSEE (aligned skills)"],
+      "capstone": "Unguided final exam: compromise a hardened IoT gateway from radio to persistent firmware implant within 72 hours.",
+      "modules": [
+        {
+          "id": "cce-p6-m1",
+          "title": "Low-Level Exploit Development",
+          "summary": "Exploitation where there is no safety net.",
+          "topics": ["ARM and MIPS ROP", "Embedded heap allocators", "Linux kernel driver bugs"],
+          "security": "This module is about writing exploits that work without debuggers or symbols.",
+          "rooms": [
+            { "id": "cce-p6-m1-r1", "title": "ARM & MIPS Return-Oriented Programming", "difficulty": "Hard" },
+            { "id": "cce-p6-m1-r2", "title": "Heap Exploitation on Embedded Allocators", "difficulty": "Hard" },
+            { "id": "cce-p6-m1-r3", "title": "Linux Kernel Driver Exploitation", "difficulty": "Insane" },
+            { "id": "cce-p6-m1-r4", "title": "Insane: No-Leak Router RCE", "difficulty": "Insane", "kind": "capstone" }
+          ]
+        },
+        {
+          "id": "cce-p6-m2",
+          "title": "Side-Channel & Fault Injection",
+          "summary": "Attacking the physics of computation.",
+          "topics": ["Timing attacks", "Simple and differential power analysis", "Voltage and clock glitching"],
+          "security": "Correct code can still leak secrets through power, timing and faults.",
+          "rooms": [
+            { "id": "cce-p6-m2-r1", "title": "Timing Attacks", "difficulty": "Hard" },
+            { "id": "cce-p6-m2-r2", "title": "Power Analysis: SPA & DPA", "difficulty": "Insane" },
+            { "id": "cce-p6-m2-r3", "title": "Voltage & Clock Glitching", "difficulty": "Insane" },
+            { "id": "cce-p6-m2-r4", "title": "Insane: Glitch the Secure Bootloader", "difficulty": "Insane", "kind": "capstone" }
+          ]
+        },
+        {
+          "id": "cce-p6-m3",
+          "title": "Hardware Roots of Trust",
+          "summary": "TPMs, TEEs and secure boot under attack.",
+          "topics": ["TPM internals", "ARM TrustZone and TEEs", "Secure-boot bypass case studies"],
+          "security": "Roots of trust are the last line of defence. Know their real-world failure modes.",
+          "rooms": [
+            { "id": "cce-p6-m3-r1", "title": "TPM Internals & Attacks", "difficulty": "Hard" },
+            { "id": "cce-p6-m3-r2", "title": "ARM TrustZone & TEEs", "difficulty": "Insane" },
+            { "id": "cce-p6-m3-r3", "title": "Secure Boot Bypass Case Studies", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "cce-p6-m4",
+          "title": "Extreme Capstones (Unguided)",
+          "summary": "Hack The Box-style boxes with no walkthroughs and no hints.",
+          "topics": ["Full kill chains", "Report writing", "Responsible disclosure"],
+          "security": "Prove mastery: plan, execute and report an attack chain on your own.",
+          "rooms": [
+            { "id": "cce-p6-m4-r1", "title": "Insane: From UART to Persistent Firmware Implant", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "cce-p6-m4-r2", "title": "Insane: RF-to-Shell Kill Chain", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "cce-p6-m4-r3", "title": "Insane: The Silicon Heist", "difficulty": "Insane", "kind": "capstone" }
+          ]
+        }
+      ]
+    }
+  ]
+}

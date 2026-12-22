@@ -1,0 +1,489 @@
+{
+  "id": "cs",
+  "name": "Computer Science",
+  "short": "CS",
+  "tagline": "From algorithms to exploits",
+  "description": "A software-first path. Programming, discrete mathematics, data structures and algorithms lead to systems programming, OS internals and networks. Applied cryptography and secure software engineering follow. The track ends with web and API exploitation, reverse engineering, binary exploitation and malware analysis at research level.",
+  "color": "#3b82f6",
+  "careers": [
+    "Application Security Engineer",
+    "Penetration Tester (Web & API)",
+    "Reverse Engineer / Malware Analyst",
+    "Exploit Developer / Vulnerability Researcher",
+    "Security-minded Software Engineer"
+  ],
+  "phases": [
+    {
+      "id": "cs-p0",
+      "index": 0,
+      "title": "What is a Computer?",
+      "subtitle": "The programmer's view: data, instructions and memory",
+      "level": "Foundation",
+      "weeks": 6,
+      "tier": "free",
+      "outcomes": [
+        "Explain how source code becomes instructions the CPU executes",
+        "Represent numbers, text and images as bits",
+        "Write and debug small Python programs",
+        "Describe what the OS and the network do for a running program"
+      ],
+      "capstone": "Write a Python program that converts between binary, hex, decimal and ASCII, and explain each step of how it runs.",
+      "modules": [
+        {
+          "id": "cs-p0-m1",
+          "title": "Computing from the Ground Up",
+          "summary": "What a computer is, how data is represented, and how programs run.",
+          "topics": ["Input, processing, output and storage", "Bits, bytes and encodings", "Source code to machine code", "Stack, heap and addresses"],
+          "security": "Software vulnerabilities come from the gap between what a programmer meant and what the machine actually does.",
+          "rooms": [
+            { "id": "room-01", "title": "Room 01: What is a Computer & Shell Basics", "difficulty": "Easy", "playable": true, "free": true, "minutes": 60 },
+            { "id": "cs-p0-m1-r2", "title": "Bits, Bytes & Data Representation", "difficulty": "Easy" },
+            { "id": "cs-p0-m1-r3", "title": "How Programs Run: From Source to CPU", "difficulty": "Easy" },
+            { "id": "cs-p0-m1-r4", "title": "Memory: Stack, Heap & Addresses (Visual Intro)", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "cs-p0-m2",
+          "title": "Thinking Like a Programmer",
+          "summary": "Algorithms, first programs and the debugging mindset.",
+          "topics": ["Algorithms and pseudocode", "Variables, loops and functions in Python", "Reading error messages"],
+          "security": "Attackers think about inputs programmers never expected, so start by thinking about edge cases.",
+          "rooms": [
+            { "id": "cs-p0-m2-r1", "title": "Algorithms & Pseudocode", "difficulty": "Easy" },
+            { "id": "cs-p0-m2-r2", "title": "Your First Python Programs", "difficulty": "Easy" },
+            { "id": "cs-p0-m2-r3", "title": "The Debugging Mindset", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "id": "cs-p0-m3",
+          "title": "The Machine's Environment",
+          "summary": "Operating systems, networks and ethical hacking.",
+          "topics": ["Processes, files and users", "Clients, servers and protocols", "Authorization and responsible disclosure"],
+          "security": "Ethics first: only test systems you own or are explicitly authorized to test.",
+          "rooms": [
+            { "id": "cs-p0-m3-r1", "title": "Operating Systems 101", "difficulty": "Easy" },
+            { "id": "cs-p0-m3-r2", "title": "Networks 101 for Programmers", "difficulty": "Easy" },
+            { "id": "cs-p0-m3-r3", "title": "Ethics, Law & Safe Hacking Labs", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p1",
+      "index": 1,
+      "title": "Programming & Discrete Foundations",
+      "subtitle": "Code, mathematics and the structures that hold data",
+      "level": "Beginner",
+      "weeks": 14,
+      "tier": "pro",
+      "outcomes": [
+        "Write idiomatic Python and safe C, including pointers and recursion",
+        "Use logic, proofs, combinatorics, graphs and modular arithmetic",
+        "Implement and analyse core data structures",
+        "Use Git, the Linux CLI and automated tests daily"
+      ],
+      "capstone": "Implement a hash table and a graph library in C with unit tests, then fuzz your own code for crashes.",
+      "modules": [
+        {
+          "id": "cs-p1-m1",
+          "title": "Programming Fundamentals (Python & C)",
+          "summary": "Two languages: one high-level, one close to the metal.",
+          "topics": ["Control flow and functions", "Recursion", "File I/O", "C pointers and arrays"],
+          "security": "C is where memory-safety bugs come from. Learning it early makes exploitation intuitive later.",
+          "rooms": [
+            { "id": "cs-p1-m1-r1", "title": "Python Fundamentals", "difficulty": "Easy", "free": true },
+            { "id": "cs-p1-m1-r2", "title": "Functions, Recursion & Files", "difficulty": "Easy", "free": true },
+            { "id": "cs-p1-m1-r3", "title": "C Programming & Pointers", "difficulty": "Medium", "free": true },
+            { "id": "cs-p1-m1-r4", "title": "Challenge: Pointer Puzzles", "difficulty": "Medium", "kind": "challenge", "free": true }
+          ]
+        },
+        {
+          "id": "cs-p1-m2",
+          "title": "Discrete Mathematics",
+          "summary": "The math behind algorithms and cryptography.",
+          "topics": ["Propositional logic and proofs", "Sets, relations and functions", "Combinatorics and probability", "Graphs", "Modular arithmetic and primes"],
+          "security": "Modular arithmetic and probability are prerequisites for RSA, Diffie-Hellman and hash collisions.",
+          "rooms": [
+            { "id": "cs-p1-m2-r1", "title": "Logic & Proof Techniques", "difficulty": "Easy" },
+            { "id": "cs-p1-m2-r2", "title": "Sets, Relations & Combinatorics", "difficulty": "Easy" },
+            { "id": "cs-p1-m2-r3", "title": "Graph Theory Essentials", "difficulty": "Medium" },
+            { "id": "cs-p1-m2-r4", "title": "Number Theory for Cryptography", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p1-m3",
+          "title": "Data Structures",
+          "summary": "Organising data efficiently.",
+          "topics": ["Arrays and linked lists", "Stacks and queues", "Hash tables", "Trees and heaps", "Graph representations"],
+          "security": "Hash-flooding denial of service and use-after-free bugs both start with data-structure internals.",
+          "rooms": [
+            { "id": "cs-p1-m3-r1", "title": "Arrays, Linked Lists, Stacks & Queues", "difficulty": "Easy" },
+            { "id": "cs-p1-m3-r2", "title": "Hash Tables & Collisions", "difficulty": "Medium" },
+            { "id": "cs-p1-m3-r3", "title": "Trees, Heaps & Tries", "difficulty": "Medium" },
+            { "id": "cs-p1-m3-r4", "title": "Graphs: Representations & Traversal", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p1-m4",
+          "title": "Developer Tooling",
+          "summary": "The professional workflow.",
+          "topics": ["Git and code review", "Linux CLI and scripting", "Build systems", "Unit testing"],
+          "security": "Leaked secrets in Git history and unpinned dependencies are real-world breach causes.",
+          "rooms": [
+            { "id": "cs-p1-m4-r1", "title": "Git Like a Professional", "difficulty": "Easy" },
+            { "id": "cs-p1-m4-r2", "title": "Linux CLI & Shell Scripting", "difficulty": "Easy" },
+            { "id": "cs-p1-m4-r3", "title": "Builds, Tests & CI Basics", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p2",
+      "index": 2,
+      "title": "Algorithms, Systems & Memory",
+      "subtitle": "Efficiency, the machine model and operating system internals",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Design and analyse algorithms with Big-O, graphs and dynamic programming",
+        "Read x86-64 assembly and explain linking, loading and caching",
+        "Explain processes, threads, scheduling, virtual memory and file systems",
+        "Write networked programs with sockets and HTTP"
+      ],
+      "capstone": "Write a tiny shell and a multithreaded HTTP server in C, then find and fix the race conditions you introduce.",
+      "modules": [
+        {
+          "id": "cs-p2-m1",
+          "title": "Algorithms & Complexity",
+          "summary": "Correctness and efficiency.",
+          "topics": ["Asymptotic analysis", "Sorting and searching", "Shortest paths and spanning trees", "Dynamic programming", "P vs NP intuition"],
+          "security": "Algorithmic-complexity attacks such as ReDoS and hash flooding exploit worst-case behaviour.",
+          "rooms": [
+            { "id": "cs-p2-m1-r1", "title": "Big-O & Algorithm Analysis", "difficulty": "Easy" },
+            { "id": "cs-p2-m1-r2", "title": "Sorting, Searching & Divide-and-Conquer", "difficulty": "Medium" },
+            { "id": "cs-p2-m1-r3", "title": "Graph Algorithms", "difficulty": "Medium" },
+            { "id": "cs-p2-m1-r4", "title": "Dynamic Programming", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p2-m2",
+          "title": "Computer Systems",
+          "summary": "A programmer's view of the machine (CS:APP style).",
+          "topics": ["Integer and float representation", "x86-64 assembly", "Linking and loading (ELF)", "Dynamic memory allocation", "Caches and locality"],
+          "security": "Integer overflows, ELF internals and malloc metadata are the raw material of binary exploitation.",
+          "rooms": [
+            { "id": "cs-p2-m2-r1", "title": "Data Representation & Integer Bugs", "difficulty": "Medium" },
+            { "id": "cs-p2-m2-r2", "title": "x86-64 Assembly for Programmers", "difficulty": "Medium" },
+            { "id": "cs-p2-m2-r3", "title": "Linking, Loading & ELF", "difficulty": "Medium" },
+            { "id": "cs-p2-m2-r4", "title": "Dynamic Memory Allocation (malloc internals)", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p2-m3",
+          "title": "Operating System Internals",
+          "summary": "What the kernel really does.",
+          "topics": ["Processes and threads", "Scheduling", "Virtual memory and paging", "System calls", "File systems", "Concurrency and races"],
+          "security": "Privilege boundaries, syscalls and TOCTOU races are where OS security happens.",
+          "rooms": [
+            { "id": "cs-p2-m3-r1", "title": "Processes, Threads & Scheduling", "difficulty": "Medium" },
+            { "id": "cs-p2-m3-r2", "title": "Virtual Memory & Paging", "difficulty": "Medium" },
+            { "id": "cs-p2-m3-r3", "title": "System Calls & File Systems", "difficulty": "Medium" },
+            { "id": "cs-p2-m3-r4", "title": "Challenge: Race Condition Hunt", "difficulty": "Medium", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cs-p2-m4",
+          "title": "Networks for Programmers",
+          "summary": "Sockets to REST APIs.",
+          "topics": ["TCP/UDP sockets", "HTTP internals", "TLS overview", "REST and JSON APIs"],
+          "security": "Every web vulnerability later in the track is a misuse of HTTP, so master it here.",
+          "rooms": [
+            { "id": "cs-p2-m4-r1", "title": "Socket Programming", "difficulty": "Medium" },
+            { "id": "cs-p2-m4-r2", "title": "HTTP from Scratch", "difficulty": "Easy" },
+            { "id": "cs-p2-m4-r3", "title": "TLS & Certificates Explained", "difficulty": "Medium" },
+            { "id": "cs-p2-m4-r4", "title": "Building & Consuming REST APIs", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p3",
+      "index": 3,
+      "title": "Security Foundations & Applied Cryptography",
+      "subtitle": "Principles, cryptography and secure engineering",
+      "level": "Intermediate",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Threat-model software with STRIDE and design least-privilege systems",
+        "Use and break cryptography correctly: AES modes, RSA, ECC, MACs and PKI",
+        "Build software with a secure SDLC, SAST/DAST and dependency hygiene",
+        "Intercept and manipulate web traffic with Burp Suite"
+      ],
+      "certs": ["CompTIA Security+ (optional)"],
+      "capstone": "Find, exploit and patch crypto misuse in a deliberately vulnerable password manager, then write a postmortem.",
+      "modules": [
+        {
+          "id": "cs-p3-m1",
+          "title": "Security Principles",
+          "summary": "How security engineers think.",
+          "topics": ["CIA triad", "STRIDE threat modelling", "Least privilege and defence in depth", "Authentication vs authorisation"],
+          "security": "Security formally enters the track here, once you can reason about systems and code.",
+          "rooms": [
+            { "id": "cs-p3-m1-r1", "title": "Security Principles & the CIA Triad", "difficulty": "Easy" },
+            { "id": "cs-p3-m1-r2", "title": "Threat Modeling with STRIDE", "difficulty": "Medium" },
+            { "id": "cs-p3-m1-r3", "title": "Authentication & Authorization Done Right", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p3-m2",
+          "title": "Applied Cryptography",
+          "summary": "Use it right, then learn how it breaks.",
+          "topics": ["Classical ciphers", "AES and modes (ECB, CBC, CTR, GCM)", "RSA, Diffie-Hellman and ECC", "Hashes, MACs and KDFs", "Padding oracles and nonce reuse"],
+          "security": "Most real crypto failures are misuse (wrong mode, reused nonce, home-made schemes), not broken maths.",
+          "rooms": [
+            { "id": "cs-p3-m2-r1", "title": "Classical Ciphers & Frequency Analysis", "difficulty": "Easy" },
+            { "id": "cs-p3-m2-r2", "title": "Block Ciphers & Modes of Operation", "difficulty": "Medium" },
+            { "id": "cs-p3-m2-r3", "title": "Public-Key Crypto: RSA, DH & ECC", "difficulty": "Medium" },
+            { "id": "cs-p3-m2-r4", "title": "Challenge: Padding Oracle Attack", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cs-p3-m3",
+          "title": "Secure Software Engineering",
+          "summary": "Shift security left.",
+          "topics": ["Secure SDLC", "Input validation and output encoding", "Secure coding in C and Python", "SAST, DAST and SCA"],
+          "security": "Preventing a bug class costs far less than patching every instance of it.",
+          "rooms": [
+            { "id": "cs-p3-m3-r1", "title": "The Secure SDLC", "difficulty": "Easy" },
+            { "id": "cs-p3-m3-r2", "title": "Secure Coding in C & Python", "difficulty": "Medium" },
+            { "id": "cs-p3-m3-r3", "title": "Static & Dynamic Analysis Tools", "difficulty": "Medium" },
+            { "id": "cs-p3-m3-r4", "title": "Software Supply Chain Security", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p3-m4",
+          "title": "Web Fundamentals for Hackers",
+          "summary": "The browser security model and its tools.",
+          "topics": ["HTTP deep dive", "Cookies and sessions", "Same-origin policy and CORS", "Burp Suite workflow"],
+          "security": "Understanding the same-origin policy is the key to every client-side attack.",
+          "rooms": [
+            { "id": "cs-p3-m4-r1", "title": "HTTP Deep Dive for Hackers", "difficulty": "Easy" },
+            { "id": "cs-p3-m4-r2", "title": "Cookies, Sessions & Tokens", "difficulty": "Medium" },
+            { "id": "cs-p3-m4-r3", "title": "Same-Origin Policy & CORS", "difficulty": "Medium" },
+            { "id": "cs-p3-m4-r4", "title": "Burp Suite Essentials", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p4",
+      "index": 4,
+      "title": "Web, API & Application Exploitation",
+      "subtitle": "Break the applications the world runs on",
+      "level": "Advanced",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Exploit and remediate the OWASP Top 10 by hand",
+        "Chain SSRF, SSTI, deserialization and auth bypasses",
+        "Assess REST and GraphQL APIs against the OWASP API Top 10",
+        "Audit source code and run fuzzers to find bugs"
+      ],
+      "certs": ["PortSwigger BSCP", "OffSec OSWE (aligned skills)"],
+      "capstone": "Black-box, then white-box, assess a multi-tenant SaaS app and deliver a professional pentest report.",
+      "modules": [
+        {
+          "id": "cs-p4-m1",
+          "title": "Web Exploitation I",
+          "summary": "The classic web vulnerability classes.",
+          "topics": ["SQL injection", "Cross-site scripting", "CSRF", "IDOR", "File upload and path traversal"],
+          "security": "Injection and broken access control remain the most common critical web findings.",
+          "rooms": [
+            { "id": "cs-p4-m1-r1", "title": "SQL Injection", "difficulty": "Medium" },
+            { "id": "cs-p4-m1-r2", "title": "Cross-Site Scripting (XSS)", "difficulty": "Medium" },
+            { "id": "cs-p4-m1-r3", "title": "CSRF & Broken Access Control (IDOR)", "difficulty": "Medium" },
+            { "id": "cs-p4-m1-r4", "title": "File Uploads & Path Traversal", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p4-m2",
+          "title": "Web Exploitation II",
+          "summary": "Server-side and logic attacks.",
+          "topics": ["SSRF", "SSTI", "Insecure deserialization", "XXE", "JWT attacks", "Race conditions"],
+          "security": "Modern bugs chain together: an SSRF becomes cloud credential theft, an SSTI becomes RCE.",
+          "rooms": [
+            { "id": "cs-p4-m2-r1", "title": "Server-Side Request Forgery (SSRF)", "difficulty": "Hard" },
+            { "id": "cs-p4-m2-r2", "title": "Server-Side Template Injection (SSTI)", "difficulty": "Hard" },
+            { "id": "cs-p4-m2-r3", "title": "Insecure Deserialization & XXE", "difficulty": "Hard" },
+            { "id": "cs-p4-m2-r4", "title": "JWT Attacks & Authentication Bypasses", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p4-m3",
+          "title": "API Security",
+          "summary": "REST, GraphQL and the OWASP API Top 10.",
+          "topics": ["BOLA and BFLA", "Mass assignment", "GraphQL introspection and batching", "Rate-limit bypass"],
+          "security": "APIs expose business logic directly, and authorisation flaws there are often critical.",
+          "rooms": [
+            { "id": "cs-p4-m3-r1", "title": "OWASP API Security Top 10", "difficulty": "Medium" },
+            { "id": "cs-p4-m3-r2", "title": "Attacking GraphQL", "difficulty": "Hard" },
+            { "id": "cs-p4-m3-r3", "title": "Challenge: Broken Fintech API", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cs-p4-m4",
+          "title": "Code Review & Bug Hunting",
+          "summary": "Find bugs before attackers do.",
+          "topics": ["Manual source code auditing", "Taint tracking", "Fuzzing with AFL++ and libFuzzer", "Bug bounty methodology"],
+          "security": "White-box review finds bug classes that black-box testing misses.",
+          "rooms": [
+            { "id": "cs-p4-m4-r1", "title": "Secure Code Review Methodology", "difficulty": "Medium" },
+            { "id": "cs-p4-m4-r2", "title": "Fuzzing with AFL++ & libFuzzer", "difficulty": "Hard" },
+            { "id": "cs-p4-m4-r3", "title": "Bug Bounty Methodology", "difficulty": "Medium" },
+            { "id": "cs-p4-m4-r4", "title": "Challenge: Audit the Open-Source CMS", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p5",
+      "index": 5,
+      "title": "Reverse Engineering & Binary Exploitation",
+      "subtitle": "Read compiled code, then make it obey you",
+      "level": "Expert",
+      "weeks": 18,
+      "tier": "pro",
+      "outcomes": [
+        "Reverse-engineer stripped binaries statically and dynamically",
+        "Exploit stack overflows, format strings and heap corruption",
+        "Bypass NX, ASLR, stack canaries and PIE with ROP",
+        "Analyse malware safely and write YARA detections"
+      ],
+      "certs": ["OffSec OSED (aligned skills)", "GIAC GREM (aligned skills)"],
+      "capstone": "Reverse a packed malware sample in an isolated lab, document its behaviour, and write detections for it.",
+      "modules": [
+        {
+          "id": "cs-p5-m1",
+          "title": "Reverse Engineering",
+          "summary": "From bytes back to logic.",
+          "topics": ["Ghidra and IDA static analysis", "gdb and x64dbg dynamic analysis", "Anti-debugging tricks", "Crackmes"],
+          "security": "Reverse engineering powers malware analysis, vulnerability research and patch diffing.",
+          "rooms": [
+            { "id": "cs-p5-m1-r1", "title": "Static Analysis with Ghidra", "difficulty": "Medium" },
+            { "id": "cs-p5-m1-r2", "title": "Dynamic Analysis with gdb & x64dbg", "difficulty": "Hard" },
+            { "id": "cs-p5-m1-r3", "title": "Anti-Debugging & Obfuscation", "difficulty": "Hard" },
+            { "id": "cs-p5-m1-r4", "title": "Challenge: The Crackme Gauntlet", "difficulty": "Hard", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cs-p5-m2",
+          "title": "Binary Exploitation I",
+          "summary": "Memory corruption fundamentals.",
+          "topics": ["Stack buffer overflows", "Shellcode", "Format-string bugs", "NX, ASLR, canaries and PIE"],
+          "security": "Know each exploit mitigation by the attack it was designed to stop.",
+          "rooms": [
+            { "id": "cs-p5-m2-r1", "title": "Stack Buffer Overflows", "difficulty": "Hard" },
+            { "id": "cs-p5-m2-r2", "title": "Writing Shellcode", "difficulty": "Hard" },
+            { "id": "cs-p5-m2-r3", "title": "Format String Vulnerabilities", "difficulty": "Hard" },
+            { "id": "cs-p5-m2-r4", "title": "Exploit Mitigations Explained", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "id": "cs-p5-m3",
+          "title": "Binary Exploitation II",
+          "summary": "Beating modern mitigations.",
+          "topics": ["ROP and ret2libc", "Info leaks", "Heap exploitation (tcache, fastbins)", "GOT overwrites"],
+          "security": "Modern exploits are chains: a leak beats ASLR, ROP beats NX, and heap grooming makes them reliable.",
+          "rooms": [
+            { "id": "cs-p5-m3-r1", "title": "Return-Oriented Programming & ret2libc", "difficulty": "Hard" },
+            { "id": "cs-p5-m3-r2", "title": "Defeating ASLR with Info Leaks", "difficulty": "Hard" },
+            { "id": "cs-p5-m3-r3", "title": "Heap Exploitation: tcache & fastbins", "difficulty": "Insane" },
+            { "id": "cs-p5-m3-r4", "title": "Challenge: Pwn the Hardened Binary", "difficulty": "Insane", "kind": "challenge" }
+          ]
+        },
+        {
+          "id": "cs-p5-m4",
+          "title": "Malware Analysis",
+          "summary": "Dissect malicious software safely.",
+          "topics": ["PE and ELF formats", "Safe lab setup", "Static and dynamic triage", "Unpacking", "YARA rules"],
+          "security": "Analysts turn samples into detections that protect thousands of machines.",
+          "rooms": [
+            { "id": "cs-p5-m4-r1", "title": "PE Format & Safe Malware Labs", "difficulty": "Medium" },
+            { "id": "cs-p5-m4-r2", "title": "Static & Dynamic Malware Triage", "difficulty": "Hard" },
+            { "id": "cs-p5-m4-r3", "title": "Unpacking Packed Samples", "difficulty": "Hard" },
+            { "id": "cs-p5-m4-r4", "title": "Writing YARA Rules", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs-p6",
+      "index": 6,
+      "title": "Extreme Mastery: Research-Grade Exploitation",
+      "subtitle": "Kernels, browsers, automation and unguided Insane boxes",
+      "level": "Extreme",
+      "weeks": 16,
+      "tier": "pro",
+      "outcomes": [
+        "Exploit Linux kernel vulnerabilities and understand browser exploitation",
+        "Reverse advanced malware, obfuscators and C2 protocols",
+        "Automate bug finding with symbolic execution and large-scale fuzzing",
+        "Chain multiple bugs into full compromises without guidance"
+      ],
+      "certs": ["OffSec OSEE (aligned skills)"],
+      "capstone": "Unguided final exam: find a 0-day-style bug in a target app, exploit it reliably, and publish a technical write-up.",
+      "modules": [
+        {
+          "id": "cs-p6-m1",
+          "title": "Advanced Exploitation",
+          "summary": "Kernel and browser attack surfaces.",
+          "topics": ["Linux kernel exploitation", "Browser and JIT engine basics", "CFI and sandbox bypass concepts"],
+          "security": "The highest-impact bugs live in kernels and browsers, which also have the strongest defences.",
+          "rooms": [
+            { "id": "cs-p6-m1-r1", "title": "Linux Kernel Exploitation", "difficulty": "Insane" },
+            { "id": "cs-p6-m1-r2", "title": "Browser Exploitation Fundamentals", "difficulty": "Insane" },
+            { "id": "cs-p6-m1-r3", "title": "Sandbox Escapes & CFI Bypass Concepts", "difficulty": "Insane" }
+          ]
+        },
+        {
+          "id": "cs-p6-m2",
+          "title": "Advanced Malware & Threat Research",
+          "summary": "Adversary-grade tooling.",
+          "topics": ["Ransomware internals", "Obfuscation and virtualization", "C2 protocol reversing", "Threat-intel reporting"],
+          "security": "Understanding real adversary tradecraft makes defenders measurably better.",
+          "rooms": [
+            { "id": "cs-p6-m2-r1", "title": "Ransomware Internals", "difficulty": "Hard" },
+            { "id": "cs-p6-m2-r2", "title": "Reversing VM-Based Obfuscation", "difficulty": "Insane" },
+            { "id": "cs-p6-m2-r3", "title": "C2 Protocol Reversing", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "id": "cs-p6-m3",
+          "title": "Program Analysis & Automation",
+          "summary": "Let machines find the bugs.",
+          "topics": ["Symbolic execution with angr", "Taint analysis", "Fuzzing at scale", "Writing your own tooling"],
+          "security": "Automation scales one researcher's insight across millions of lines of code.",
+          "rooms": [
+            { "id": "cs-p6-m3-r1", "title": "Symbolic Execution with angr", "difficulty": "Hard" },
+            { "id": "cs-p6-m3-r2", "title": "Taint Analysis & Program Slicing", "difficulty": "Hard" },
+            { "id": "cs-p6-m3-r3", "title": "Fuzzing at Scale", "difficulty": "Insane" }
+          ]
+        },
+        {
+          "id": "cs-p6-m4",
+          "title": "Extreme Capstones (Unguided)",
+          "summary": "Hack The Box-style boxes with no walkthroughs and no hints.",
+          "topics": ["Multi-stage exploit chains", "Exploit reliability", "Technical write-ups"],
+          "security": "Prove mastery: plan, execute and document a full exploit chain on your own.",
+          "rooms": [
+            { "id": "cs-p6-m4-r1", "title": "Insane: SSTI to Kernel Root", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "cs-p6-m4-r2", "title": "Insane: The Custom-VM Crackme", "difficulty": "Insane", "kind": "capstone" },
+            { "id": "cs-p6-m4-r3", "title": "Insane: Heap Feng Shui", "difficulty": "Insane", "kind": "capstone" }
+          ]
+        }
+      ]
+    }
+  ]
+}

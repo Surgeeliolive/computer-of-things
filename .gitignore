@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules
+dist
+dist-ssr
+*.local
+
+# Tauri / Rust
+src-tauri/target
+src-tauri/gen/schemas
+
+# License signing keys and demo licenses: never commit these
+.secrets/
+
+# Private settings
+.env*
+.claude/settings.local.json
+
+# Logs & editor files
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.sw?

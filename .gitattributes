@@ -1,0 +1,3 @@
+# Same line endings on every computer. This matters most for src-tauri/migrations/*.sql: the app stores a
+# checksum of each migration, so a copy with other line endings can't open a learner's existing database.
+* text=auto eol=lf
