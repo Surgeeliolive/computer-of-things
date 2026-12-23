@@ -20,6 +20,11 @@ export interface StyleAnswer {
   track: TrackId
 }
 
+/** The scenarios worth asking: a choice between majors needs at least two of them in this build. */
+export function scenariosFor(bank: MatcherBank, tracks: TrackId[]): StylePrompt[] {
+  return bank.style.filter((s) => s.options.filter((o) => tracks.includes(o.track)).length > 1)
+}
+
 /** One sitting of the test. `order` lists the options as shown; answers keep the original index. */
 export interface MatcherPaper {
   questions: { question: MatcherQuestion; order: number[] }[]
@@ -39,13 +44,16 @@ function shuffledIndexes(length: number, random: () => number): number[] {
  * Sets a fair paper: the two sections alternate, so tiring towards the end doesn't count against
  * one major, and options are shuffled, so no position gives an answer or a major away.
  */
-export function makePaper(bank: MatcherBank, random: () => number = Math.random): MatcherPaper {
+export function makePaper(bank: MatcherBank, tracks: TrackId[] = TRACK_IDS, random: () => number = Math.random): MatcherPaper {
   const cce = bank.questions.filter((q) => q.section === 'cce')
   const it = bank.questions.filter((q) => q.section === 'it')
   const mixed = Array.from({ length: Math.max(cce.length, it.length) }, (_, i) => [cce[i], it[i]]).flat()
   return {
     questions: mixed.filter((q) => q !== undefined).map((question) => ({ question, order: shuffledIndexes(question.options.length, random) })),
-    scenarios: bank.style.map((prompt) => ({ prompt, order: shuffledIndexes(prompt.options.length, random) })),
+    scenarios: scenariosFor(bank, tracks).map((prompt) => ({
+      prompt,
+      order: shuffledIndexes(prompt.options.length, random).filter((i) => tracks.includes(prompt.options[i].track)),
+    })),
   }
 }
 
@@ -70,7 +78,8 @@ export interface TopicResult {
 export interface MatcherOutcome {
   scores: TrackScore[]
   recommended: TrackId
-  runnerUp: TrackId
+  /** Null when the build has only one major. */
+  runnerUp: TrackId | null
   confidence: 'strong' | 'moderate' | 'close'
   sections: Record<'cce' | 'it', { correct: number; total: number }>
   topics: TopicResult[]
@@ -100,13 +109,14 @@ export const TRACK_NAMES: Record<TrackId, string> = {
   it: 'Information Technology',
 }
 
-export function scoreMatcher(bank: MatcherBank, answers: MatcherAnswer[], style: StyleAnswer[]): MatcherOutcome {
+/** Scores the majors in `tracks`. With only one, the result says how well that one fits. */
+export function scoreMatcher(bank: MatcherBank, answers: MatcherAnswer[], style: StyleAnswer[], tracks: TrackId[] = TRACK_IDS): MatcherOutcome {
   const byId = new Map(answers.map((a) => [a.questionId, a]))
   const styleCounts: Record<TrackId, number> = { cce: 0, cs: 0, it: 0 }
   for (const s of style) styleCounts[s.track]++
   const styleTotal = Math.max(1, style.length)
 
-  const scores: TrackScore[] = TRACK_IDS.map((track) => {
+  const scores: TrackScore[] = tracks.map((track) => {
     let weightSum = 0
     let acc = 0
     let spd = 0
@@ -128,14 +138,17 @@ export function scoreMatcher(bank: MatcherBank, answers: MatcherAnswer[], style:
     const speed = weightSum ? spd / weightSum : 0
     const enjoyment = enjWeight ? enj / enjWeight : 0.5
     const styleShare = styleCounts[track] / styleTotal
-    const total = 100 * (WEIGHTS.accuracy * accuracy + WEIGHTS.enjoyment * enjoyment + WEIGHTS.speed * speed + WEIGHTS.style * styleShare)
+    // Without scenarios, the other three signals share the whole score.
+    const asked = style.length ? 1 : 1 - WEIGHTS.style
+    const total = (100 * (WEIGHTS.accuracy * accuracy + WEIGHTS.enjoyment * enjoyment + WEIGHTS.speed * speed + WEIGHTS.style * styleShare)) / asked
     return { track, accuracy, enjoyment, speed, style: styleShare, total: Math.round(total * 10) / 10 }
   })
 
   const ranked = [...scores].sort((a, b) => b.total - a.total || b.style - a.style || b.accuracy - a.accuracy)
-  const [first, second] = ranked
-  const gap = first.total - second.total
-  const confidence = gap >= 12 ? 'strong' : gap >= 5 ? 'moderate' : 'close'
+  const first = ranked[0]
+  const second: TrackScore | null = ranked[1] ?? null
+  const gap = second ? first.total - second.total : 0
+  const confidence = second ? (gap >= 12 ? 'strong' : gap >= 5 ? 'moderate' : 'close') : first.total >= 60 ? 'strong' : first.total >= 40 ? 'moderate' : 'close'
 
   const sections: MatcherOutcome['sections'] = { cce: { correct: 0, total: 0 }, it: { correct: 0, total: 0 } }
   const topicMap = new Map<string, TopicResult & { enjSum: number; enjN: number }>()
@@ -171,7 +184,7 @@ export function scoreMatcher(bank: MatcherBank, answers: MatcherAnswer[], style:
   return {
     scores: ranked,
     recommended: first.track,
-    runnerUp: second.track,
+    runnerUp: second?.track ?? null,
     confidence,
     sections,
     topics,
@@ -187,7 +200,7 @@ export function scoreMatcher(bank: MatcherBank, answers: MatcherAnswer[], style:
 
 function explain(
   first: TrackScore,
-  second: TrackScore,
+  second: TrackScore | null,
   sections: MatcherOutcome['sections'],
   styleCounts: Record<TrackId, number>,
   styleTotal: number,
@@ -209,13 +222,20 @@ function explain(
     .map((t) => t.topic)
   if (liked.length) reasons.push(`You enjoyed ${joinList(liked)} problems the most.`)
   if (first.track === 'cs') {
-    reasons.push('Your results were balanced across both sections. Computer Science rewards exactly that mix of logic, abstraction and tracing a problem step by step.')
-  } else if (first.track === 'cce') {
-    reasons.push(`Your accuracy on circuits, number systems and architecture (${pct(first.accuracy)} weighted) points to engineering the machine itself.`)
+    const balanced = Math.abs(hw.correct / hw.total - ops.correct / ops.total) <= 0.2
+    reasons.push(`${balanced ? 'Your results were balanced across both sections. ' : ''}Computer Science rewards a mix of logic, abstraction and tracing a problem step by step.`)
   } else {
-    reasons.push(`Your accuracy on networks, Linux and troubleshooting (${pct(first.accuracy)} weighted) points to running and defending real systems.`)
+    const [topicsOf, leadsTo] =
+      first.track === 'cce'
+        ? ['circuits, number systems and architecture', 'engineering the machine itself']
+        : ['networks, Linux and troubleshooting', 'running and defending real systems']
+    reasons.push(
+      first.accuracy >= 0.5
+        ? `Your accuracy on ${topicsOf} (${pct(first.accuracy)} weighted) points to ${leadsTo}.`
+        : `You have the most to learn about ${topicsOf} (${pct(first.accuracy)} weighted). The roadmap starts from zero, so that's no obstacle.`,
+    )
   }
-  if (first.total - second.total < 5) {
+  if (second && first.total - second.total < 5) {
     reasons.push(`${TRACK_NAMES[second.track]} came a close second, so either path would suit you. You can switch majors at any time.`)
   }
   return reasons

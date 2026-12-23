@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRoom } from '../data/rooms'
+import { getRoom } from '../data/majors'
 import { checkAnswer, fitsFormat, formatProblem } from './answers'
 
 const questions = new Map(getRoom('room-01')!.tasks.flatMap((t) => t.questions).map((q) => [q.id, q]))

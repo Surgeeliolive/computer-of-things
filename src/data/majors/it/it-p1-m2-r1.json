@@ -1,0 +1,709 @@
+{
+  "id": "it-p1-m2-r1",
+  "code": "IT 2",
+  "title": "Networks in Plain English",
+  "subtitle": "Addresses, names and doors",
+  "description": "How does a message find one machine among billions? Learn what addresses, gateways, names and ports are for, using a small office network that you can explore. Then find the device nobody remembers plugging in.",
+  "difficulty": "Easy",
+  "minutes": 45,
+  "tags": [
+    "Stage 1",
+    "Networking",
+    "TCP/IP",
+    "DNS"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "office-pc",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to office-pc, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "office-pc\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the office network.\n\nYou look after 192.168.10.0/24, and you have permission to scan it.\n\noffice/inventory.txt    the devices we know about\noffice/dhcp-leases.txt  the addresses that were handed out\n\nStart with:  ifconfig\n",
+          "office": {
+            "inventory.txt": "KNOWN DEVICES, checked last spring\n\n192.168.10.1    router      cupboard, first floor\n192.168.10.10   files       cupboard, first floor\n192.168.10.20   printer     next to the kitchen\n192.168.10.25   office-pc   your desk\n192.168.10.30   intranet    cupboard, first floor\n",
+            "dhcp-leases.txt": "ADDRESS          HARDWARE ADDRESS    NAME         SINCE\n192.168.10.20    00:80:77:4a:10:9e   printer      2026-12-01\n192.168.10.25    00:16:3e:51:c2:07   office-pc    2026-12-21\n192.168.10.77    b8:27:eb:13:5d:f0   demo-board   2026-07-11\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "192.168.10.25",
+      "gateway": "192.168.10.1",
+      "hosts": [
+        {
+          "ip": "192.168.10.10",
+          "hostname": "files",
+          "os": "Linux 5.x (Debian)",
+          "latencyMs": 1,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.2p1 Debian 2+deb12u3 (protocol 2.0)"
+            },
+            {
+              "port": 445,
+              "proto": "tcp",
+              "service": "microsoft-ds",
+              "version": "Samba smbd 4"
+            }
+          ]
+        },
+        {
+          "ip": "192.168.10.20",
+          "hostname": "printer",
+          "os": "Embedded",
+          "latencyMs": 4,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "PrintWorks httpd"
+            },
+            {
+              "port": 9100,
+              "proto": "tcp",
+              "service": "jetdirect"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<html><head><title>Office printer</title></head>\n<body><h1>Office printer</h1><p>Status: ready. Toner: 63%.</p></body></html>\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "192.168.10.30",
+          "hostname": "intranet",
+          "os": "Linux 5.x (Debian)",
+          "latencyMs": 2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.26.2"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<html><head><title>Intranet</title></head>\n<body><h1>Good morning!</h1><p>Lunch today: lentil soup.</p></body></html>\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "192.168.10.77",
+          "hostname": "demo-board",
+          "os": "Linux 5.x (Raspberry Pi OS)",
+          "latencyMs": 3,
+          "ports": [
+            {
+              "port": 8000,
+              "proto": "tcp",
+              "service": "http",
+              "version": "SimpleHTTPServer 0.6 (Python 3.11.2)"
+            }
+          ],
+          "http": {
+            "8000": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<html><head><title>Demo board</title></head>\n<body>\n<h1>Demo board from the summer fair</h1>\n<p>Whoever finds this: please unplug me. I have been here since July.</p>\n<p>THM{kn0w_wh4ts_0n_y0ur_n3tw0rk}</p>\n</body></html>\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "starter": "# Is an address on my network, or does the message go to the gateway?\nmy_address = \"192.168.10.25\"\n\ndef network(address):\n    # With a /24 mask, the first three numbers name the network.\n    return address.split(\".\")[:3]\n\nfor target in [\"192.168.10.30\", \"192.168.11.30\", \"93.184.215.14\"]:\n    if network(target) == network(my_address):\n        print(target, \"-> send it directly\")\n    else:\n        print(target, \"-> send it to the gateway\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Every Machine Has an Address",
+      "gist": "An IP address has two parts, like a street and a house number: one names the network, the other the machine. The number after the slash says how many bits belong to the network. Some ranges are reserved for private use.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read an IP address, and tell the network from the machine",
+            "Explain what a gateway, DNS and DHCP do",
+            "Match common ports with the services behind them",
+            "Find the machines and services on a small network",
+            "Compare what you find with what should be there"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "To send a letter you need an address, and networks are no different. An **IPv4 address** is four numbers from 0 to 255, separated by dots. It has two parts, like a street and a house number:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "192.168.10 . 25\n^^^^^^^^^^   ^^\nnetwork      machine       written as 192.168.10.25/24"
+        },
+        {
+          "type": "p",
+          "text": "The `/24` means that the first 24 of the 32 bits name the network, which is three of the four numbers. The remaining 8 bits give 256 addresses. Two of them are taken: the first names the network itself, and the last one, the **broadcast** address, reaches every machine at once."
+        },
+        {
+          "type": "p",
+          "text": "There aren't enough IPv4 addresses for every device in the world. So homes and offices use **private** ranges, which can be reused everywhere because they never appear on the internet: `10.x.x.x`, `172.16.x.x` to `172.31.x.x`, and `192.168.x.x`. The newer **IPv6** has enough for everyone and is written like `2001:db8::25`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@office-pc:~$ ifconfig",
+          "caption": "Shows the addresses of your own machine. Look for inet"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your laptop at home and a laptop in another city both have the address 192.168.1.5. Why is that not a problem?",
+          "answer": "Both addresses are private and only count inside their own network. On the way to the internet, each router replaces them with its own public address. That is called NAT."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at your own addresses with `ifconfig`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Run `ifconfig`. The first part, `eth0`, is your network card.",
+          "The number behind `inet` is your address, and the one behind `broadcast` reaches everybody."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Run `ifconfig` in the lab. What is the IP address of your machine?",
+          "kind": "answer",
+          "format": "***.***.**.**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "8913bc9437a7c43a69f0557e74e11e8b0534f29f569f92b8f4465896e3fe2501"
+            ]
+          },
+          "hints": [
+            "Look behind `inet` in the `eth0` part.",
+            "The address 127.0.0.1 always means \"myself\", so it isn't that one."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many machines can have an address in a /24 network?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3bb58a4de5d3b2d2d2dbcc9542df06bc430f1d204c6e64a921e0033333cc2d60"
+            ]
+          },
+          "hints": [
+            "8 bits give 256 addresses.",
+            "Take away the network address and the broadcast address."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Switches, Routers and the Way Out",
+      "gist": "A switch connects machines on the same network. A router connects different networks. Whatever is not on your own network goes to the default gateway, and that is a router.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your machine asks one question before it sends anything: *is that address on my own network?*"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Yes**: it sends the message directly. A **switch** passes it on to the right cable",
+            "**No**: it hands the message to the **default gateway**, a **router** that knows the way to other networks"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "your PC ---> switch ---> printer                      same network\nyour PC ---> switch ---> router ---> internet         another network"
+        },
+        {
+          "type": "p",
+          "text": "On the local network, machines find each other by their **MAC address**, a number built into the network card. Think of it as the name of a person, while the IP address says where they live at the moment. A protocol called **ARP** connects the two: \"Who has 192.168.10.20? Please tell me your MAC address.\""
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@office-pc:~$ ip route\nstudent@office-pc:~$ ping -c 3 192.168.10.20",
+          "caption": "Find your gateway, then see whether the printer answers"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "ARP believes every answer. Somebody on your network can say \"I am the router\", and your traffic goes through their machine first. That is one reason why encryption matters even inside the office."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You can reach the printer but no website. Which device do you check first?",
+          "answer": "The router, or your gateway setting. The printer is on your own network, so your card, your cable and the switch all work."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find your gateway with `ip route`",
+          "Check whether the printer answers with `ping`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`ip route` prints two lines. The first says where everything goes that isn't local.",
+          "`ping -c 3 192.168.10.20` sends three small messages. The time shows how long the answer took."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which protocol finds the MAC address that belongs to an IP address?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "56bfccd903ff68b39c9a93506ee5720ab4545fd3a1073c853cac31e2d3ed92f5"
+            ]
+          },
+          "hints": [
+            "It asks the whole local network, \"Who has this address?\""
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Run `ip route`. What is the address of your default gateway?",
+          "kind": "answer",
+          "format": "***.***.**.*",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "4e07a652b1414e003bd9a859c0dfbd4f007aef8386baf900c07cffcdb3da59e8"
+            ]
+          },
+          "hints": [
+            "The line begins with the word `default`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Names and Automatic Addresses",
+      "gist": "People remember names and machines need numbers, so DNS translates between them. DHCP hands out addresses to machines that have just joined, so nobody has to type them in.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody wants to remember 192.168.10.30. **DNS**, the domain name system, is the phone book of the internet: you give it a name, and it gives you an address."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@office-pc:~$ nslookup printer",
+          "caption": "Server is who answered, Address is the answer"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Record",
+            "What it holds"
+          ],
+          "rows": [
+            [
+              "`A`",
+              "The IPv4 address of a name"
+            ],
+            [
+              "`AAAA`",
+              "The IPv6 address of a name"
+            ],
+            [
+              "`MX`",
+              "The machine that takes email for a domain"
+            ],
+            [
+              "`CNAME`",
+              "Another name for the same thing"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And where does your own address come from? Usually from **DHCP**. A machine that joins calls out, \"Can somebody give me an address?\", and the DHCP server lends it one, together with the gateway and the DNS server. The loan is called a **lease**, and it ends after a while unless it is renewed."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "A useful habit",
+          "text": "The list of leases is one of the best places to see which devices have joined a network. You will need it in the lab."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Websites don't open, but `ping 192.0.2.8` to a machine on the internet works. What is broken?",
+          "answer": "Most likely DNS. The connection is fine, but names can't be translated into addresses. Help desks have a saying: it's always DNS."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look up a name with `nslookup intranet`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`nslookup intranet` prints two addresses.",
+          "The one under Name is the answer to your question."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A DHCP server lends out an address for a while. What is that loan called?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "952a25750e58d066c8f7458a45e0de1d5840e01cff5e517c9a233b28fec73fe5",
+              "93082e24f981c593d83b5020e27a15fa02da026b91a7273d27cf3bea1b8556cc",
+              "d9277a5c2ec48fe2ebb2cffa9567feae423630ea95e40ea50b6dae9f874b6612"
+            ]
+          },
+          "hints": [
+            "The same word is used for renting a flat or a car."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which IP address does the name `intranet` have?",
+          "kind": "answer",
+          "format": "***.***.**.**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "cfa12a0d25ebac4af0851f02f36b32d5ae876b9eb726815ceb9466b46d852f25"
+            ]
+          },
+          "hints": [
+            "Ask with `nslookup intranet`.",
+            "The first address belongs to the server that answered. You want the second one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Ports: Which Door?",
+      "gist": "One machine can offer many services, and each waits behind its own numbered port. One way of sending makes sure that everything arrives in order, and another just sends. An open port is a program that listens, so each one needs a reason.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The IP address brings a message to the right machine. The **port** brings it to the right program on that machine, like a door in a hallway. There are 65,535 of them, and well-known services have fixed ones:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Port",
+            "Service",
+            "Used for"
+          ],
+          "rows": [
+            [
+              "22",
+              "SSH",
+              "Logging in remotely, encrypted"
+            ],
+            [
+              "53",
+              "DNS",
+              "Looking up names"
+            ],
+            [
+              "80",
+              "HTTP",
+              "Web pages, not encrypted"
+            ],
+            [
+              "443",
+              "HTTPS",
+              "Web pages, encrypted"
+            ],
+            [
+              "445",
+              "SMB",
+              "Shared folders on Windows networks"
+            ],
+            [
+              "3389",
+              "RDP",
+              "Remote desktop on Windows"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two protocols carry the messages. **TCP** sets up a connection first, numbers every piece and sends lost ones again. **UDP** just sends, which is quicker, and nobody checks whether it arrived."
+        },
+        {
+          "type": "video",
+          "youtubeId": "AEaKrq3SpW8",
+          "title": "The Internet: Crash Course Computer Science #29",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Behind every open port is a program that listens to strangers. Each one you close is one less to update, watch and worry about."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do web pages traditionally use TCP, while live video calls use UDP?",
+          "answer": "A page with missing pieces is broken, so waiting for them is worth it. In a call, a lost piece is already in the past. Waiting for it would only make the picture freeze."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "On which port do you normally find an encrypted website?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "09dcae5f1acd5fa8cf76dcf601b76de76b7b543235805e9e6fe530c89e0d157e"
+            ]
+          },
+          "hints": [
+            "It is HTTPS."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "A live radio stream loses a piece and simply carries on. Which protocol is it probably using?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "52ad9ca37049b4e62d415136e2a87f1b2e2dd32b8d153b1c31ccbd4fccda0de1"
+            ]
+          },
+          "hints": [
+            "It is the quicker one of the two, and nobody checks what arrived."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Who Is on My Network?",
+      "gist": "Compare two lists: the devices that answer, and the devices you know about. Whatever is on the first list but not the second deserves a closer look, starting with the doors it has open.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You look after this small office network, and you have permission to scan it. The inventory was last checked in spring. Is it still right?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@office-pc:~$ cat office/inventory.txt\nstudent@office-pc:~$ nmap -sn 192.168.10.0/24",
+          "caption": "-sn only asks who is there, without looking at ports"
+        },
+        {
+          "type": "p",
+          "text": "One device answers that nobody has written down. Find out more about it: when did it arrive, and which door is open?"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "nmap -sV <address>\ncurl http://<address>:<port>/"
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Permission first",
+          "text": "Scan networks that are yours, or where the owner has agreed in writing. At work, tell your team before you start: a scan looks just like the first step of an attack."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You found an unknown device on a real network. Do you unplug it at once?",
+          "answer": "Not blindly. Write down where it is, its addresses and what it is doing, then follow your team's plan. It may be a forgotten project, or it may be evidence."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `office/inventory.txt`",
+          "See who is there with `nmap -sn`",
+          "Read `office/dhcp-leases.txt`",
+          "Visit the unknown device with `curl`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`nmap -sn 192.168.10.0/24` lists every machine that answers. The last line counts them.",
+          "Compare with `cat office/inventory.txt`. One address is missing there.",
+          "`cat office/dhcp-leases.txt` shows that it joined in July.",
+          "Scan it with `nmap -sV`, then open its page with `curl`, using the port you found."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many machines answer on this network, including your own and the router?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "75bd5c339bab8b68f35000cf2eb59120322e468f323458b09866180c99d1b250",
+              "85befdb0f15196be0a2d9d51f728044a9b94da585187399caab8a723c02a0a7b"
+            ]
+          },
+          "hints": [
+            "`nmap -sn 192.168.10.0/24`",
+            "The last line of the scan counts them for you."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which address is not in the inventory?",
+          "kind": "answer",
+          "format": "***.***.**.**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "fe2377da2a9e787f734119c00cdbf662e04aefa295c165354d196a5b1fdbfe27"
+            ]
+          },
+          "hints": [
+            "Compare the scan with `office/inventory.txt`.",
+            "The list of leases in `office/dhcp-leases.txt` shows since when it has been there."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which port is open on that device?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aef30f6dc6bb7e6db700db4d8e58b18ac4f562ae27ccf4c4a8456a5debc3e8a6"
+            ]
+          },
+          "hints": [
+            "Scan that one address without `-sn`."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "Visit the service on that port. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_*****_**_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "7fc6939039b7c57607c40c690165bd18242d0aed372d576e190333270e896ee0"
+            ]
+          },
+          "hints": [
+            "Use `curl` with the address, a colon and the port.",
+            "`curl http://<address>:<port>/`, with your own two findings filled in."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "What You Can Do Now",
+      "gist": "Address, gateway, name and port: with these four words you can explain most network problems. Try them on your own home network, where you make the rules.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "An **address** names a network and a machine on it",
+            "The **gateway** is the way to all other networks",
+            "**DNS** turns names into addresses, and **DHCP** lends addresses out",
+            "A **port** leads to one program",
+            "A list of what should be there makes it easy to see what shouldn't"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Draw your home network from memory. How many devices did you forget?",
+          "answer": "Most people forget the TV, the printer, or a speaker. The device list in your router's settings knows them all."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You've finished this major's free introduction. Try the free rooms of the other majors too, or carry on with hardware, Linux and Windows in the next phase."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "I can explain address, gateway, name and port.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

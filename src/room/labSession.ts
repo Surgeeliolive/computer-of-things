@@ -17,10 +17,12 @@ export interface LabSession {
   /** Ticked objectives as `${taskId}:${index}`. */
   objectivesDone: Set<string>
   code: string
+  /** What the Code Sandbox holds before the learner types anything. */
+  starter: string
   codeRun: CodeRun | null
 }
 
-export const STARTER_CODE = `# Python runs right here in the lab, so there is nothing to install.
+const STARTER_CODE = `# Python runs right here in the lab, so there is nothing to install.
 # Press Ctrl+Enter to run. open("welcome.txt") reads a file from your lab home.
 
 bits = "01001000 01101001 00100001"
@@ -43,7 +45,8 @@ export function getLabSession(room: RoomContent): LabSession {
   let s = sessions.get(room.id)
   if (!s) {
     const shell = new Shell(room.lab)
-    s = { shell, output: freshOutput(shell), objectivesDone: new Set(), code: STARTER_CODE, codeRun: null }
+    const starter = room.lab.starter ?? STARTER_CODE
+    s = { shell, output: freshOutput(shell), objectivesDone: new Set(), code: starter, starter, codeRun: null }
     sessions.set(room.id, s)
   }
   return s

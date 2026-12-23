@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRoom } from '../../data/rooms'
+import { getRoom } from '../../data/majors'
 import type { Question } from '../../types/content'
 import { hashAnswer } from '../answers'
 import { guardReply, MASK, stripFlags } from './guard'

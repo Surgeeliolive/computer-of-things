@@ -1,16 +1,19 @@
-// The three 1–3 year roadmaps: phases on a timeline that follows the chosen pace.
-import { Award, Check, ChevronDown, Crown, Shield } from 'lucide-react'
-import { useEffect, useState } from 'react'
+// The 1–3 year roadmaps: phases on a timeline that follows the chosen pace, grouped into three stages.
+import { Award, BookOpen, Check, ChevronDown, Crown, Shield } from 'lucide-react'
+import { Fragment, useEffect, useState } from 'react'
 import { useApp } from '../app/context'
 import { RoomRow } from '../components/RoomRow'
 import { Button, Chip, ProgressBar } from '../components/ui'
-import { PACES, TRACKS, TRACK_ORDER, monthRange, phaseTimeline, totalMonths, trackRooms, trackStats } from '../data/curriculum'
+import { PACES, STAGES, monthRange, phaseTimeline, totalMonths, trackRooms, trackStats } from '../data/curriculum'
+import { TRACK_ORDER, getTrack } from '../data/majors'
+import { SOURCES } from '../data/majors/sources'
+import { openExternal } from '../lib/platform'
 import type { Pace, TrackId } from '../types/content'
 
 export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
   const app = useApp()
-  const [trackId, setTrackId] = useState<TrackId>(initialTrack ?? app.user.active_track ?? 'cce')
-  const track = TRACKS[trackId]
+  const [trackId, setTrackId] = useState<TrackId>(initialTrack ?? app.user.active_track ?? TRACK_ORDER[0])
+  const track = getTrack(trackId)
   const pace = app.user.pace
   const timeline = phaseTimeline(track, pace)
   const stats = trackStats(trackId)
@@ -18,7 +21,8 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
   /** The first phase with rooms left to finish. */
   const currentPhase = (id: TrackId) => {
     const next = trackRooms(id).find((r) => !app.completedRoomIds.has(r.id))
-    return TRACKS[id].phases.find((p) => p.index === next?.phaseIndex) ?? TRACKS[id].phases[0]
+    const { phases } = getTrack(id)
+    return phases.find((p) => p.index === next?.phaseIndex) ?? phases[0]
   }
   const [open, setOpen] = useState<Set<string>>(() => new Set([currentPhase(trackId).id]))
   const show = (id: TrackId) => {
@@ -40,9 +44,9 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-5xl px-8 pb-20 pt-8">
-        <div className="flex gap-1 rounded-lg border border-line bg-panel p-1" role="tablist" aria-label="Majors">
+        <div className={`gap-1 rounded-lg border border-line bg-panel p-1 ${TRACK_ORDER.length > 1 ? 'flex' : 'hidden'}`} role="tablist" aria-label="Majors">
           {TRACK_ORDER.map((id) => {
-            const t = TRACKS[id]
+            const t = getTrack(id)
             const active = id === trackId
             return (
               <button
@@ -132,14 +136,21 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
         </div>
 
         <ol className="mt-10">
-          {timeline.map(({ phase, startMonth, endMonth }) => {
+          {timeline.map(({ phase, startMonth, endMonth }, i) => {
             const phaseRooms = rooms.filter((r) => r.phaseIndex === phase.index)
             const done = phaseRooms.filter((r) => app.completedRoomIds.has(r.id)).length
             const isOpen = open.has(phase.id)
             const locked = phase.tier === 'pro' && !app.isPro
             const complete = phaseRooms.length > 0 && done === phaseRooms.length
             return (
-              <li key={phase.id} className="group/phase relative mb-4 pl-12">
+              <Fragment key={phase.id}>
+              {phase.stage > 0 && phase.stage !== timeline[i - 1]?.phase.stage && (
+                <li className="mb-3 mt-9">
+                  <h2 className="text-xl font-medium">{STAGES[phase.stage].title}</h2>
+                  <p className="mt-0.5 text-sm text-ink-dim">{STAGES[phase.stage].subtitle}</p>
+                </li>
+              )}
+              <li className="group/phase relative mb-4 pl-12">
                 <span className="absolute -bottom-8 left-[15px] top-4 w-px bg-line group-last/phase:hidden" aria-hidden="true" />
                 <span
                   className={`absolute left-0 top-4 flex h-8 w-8 items-center justify-center rounded-full border text-sm ${
@@ -156,7 +167,7 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
                         <span className="rounded-full bg-raised px-2 py-0.5 text-ink-dim">{phase.level}</span>
                         <span>{monthRange(startMonth, endMonth)}</span>
                       </div>
-                      <h2 className="mt-1.5 text-lg font-medium">{phase.title}</h2>
+                      <h3 className="mt-1.5 text-lg font-medium">{phase.title}</h3>
                       <p className="mt-0.5 text-sm text-ink-dim">{phase.subtitle}</p>
                       <div className="mt-3 flex items-center gap-3">
                         <ProgressBar value={phaseRooms.length ? done / phaseRooms.length : 0} className="w-48" label={`${phase.title} progress`} />
@@ -238,6 +249,20 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
                                   {m.security}
                                 </span>
                               </p>
+                              <p className="mt-2 flex gap-2 text-sm leading-relaxed text-ink-dim">
+                                <BookOpen size={15} className="mt-0.5 shrink-0 text-ink-mute" />
+                                <span>
+                                  Follows the topics of{' '}
+                                  {m.sources.map((id, n) => (
+                                    <Fragment key={id}>
+                                      {n > 0 && ', '}
+                                      <button type="button" title={SOURCES[id].title} onClick={() => void openExternal(SOURCES[id].url)} className="text-tool hover:underline">
+                                        {SOURCES[id].label}
+                                      </button>
+                                    </Fragment>
+                                  ))}
+                                </span>
+                              </p>
                             </div>
                             <div className="mt-3">
                               {rooms
@@ -253,6 +278,7 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
                   )}
                 </div>
               </li>
+              </Fragment>
             )
           })}
         </ol>

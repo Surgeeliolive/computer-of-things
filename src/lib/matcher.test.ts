@@ -68,6 +68,32 @@ describe('Major Matcher scoring', () => {
     expect(out.scores.map((s) => s.track)).toContain('it')
   })
 
+  it.each<TrackId[][]>([[['cce', 'cs']], [['cce', 'it']], [['cs', 'it']]])('compares only the two majors of a build with %s', (tracks) => {
+    const paper = makePaper(bank, tracks)
+    expect(paper.questions).toHaveLength(30)
+    expect(paper.scenarios.length).toBeGreaterThan(0)
+    for (const { prompt, order } of paper.scenarios) {
+      expect(order.length).toBeGreaterThan(1)
+      for (const i of order) expect(tracks).toContain(prompt.options[i].track)
+    }
+    const out = scoreMatcher(bank, answerAll('all'), styleAll(tracks[1]), tracks)
+    expect(out.scores.map((s) => s.track).sort()).toEqual([...tracks].sort())
+    expect(out.recommended).toBe(tracks[1])
+    expect(out.runnerUp).toBe(tracks[0])
+  })
+
+  it.each<[TrackId]>([['cce'], ['cs'], ['it']])('says how well the only major fits in a build with just %s', (track) => {
+    const paper = makePaper(bank, [track])
+    expect(paper.questions).toHaveLength(30)
+    expect(paper.scenarios).toEqual([])
+    const best = scoreMatcher(bank, answerAll('all', { cce: 1, it: 1 }).map((a) => ({ ...a, seconds: a.seconds * 0.4 })), [], [track])
+    expect(best).toMatchObject({ recommended: track, runnerUp: null, confidence: 'strong' })
+    expect(best.scores[0].total).toBe(100)
+    const worst = scoreMatcher(bank, answerAll('none', { cce: 0, it: 0 }), [], [track])
+    expect(worst).toMatchObject({ recommended: track, confidence: 'close' })
+    expect(worst.reasons.join(' ')).not.toMatch(/NaN|undefined|close second|points to/)
+  })
+
   it('describes reasoning pace', () => {
     const slow = answerAll('all').map((a) => ({ ...a, seconds: a.seconds * 3 }))
     expect(scoreMatcher(bank, slow, []).pace).toBe('careful')

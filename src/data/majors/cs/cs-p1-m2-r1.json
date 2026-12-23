@@ -1,0 +1,713 @@
+{
+  "id": "cs-p1-m2-r1",
+  "code": "CS 2",
+  "title": "How Web Applications Are Built",
+  "subtitle": "Browsers, servers and the tiers behind a page",
+  "description": "A web shop looks like one page, but several programs on several machines work together to show it. Learn who does what, how they talk to each other, and what \"the cloud\" really rents you. Then take a small shop apart, tier by tier.",
+  "difficulty": "Easy",
+  "minutes": 45,
+  "tags": [
+    "Stage 1",
+    "Web",
+    "Architecture",
+    "HTTP"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "web-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to web-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "web-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the web lab.\n\nPaper Lantern Books is a small web shop made for practice.\nYou may look at all three of its machines:\n  shop  10.10.30.10\n  api   10.10.30.20\n  db    10.10.30.30\n\nStart with:  curl http://shop/\n",
+          "notes": {
+            "tiers.txt": "Fill this in while you explore:\n\npresentation tier  machine: ?   port: ?\nlogic tier         machine: ?   port: ?\ndata tier          machine: ?   port: ?\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "10.10.30.5",
+      "gateway": "10.10.30.1",
+      "hosts": [
+        {
+          "ip": "10.10.30.10",
+          "hostname": "shop",
+          "os": "Linux 5.x (Ubuntu)",
+          "latencyMs": 9,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.26.2"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Paper Lantern Books</title>\n  <link rel=\"stylesheet\" href=\"/style.css\">\n  <script src=\"/app.js\" defer></script>\n</head>\n<body>\n  <h1>Paper Lantern Books</h1>\n  <ul id=\"books\">Loading...</ul>\n</body>\n</html>\n"
+              },
+              "/style.css": {
+                "contentType": "text/css",
+                "body": "body { font-family: serif; margin: 3rem; }\n"
+              },
+              "/app.js": {
+                "contentType": "text/javascript",
+                "body": "// Runs in the visitor's browser and fills in the list.\nconst API = \"http://api:8080\";\n\nfetch(API + \"/books\")\n  .then((answer) => answer.json())\n  .then((books) => {\n    const list = document.getElementById(\"books\");\n    list.innerHTML = \"\";\n    for (const book of books) {\n      const item = document.createElement(\"li\");\n      // Only the title and the price are shown. Details: /books/<id>\n      item.textContent = book.title + \", \" + book.price;\n      list.append(item);\n    }\n  });\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "10.10.30.20",
+          "hostname": "api",
+          "os": "Linux 5.x (Ubuntu)",
+          "latencyMs": 11,
+          "ports": [
+            {
+              "port": 8080,
+              "proto": "tcp",
+              "service": "http",
+              "version": "Node.js Express framework"
+            }
+          ],
+          "http": {
+            "8080": {
+              "/": {
+                "contentType": "application/json",
+                "body": "{\"service\": \"Paper Lantern API\", \"try_this\": \"/books\"}\n"
+              },
+              "/books": {
+                "contentType": "application/json",
+                "body": "[\n  {\"id\": 1, \"title\": \"A Short History of Paper\", \"price\": 14.5, \"stock\": 6},\n  {\"id\": 2, \"title\": \"Lanterns of the Coast\", \"price\": 11.25, \"stock\": 2},\n  {\"id\": 3, \"title\": \"The Quiet Compiler\", \"price\": 23.9, \"stock\": 9},\n  {\"id\": 4, \"title\": \"Night Trains\", \"price\": 9.75, \"stock\": 0}\n]\n"
+              },
+              "/books/1": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 1,\n  \"title\": \"A Short History of Paper\",\n  \"price\": 14.5,\n  \"stock\": 6,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 8.7\n}\n"
+              },
+              "/books/2": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 2,\n  \"title\": \"Lanterns of the Coast\",\n  \"price\": 11.25,\n  \"stock\": 2,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 6.75\n}\n"
+              },
+              "/books/3": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 3,\n  \"title\": \"The Quiet Compiler\",\n  \"price\": 23.9,\n  \"stock\": 9,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 14.34\n}\n"
+              },
+              "/books/4": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 4,\n  \"title\": \"Night Trains\",\n  \"price\": 9.75,\n  \"stock\": 0,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 5.85,\n  \"internal_note\": \"THM{th3_4p1_s3nt_m0r3_th4n_th3_p4g3}\"\n}\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "10.10.30.30",
+          "hostname": "db",
+          "os": "Linux 5.x (Ubuntu)",
+          "latencyMs": 11,
+          "ports": [
+            {
+              "port": 5432,
+              "proto": "tcp",
+              "service": "postgresql",
+              "version": "PostgreSQL DB 16.4"
+            }
+          ]
+        }
+      ]
+    },
+    "starter": "# Programs read JSON just as easily as browsers do.\nimport json\n\nanswer = '{\"title\": \"The Quiet Compiler\", \"price\": 23.9, \"stock\": 9}'\nbook = json.loads(answer)\n\nprint(\"Title:\", book[\"title\"])\nprint(\"Price for two:\", book[\"price\"] * 2)\n\nfor key in book:\n    print(key, \"=\", book[key])\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Clients and Servers",
+      "gist": "Your browser is the client: it asks. A server waits for questions and answers them. Each question names an address and a path, and each answer starts with a number that says how it went.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe what happens between typing an address and seeing a page",
+            "Name the three tiers of a web application and the job of each",
+            "Read an answer from a web service written in JSON",
+            "Compare software, platform and infrastructure as a service",
+            "Explore a web application from the terminal"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "When you open a web page, two programs have a conversation. The **client**, your browser, sends a **request**. The **server** waits for requests, all day long, and sends back a **response**. The language they use is **HTTP**, or HTTPS when the conversation is encrypted."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "http://shop:80/books/3?lang=en\n\nhttp     the language to speak\nshop     which machine\n80       which program on that machine (the port)\n/books/3 what you want (the path)\nlang=en  extra details (the query)",
+          "caption": "An address, taken apart"
+        },
+        {
+          "type": "p",
+          "text": "Every response begins with a **status code**, a number that sums up what happened:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Code",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`200`",
+              "OK, here it is"
+            ],
+            [
+              "`301`",
+              "It moved, look over there"
+            ],
+            [
+              "`403`",
+              "I know what you want, and you may not have it"
+            ],
+            [
+              "`404`",
+              "There is nothing at that address"
+            ],
+            [
+              "`500`",
+              "Something broke on my side"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The first digit tells you who to blame: 4 means the request was the problem, 5 means the server was."
+        },
+        {
+          "type": "video",
+          "youtubeId": "guvsH5OFizE",
+          "title": "The World Wide Web: Crash Course Computer Science #30",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "HTTP has no memory: each request stands alone. How does a shop remember what is in your cart?",
+          "answer": "The server gives your browser a small piece of text called a cookie, and the browser sends it along with every request. Whoever steals that cookie can pretend to be you, which is why it needs protection."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which port does the address `http://shop:8081/cart` name?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "89f09ce1a1660683156010015b8eeaee237877aac598b391709554cd249fc600"
+            ]
+          },
+          "hints": [
+            "It stands between a colon and a slash."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "You ask for a page that does not exist. Which status code comes back?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f86c32081b1f87f7cfdfb5160a1de0e34b33f31ca0664b68db1316f9a88cdfb6"
+            ]
+          },
+          "hints": [
+            "It is one of the codes that begin with a 4.",
+            "You have probably seen this one in your browser."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Three Tiers",
+      "gist": "Most web applications are split in three: one part shows, one part decides, and one part remembers. Splitting them lets each part be changed, copied or protected on its own.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A small website can be one program on one machine. Bigger ones are split into **tiers**, and each tier has one job:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tier",
+            "Its job",
+            "In a web shop"
+          ],
+          "rows": [
+            [
+              "**Presentation**",
+              "Shows things, and collects clicks and text",
+              "The page in your browser"
+            ],
+            [
+              "**Logic**",
+              "Applies the rules",
+              "Works out the total and checks the stock"
+            ],
+            [
+              "**Data**",
+              "Stores everything safely",
+              "The database with books, customers and orders"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "browser  <-->  web server  <-->  application  <-->  database\n         presentation            logic              data"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Change one, keep the others.** A new design doesn't touch the database",
+            "**Copy the busy one.** On a sale day you add more machines to one tier only",
+            "**Protect the precious one.** Only the logic tier may talk to the database, so nobody on the internet can reach it directly"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Everything in the browser belongs to the visitor, who can read it and change it. A price check in the page is only a convenience. The check that counts has to happen in the logic tier."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A shop sends the price along with the order, from a hidden field on the page. What can go wrong?",
+          "answer": "The visitor can change it before sending, and buy a laptop for 1 euro. The logic tier must look the price up in its own database."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "You will think about what sits underneath: how many requests one machine can handle, and how long a signal takes to cross an ocean.",
+            "cs": "You will write the logic tier, and make sure the other two can change without breaking it.",
+            "it": "You will run all three: put them on separate networks, back up the data and watch the logs."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which tier should decide whether a discount code is valid? (two words)",
+          "kind": "answer",
+          "format": "***** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "13b8e9c33567cfe4d9f88dca3fb708ebead8b3e34f2ad87f054d1d89e9e6e7b7",
+              "c79d9dc95cee64d7d222e2a3c69d4b7a3df590f12d62cad76581ab6d93e0c048",
+              "de271093cfcaf0cd289ba71149cde4bf005f9cf3864cff97cac4ff3b22a68a1d",
+              "22895c1c6a30fcd4967bcd06dc15886c823b68b2b1583765160e38e542c5e9a2",
+              "4e3508fc105549b8b0c2b609499481b21fb8697c5ba6c541f5659a904b145a3e",
+              "8bc7a2eaa80815810b1119589406f17f2d3bdb575b2de191e03166b33ce2dce5"
+            ]
+          },
+          "hints": [
+            "It is a rule. Which tier applies the rules?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which tier does the database belong to? (two words)",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f9fdd587d0d77cb49f2193364469d9f807d10d4f1893bfa9b1a03ec1702ed302",
+              "3d73eb2e15182f44330639a0bfc4097ba50336051aa96ca0d4ddf5ca15883231",
+              "3dc366f350f14269b69dd4ebe94e568466ec0d600b528c068f7474422c5813e0"
+            ]
+          },
+          "hints": [
+            "It is the one that remembers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Web Services: Programs Talking to Programs",
+      "gist": "A web service answers other programs instead of people. It sends plain data in a simple text format, and leaves the looks to whoever asked. The method of a request says what you want to do with the thing at that address.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A page is made for people. A **web service**, or **API**, is made for programs: same HTTP, but the answer is plain data. One service can then feed a website, a phone app and a partner company."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "{\n  \"title\": \"The Quiet Compiler\",\n  \"price\": 23.9,\n  \"stock\": 9\n}",
+          "caption": "JSON: a name on the left, a value on the right"
+        },
+        {
+          "type": "p",
+          "text": "The first word of a request is its **method**. It says what you want to do:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Meaning",
+            "Example"
+          ],
+          "rows": [
+            [
+              "`GET`",
+              "Read something, change nothing",
+              "Show book 3"
+            ],
+            [
+              "`POST`",
+              "Create something new",
+              "Place an order"
+            ],
+            [
+              "`PUT` or `PATCH`",
+              "Change something",
+              "Correct an address"
+            ],
+            [
+              "`DELETE`",
+              "Remove something",
+              "Cancel an order"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Building a large system out of independent services that call each other is called **service-oriented architecture**. When each service is very small, people say **microservices**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A common mistake is an API that sends everything it knows and trusts the page to show only part of it. The page may be tidy, but anyone can ask the API directly. Keep that in mind for the lab."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why should opening a link never delete anything?",
+          "answer": "Opening a link sends a GET, and GET is supposed to change nothing. Search engines and browsers follow links by themselves. If a GET could delete, a robot could empty your shop."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which method do you use to create a new order?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0b441ef8e3cd25e4afe21b7bf8fd371911c382968ea20a26f95bcf218c1fae53"
+            ]
+          },
+          "hints": [
+            "It is in the second row of the table."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the name of the text format in the example above, with names on the left and values on the right?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "26e1af080b83b81c0597d0a82ce091a702380d0fa03591646f2cc7af45c8b0e6"
+            ]
+          },
+          "hints": [
+            "Four letters. Its name comes from JavaScript."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "What the Cloud Rents You",
+      "gist": "Cloud services differ in how much they do for you. With one you get finished software, with another a place to run your own code, and with the third a bare machine. What you manage yourself, you also have to secure yourself.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **cloud** is somebody else's data center, rented by the hour. There are three classic ways to rent it, and they differ in who does what:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "You get",
+            "You take care of"
+          ],
+          "rows": [
+            [
+              "**SaaS** (software as a service)",
+              "A finished program in your browser",
+              "Your data and who may log in"
+            ],
+            [
+              "**PaaS** (platform as a service)",
+              "A place that runs your code",
+              "Your code and your data"
+            ],
+            [
+              "**IaaS** (infrastructure as a service)",
+              "A bare virtual machine",
+              "The system, updates, your code and your data"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Think of pizza. SaaS is eating at a restaurant. PaaS is a kitchen with a hot oven where you bring your own dough. IaaS is an empty room with a gas connection."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Shared responsibility",
+          "text": "The provider protects the building and the machines. What you put on them is your job. Many cloud leaks are simply storage that its owner left open to everybody."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You rent a bare virtual machine, and a serious flaw is found in its operating system. Who installs the update?",
+          "answer": "You do. With infrastructure as a service, everything from the operating system up is yours. With the other two, the provider would do it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "You read your email in a browser, and the provider runs everything else. Which model is that? (abbreviation)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "127a676e27f67000ba367b5c3972bf63988809243246e8583ad0f86eb27a7a39",
+              "096e94b95e412f29bd414c8496f7796d1e5965a8d36c2481cff2f3307a1588d4"
+            ]
+          },
+          "hints": [
+            "You get a finished program."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "You upload only your code, and the provider runs the servers and the system. Which model is that? (abbreviation)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "69df589fb7e606d9cd9b221d1ad30e541d3ab432c6f3c3f9ddfc1f13722fbbae",
+              "33f1743223750c2f08e27e160ae4f16cd3576222a0dd948dfb8388855e531a7a"
+            ]
+          },
+          "hints": [
+            "You bring the dough, and the oven is already hot."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Take a Shop Apart",
+      "gist": "Work from the page you can see towards the machine you should not see. Ask the shop for its page, find out which program the page calls, and then talk to that program yourself, the way a script would.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Paper Lantern Books runs on three machines called `shop`, `api` and `db`. You will use `curl`, which sends one request and prints exactly what comes back, with nothing hidden."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web-lab:~$ cat welcome.txt\nstudent@web-lab:~$ curl http://shop/\nstudent@web-lab:~$ curl -I http://shop/"
+        },
+        {
+          "type": "p",
+          "text": "`curl -I` shows only the headers. One of them often reveals which software the server runs."
+        },
+        {
+          "type": "p",
+          "text": "The page itself is nearly empty: it says \"Loading...\". The books come from somewhere else. The page loads a script, so read that script, find out whom it asks, and ask the same question yourself."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Read the comment in the script",
+          "text": "Developers leave notes in code that every visitor can download. This one tells you which other addresses exist."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Would you expect the database to answer a stranger on the internet? What would you change here?",
+          "answer": "No. In this lab all three machines are on one open network, to make them easy to explore. In a real shop, a firewall would let only the api machine talk to the database."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Get the page and its script from the shop with `curl` and `/app.js`",
+          "Ask the API for `/books` with `curl`",
+          "See which ports the data tier has open with `nmap db`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`curl -I http://shop/` shows a Server header.",
+          "`curl http://shop/app.js`: the first line of code holds the address of the API.",
+          "`curl http://api:8080/books` lists four books. Number 4 has a stock of 0.",
+          "`curl http://api:8080/books/4` shows the supplier, the cost and an internal note. None of that is on the page.",
+          "`nmap db` shows port 5432, the usual port of a PostgreSQL database."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which web server software does `shop` run? (name only)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "15d6d5def17af28beeed4279e7de58ba570a91db7dcefe4659bb21e86f27046c"
+            ]
+          },
+          "hints": [
+            "Send `curl -I http://shop/` and look for the Server header."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "On which port does the shop's script reach the `api` machine?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "338e6a9e43208057852f077c0775f7e1e78132ef002cd0358e9f086e940e59f3"
+            ]
+          },
+          "hints": [
+            "The page loads `/app.js`. Ask for it with `curl`.",
+            "The address is at the top of the script."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Ask the API for its list of books. What is the price of \"Lanterns of the Coast\"?",
+          "kind": "answer",
+          "format": "**.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "666c91ee19f16690d7e08546c1f586277b8dafa6c4de82282a62942b90cbde26",
+              "666c91ee19f16690d7e08546c1f586277b8dafa6c4de82282a62942b90cbde26"
+            ]
+          },
+          "hints": [
+            "`curl http://api:8080/books`"
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "One book is sold out. Ask the API for its details, and find something the page never shows.",
+          "kind": "flag",
+          "format": "THM{***_***_****_****_****_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "89fd3ae1729bb698a3e0bb4137ba1244282847047ff0e900acb98c772c81f5e6"
+            ]
+          },
+          "hints": [
+            "In the list, look for the book with a stock of 0 and note its id.",
+            "The comment in the script gives the pattern: `/books/<id>`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "What You Can Do Now",
+      "gist": "You followed one web page back to three machines. Try to draw them from memory, with an arrow for every request.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "A client asks and a server answers, and the status code says how it went",
+            "Presentation shows, logic decides, data remembers",
+            "An API sends data to programs, usually as JSON",
+            "SaaS, PaaS and IaaS differ in how much stays your job",
+            "Whatever an API sends can be read, whether or not the page shows it"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Explain to a shop owner, in two sentences, what was wrong with their API.",
+          "answer": "It sends internal details, such as your buying price, to anyone who asks. Your page hides them, but hiding is not protecting, so the API must leave them out."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You've finished this major's free introduction. Try the free rooms of the other majors too, or carry on with programming and mathematics in the next phase."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "I can name the three tiers and what each one does.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

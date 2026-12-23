@@ -1,11 +1,11 @@
 // The room workspace: tasks on the left, the lab beside them, and the AI tutor on the side.
-import { Bot, ChevronRight, Clock, ListChecks, SquareTerminal, Trophy, Zap } from 'lucide-react'
+import { Bot, ChevronRight, Clock, Crown, ListChecks, SquareTerminal, Trophy, Zap } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
 import { Button, Chip, DifficultyBadge, ProgressBar } from '../components/ui'
 import { MOVE_COSTS } from '../config/economy'
-import { locateRoom } from '../data/curriculum'
-import { getRoom } from '../data/rooms'
+import { STAGES, locateRoom, roomTier } from '../data/curriculum'
+import { getRoom } from '../data/majors'
 import { checkAnswer, fitsFormat } from '../lib/answers'
 import * as repo from '../lib/db/repo'
 import { stripAnsi } from '../lib/terminal/ansi'
@@ -21,13 +21,34 @@ import { TaskSection } from './TaskSection'
 export function RoomPage({ roomId }: { roomId: string }) {
   const app = useApp()
   const room = getRoom(roomId)
-  if (room) return <Workspace room={room} />
+  // The one gate every way into a room passes through, so no link or saved page gets around it.
+  if (room && roomTier(roomId) === 'pro' && !app.isPro) return <ProRoom room={room} />
+  if (room) return <Workspace key={room.id} room={room} />
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
       <h1 className="text-xl font-medium">This room isn't part of this version yet</h1>
       <Button variant="go" onClick={() => app.navigate({ name: 'roadmap' })}>
         Back to the roadmap
       </Button>
+    </div>
+  )
+}
+
+function ProRoom({ room }: { room: RoomContent }) {
+  const app = useApp()
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-8 text-center">
+      <Crown size={28} className="text-medium" />
+      <h1 className="mt-4 text-xl font-medium">{room.title} is a Pro Mentor room</h1>
+      <p className="mt-2 max-w-[52ch] leading-relaxed text-ink-dim">Phase 0 and every major's introductory rooms are free. The rest of the roadmap is part of Pro Mentor.</p>
+      <div className="mt-6 flex gap-2.5">
+        <Button variant="go" onClick={() => app.openUpgrade('this room')}>
+          See Pro Mentor
+        </Button>
+        <Button variant="ghost" onClick={() => app.navigate({ name: 'roadmap' })}>
+          Back to the roadmap
+        </Button>
+      </div>
     </div>
   )
 }
@@ -198,7 +219,10 @@ function Workspace({ room }: { room: RoomContent }) {
           {place && (
             <>
               <ChevronRight size={14} className="shrink-0 text-ink-mute" />
-              <span className="shrink-0 px-1 text-ink-dim">Phase {place.phase.index}</span>
+              <span className="shrink-0 px-1 text-ink-dim">
+                {STAGES[place.phase.stage].title}
+                {place.phase.stage > 0 && `, phase ${place.phase.index}`}
+              </span>
             </>
           )}
           <ChevronRight size={14} className="shrink-0 text-ink-mute" />

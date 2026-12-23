@@ -1,0 +1,603 @@
+{
+  "id": "cce-p1-m2-r1",
+  "code": "CCE 2",
+  "title": "The Internet of Everything",
+  "subtitle": "Sensors, controllers and the passwords nobody changed",
+  "description": "Lamps, thermostats and cameras are computers too. Learn how connected things sense, decide and act, then explore a small smart home and find the device that lets anyone in.",
+  "difficulty": "Easy",
+  "minutes": 45,
+  "tags": [
+    "Stage 1",
+    "IoT",
+    "Networking",
+    "Security"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "iot-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to iot-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "iot-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the smart home lab.\n\nYou have permission to explore this home network:\n  192.168.50.20  the hub, which knows every device\n  192.168.50.31  the camera at the front door\n\nStart with:  nmap 192.168.50.20\n",
+          "permission.txt": "I own this home and everything in it. Please check it for weak spots\nand tell me what you find.\n\nIn scope: 192.168.50.20 and 192.168.50.31\n"
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "192.168.50.10",
+      "gateway": "192.168.50.1",
+      "hosts": [
+        {
+          "ip": "192.168.50.20",
+          "hostname": "hub",
+          "os": "Linux 5.x (embedded)",
+          "latencyMs": 3,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "lighttpd 1.4.76"
+            },
+            {
+              "port": 1883,
+              "proto": "tcp",
+              "service": "mqtt",
+              "version": "Mosquitto version 2.0.18"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<html>\n<head><title>HomeHub</title></head>\n<body>\n  <h1>HomeHub</h1>\n  <p>Everything in your home, in one place.</p>\n  <p>For developers: <a href=\"/api/devices\">/api/devices</a></p>\n</body>\n</html>\n"
+              },
+              "/api/devices": {
+                "contentType": "application/json",
+                "body": "[\n  {\"id\": \"thermostat\", \"kind\": \"sensor\", \"room\": \"living room\"},\n  {\"id\": \"motion-hall\", \"kind\": \"sensor\", \"room\": \"hall\"},\n  {\"id\": \"lamp-hall\", \"kind\": \"actuator\", \"room\": \"hall\"},\n  {\"id\": \"camera-door\", \"kind\": \"sensor\", \"room\": \"front door\", \"address\": \"192.168.50.31\"}\n]\n"
+              },
+              "/api/devices/thermostat": {
+                "contentType": "application/json",
+                "body": "{\"id\": \"thermostat\", \"temperature_c\": 18.5, \"target_c\": 20, \"updated\": \"2026-12-20T07:30:00Z\"}\n"
+              },
+              "/api/devices/motion-hall": {
+                "contentType": "application/json",
+                "body": "{\"id\": \"motion-hall\", \"motion\": false, \"updated\": \"2026-12-20T07:29:41Z\"}\n"
+              },
+              "/api/devices/lamp-hall": {
+                "contentType": "application/json",
+                "body": "{\"id\": \"lamp-hall\", \"on\": false, \"rule\": \"turn on when motion-hall reports motion\"}\n"
+              },
+              "/api/devices/camera-door": {
+                "contentType": "application/json",
+                "body": "{\"id\": \"camera-door\", \"address\": \"192.168.50.31\", \"page\": \"http://192.168.50.31/\"}\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "192.168.50.31",
+          "hostname": "camera",
+          "os": "Linux 3.x (embedded)",
+          "latencyMs": 6,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 7.4 (protocol 2.0)"
+            },
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "CamView httpd 2.1"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "contentType": "text/html",
+                "body": "<html>\n<head><title>CamView 2</title></head>\n<body>\n  <h1>CamView 2 door camera</h1>\n  <p>First time here? Read the <a href=\"/manual.txt\">manual</a>.</p>\n</body>\n</html>\n"
+              },
+              "/manual.txt": {
+                "contentType": "text/plain",
+                "body": "CAMVIEW 2 QUICK START\n\n1. Plug the camera in. It joins your network by itself.\n2. Installers can log in over SSH.\n     user:     camadmin\n     password: camview2\n3. Change this password after the installation.\n\nEvery CamView 2 leaves the factory with the same login.\n"
+              }
+            }
+          },
+          "ssh": {
+            "users": {
+              "camadmin": {
+                "password": "camview2",
+                "home": "/home/camadmin"
+              }
+            },
+            "motd": "CamView 2 firmware 2.1.4\nWARNING: the factory password is still set.\n",
+            "denied": [
+              "/root"
+            ],
+            "filesystem": {
+              "etc": {
+                "hostname": "camera\n",
+                "passwd": "root:x:0:0:root:/root:/bin/sh\ncamadmin:x:1000:1000:Installer:/home/camadmin:/bin/sh\n"
+              },
+              "home": {
+                "camadmin": {
+                  "flag.txt": "THM{ch4ng3_th3_d3f4ult_p4ssw0rd}\n",
+                  "README.txt": "You logged in with the password from a public manual.\nAnyone on this network could have done the same, and could now watch the front door.\n"
+                }
+              },
+              "root": {}
+            }
+          }
+        }
+      ]
+    },
+    "starter": "# A controller in ten lines: read a sensor, decide, act.\ntarget = 20.0\nreadings = [21.0, 20.2, 19.4, 18.5, 19.1, 20.6]\n\nfor temperature in readings:\n    if temperature < target - 0.5:\n        heating = \"on\"\n    else:\n        heating = \"off\"\n    print(f\"{temperature:.1f} C  -> heating {heating}\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "People, Process, Data and Things",
+      "gist": "A connected thing has parts that measure, a part that decides, and parts that do something. Together with the people who use it and the data it sends, that makes the internet of everything. Look for those parts in any gadget at home.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell sensors, controllers and actuators apart",
+            "Describe the four pillars of the internet of everything",
+            "Follow a reading from a sensor to the cloud",
+            "Explore a device over the network, with permission",
+            "Lock down a connected device"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The **Internet of Things** is every object with a small computer and a network connection: thermostats, door locks, buses, insulin pumps. The **internet of everything** is the bigger picture. It has four pillars: **people**, **process**, **data** and **things**."
+        },
+        {
+          "type": "p",
+          "text": "Inside almost every connected thing you find the same three kinds of part:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Its job",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "**Sensor**",
+              "Measures the world and turns it into a signal",
+              "Temperature, motion, light, camera"
+            ],
+            [
+              "**Controller**",
+              "Reads the sensors and decides",
+              "A microcontroller running a small program"
+            ],
+            [
+              "**Actuator**",
+              "Turns a signal into something that happens",
+              "Motor, lock, heater, lamp"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "This is input, processing and output again, with one addition: things talk to each other."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**M2M**, machine to machine: a sensor tells a controller something, and nobody is involved",
+            "**M2P**, machine to person: your phone warns you that a window is open",
+            "**P2P**, person to person: you call your neighbor and ask them to close it"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In an automatic door, what are the sensor, the controller and the actuator?",
+          "answer": "The sensor is the motion detector above the door. The controller decides when to open and how long to wait. The actuator is the motor that moves the door."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which kind of part turns a signal into movement, heat or light?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6d563e929a06135a5e3f03e14522cc9eb8794a1bb62f639083057854ad39089d",
+              "85dc328b3d5622b58e3c82ce9ed0ef4c3405340940d5125a9b12556888184d55",
+              "e0c8c0561eed87644e34317e9ccb11c442386cae44da507bad8b6a6968280f26"
+            ]
+          },
+          "hints": [
+            "It acts.",
+            "It is in the last row of the table."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A motion sensor switches on a lamp, and nobody touches anything. Which kind of connection is that? (three characters)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dd68a8e04f03fbdd00c652cf6648ee97a1a9e3c5a8fd1007d427c82b32de02bd",
+              "3867eab671de34253f2585f27345d9fc6d22baabc91ad91ecbc42730398eed81"
+            ]
+          },
+          "hints": [
+            "Both ends are machines.",
+            "Look at the three short names in the list of this task."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "From Sensor to Cloud",
+      "gist": "A reading travels from the sensor to a gateway in the home, and often on to a data center. Some decisions can wait for that trip and some cannot, so part of the work is done nearby.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A small sensor often runs on a battery for years, so it speaks a simple radio language such as Zigbee or Bluetooth Low Energy. A **gateway**, or hub, collects those messages and passes them on over the normal network."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sensor  --radio-->  hub  --Wi-Fi-->  router  --internet-->  cloud\n(measures)          (collects)        (forwards)             (stores, compares, decides)"
+        },
+        {
+          "type": "p",
+          "text": "Sending everything to the **cloud**, meaning somebody else's data center, is convenient. The cloud has plenty of storage and computing power. But the trip takes time, uses bandwidth, and fails when the internet does. So urgent work is done close to the things, on the hub or in a box on the street. That is called **fog computing**, because fog is a cloud near the ground."
+        },
+        {
+          "type": "h",
+          "text": "What the messages look like"
+        },
+        {
+          "type": "p",
+          "text": "Many devices use **MQTT**, a light protocol on port 1883. Devices *publish* short messages on a topic, such as `home/hall/motion`, and everyone who *subscribed* to that topic receives them. Web services usually answer with **JSON**, a plain text format that people and programs can both read:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "{\"id\": \"thermostat\", \"temperature_c\": 21.0, \"target_c\": 20}",
+          "caption": "JSON: names on the left, values on the right"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Where should a smoke alarm decide to sound: in the cloud, or in the room?",
+          "answer": "In the room. It must work within a second and without an internet connection. It can still tell the cloud afterwards."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "You will build the sensor, choose its radio and make the battery last.",
+            "cs": "You will write the code that turns thousands of readings into one good decision.",
+            "it": "You will connect the devices, keep them updated and put them on a network of their own."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do we call computing done close to the things, instead of in a distant data center?",
+          "kind": "answer",
+          "format": "*** *********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a15c118296c44c824af3d51262d2c0b51d3934b403982757f2a5bcca40afa897",
+              "801e0a5c5898fbb1db5c9c52af615411db6713b256251500e2a37db7352ae2fd",
+              "481b7f405a3fa051fb2f3f2cfbf4c29915bd22c793c8dd0ba12ffb1005def97d",
+              "44f7d74c1a4835f9d63b8d275295244dcf0420f17bc0cefdcbc9d0c4b1513327"
+            ]
+          },
+          "hints": [
+            "Think of a cloud that touches the ground.",
+            "Weather again: what is a cloud near the ground called?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which light protocol lets devices publish messages on a topic?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6100a59574392bec167a6a8420944e652b108c63d79ab5953724ac65d4a97e48"
+            ]
+          },
+          "hints": [
+            "It normally uses port 1883.",
+            "Four letters, in the section about what the messages look like."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Explore a Smart Home",
+      "gist": "You have written permission to look around one small home network. Scan the hub to see its open ports, then ask its web service which devices it knows and what they measure.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The owner of a small smart home asked you to check it. Before you touch anything, read `permission.txt`. It says what you may test, and that is called the **scope**."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Permission first",
+          "text": "Your own network, or written permission. Looking around in someone else's smart home is a crime in most countries, even if nothing is locked."
+        },
+        {
+          "type": "p",
+          "text": "`nmap` shows which ports a device has open, and `curl` asks its web service for a page or for data."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@iot-lab:~$ nmap -sV 192.168.50.20\nstudent@iot-lab:~$ curl http://192.168.50.20/\nstudent@iot-lab:~$ curl http://192.168.50.20/api/devices"
+        },
+        {
+          "type": "p",
+          "text": "Every device in that list has its own address below it. Add the `id` of a device to the end of the URL to see what it is measuring right now."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You find an open port that you did not expect. What does it tell you?",
+          "answer": "That a program is running there and waiting for connections. It isn't a hole by itself, but it is one more thing that has to be kept safe."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `permission.txt`",
+          "Scan the hub with `nmap 192.168.50.20`",
+          "Get the device list with `curl` from `/api/devices`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cat permission.txt`: two addresses are in scope.",
+          "`nmap -sV 192.168.50.20` shows port 80 (the web page) and port 1883 (MQTT).",
+          "`curl http://192.168.50.20/api/devices` lists four devices.",
+          "`curl http://192.168.50.20/api/devices/thermostat` shows `temperature_c` and `target_c`. The first is the measurement."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Scan the hub at 192.168.50.20. Which port is open besides 80?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "db2c178474fad024e681981309a92a18fc295dbc162cf283cf9a8318cc481c5d"
+            ]
+          },
+          "hints": [
+            "Run `nmap 192.168.50.20` and read the PORT column."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Ask the hub for its device list. How many devices does it know?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727",
+              "b32e268e2fea72f38c1af642eb81b7e06c0c27ad780bfaf3e33059f975cfa167"
+            ]
+          },
+          "hints": [
+            "Run `curl http://192.168.50.20/api/devices` and count the lines with an `id`."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What temperature does the thermostat report, in °C?",
+          "kind": "answer",
+          "format": "**.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "93e4c4a4e347c8652d7f2ef2a8666f3d9c794e2afccca4c2d07f8f31dd8b4697",
+              "93e4c4a4e347c8652d7f2ef2a8666f3d9c794e2afccca4c2d07f8f31dd8b4697",
+              "047a2d6bf9b07e9782f884d2441dce6144d44a6eadd4873acb721f314f64fbfd",
+              "047a2d6bf9b07e9782f884d2441dce6144d44a6eadd4873acb721f314f64fbfd"
+            ]
+          },
+          "hints": [
+            "Add the id of the thermostat to the device list URL.",
+            "Try `curl http://192.168.50.20/api/devices/thermostat`. The target is what it should be, not what it is."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Password Nobody Changed",
+      "gist": "The camera has a web page and a manual, and manuals are public. See what the manual says about logging in, check whether the owner followed its last step, and write down what you would tell them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Factories often give every device of a model the same login, and print it in the manual. That is a **default password**. It is fine for the first five minutes and dangerous after that, because anyone can download the manual."
+        },
+        {
+          "type": "p",
+          "text": "In 2016 a piece of malware called **Mirai** did just that, at scale. It tried a short list of factory passwords on cameras and routers all over the internet, took over hundreds of thousands of them, and used them together to knock large websites offline."
+        },
+        {
+          "type": "p",
+          "text": "Look at the camera's web page at 192.168.50.31 and find its manual. Then try the login with `ssh`:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ssh user@192.168.50.31",
+          "caption": "Replace user with the name from the manual. The password stays invisible while you type."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is a camera with a default password a problem for people who don't own it?",
+          "answer": "Because it can be turned against others. A taken-over device can flood websites with traffic, attack other machines on the same network, or hide where an attack comes from."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the camera's `/manual.txt` with `curl`",
+          "Log in to the camera with `ssh`",
+          "Read `flag.txt` with `cat`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`curl http://192.168.50.31/` shows a link to `/manual.txt`.",
+          "`curl http://192.168.50.31/manual.txt` prints the installer login.",
+          "`ssh camadmin@192.168.50.31`, answer `yes`, then type `camview2`.",
+          "`cat flag.txt`, then `exit` to come back."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which user name does the camera's manual give to installers?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ca75d65fd1f3844dbfc41dcf54a2a7d3eef06956461e30790a0669ae4f06466b"
+            ]
+          },
+          "hints": [
+            "The camera's home page links to its manual.",
+            "`curl http://192.168.50.31/manual.txt`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Log in to the camera and read the flag in the home directory.",
+          "kind": "flag",
+          "format": "THM{******_***_*******_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "17b4202eaab0f067b70fa35c8ea4bf1d2507edc1a8b8156f39e1e411c5e79867"
+            ]
+          },
+          "hints": [
+            "Use the user name and the password from the manual with `ssh`.",
+            "After logging in: `ls`, then `cat flag.txt`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which malware took over cameras in 2016 by trying factory passwords?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "54566a9df8ed49fce106510d0676143a7da7239c0c385d747340ee8186b4c3f0"
+            ]
+          },
+          "hints": [
+            "The name is Japanese for \"future\".",
+            "It is printed in bold in this task."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lock It Down",
+      "gist": "Finding a weak spot is half the job. The other half is telling the owner how to fix it, in order of importance. Four habits stop most attacks on connected devices.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your report to the owner should be short, and should say what to do first:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "**Change the default password**, and use a different one for each device",
+            "**Install updates**, and don't keep devices that no longer get any",
+            "**Give the devices a network of their own**, such as the guest Wi-Fi, so a hacked lamp can't reach your laptop",
+            "**Turn off what you don't use**, such as remote login on a camera"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Choose one connected device you own. When was it last updated, and is its first password still set?",
+          "answer": "There is no right answer here, but if you don't know, that is the finding. Look it up in the device's app or manual today."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You've finished this major's free introduction. Try the free rooms of the other majors too, or carry on with circuits in the next phase."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I know the first four things to do with a new connected device.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

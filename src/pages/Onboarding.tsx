@@ -4,8 +4,13 @@ import { useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
 import { Logo } from '../components/Titlebar'
 import { Button } from '../components/ui'
-import { PACES, TRACKS, TRACK_ORDER, totalMonths, trackStats } from '../data/curriculum'
+import { PACES, totalMonths, trackStats } from '../data/curriculum'
+import { TRACK_ORDER, getTrack } from '../data/majors'
 import type { Pace, TrackId } from '../types/content'
+
+const ROADMAPS = ['One roadmap takes', 'Two roadmaps take', 'Three roadmaps take'][TRACK_ORDER.length - 1]
+/** Written out in full, because Tailwind only keeps class names it can read in the source. */
+const COLUMNS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][TRACK_ORDER.length - 1]
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -43,7 +48,7 @@ export function Onboarding() {
             <Logo size={40} />
             <h1 className="mt-6 max-w-[20ch] text-[39px] font-medium leading-[1.15] tracking-tight">Learn how computers work. Then learn to break in and defend them.</h1>
             <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-dim">
-              Three roadmaps take you from "what is a computer?" to expert-level security in one to three years. Every lab runs inside this app, so there are no virtual
+              {ROADMAPS} you from "what is a computer?" to expert-level security in one to three years. Every lab runs inside this app, so there are no virtual
               machines to install.
             </p>
           </div>
@@ -51,12 +56,8 @@ export function Onboarding() {
             <p>
               <span className="font-semibold text-go">student@cot-lab</span>:<span className="font-semibold text-tool">~</span>$ ls majors/
             </p>
-            <p>
-              <span className="font-semibold text-tool">cce/</span>
-              {'  '}
-              <span className="font-semibold text-tool">cs/</span>
-              {'  '}
-              <span className="font-semibold text-tool">it/</span>
+            <p className="whitespace-pre">
+              <span className="font-semibold text-tool">{TRACK_ORDER.map((id) => `${id}/`).join('  ')}</span>
             </p>
             <p>
               <span className="font-semibold text-go">student@cot-lab</span>:<span className="font-semibold text-tool">~</span>$ <span className="inline-block h-4 w-2 translate-y-0.5 bg-ink animate-blink" />
@@ -78,10 +79,10 @@ export function Onboarding() {
             />
           </Step>
 
-          <Step n={2} title="Pick your major">
-            <div className="grid grid-cols-3 gap-4" role="radiogroup" aria-label="Major">
+          <Step n={2} title={TRACK_ORDER.length > 1 ? 'Pick your major' : 'Your major'}>
+            <div className={`grid gap-4 ${COLUMNS}`} role="radiogroup" aria-label="Major">
               {TRACK_ORDER.map((id) => {
-                const t = TRACKS[id]
+                const t = getTrack(id)
                 const stats = trackStats(id)
                 const selected = track === id
                 return (
@@ -111,7 +112,7 @@ export function Onboarding() {
               })}
             </div>
             <button type="button" onClick={() => app.navigate({ name: 'matcher' })} className="mt-4 flex items-center gap-2 text-sm text-tool hover:underline">
-              <Compass size={16} /> Not sure? Take the free 30-question Major Matcher
+              <Compass size={16} /> {TRACK_ORDER.length > 1 ? 'Not sure? Take the free 30-question Major Matcher' : 'See how well it fits you with the free 30-question Major Matcher'}
             </button>
           </Step>
 
@@ -135,13 +136,13 @@ export function Onboarding() {
                     </span>
                     <span className="mt-1 block text-sm text-ink-dim">{info.hoursPerWeek}</span>
                     <span className="mt-0.5 block text-sm text-ink-mute">
-                      {track ? `About ${totalMonths(TRACKS[track], p)} months` : info.total}
+                      {track ? `About ${totalMonths(getTrack(track), p)} months` : info.total}
                     </span>
                   </button>
                 )
               })}
             </div>
-            <p className="mt-3 text-sm text-ink-mute">You can change your major and pace whenever you like.</p>
+            <p className="mt-3 text-sm text-ink-mute">{TRACK_ORDER.length > 1 ? 'You can change your major and pace whenever you like.' : 'You can change your pace whenever you like.'}</p>
           </Step>
         </div>
 

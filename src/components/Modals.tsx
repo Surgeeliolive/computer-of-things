@@ -11,16 +11,16 @@ import { Button, Modal } from './ui'
 const storeUrl: string = STORE_URL
 
 const FREE_FEATURES = [
-  'Phase 0 of all three roadmaps',
+  'Phase 0: What is a Computer?',
+  "Every major's introductory rooms, with terminal labs",
   'The 30-question Major Matcher',
-  'Intro rooms with terminal labs',
   'Automated hints',
   `${DAILY_MOVES} moves per day`,
   `${FREE_AI_MESSAGES_PER_DAY} AI tutor messages per day`,
 ]
 
 const PRO_FEATURES = [
-  'Every phase of the 1–3 year roadmaps',
+  'Stages 1 to 3 of the 1–3 year roadmaps, at university-degree depth',
   'Unlimited moves',
   'Step-by-step walkthroughs',
   'Unlimited AI tutor',

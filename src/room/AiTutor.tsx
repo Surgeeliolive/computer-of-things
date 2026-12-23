@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, type Keyboard
 import { useApp } from '../app/context'
 import { Rich } from '../components/ui'
 import { FREE_AI_MESSAGES_PER_DAY } from '../config/economy'
-import { TRACKS } from '../data/curriculum'
+import { getTrack } from '../data/majors'
 import { guardReply } from '../lib/ai/guard'
 import { offlineReply } from '../lib/ai/hints'
 import { chat, providerLabel, readProviderConfig, type ChatMessage } from '../lib/ai/providers'
@@ -146,7 +146,7 @@ export function AiTutor({
       solved,
       selection: attachment,
       terminalTail: terminalTail(),
-      majorName: app.user.active_track ? TRACKS[app.user.active_track].name : null,
+      majorName: app.user.active_track ? getTrack(app.user.active_track).name : null,
     }
     push({ role: 'user', text, attachment: attachment ?? undefined })
     setInput('')

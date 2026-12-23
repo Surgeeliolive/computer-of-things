@@ -3,9 +3,9 @@
   "code": "Room 01",
   "title": "What is a Computer & Shell Basics",
   "subtitle": "Computing from the ground up",
-  "description": "Start from absolute zero. Learn what a computer really is, how transistors become bits, how the CPU and memory work together and what an operating system does. Then take your first steps in a shell and capture your first flags.",
+  "description": "Start from absolute zero. Learn what a computer really is, how transistors become bits, how the CPU, memory and storage work together, and what an operating system does. Then take your first steps in a shell and capture your first flags.",
   "difficulty": "Easy",
-  "minutes": 60,
+  "minutes": 70,
   "tags": [
     "Phase 0",
     "Fundamentals",
@@ -177,6 +177,16 @@
           "text": "A computer is a machine that **takes input**, **processes** it by following a list of instructions called a **program**, **stores** data, and **produces output**. That's the whole idea. Your phone, a smart thermostat, a game console, a datacenter server and the tiny chip inside a car key are all computers."
         },
         {
+          "type": "outcomes",
+          "items": [
+            "Name the four things every computer does",
+            "Read a binary number, and explain what a transistor has to do with it",
+            "Say what the CPU, RAM and storage each do, and choose between a hard disk and an SSD",
+            "Use a Linux shell to find and read files",
+            "Find out what another computer on a network offers"
+          ]
+        },
+        {
           "type": "widget",
           "widget": "ipo-diagram"
         },
@@ -185,6 +195,19 @@
           "variant": "info",
           "title": "The IPO+S model",
           "text": "**I**nput → **P**rocessing → **O**utput, with **S**torage alongside. Every computer, from a pocket calculator to a supercomputer, fits this model."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "You will ask how the machine works: which circuit notices the key press, and how fast.",
+            "cs": "You will ask what the machine should do: which steps turn the input into the right output.",
+            "it": "You will ask how to keep it running: who may use it, what it connects to, and what happens when it breaks."
+          }
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A washing machine has a small computer inside. What are its input, processing, storage and output?",
+          "answer": "Input: the buttons and the water and temperature sensors. Processing: deciding when to heat, spin or stop. Storage: the wash programs. Output: the motor, the heater, the valves and the display."
         },
         {
           "type": "video",
@@ -209,6 +232,12 @@
             "**Storage** that can be stolen (databases, password files)",
             "**Output** that leaks secrets (verbose error messages, side channels)"
           ]
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Short blocks, on purpose",
+          "text": "Each task takes 5 to 10 minutes. **Check yourself** boxes are free: answer in your head first, then look. Trying to remember is what makes it stick."
         },
         {
           "type": "callout",
@@ -297,6 +326,19 @@
         {
           "type": "p",
           "text": "Programmers also love **hexadecimal** (base 16, digits 0–9 and A–F) because one hex digit is exactly 4 bits: `0x41` = `0100 0001` = 65. Text is stored as numbers too. In the **ASCII** table, the number 65 means the letter at the start of the alphabet."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "With 4 bits, what is the largest number you can write, and how many different values are there?",
+          "answer": "`1111` is 8 + 4 + 2 + 1 = 15. Counting zero as well, that makes 16 different values."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "A bit is a voltage. Above one level the circuit reads 1, below another it reads 0, and the gap between them keeps noise out.",
+            "cs": "A bit is an idea. The same pattern can be a number, a letter or a color, and the program decides which.",
+            "it": "A bit is what you pay for. Disk sizes count bytes and network speeds count bits, so 100 Mbit/s moves about 12.5 megabytes a second."
+          }
         },
         {
           "type": "callout",
@@ -437,6 +479,66 @@
           ]
         },
         {
+          "type": "h",
+          "text": "Two ways to keep data: hard disk or SSD"
+        },
+        {
+          "type": "p",
+          "text": "Storage keeps your files when the power is off. There are two common kinds, and they work in completely different ways."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Hard disk (HDD)",
+            "Solid-state drive (SSD)"
+          ],
+          "rows": [
+            [
+              "How it stores a bit",
+              "As a tiny magnetic spot on a spinning disk",
+              "As electric charge trapped in a flash memory cell"
+            ],
+            [
+              "Moving parts",
+              "Yes: spinning disks and a moving arm",
+              "None"
+            ],
+            [
+              "Time to find data",
+              "About 5 to 10 milliseconds, because the arm has to travel",
+              "Around 0.1 milliseconds or less"
+            ],
+            [
+              "Best at",
+              "Cheap space for backups and archives",
+              "Starting programs and systems quickly"
+            ],
+            [
+              "Wears out through",
+              "Knocks, and worn mechanics",
+              "Many writes to the same cells, which the drive spreads out"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Deleting works differently too. On a hard disk, deleting a file usually only marks its space as free, so the old contents stay until something overwrites them, and recovery tools can often bring them back. An SSD is usually told which blocks are free (a command called **TRIM**) and clears them by itself soon after."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You are throwing away an old hard disk with private files on it. Is deleting the files enough?",
+          "answer": "No. The contents stay on the disk until they are overwritten. Overwrite or encrypt the whole drive, or destroy it."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "Storage is physics: magnetism in one, trapped electrons in the other. Reading flash chips directly is a classic hardware attack.",
+            "cs": "Storage is slow compared with memory, so good programs read ahead, keep copies in RAM and avoid waiting.",
+            "it": "Storage is a decision: SSDs for systems and databases, hard disks for bulk backups, and a plan for the day one fails."
+          }
+        },
+        {
           "type": "callout",
           "variant": "warning",
           "title": "Security angle",
@@ -500,6 +602,23 @@
           },
           "hints": [
             "What happens to RAM's contents when the power goes off?"
+          ]
+        },
+        {
+          "id": "t3-q4",
+          "prompt": "Which command tells an SSD that some of its blocks are free?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "efaeae0069e6eaf62532995ef13ec5dfedee3c67b21991437fb932b99cfae738"
+            ]
+          },
+          "hints": [
+            "It is in the paragraph about deleting files.",
+            "To cut away what is not needed: ... the edges."
           ]
         }
       ]
@@ -573,6 +692,44 @@
           "caption": "An example session"
         },
         {
+          "type": "p",
+          "text": "The operating system also knows which hardware it is running on. Three commands show you the parts from the last task:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "What it shows"
+          ],
+          "rows": [
+            [
+              "`lscpu`",
+              "The CPU and how many cores it has"
+            ],
+            [
+              "`free -h`",
+              "How much RAM there is, and how much is in use"
+            ],
+            [
+              "`df -h`",
+              "How full each storage drive is"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program wants to open a file. Does it read the disk by itself?",
+          "answer": "No. It asks the operating system with a system call. The system checks whether this user may read the file, and only then fetches it."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "The kernel is where software meets the chip: it handles interrupts, timers and device drivers.",
+            "cs": "The operating system hides messy hardware behind simple ideas such as files and processes. That is abstraction.",
+            "it": "The operating system is what you will install, update, watch and lock down, on one laptop or a thousand servers."
+          }
+        },
+        {
           "type": "callout",
           "variant": "success",
           "title": "Your turn",
@@ -590,7 +747,8 @@
           "Run `whoami` to see who you are",
           "Run `pwd` to see where you are",
           "List your home directory with `ls`",
-          "Read `flag1.txt` with `cat`"
+          "Read `flag1.txt` with `cat`",
+          "Ask the machine about its processor with `lscpu`"
         ]
       },
       "walkthrough": {
@@ -599,7 +757,8 @@
           "Type `whoami` and press Enter. It prints your username.",
           "Type `pwd` straight away. It prints the full path of your home directory.",
           "Type `ls` to see the files, then `cat flag1.txt`.",
-          "Copy the whole flag, including `THM{` and `}`, into the answer box."
+          "Copy the whole flag, including `THM{` and `}`, into the answer box.",
+          "Run `lscpu` and read the number next to `CPU(s):`."
         ]
       },
       "questions": [
@@ -671,6 +830,22 @@
             "Run `ls` to find the file.",
             "`cat` prints a file's contents. Copy the whole THM{...} string."
           ]
+        },
+        {
+          "id": "t4-q5",
+          "prompt": "Run `lscpu`. How many CPUs does this machine have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cb0a50791c68007d7ef5f9ac518a32c362e28b0718d36b6324cc753be9625a95"
+            ]
+          },
+          "hints": [
+            "Look for the line that starts with `CPU(s):`."
+          ]
         }
       ]
     },
@@ -694,6 +869,11 @@
         {
           "type": "p",
           "text": "Files whose names start with a dot (like `.bashrc`) are **hidden**: a plain `ls` skips them. Use `ls -a` to show **a**ll files, or `ls -la` for a detailed long listing with permissions, owners and sizes."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You are in `/home/student/notes`. Which command takes you to `/home/student/documents` with a relative path?",
+          "answer": "`cd ../documents`: up one level with `..`, then down into `documents`."
         },
         {
           "type": "h",
@@ -804,6 +984,19 @@
         {
           "type": "widget",
           "widget": "network-path"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "One server runs a website and also accepts remote logins. How does it keep the two apart?",
+          "answer": "By port number. A browser asks for port 80 or 443, a login program asks for port 22, and each service listens only on its own port."
+        },
+        {
+          "type": "perspectives",
+          "views": {
+            "cce": "A network is signals on a wire, in glass or in the air. You will study how bits survive noise and distance.",
+            "cs": "A network is programs talking by agreed rules. You will write both ends of that conversation.",
+            "it": "A network is something you design, document and defend: addresses, routers, firewalls and logs."
+          }
         },
         {
           "type": "callout",
@@ -949,10 +1142,15 @@
           ]
         },
         {
+          "type": "selfcheck",
+          "prompt": "Without looking back: name the four parts of the IPO+S model, and one part of a real computer for each.",
+          "answer": "Input (keyboard, sensor), processing (CPU), output (screen, speaker) and storage (SSD, hard disk). If one was missing, open that task again."
+        },
+        {
           "type": "callout",
           "variant": "success",
           "title": "What's next",
-          "text": "Head back to your roadmap. The next Phase 0 rooms in your major go deeper into each of these topics."
+          "text": "Open your roadmap. The introductory rooms of every major come next, and they're all free, so you can try each one before you choose."
         }
       ],
       "questions": [

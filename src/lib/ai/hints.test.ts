@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROOMS } from '../../data/rooms'
+import { ROOMS } from '../../data/majors'
 import { Shell } from '../terminal/shell'
 import { guardReply } from './guard'
 import { CANNED_REPLIES, offlineReply } from './hints'

@@ -8,8 +8,11 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 
 | Part | State |
 | --- | --- |
-| Room 01, "What is a Computer & Shell Basics" | Playable from start to finish: 7 tasks, 20 questions, 6 videos, a terminal lab and a code sandbox |
-| Roadmaps | A full syllabus for each major, 7 phases over 1 to 3 years. Every room except Room 01 is only listed, marked "In development" |
+| Phase 0, "What is a Computer?" | Playable and free: Room 01, with 7 tasks, 22 questions, 6 videos, a terminal lab and a code sandbox |
+| Stage 1 rooms | Three playable rooms for each major: two free introductions and one Pro room |
+| Roadmaps | A full syllabus for each major: Phase 0 and 7 phases in 3 stages, over 1 to 3 years. Rooms without content yet are listed and marked "In development" |
+| Free and Pro | Phase 0, the Major Matcher and the introductory phase of each major are free. Everything after that needs Pro Mentor |
+| Choice of majors | A build can hold one, two or all three majors. See [BUILD.md](BUILD.md) |
 | Major Matcher | Working: 30 questions, plus 6 about how you like to work |
 | Moves, streaks, discounts, license keys | Working |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
@@ -54,11 +57,13 @@ Open a new terminal so that it finds Rust. This runs the app in its own window a
 npm run desktop:dev
 ```
 
-This builds the installers:
+This builds the installers, with all three majors:
 
 ```powershell
 npm run desktop:build
 ```
+
+[BUILD.md](BUILD.md) shows how to include only one or two.
 
 They land in `src-tauri/target/release/bundle/`, the `.exe` in `nsis` and the `.msi` in `msi`. The first build downloads the Rust packages and takes much longer than later ones.
 
@@ -80,8 +85,10 @@ npm run typecheck
 
 | Path | What it holds |
 | --- | --- |
-| `src/data/curriculum/` | The three roadmaps |
-| `src/data/rooms/` | Room content, and the checks every room must pass |
+| `src/data/majors/` | One file per major with its roadmap (`cce.ts`, `cs.ts`, `it.ts`), a folder with its rooms, and the shared `phase0.ts` |
+| `src/data/majors/index.ts` | The registry: which majors are in this build |
+| `src/data/majors/sources.ts` | The open courses, books and frameworks each module is modelled on |
+| `src/data/majors/*.test.ts` | The checks every room and roadmap must pass, including the line between Free and Pro |
 | `src/data/matcher.json` | The Major Matcher's questions |
 | `src/config/economy.ts` | Moves, prices, discounts, XP and ranks |
 | `src/pages/` | Welcome page, Dashboard, Roadmap, Major Matcher, Settings |
@@ -96,9 +103,9 @@ The desktop app keeps a learner's data in `%APPDATA%\com.computerofthings.deskto
 
 ## Add a room
 
-1. Choose a room from a roadmap in `src/data/curriculum/`, such as `it-p0-m1-r4`.
-2. Copy `src/data/rooms/room-01.json` to a new file and give it that `id`. `src/types/content.ts` describes every field.
-3. Add the file to `src/data/rooms/index.ts`, and set `"playable": true` on the room's entry in the roadmap.
+1. Choose a room from a roadmap, such as `it-p2-m2-r2` in `src/data/majors/it.ts`.
+2. Copy a room from the same major's folder, such as `src/data/majors/it/it-p2-m2-r1.json`, to a new file and give it that `id` and title. `src/types/content.ts` describes every field.
+3. Import the file at the top of `it.ts`, and add it to `rooms` at the bottom. The roadmap then shows the room as playable. Whether it is Free or Pro depends on its phase, never on the room.
 4. Hash each answer and paste the result into the question. Rooms never contain readable answers.
 
    ```powershell
@@ -106,13 +113,17 @@ The desktop app keeps a learner's data in `%APPDATA%\com.computerofthings.deskto
    ```
 
    Use `exact` for flags, `ci` to ignore upper and lower case, and `loose` to ignore punctuation too. The question's `id` is part of the hash, so if you rename a question, hash its answers again.
-5. Run `npm test`. It checks that the example commands print something in the room's own lab, that every hidden flag belongs to exactly one question, and that no `id` is used twice.
+5. For answers that come out of the lab, write the commands that find them into `playthrough.json` in the same folder. The tests follow them; the app never includes them.
+6. Run `npm test`. It plays the lab, tries the example commands, checks that hints and tutor replies give nothing away, and that no `id` is used twice.
 
-Three fields do more than they seem to:
+Write everything in your own words. OpenLearn, MIT OpenCourseWare and Nand2Tetris may only be copied for non-commercial use, and Pro Mentor is a paid product.
+
+Four fields do more than they seem to:
 
 - `gist`: a few plain sentences about the task. The offline tutor uses them to explain it.
 - `format`: the shape of the answer, such as `****-**`. A wrong answer that can't fit it costs no move.
 - `objectives`: write each one as a sentence with the command and path in backticks, such as "Read `flag1.txt` with `cat`". The app ticks it when the learner does it.
+- `starter` in `lab`: the program that waits in the Code Sandbox.
 
 ## Change moves, prices and discounts
 

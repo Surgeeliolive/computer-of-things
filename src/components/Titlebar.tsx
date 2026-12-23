@@ -3,7 +3,7 @@ import { BadgePercent, Check, ChevronDown, Compass, Copy, Crown, Flame, LayoutDa
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useApp, type Route } from '../app/context'
 import { DAILY_MOVES, MAX_DISCOUNT_PERCENT, MOVE_COSTS, PRO_PRICE, STREAK_DISCOUNTS } from '../config/economy'
-import { TRACKS, TRACK_ORDER } from '../data/curriculum'
+import { TRACK_ORDER, getTrack } from '../data/majors'
 import { applyDiscount, formatPrice, streakAtRisk } from '../lib/gamification'
 import { isTauri } from '../lib/platform'
 import { Countdown, MoveBits, RefillTime } from './Moves'
@@ -236,7 +236,7 @@ function MajorSelector() {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const ref = useDismiss(open, close)
-  const active = app.user.active_track ? TRACKS[app.user.active_track] : null
+  const active = app.user.active_track ? getTrack(app.user.active_track) : null
   return (
     <div className="relative" ref={ref}>
       <button
@@ -253,7 +253,7 @@ function MajorSelector() {
       {open && (
         <div role="menu" className="absolute right-0 top-[calc(100%+6px)] z-40 w-80 overflow-hidden whitespace-normal rounded-lg border border-line bg-panel py-1.5 shadow-2xl shadow-black/60 animate-fade">
           {TRACK_ORDER.map((id) => {
-            const t = TRACKS[id]
+            const t = getTrack(id)
             const selected = app.user.active_track === id
             return (
               <button
@@ -288,7 +288,7 @@ function MajorSelector() {
             }}
             className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-tool -outline-offset-2 hover:bg-raised"
           >
-            <Compass size={15} /> Not sure? Take the Major Matcher
+            <Compass size={15} /> {TRACK_ORDER.length > 1 ? 'Not sure? Take the Major Matcher' : 'Take the Major Matcher'}
           </button>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRoom } from '../data/rooms'
+import { getRoom } from '../data/majors'
 import { objectiveMet, parseObjective } from './objectives'
 import { Shell } from './terminal/shell'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import room01 from '../../data/rooms/room-01.json'
+import room01 from '../../data/majors/phase0/room-01.json'
 import type { LabSpec } from '../../types/content'
 import { stripAnsi } from './ansi'
 import { Shell } from './shell'

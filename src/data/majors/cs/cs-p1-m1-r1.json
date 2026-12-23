@@ -1,0 +1,699 @@
+{
+  "id": "cs-p1-m1-r1",
+  "code": "CS 1",
+  "title": "Simple Coding with Python",
+  "subtitle": "Four ideas that every program is made of",
+  "description": "Programs are built from very few ideas: do things in order, choose, repeat, and give a piece of work a name. Learn all four, learn to read an error message, and finish by writing a loop that decodes a message.",
+  "difficulty": "Easy",
+  "minutes": 50,
+  "tags": [
+    "Stage 1",
+    "Programming",
+    "Python",
+    "Algorithms"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "code-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to code-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "code-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the coding lab.\n\npractice/  small programs to run, break and repair\nvault/     a message in numbers, waiting for your loop\n\nRun a program with:  python3 practice/broken.py\nWrite your own in the Code Sandbox tab.\n",
+          "practice": {
+            "broken.py": "# Prints a shopping total. Something is wrong here.\nprice = 4\namount = 3\ntotal = price * amout\nprint(\"Total:\", total)\n",
+            "euclid.py": "# Euclid's algorithm: the largest number that divides both a and b.\na = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\n\nwhile b != 0:\n    print(a, \"divided by\", b, \"leaves\", a % b)\n    a, b = b, a % b\n\nprint(\"Greatest common divisor:\", a)\n"
+          },
+          "vault": {
+            "note.txt": "Every letter has a number inside a computer: A is 65, B is 66, and so on.\nI wrote down the number of each letter in my message, plus 7.\nTake the 7 off again and turn the numbers back into letters.\n\nIn Python, chr(65) gives \"A\" and ord(\"A\") gives 65.\n",
+            "message.txt": "91 79 84 130 115 55 55 119 122 102 107 55 102 123 111 58 102 105 55 121 56 117 110 102 126 55 121 114 132\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# Every number in vault/message.txt is the number of a letter, plus 7.\nnumbers = open(\"vault/message.txt\").read().split()\n\ntext = \"\"\nfor number in numbers:\n    code = int(number)       # the text \"91\" becomes the number 91\n    text = text + chr(code)  # <- change this line so it takes the 7 off again\n\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Sequence: One Step After Another",
+      "gist": "A program is a list of steps that run from top to bottom, one at a time. A variable is a name for a value, and the equals sign stores something under that name. To predict a program, follow it line by line with a pen.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow a program line by line and predict what it prints",
+            "Read an error message and find the line that caused it",
+            "Use if, elif and else to choose, and loops to repeat",
+            "Write a function, and handle what a person types",
+            "Explain Euclid's algorithm, and decode a message with a loop"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A computer does exactly what you write, in the order you write it. That order is called **sequence**, and it is the first of four ideas that every program is built from."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "name = \"Ada\"\nyear = 1815\nprint(\"Hello,\", name)\nprint(\"Born in\", year)",
+          "caption": "Four lines, four steps"
+        },
+        {
+          "type": "p",
+          "text": "`name` and `year` are **variables**: labels for values. The single `=` means *store the right side under the name on the left*. It is an order, not a question. That is why a line like this makes sense:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "year = year + 1",
+          "caption": "Take what is in year, add 1, store the result in year again"
+        },
+        {
+          "type": "p",
+          "text": "Text goes in quotation marks and is called a **string**. Numbers go without them. Everything after a `#` is a note for people, and Python skips it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is the difference between `print(name)` and `print(\"name\")`?",
+          "answer": "The first prints the value stored in the variable, Ada. The second prints the word name, because quotation marks make it plain text."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "How to read a program",
+          "text": "Put your finger on the first line. Write down each variable and its value, and cross values out as they change. Professional programmers still do this when a bug makes no sense."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Follow these steps: `x = 3`, then `x = x + 4`, then `x = x * 2`. What does `print(x)` show?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "931233d64d1ac406be13bbd0730ff1bd500b1f7fe67a1fce449047aede6fdde8"
+            ]
+          },
+          "hints": [
+            "Write down x after every step.",
+            "After the second step x is 7."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which character starts a note for people that Python skips?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "670376b9ba317e7941129edceb6ea6e2b9d9ba77f4dff2e458679539db272de4"
+            ]
+          },
+          "hints": [
+            "It is described just below the second example.",
+            "Some people call it a hash, a pound sign or a hashtag."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Art of Failure",
+      "gist": "Every programmer sees errors all day. An error message says which line failed, what kind of problem it was, and often what to do about it. Read the last line first, then go to the line number it names.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your programs will fail, often, and that is fine. An error message isn't a punishment. It is the most helpful thing on the screen, once you know how to read it. Here is one:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Traceback (most recent call last):\n  File \"shop.py\", line 2, in <module>\n    print(\"Total: \" + total)\nTypeError: can only concatenate str (not \"int\") to str"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "**Read the last line first.** It gives the kind of error and a short reason",
+            "**Then the line number.** That is where Python gave up. The real mistake is there, or a little above",
+            "**Change one thing**, and run it again"
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Error",
+            "What it usually means"
+          ],
+          "rows": [
+            [
+              "`SyntaxError`",
+              "Python can't read the line: a missing bracket, quotation mark or colon"
+            ],
+            [
+              "`NameError`",
+              "You used a name that doesn't exist, often because of a typing mistake"
+            ],
+            [
+              "`TypeError`",
+              "Two kinds of value don't go together, such as text plus a number"
+            ],
+            [
+              "`ValueError`",
+              "The right kind of value, but one that can't be used, such as turning \"abc\" into a number"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Now try it. Open the lab, go to the terminal and run the broken program:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@code-lab:~$ cat practice/broken.py\nstudent@code-lab:~$ python3 practice/broken.py"
+        },
+        {
+          "type": "p",
+          "text": "To repair it, copy the program into the **Code Sandbox**, fix the line and run it there."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program runs without an error but prints the wrong total. Which of the error types is that?",
+          "answer": "None of them. That is a logic error: Python did what you wrote, but you wrote the wrong thing. Only testing with numbers you can check by hand will find it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `practice/broken.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`python3 practice/broken.py` prints an error message.",
+          "The last line gives the kind of error. The line that starts with File gives the number.",
+          "The variable is spelled `amount` on one line and `amout` on the other. Fix the second one in the Code Sandbox and run it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Run `practice/broken.py`. Which name does Python say it does not know?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "30e796d199621ca399324ff3b8a0290b0a2ad3142cb4684baaa98c3cba062b3f"
+            ]
+          },
+          "hints": [
+            "Read the last line of the message.",
+            "It stands between quotation marks."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which line number does the error message point to?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b0f49bef61c7f5748d65e14bad55e86b46cf8c21f2463287b2488a6624f13d48"
+            ]
+          },
+          "hints": [
+            "Look for the word `line` in the message."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Repair the program. What total does it print?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "81c41170ce02ef2dab33310773cd86e166d66b2e5c5938ff10b4d39eae837a56"
+            ]
+          },
+          "hints": [
+            "Compare the two spellings of the same variable.",
+            "The price is 4 and the amount is 3."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Selection: Making Choices",
+      "gist": "An if lets a program choose. Python checks the conditions from top to bottom and runs only the first one that is true, so the order matters. Test the values right at the border.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The second idea is **selection**: do something only if a condition is true."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "temperature = 31\n\nif temperature > 30:\n    print(\"Hot\")\nelif temperature > 20:\n    print(\"Nice\")\nelse:\n    print(\"Take a coat\")"
+        },
+        {
+          "type": "p",
+          "text": "The colon and the spaces at the start of a line are part of the language. They show which lines belong to the `if`. Python tries the conditions from the top, runs the **first** one that is true, and skips the rest."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Write",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`a == b`",
+              "a is equal to b"
+            ],
+            [
+              "`a != b`",
+              "a is not equal to b"
+            ],
+            [
+              "`a > b` and `a >= b`",
+              "a is greater than b; a is greater than or equal to b"
+            ],
+            [
+              "`p and q`",
+              "both must be true"
+            ],
+            [
+              "`p or q`",
+              "at least one must be true"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A login page is an `if`. Many break-ins come from a condition that is almost right: `>` where `>=` was meant, or a check that is missing for one special case. Attackers look for the case you did not think of."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Write a condition that is true only for ages from 13 to 19.",
+          "answer": "`age >= 13 and age <= 19`. Test it with 12, 13, 19 and 20: mistakes live at the borders."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A program says: `if score >= 50:` print silver, `elif score >= 70:` print gold, `else:` print bronze. What does it print when the score is 72?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "864f2d2862d48076cae2a55d22ed3579af8b45cc6e21670de2b93c1cf50ce29f"
+            ]
+          },
+          "hints": [
+            "Python takes the first condition that is true, not the best one.",
+            "Is 72 at least 50?"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which operator asks whether two values are equal?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "110c3c60c941144fd1e3c968a607337c7253456b7002d11886b0bbb079c67346"
+            ]
+          },
+          "hints": [
+            "A single one stores a value.",
+            "It is in the first row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Iteration: Doing It Again",
+      "gist": "Loops repeat steps. Use a for loop when you know what to go through, and a while loop when you repeat until something changes. Counting starts at zero, which is where many mistakes come from.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The third idea is **iteration**. Computers never get bored, so let them repeat."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "for letter in \"cat\":\n    print(letter)\n\nfor number in range(3):\n    print(number)",
+          "caption": "Prints c, a, t and then 0, 1, 2"
+        },
+        {
+          "type": "p",
+          "text": "A **for** loop goes through a collection: the letters of a word, the lines of a file, or a range of numbers. Watch `range(3)`: it gives three numbers, but it starts at **0**, so it stops at 2."
+        },
+        {
+          "type": "p",
+          "text": "A **while** loop repeats as long as its condition is true. Something inside must change, or it never ends:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "tries = 3\nwhile tries > 0:\n    print(\"Tries left:\", tries)\n    tries = tries - 1"
+        },
+        {
+          "type": "video",
+          "youtubeId": "rL8X2mlNHPM",
+          "title": "Intro to Algorithms: Crash Course Computer Science #13",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What happens if you forget the last line of the while loop above?",
+          "answer": "It prints \"Tries left: 3\" forever, because the condition never becomes false. That is an endless loop. In the sandbox you can press Stop."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many times does the body of `for i in range(5):` run?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "616e88d02486c399ff017b91919de3b236dd7191bead0fbb2da4a7f18d06fbe7",
+              "79cff8b2c23320faa05ff08cd654b06018414f0db15166fd2b90fe3ff1b65be9",
+              "8aadb4c0b3bdddf63cfa634115b7bb5e7a36bfe39173c9ad9db3d345408bd93a"
+            ]
+          },
+          "hints": [
+            "Count the numbers: 0, 1, 2, and so on."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the last number that `range(10)` gives?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a3dbc81b9576241b5b7cd7661ff18b8ebfdce1ea7222039edfda48b14e4b284e",
+              "ab0da62d60a99748734b8f8e9836c033abdf5abe69b2da2d7cf7eaaf37271caf"
+            ]
+          },
+          "hints": [
+            "It starts at zero and gives ten numbers."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What is it called when a loop goes one step too far or stops one step too early? (three words)",
+          "kind": "answer",
+          "format": "***-**-***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8123752f22e6d4875fcf82d6e7f4e04077fda1d0cef9d9549db6fb5926386d05",
+              "3b001763aa539570b4e30b8c59fb21a27c46728a4d18387dcd9efabcf8ff9d7e",
+              "3bdcb85b32a45f522c5c7cbcae2fc8008653622cce86e0f381385b73403bbcc5",
+              "591406a5f897b1a4e616d498d35b5f4e1a881d5bf698013acb515288fc82cb2d",
+              "581e156b5d1c7f418db40c9a30e076a0ab22818fd496332208f4704f51625279"
+            ]
+          },
+          "hints": [
+            "You are off by a single step.",
+            "Off by ...?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Functions and Input",
+      "gist": "A function is a named piece of work that you can use again. Values go in, and one comes back with return. Whatever a person types arrives as text, so convert it before you calculate.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The fourth idea is giving a piece of work a name. That is a **function**:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def area(width, height):\n    return width * height\n\nprint(area(3, 4))\nprint(area(10, 2))",
+          "caption": "Write it once, use it everywhere"
+        },
+        {
+          "type": "p",
+          "text": "`width` and `height` are its **parameters**, the values that go in. `return` sends the result back to the place that asked for it. A good function does one job, and its name says which."
+        },
+        {
+          "type": "h",
+          "text": "Asking the person"
+        },
+        {
+          "type": "p",
+          "text": "`input()` waits for somebody to type. Whatever they type arrives as a **string**, even if it looks like a number. `int()` turns it into a whole number:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "text = input(\"Your age: \")\nage = int(text)\nprint(\"Next year:\", age + 1)"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Never trust input. People type \"abc\", nothing at all, or something nasty on purpose. Injection, the attack behind many of the biggest data leaks, begins with a program that treats what somebody typed as part of its own instructions."
+        },
+        {
+          "type": "video",
+          "youtubeId": "l26oaHV7D40",
+          "title": "Programming Basics: Statements & Functions: Crash Course Computer Science #12",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is the difference between `print` and `return` inside a function?",
+          "answer": "`print` shows something to the person. `return` hands a value back to the program, so it can be stored or used in the next calculation."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `print(\"3\" + \"4\")` show?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d0e2fd52cc3a19dd15f700a7d79706e157e90339aa269aeaab38259b3200915"
+            ]
+          },
+          "hints": [
+            "Look at the quotation marks. Are these numbers?",
+            "Adding two strings joins them together."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do we call the values that go into a function, such as `width` and `height`?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "02a73b444110e36a7c4eff5263073b096da2622eb808f89c6b7c9d0625b6fcbd",
+              "2f0c8d2f43ddbdb50868fa52aafd29d0699f304b1105569ee9534dae0890b942",
+              "d2a59090e4efb8699e8f09c6b05b75ba84e1e5da854dfb0165bf93087a0b127b",
+              "07ae73e6c071983f10550fda8610bed8f91e6862550cc99d97439273ce8d274a"
+            ]
+          },
+          "hints": [
+            "The word is in bold, below the first example."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Lab: An Ancient Algorithm and a Secret Message",
+      "gist": "Euclid's algorithm is more than two thousand years old and uses only a loop and a remainder. After running it, write your own loop: read the numbers, undo what was done to each one, and join the letters.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An **algorithm** is a recipe that always ends with the right answer. One of the oldest still in use comes from Euclid, about 300 BC. It finds the largest number that divides two others, without trying every possibility:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Divide the first number by the second, and keep only the remainder",
+            "Now the second number takes the place of the first, and the remainder takes the place of the second",
+            "Repeat until the remainder is 0. The other number is the answer"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@code-lab:~$ cat practice/euclid.py"
+        },
+        {
+          "type": "p",
+          "text": "Run it, give it two numbers and watch how quickly they shrink. The RSA encryption that you will study later depends on exactly this algorithm."
+        },
+        {
+          "type": "h",
+          "text": "Your turn"
+        },
+        {
+          "type": "p",
+          "text": "In `vault` there is a note and a message made of numbers. The Code Sandbox already has a program that is nearly right: it reads the numbers, but the letters come out wrong. Read the note, then change one line."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why use a loop for this, when you could work out each letter by hand?",
+          "answer": "The loop is the same length for ten letters or ten million. It also makes no slips when it gets bored."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `practice/euclid.py`",
+          "Read `vault/note.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`python3 practice/euclid.py`, type 1071, press Enter, type 462. The remainders are 147, 21 and 0.",
+          "`cat vault/note.txt`: each number is a letter plus 7.",
+          "In the Code Sandbox, change `chr(code)` to `chr(code - 7)` and run the program."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "Run `practice/euclid.py` with 1071 and 462. What is their greatest common divisor?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e7298089317d2408f874f50493124eaf64917b8e07847786f3806166a392ac52"
+            ]
+          },
+          "hints": [
+            "`python3 practice/euclid.py`, then type one number on each line."
+          ]
+        },
+        {
+          "id": "t6-q2",
+          "prompt": "Decode the message in the vault. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_**_***_******_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "187e84995202e17c99d58eb34efb5dbc80095ec8b0f66ab2cbcfcfd2dd5a6015"
+            ]
+          },
+          "hints": [
+            "`cat vault/note.txt` explains what was done to each number.",
+            "In the Code Sandbox, take 7 away inside `chr(...)`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "What You Can Do Now",
+      "gist": "Sequence, selection, iteration and functions: every program you will ever read is made of these. Say in your own words what each one does.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Sequence**: steps run from top to bottom",
+            "**Selection**: `if`, `elif` and `else` choose, and the first true condition wins",
+            "**Iteration**: `for` goes through a collection, `while` repeats until something changes",
+            "**Functions**: a named piece of work, with parameters in and one result out",
+            "Error messages: read the last line, then the line number"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Without looking back, write a loop that prints the numbers 1 to 5.",
+          "answer": "For example `for n in range(1, 6): print(n)`. If you wrote `range(5)`, you got 0 to 4. That is the off-by-one mistake, and everybody makes it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How Web Applications Are Built is the second free room of this major. It shows what happens when programs talk to each other."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t7-q1",
+          "prompt": "I can write a small program with a choice and a loop.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

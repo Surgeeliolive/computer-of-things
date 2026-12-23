@@ -1,0 +1,664 @@
+{
+  "id": "cs-p2-m3-r1",
+  "code": "CS 3",
+  "title": "Arrays, Linked Lists, Stacks & Queues",
+  "subtitle": "How the shape of your data decides the speed of your program",
+  "description": "The same data can sit in a row, in a chain, in a pile or in a line, and each shape makes some work cheap and other work slow. Learn what each one costs, why the stack is at the center of memory attacks, and rebuild a message with a stack of your own.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Stage 1",
+    "Data structures",
+    "Algorithms",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "ds-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to ds-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "ds-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the data structures lab.\n\ntools/brackets.py  checks brackets with a stack\ntools/printer.py   a print queue, step by step\nconfig/            three files to check\nvault/             a recording of pushes and pops\n",
+          "tools": {
+            "brackets.py": "# Checks whether every bracket in a file is closed, in the right order.\nname = input(\"File: \")\npairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nstack = []\nproblem = None\n\nline_number = 0\nfor line in open(name).read().split(\"\\n\"):\n    line_number = line_number + 1\n    for char in line:\n        if char in \"([{\":\n            stack.append(char)\n        elif char in \")]}\":\n            if not stack or stack.pop() != pairs[char]:\n                problem = f\"line {line_number}: {char} closes the wrong bracket\"\n                break\n    if problem:\n        break\n\nif not problem and stack:\n    problem = f\"{len(stack)} bracket(s) never closed\"\nprint(name + \":\", problem or \"all brackets match\")\n",
+            "printer.py": "# A print queue in a ring: 4 places, reused again and again.\nsize = 4\nring = [None] * size\nhead = 0    # the next job to print\ncount = 0   # how many jobs are waiting\n\ndef show(action):\n    print(f\"{action:<12} {ring}  head={head} waiting={count}\")\n\nfor step in [\"add A\", \"add B\", \"add C\", \"print\", \"print\", \"add D\", \"add E\", \"add F\", \"add G\"]:\n    if step == \"print\":\n        ring[head] = None\n        head = (head + 1) % size\n        count = count - 1\n        show(step)\n    elif count == size:\n        print(f\"{step:<12} REFUSED, the queue is full\")\n    else:\n        ring[(head + count) % size] = step[4:]\n        count = count + 1\n        show(step)\n"
+          },
+          "config": {
+            "mail.json": "{\n  \"host\": \"mail.example\",\n  \"ports\": [25, 587],\n  \"users\": [{\"name\": \"ops\"}]\n}\n",
+            "firewall.json": "{\n  \"rules\": [\n    {\"allow\": [22, 80]},\n    {\"allow\": [443}],\n    {\"deny\": [\"all\"]}\n  ]\n}\n",
+            "backup.json": "{\n  \"when\": \"02:00\",\n  \"folders\": [\"/etc\", \"/home\"],\n  \"keep\": {\"daily\": 7, \"weekly\": 4}\n}\n"
+          },
+          "vault": {
+            "events.txt": "push }\npush t\npush T\npop\npush u\npush 0\npush _\npush t\npush s\npush r\npush 1\npush f\npush _\npush H\npop\npush {\npush M\npop\npop\npush n\npush l\npop\npush 4\npop\npush 1\npush _\npush t\npush s\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\n",
+            "note.txt": "A recording of one stack, one step per line.\n\"push X\" puts the character X on top. \"pop\" takes the top one off.\nWrite the characters down in the order they come OFF.\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# vault/events.txt has one step per line: \"push X\" or \"pop\".\n# Collect every character that comes off the stack.\nstack = []\nresult = \"\"\n\nfor line in open(\"vault/events.txt\").read().strip().split(\"\\n\"):\n    step = line.split()\n    if step[0] == \"push\":\n        pass   # <- put step[1] on top of the stack\n    else:\n        pass   # <- take the top character off, and add it to result\n\nprint(result)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Arrays: Everything in a Row",
+      "gist": "An array keeps its items side by side in memory, so the position of any item can be calculated. Reading is instant. Squeezing something in at the front means moving everything else along.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Calculate where an array item sits in memory",
+            "Choose between an array and a linked list, and give the reason",
+            "Use a stack and a queue, and say which one a problem needs",
+            "Estimate how the running time grows with the amount of data",
+            "Explain why the call stack is a favorite target of attackers"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "An **array** is a row of equal boxes, side by side in memory. Since all boxes have the same size, the computer doesn't search for an item. It calculates the address:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "address = start + index x size\n\nindex     0     1     2     3\n        +-----+-----+-----+-----+\n        |  7  |  3  |  9  |  4  |      start = 1000, 4 bytes each\n        +-----+-----+-----+-----+\naddress 1000  1004  1008  1012"
+        },
+        {
+          "type": "p",
+          "text": "Item 3 takes exactly as long to reach as item 3 million. That is called **constant time**. It is also why counting starts at 0: the index says how many boxes to skip."
+        },
+        {
+          "type": "p",
+          "text": "Inserting is another story. To put something at the front, every other item has to move one box along. And when the row is full, the whole array moves to a bigger place. Python's lists do this for you, but the work is still done."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The formula works for any index, even one past the end of the row. Python checks this for you. C does not: it calculates the address and reads or overwrites whatever is there. That is a **buffer overflow**, one of the oldest and most dangerous bugs of all."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You add 1,000 items to an array, each time at the end. Why is that so much cheaper than adding each at the front?",
+          "answer": "At the end nothing has to move, except now and then when the array grows. At the front everything moves each time, about half a million moves in total."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "An array starts at address 1000, and each item takes 4 bytes. At which address is the item with index 5?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d63c9c9f357dfff3f29866f881ff2af2474e1b3e7fa86747e21959712ebd4998"
+            ]
+          },
+          "hints": [
+            "address = start + index x size",
+            "5 x 4 = 20"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "An array holds 1,000 items. How many of them must move when you insert a new one at the very front?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8ce028150399a9840e2c3c8809380fa4582bf12434f9df97321af00b904ed68a",
+              "d50bf3977f0de1641d0050a2e6eab8f55a5efd533b4f926ff76059af708a542c",
+              "ab04b28335bcdae8b5b3337f35ba6aa82b81351fd76aa18080dedcf5031b4ce2",
+              "31887a6978d6c8ad0e310cab9424d20a5b77d98029b435f3339239b89244fe26"
+            ]
+          },
+          "hints": [
+            "Which items can stay where they are?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Linked Lists: A Treasure Hunt",
+      "gist": "In a linked list, each item knows only where the next one is. Adding or removing next to an item you already hold is quick, but finding one means walking the chain from the start.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **linked list** doesn't need one big row. Every item lives in its own **node**, anywhere in memory, together with a **pointer** to the next node:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "head --> [ 7 | * ]--> [ 3 | * ]--> [ 9 | * ]--> [ 4 | none ]"
+        },
+        {
+          "type": "p",
+          "text": "To insert a node, change two pointers. Nothing moves, however long the list is. But there is no formula for \"item 500\": you start at the head and follow the pointers one by one."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Array",
+            "Linked list"
+          ],
+          "rows": [
+            [
+              "Read item number n",
+              "Instant",
+              "Walk there"
+            ],
+            [
+              "Insert at the front",
+              "Move everything",
+              "Instant"
+            ],
+            [
+              "Memory",
+              "Only the items",
+              "The items plus their pointers"
+            ],
+            [
+              "Speed in practice",
+              "Very fast to scan, because neighbors are loaded together",
+              "Slower, because each step can jump far away"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In a **doubly linked list**, every node also points back to the one before it, so you can walk both ways and remove a node without searching for its neighbor."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Memory managers often keep their free blocks in linked lists, right next to your data. Overflow a block, and you can overwrite those pointers. The next time the manager follows one, it writes where the attacker wants. You will do this yourself in the binary exploitation phase."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A music app lets you drag songs around a playlist. Which structure fits, and what is the catch?",
+          "answer": "A linked list makes each move cheap once you hold the song. The catch is \"play song 500\", which has to walk there. For a few hundred songs either is fine, and a plain array is simpler."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "You hold the head, which is item number 1. How many pointers do you follow to reach item number 100?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2b529b5b16bb941c6a005da13f012720dfc91cc2e6c416beb80ca48d39ca836e",
+              "4589be352b00826281370c5467819c7185217aa7c7abbb051345cad1f1f36037",
+              "956076a0b6f06cf72b2d52445fbccb067088d3062f4fa62e4c943246174d2ed2"
+            ]
+          },
+          "hints": [
+            "How many do you follow to reach item number 2?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "You insert a new node at the front of a linked list with 1,000 items. How many of the other items have to move in memory?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1196a565c306f2f77b8a28ecc57ab1b652695d12bbf9008da785909b31800c0d",
+              "33915b3391e8d355aa93c7ea70917c677d5cc577d465e5d4b009d19e00984342",
+              "06844479da6adfaaf921b2212664a45597282a0d6c95ad2dc904427b7f41640d",
+              "7cd9d47016294e1fe58d02e0080f062c42c27c307c7bfe6e4900f41fe72c6c31"
+            ]
+          },
+          "hints": [
+            "Which parts of the drawing change, the boxes or the arrows?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Stacks: Last In, First Out",
+      "gist": "A stack is a pile: you add on top and take from the top. Your processor uses one to remember where to go back to after each function call, and that is why overwriting it hands over control.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **stack** allows two actions: **push** puts an item on top, and **pop** takes the top one off. The last one in is the first one out, or **LIFO** for short. Think of a pile of plates."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "stack = []\nstack.append(\"a\")   # push\nstack.append(\"b\")   # push\ntop = stack.pop()   # pop gives \"b\"",
+          "caption": "A Python list makes a good stack"
+        },
+        {
+          "type": "p",
+          "text": "Undo buttons, the back button of your browser, and checking that brackets match are all stacks."
+        },
+        {
+          "type": "h",
+          "text": "The most important stack in your computer"
+        },
+        {
+          "type": "p",
+          "text": "When a function is called, the processor pushes the address it has to come back to, the **return address**. The function's own variables go on the same stack. When the function ends, the processor pops that address and jumps to it."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "|  local variables       |  <- a text the user typed\n|  return address        |  <- where to go afterwards\n|  caller's variables    |",
+          "caption": "One call on the stack, simplified"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "If the program copies too much text into its local variables, the text runs over into the return address. When the function ends, the processor jumps wherever the attacker wrote. That is the classic stack buffer overflow, and protections such as stack canaries exist because of it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A function that calls itself forever crashes with a \"stack overflow\". Why?",
+          "answer": "Every call pushes another return address and more variables, and nothing is ever popped. Sooner or later the memory set aside for the stack is full."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Push 1, push 2, push 3, pop, push 4, pop, pop. Which number comes off last?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff26e932be654a9eb81c71e37f9216516c7e303d260d9587686c6d356681df27"
+            ]
+          },
+          "hints": [
+            "Draw the pile, and cross off each number as it leaves.",
+            "The first pop gives 3 and the second gives 4."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does the processor pop at the end of a function, to know where to go back to? (two words)",
+          "kind": "answer",
+          "format": "****** *******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f9a1f688a8b506c2ec70063e529bbfd6023f83dfe9595d7a968a1baab893fff",
+              "5165af89c6f99342067793c93e7d3af48c7996e3b6240d33635187cfdee02949",
+              "5caedf97413f9ac0120e7099af2d77933abc029b499838a037d1566e4acc17c7",
+              "30bdd46497f8cead347f997ddb20a6a8598bdedb1ecc7b72fe7d6e49c47adf1a"
+            ]
+          },
+          "hints": [
+            "It is an address, and you go back to it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Queues: First Come, First Served",
+      "gist": "A queue is a waiting line: join at the back, leave at the front. A ring makes it efficient by reusing the same few places, and the remainder operator does the wrapping.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **queue** also has two actions: **enqueue** at the back, **dequeue** from the front. First in, first out: **FIFO**. Printers, network cards and web servers all use one whenever work arrives faster than it can be done."
+        },
+        {
+          "type": "p",
+          "text": "A plain array makes a poor queue, because taking from the front moves everything. The usual trick is a **ring buffer**: a fixed row of places where the end connects back to the beginning."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "next = (position + 1) % size",
+          "caption": "With 4 places, position 3 is followed by position 0"
+        },
+        {
+          "type": "p",
+          "text": "`%` gives the remainder of a division, so the position wraps around by itself. Run the print queue in the lab, and watch job E land in a place that was used before:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@ds-lab:~$ python3 tools/printer.py"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Every queue has a limit. Fill it with rubbish faster than it empties, and honest work is refused. That is one of the simplest forms of denial of service, and the reason why servers limit how much each visitor may send."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Stack or queue: a help desk, a maze solver that goes back to the last junction, and a web server?",
+          "answer": "A help desk is a queue, and so is a web server: first come, first served. The maze solver needs a stack, because the last junction is the first one to try again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Enqueue A, B and C. Dequeue one. Enqueue D. Dequeue one. Who is at the front now?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c6076f19f0f1511fd9d868e86b4be9eac82956994efc6ddeddab127bb671720"
+            ]
+          },
+          "hints": [
+            "Who joined first, and who has already left?",
+            "A and B are gone."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Run `tools/printer.py`. Which job does the full queue refuse? (one letter)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b851743e22d3e92f55d7fc028471be4e82926b5471283898df0a7c0427d326bb"
+            ]
+          },
+          "hints": [
+            "Look for the line that says REFUSED."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What Does It Cost?",
+      "gist": "Do not count seconds, count how the work grows. If doubling the data doubles the work, the cost is linear. If doubling the data makes four times the work, it is quadratic, and that hurts quickly.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Seconds depend on the machine. What matters is how the work **grows** with the number of items, n. **Big-O notation** writes that down and leaves out the details:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Notation",
+            "Name",
+            "Ten times the data means",
+            "Example"
+          ],
+          "rows": [
+            [
+              "O(1)",
+              "constant",
+              "the same work",
+              "Read an array item, push, pop"
+            ],
+            [
+              "O(log n)",
+              "logarithmic",
+              "a few steps more",
+              "Look up a word in a sorted list"
+            ],
+            [
+              "O(n)",
+              "linear",
+              "10 times the work",
+              "Search an unsorted list"
+            ],
+            [
+              "O(n²)",
+              "quadratic",
+              "100 times the work",
+              "Compare every item with every other"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "for a in items:\n    for b in items:\n        compare(a, b)",
+          "caption": "A loop inside a loop over the same data: O(n²)"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "If a visitor can choose the input, they choose the slowest one. A few cleverly built requests can keep a server busy for minutes. This is called an algorithmic complexity attack."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program checks a list of 1,000 names for duplicates by comparing every pair. Can you do better?",
+          "answer": "Yes. Go through the list once and remember the names you have seen in a set. Looking something up in a set takes about constant time, so the work drops from O(n²) to O(n). The next room explains how that works."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "A linear search takes 2 ms for 1,000 items. How many ms would you expect for 10,000 items?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3339fa958e55eb756d63dc608bef669f3890ffcd26af27b5b496dd0df580e840",
+              "eb9d7e4d994b4cd4401318b74cc81febfe0bc82b1fc5a3f3ed1b2ffdbc7d0cf8"
+            ]
+          },
+          "hints": [
+            "Ten times the data. How much more work is that for O(n)?"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "An O(n²) program takes 2 ms for 1,000 items. How many ms would you expect for 10,000 items?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "78c9ddaf85a92e76b6eb132dbb689572dc69a353748c000ceb1e5afb4d99629a",
+              "f5d5fdbff74c357202a368cad03f8eb5585774a1dfd36bf895e00ded0fd5bf73"
+            ]
+          },
+          "hints": [
+            "Ten times the data. Now square that ten."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Lab: Brackets, and a Stack of Your Own",
+      "gist": "First use a finished tool to see a stack catch a mistake that people overlook. Then write the two missing lines yourself: one that pushes, and one that pops and collects.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three configuration files arrived, and one won't load. The tool in `tools/brackets.py` finds the reason with a stack: push every opening bracket, and pop when a closing one comes along. They have to match."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@ds-lab:~$ ls config\nstudent@ds-lab:~$ cat tools/brackets.py"
+        },
+        {
+          "type": "p",
+          "text": "It asks for the name of a file, for example `config/mail.json`. Check all three."
+        },
+        {
+          "type": "h",
+          "text": "Your turn"
+        },
+        {
+          "type": "p",
+          "text": "`vault/events.txt` is a recording of a stack: pushes and pops, one per line. The characters that come off, in order, make a sentence with no spaces. The Code Sandbox has the program ready, except for its two most important lines."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "If the result looks scrambled",
+          "text": "Compare it with the characters in the order they were pushed. If they are the same, you built a queue."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why would counting brackets, five opening and five closing, not be enough?",
+          "answer": "Because `([)]` has the right numbers and the wrong order. A count forgets which bracket was opened last, and a stack remembers."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check a file with `python3` and `tools/brackets.py`",
+          "Read `vault/note.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Run `python3 tools/brackets.py` and enter `config/mail.json`. All its brackets match. Try the other two.",
+          "One of them has a `}` where a `]` was expected.",
+          "In the Code Sandbox, replace the first `pass` with `stack.append(step[1])`, and the second with `result = result + stack.pop()`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "Which file in `config` has a bracket problem?",
+          "kind": "answer",
+          "format": "********.****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ae8ba0e175008850a605c0134f3221225d4add4ac82f9e361dda18f1401d8509",
+              "b116a05d40e6390bd575d87f7849f3fc238a81d59f7e7a93bb690b957e5bcf62",
+              "64218e35df68093eb6b069d3155df5a26e4c480483f91faee90d6bbb607d9025"
+            ]
+          },
+          "hints": [
+            "Run `python3 tools/brackets.py` three times, once for each file."
+          ]
+        },
+        {
+          "id": "t6-q2",
+          "prompt": "Finish the program and replay the recording. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_**_*****_***}",
+          "xp": 35,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "2c76357db99d861ff0b447d1bb35f250bc340ec36c7a170e5f87c4d2a9816c0e"
+            ]
+          },
+          "hints": [
+            "Pushing is `stack.append(...)`, and `stack.pop()` gives you the top item.",
+            "The second line is `result = result + stack.pop()`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Choosing the Right Shape",
+      "gist": "Before you pick a structure, ask which action happens most often: reading by number, adding at an end, or taking the newest or the oldest. The answer usually names the structure.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "If you mostly...",
+            "use"
+          ],
+          "rows": [
+            [
+              "read by position",
+              "an array"
+            ],
+            [
+              "insert and remove next to an item you hold",
+              "a linked list"
+            ],
+            [
+              "need the newest item first",
+              "a stack"
+            ],
+            [
+              "need the oldest item first",
+              "a queue"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "When in doubt, start with an array. It is simple, and modern processors love data that sits side by side. Change it when you have measured a problem, not before."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Name one place in this room where the wrong structure would be a security problem, not just a slow one.",
+          "answer": "For example a server that searches a linked list for every request: an attacker makes the list long and the server slow. Or a C array without a length check, where writing past the end changes other data."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Hash tables: a way to find things without searching, and what happens when two things want the same place."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t7-q1",
+          "prompt": "I can choose a structure and say what it costs.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

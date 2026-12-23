@@ -65,7 +65,7 @@ export async function setSetting(db: DbDriver, key: string, value: string): Prom
 }
 
 /* ------------------------------------------------------------------ */
-/* Rooms catalogue (seeded from curriculum JSON)                       */
+/* Rooms catalogue (seeded from src/data/majors)                       */
 /* ------------------------------------------------------------------ */
 
 export interface RoomSeedRow {
@@ -83,7 +83,11 @@ export interface RoomSeedRow {
   sort_order: number
 }
 
-/** Upserts the catalogue only when the curriculum fingerprint changes. */
+/**
+ * Brings the catalogue in line with this build, only when the curriculum fingerprint changes. Rooms the
+ * build doesn't have are removed, unless the learner started them: that progress is waiting for a build
+ * that includes the major again.
+ */
 export async function seedRooms(db: DbDriver, rows: RoomSeedRow[], fingerprint: string): Promise<boolean> {
   const current = await db.select<{ value: string }>("SELECT value FROM settings WHERE key = 'curriculum_fingerprint'")
   if (current[0]?.value === fingerprint) return false
@@ -104,6 +108,11 @@ export async function seedRooms(db: DbDriver, rows: RoomSeedRow[], fingerprint: 
       values,
     )
   }
+  await db.execute(
+    `DELETE FROM rooms WHERE id NOT IN (SELECT value FROM json_each(?))
+       AND NOT EXISTS (SELECT 1 FROM room_progress p WHERE p.room_id = rooms.id)`,
+    [JSON.stringify(rows.map((r) => r.id))],
+  )
   await setSetting(db, 'curriculum_fingerprint', fingerprint)
   return true
 }

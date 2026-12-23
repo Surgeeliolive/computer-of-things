@@ -1,0 +1,500 @@
+{
+  "id": "cce-p2-m1-r1",
+  "code": "CCE 3",
+  "title": "Ohm's & Kirchhoff's Laws in Practice",
+  "subtitle": "Find the broken part with three laws and a meter",
+  "description": "Voltage, current and resistance are the alphabet of electronics. Learn the three laws every circuit obeys, use them to choose parts and shift signal levels, then find the faulty component on a real-looking board from its measurements.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Stage 1",
+    "Circuits",
+    "Electronics",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "bench-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to bench-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "bench-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the electronics bench.\n\nboard/ticket.txt        what the customer says\nboard/measurements.csv  what the technician measured\nboard/report.py         hand in your diagnosis here\n\nThe Code Sandbox already holds a program that reads the measurements.\n",
+          "board": {
+            "ticket.txt": "TICKET 0412: door sensor, model DS-3\n\nThe sensor works on the bench but fails in the cold.\nI measured the voltage across every resistor and the current through it.\nAll five should be within 5 percent of the value printed on the board.\nOne of them is not. Which one, and what is its real value?\n",
+            "measurements.csv": "part,printed_ohms,volts,milliamps\nR1,330,3.30,10.0\nR2,1000,2.04,2.0\nR3,10000,3.00,0.3\nR4,4700,2.35,0.1\nR5,220,1.08,5.0\n",
+            "report.py": "# Checks a diagnosis. The message only decodes with the right part and the right value.\nmessage = \"067c7f48580304214140006a44476357016c46005c3607406c055e536149\"\npart = input(\"Faulty part (for example R9): \").strip().upper()\nohms = input(\"Measured resistance in ohms: \").strip()\nkey = part + ohms\ntext = \"\"\nfor i in range(0, len(message), 2):\n    byte = int(message[i:i + 2], 16)\n    if key:\n        byte = byte ^ ord(key[(i // 2) % len(key)])\n    text = text + chr(byte)\nif text.startswith(\"THM\"):\n    print(\"Diagnosis confirmed:\", text)\nelse:\n    print(\"That does not explain the measurements. Work it out again.\")\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# Reads the measurements. Finish the marked line with Ohm's law, then run it.\nlines = open(\"board/measurements.csv\").read().strip().split(\"\\n\")\n\nfor line in lines[1:]:\n    part, printed, volts, milliamps = line.split(\",\")\n    volts = float(volts)\n    amps = float(milliamps) / 1000\n    ohms = 0  # <- replace 0 with the resistance, from volts and amps\n    print(f\"{part}  printed {printed:>6} ohm   measured {ohms:>8.0f} ohm\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Ohm's Law: Pressure, Flow and Resistance",
+      "gist": "Voltage pushes, current flows and resistance holds it back. If you know two of the three, you can work out the third. Watch the units: a thousandth of an amp is a milliamp.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Use Ohm's law to find a voltage, a current or a resistance",
+            "Apply Kirchhoff's two laws to a small circuit",
+            "Design a voltage divider that turns 5 V into 3.3 V",
+            "Find a faulty component from measurements"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Think of water in a pipe. **Voltage** (V, in volts) is the pressure. **Current** (I, in amps) is how much flows. **Resistance** (R, in ohms, Ω) is how narrow the pipe is. **Ohm's law** ties them together:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "V = I x R        I = V / R        R = V / I",
+          "caption": "One law, written three ways"
+        },
+        {
+          "type": "p",
+          "text": "Electronics works with small currents, so you will meet the **milliamp** (mA), a thousandth of an amp. A handy shortcut: volts divided by kilohms gives milliamps."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "A 3.3 V supply across 1000 ohm:\nI = 3.3 / 1000 = 0.0033 A = 3.3 mA"
+        },
+        {
+          "type": "h",
+          "text": "Choosing a resistor for an LED"
+        },
+        {
+          "type": "p",
+          "text": "An LED takes a fixed voltage for itself and burns out if too much current flows. The resistor in front of it gets whatever is left. Subtract the LED's voltage from the supply first, then use Ohm's law on the rest."
+        },
+        {
+          "type": "p",
+          "text": "The heat a part has to survive is its **power**: P = V x I, in watts. A small resistor usually handles a quarter of a watt."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A 12 V supply and a resistor of 1.2 kΩ. What current flows, and how much power turns into heat?",
+          "answer": "12 V / 1.2 kΩ = 10 mA. Power is 12 V x 0.01 A = 0.12 W, so a quarter-watt resistor is fine."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A 3.3 V supply drives a 330 Ω resistor. What current flows, in mA?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b5b85310ae1b420fbe31157e46b4f4f4a86d5c8467ae90dbb72c5b967706b231",
+              "6daa4fb84c70e48e9359c37e247bf03767d5167e37d148e67bc916900b58e8e6",
+              "ee6a93ce8969f28415663fad950e9f8b8fb1c996d369fcd284e9a18787bb12ec"
+            ]
+          },
+          "hints": [
+            "I = V / R gives the answer in amps.",
+            "3.3 / 330 = 0.01 A. How many milliamps is that?"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A 5 V supply feeds an LED that takes 2 V. You want 10 mA to flow. Which resistor do you need, in Ω?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5268d46010957c8346f223152c309f307b449e0423c629579c4e68f0a04aa292",
+              "976641157b20a8ac809dfc56950441ecf1f7322444efe265e936573ddd50a622",
+              "ddee70838c5afa155ba9570f19294674b62779e40fc31467f05de88bd6153efc",
+              "6ec48c7cb49d498219fe6afbe990d64ab223d79bad882e98e554cfcacd7729dc"
+            ]
+          },
+          "hints": [
+            "How many volts are left for the resistor?",
+            "R = V / I, with 3 V and 0.01 A."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Kirchhoff's Two Laws",
+      "gist": "Current that flows into a point has to flow out of it again. And if you walk around a loop and add up all the voltages, you end where you began. These two rules solve any circuit, however large.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ohm's law describes one part. **Kirchhoff's laws** describe how parts are connected, and there are only two of them."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Current law (KCL):** at every junction, the current flowing in equals the current flowing out. Nothing piles up in a wire.",
+            "**Voltage law (KVL):** around any closed loop, the voltage rises and drops add up to zero. What the battery gives, the parts use up."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "          I1 = 7 mA\n  o---------->----+\n                  |---->  I2 = 4 mA\n                  |---->  I3 = ?         KCL:  I3 = 7 - 4 = 3 mA"
+        },
+        {
+          "type": "p",
+          "text": "Both laws rest on a useful simplification called the **lumped abstraction**: we pretend that each part is a single point with two ends, and that wires are perfect. That works as long as the circuit is small and its signals are not too fast. In the RF phase you will meet circuits where it stops working."
+        },
+        {
+          "type": "h",
+          "text": "A recipe that works every time"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Choose one point as **ground** and call it 0 V",
+            "Give every other junction a name",
+            "Write Kirchhoff's current law for each junction",
+            "Replace each current using Ohm's law, and solve"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "This is called **nodal analysis**. Circuit simulators do exactly the same, with thousands of junctions at once."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two parts are in series, one after the other. Which is the same for both: the voltage or the current?",
+          "answer": "The current. There is only one path, so everything that flows through the first also flows through the second."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Three wires meet. 5 mA flows in through the first and 3 mA flows in through the second. How much flows out through the third, in mA?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e2bca86158a96f3946806a5a8a476ee1271adfe495c806fef3c05083db30a03a",
+              "672490f94d47808ffea0b0339da52e179fa8ac7fda465f5370ef729cba664444"
+            ]
+          },
+          "hints": [
+            "What flows in must flow out."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "A 9 V battery feeds two resistors in series. The first one drops 6 V. What does the second one drop, in volts?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce8f0e999ca9075351370a53d24f53aa20e9bcdcaddaa553fd1eed0abeddf2e1",
+              "10126b0092c8bdf13de79486c76c11b294c37a77ee875c810ba8311225633476",
+              "839728bdf8cf98d78e92aa7bdd7f0efeb820e712ce400754786aa1559488737a"
+            ]
+          },
+          "hints": [
+            "The drops around the loop must add up to what the battery gives."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Dividers: Making a Smaller Voltage",
+      "gist": "Two resistors in a row share a voltage in proportion to their size. That lets you turn a strong signal into one a delicate chip can take, which is the first thing to do before you connect to unknown hardware.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Put two resistors in series across a supply and take your signal from the middle. This is a **voltage divider**, the most common little circuit there is."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Vin ---[ R1 ]---+---[ R2 ]--- ground\n                |\n               Vout          Vout = Vin x R2 / (R1 + R2)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Example: 9 V with R1 = 2 kohm and R2 = 1 kohm\nVout = 9 x 1 / (2 + 1) = 3 V"
+        },
+        {
+          "type": "h",
+          "text": "Resistors together"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**In series** they add up: 1 kΩ and 2 kΩ make 3 kΩ",
+            "**In parallel** the current has two paths, so the total is smaller than either one: R = (R1 x R2) / (R1 + R2)"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Why this matters for hardware hacking",
+          "text": "Many boards talk at 3.3 V, some at 1.8 V, and older adapters send 5 V. Connect the wrong level and you can destroy the chip you wanted to read. Always measure first, then shift the level with a divider or a level shifter."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two equal resistors form a divider. What is the output?",
+          "answer": "Half the input, whatever their value is, because R / (R + R) is one half."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A 5 V signal goes into a divider with R1 = 1 kΩ and R2 = 2 kΩ. What comes out, in volts? (two decimals)",
+          "kind": "answer",
+          "format": "*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f0a841ded4fb164b18cdfa456fdd1d7eab857ee799dd8a805dd3010b07728a72",
+              "f0a841ded4fb164b18cdfa456fdd1d7eab857ee799dd8a805dd3010b07728a72",
+              "5821c8ba37dc2c288a76cf72fb95dae711f01f6f3aa2af5a26be5a2926540a14",
+              "2594f4370ce3bc15c5d8e903f68ff9c4125e97652ed35f19a117719e6bb7f10f"
+            ]
+          },
+          "hints": [
+            "Vout = Vin x R2 / (R1 + R2)",
+            "5 x 2 / 3"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Two 10 kΩ resistors are connected in parallel. What is their total resistance, in kΩ?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc90a1000bb2c4340bd34e5d70901ad6b4e8730e6bc1a186e6396cf0765b3ad9",
+              "7b9cb9cb0649e266127db1c750cf16971df94ea50dfef614cfb518a6ee4c8232",
+              "bc27f4fea1ad66ce55e48b3ca92fc5302469e9395c5c3d0ce613ecc64f94b312",
+              "5c059731b62a7f23e40faa9624eb31af4ff6dc3ba1f4fab0dd152653fecbc7b5"
+            ]
+          },
+          "hints": [
+            "Two equal paths let twice the current through.",
+            "(10 x 10) / (10 + 10)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Fault-Find a Board",
+      "gist": "Five resistors, each with a printed value, a measured voltage and a measured current. Work out what each one really is and compare. A short program does the arithmetic, once you've told it the law.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A customer sent in a door sensor that fails in the cold. The technician has measured every resistor while the board was running. Read the ticket and the measurements:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@bench-lab:~$ cat board/ticket.txt\nstudent@bench-lab:~$ cat board/measurements.csv"
+        },
+        {
+          "type": "p",
+          "text": "You could do this on paper: five divisions. But boards have hundreds of parts, so let a program do it. Open the lab and switch to the **Code Sandbox**. It already reads the file, but one line is missing its formula."
+        },
+        {
+          "type": "p",
+          "text": "When you know which part is wrong and what its real value is, hand in your diagnosis with `python3 board/report.py`."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Watch the units",
+          "text": "The file has milliamps. The starter program has already divided by 1000, so you can use volts and amps directly."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A resistor measures much higher than its printed value. What could have happened to it?",
+          "answer": "A cracked solder joint or a damaged part. Both add resistance, and both can change with temperature, which fits a sensor that fails in the cold."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `board/ticket.txt`",
+          "Read `board/measurements.csv`",
+          "Hand in your diagnosis with `python3` and `board/report.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In the Code Sandbox, replace the 0 with `volts / amps` and run it.",
+          "R1, R2, R3 and R5 come out close to their printed values. R4 is printed 4700 but measures 23500.",
+          "In the terminal, run `python3 board/report.py`, enter R4, then 23500."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which part is faulty?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ed2f6b68ff19fec91066845a4bc068035b424c6e60ed2a045f6fb8341469fa83"
+            ]
+          },
+          "hints": [
+            "Work out volts divided by amps for each part, and compare with the printed value.",
+            "Four of them are within 5 percent. One is five times too high."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What resistance does the faulty part really have, in Ω?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d9c1eb44cfb888e6f4b846687dbe822956b70d655cbe8b3ac9780148280b0afb",
+              "cd4dc1bd13fe86c095a1a8144cd9dcf1d6dd8a9d635b84b7d643303068fe5e6f",
+              "3a9814293a316ee7733c260a38131a72c93ac625ab16be242b017fe5ed39b806",
+              "a420fc22051b791081c3f85e6a1495a71d0ea449aa8a5016c220066b9e47c483",
+              "04ec400554b5a7270b46ffc54190c9c03dcf3f3c203c48478217cd02e5ec1271",
+              "3d8495f663bb709b2f5a526b7bca515fc5989573808e5c0971a94bbcd58a8f78"
+            ]
+          },
+          "hints": [
+            "R = V / I. Remember that the current is in milliamps.",
+            "2.35 V divided by 0.0001 A"
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Hand in your diagnosis with `report.py`. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*******_*****_******_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4046fb6efef68af6cd01b5162e382de81b648dfac71d4e0968efcf282af9db20"
+            ]
+          },
+          "hints": [
+            "Run `python3 board/report.py` and enter the part and its resistance.",
+            "Type the resistance as a plain number in ohms, without a unit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Measure First",
+      "gist": "Before you connect anything to an unknown board, find the point that counts as zero volts, then find out which voltages it uses. The same three laws you used here explain why.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Everything in the hardware hacking phase starts like this lab: an unknown board, a meter and a few laws."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Find **ground**: the metal shield or the minus pin of the power connector",
+            "Measure the supply voltages, with the black probe on ground",
+            "Only then connect your adapter, ground first"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A voltage is always a difference between two points. If two boards don't share a ground, \"3.3 V\" on one of them means nothing to the other."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a chip's power use give away what it is doing?",
+          "answer": "Each switching transistor draws a tiny current. Different work switches different transistors, so the current through one small resistor in the supply line changes with it. That is the idea behind power analysis, near the end of this roadmap."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The next rooms in this module add parts that remember: capacitors, and the timing they create."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "A meter has two probes because a voltage is a difference. Between how many points is it measured?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c43e58fc547d10b8f4f948198f0b4b0dda3ec074940a7d8fb9ede88c650deef1",
+              "0c0a7bc842133cba6d1804f34df66aa76b2a814dc4831ce13f175fedd7e813a6",
+              "640d0e0616086fb6fee0c68bb15580846672932e53e6581108eafcd8f820ce95",
+              "b2caa5b049824ac2d02949ec8eda273a7e4eba30a8031c1900cdaef3b798733f"
+            ]
+          },
+          "hints": [
+            "One probe goes on the part. Where does the other one go?"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I will measure before I connect.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

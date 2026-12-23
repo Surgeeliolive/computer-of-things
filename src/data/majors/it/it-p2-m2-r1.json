@@ -1,0 +1,766 @@
+{
+  "id": "it-p2-m2-r1",
+  "code": "IT 3",
+  "title": "Linux Command Line Mastery",
+  "subtitle": "Small tools, joined together",
+  "description": "One small command does one small job. Joined together, they answer questions that no menu has a button for. Learn pipes, filters, find and permissions, then use them on the morning after a break-in to work out what happened overnight.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Stage 1",
+    "Linux",
+    "Log analysis",
+    "Blue team"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "web01",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to web01, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "web01\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbackup:x:34:34:backup:/var/backups:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\ndeploy:x:1001:1001:Deployment:/home/deploy:/bin/bash\nsysupdate:x:1002:1002::/home/sysupdate:/bin/sh\nmaria:x:1003:1003:Maria:/home/maria:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "nginx": {
+          "nginx.conf": "worker_processes auto;\nhttp {\n  server { listen 80; root /var/www/html; }\n}\n",
+          "nginx.conf.bak": "worker_processes 1;\nhttp {\n  server { listen 80; root /var/www/old; }\n}\n"
+        }
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to web01, the web server of a small restaurant.\n\nThe owner says it has been \"acting strange\" since last night, December 14.\nThe log of all logins is in /var/log/auth.log\n\nLook, but change nothing: this machine may be evidence.\n",
+          "notes": {
+            "template.txt": "INCIDENT NOTES\n\nAddress the attack came from:\nNumber of failed logins from there:\nAccount that was broken into:\nWhat the attacker did next:\nTechnique (MITRE ATT&CK):\n",
+            "handy.txt": "ls -l        permissions and owners\ngrep -c X    count the lines that contain X\ngrep -v X    lines that do NOT contain X\ngrep -o X    print only the part that matches\nsort -nr     sort by number, biggest first\nuniq -c      count equal neighbors\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "auth.log": "Dec 14 00:17:01 web01 CRON[1800]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 00:17:01 web01 CRON[1800]: pam_unix(cron:session): session closed for user root\nDec 14 01:17:01 web01 CRON[1897]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 01:17:01 web01 CRON[1897]: pam_unix(cron:session): session closed for user root\nDec 14 02:11:04 web01 sshd[6585]: Failed password for invalid user oracle from 203.0.113.66 port 58077 ssh2\nDec 14 02:11:15 web01 sshd[6160]: Failed password for invalid user oracle from 203.0.113.66 port 58018 ssh2\nDec 14 02:11:28 web01 sshd[3512]: Failed password for invalid user admin from 203.0.113.66 port 56342 ssh2\nDec 14 02:11:40 web01 sshd[7159]: Failed password for invalid user oracle from 203.0.113.66 port 50118 ssh2\nDec 14 02:11:46 web01 sshd[5658]: Failed password for root from 203.0.113.66 port 39941 ssh2\nDec 14 02:11:52 web01 sshd[6412]: Failed password for root from 203.0.113.66 port 56530 ssh2\nDec 14 02:11:56 web01 sshd[5245]: Failed password for invalid user test from 203.0.113.66 port 44843 ssh2\nDec 14 02:12:09 web01 sshd[3290]: Failed password for backup from 203.0.113.66 port 50418 ssh2\nDec 14 02:12:13 web01 sshd[2517]: Failed password for invalid user test from 203.0.113.66 port 31951 ssh2\nDec 14 02:12:17 web01 sshd[3981]: Failed password for invalid user admin from 203.0.113.66 port 49648 ssh2\nDec 14 02:12:21 web01 sshd[4672]: Failed password for invalid user oracle from 203.0.113.66 port 44435 ssh2\nDec 14 02:12:34 web01 sshd[6252]: Failed password for invalid user admin from 203.0.113.66 port 37656 ssh2\nDec 14 02:12:42 web01 sshd[2037]: Failed password for invalid user oracle from 203.0.113.66 port 51707 ssh2\nDec 14 02:12:47 web01 sshd[7364]: Failed password for invalid user oracle from 203.0.113.66 port 39114 ssh2\nDec 14 02:12:57 web01 sshd[8883]: Failed password for invalid user test from 203.0.113.66 port 32726 ssh2\nDec 14 02:13:05 web01 sshd[8209]: Failed password for deploy from 203.0.113.66 port 37525 ssh2\nDec 14 02:13:17 web01 sshd[2243]: Failed password for deploy from 203.0.113.66 port 32301 ssh2\nDec 14 02:13:30 web01 sshd[5280]: Failed password for root from 203.0.113.66 port 33532 ssh2\nDec 14 02:13:38 web01 sshd[2547]: Failed password for invalid user oracle from 203.0.113.66 port 30553 ssh2\nDec 14 02:13:42 web01 sshd[3718]: Failed password for invalid user admin from 203.0.113.66 port 59827 ssh2\nDec 14 02:13:46 web01 sshd[5075]: Failed password for invalid user oracle from 203.0.113.66 port 53229 ssh2\nDec 14 02:13:56 web01 sshd[2598]: Failed password for invalid user oracle from 203.0.113.66 port 48554 ssh2\nDec 14 02:14:03 web01 sshd[4210]: Failed password for backup from 203.0.113.66 port 41039 ssh2\nDec 14 02:14:08 web01 sshd[4724]: Failed password for deploy from 203.0.113.66 port 30496 ssh2\nDec 14 02:14:18 web01 sshd[3102]: Failed password for root from 203.0.113.66 port 38073 ssh2\nDec 14 02:14:23 web01 sshd[2490]: Failed password for root from 203.0.113.66 port 45235 ssh2\nDec 14 02:14:34 web01 sshd[7587]: Failed password for invalid user admin from 203.0.113.66 port 48326 ssh2\nDec 14 02:14:41 web01 sshd[6168]: Failed password for invalid user oracle from 203.0.113.66 port 36248 ssh2\nDec 14 02:14:47 web01 sshd[7273]: Failed password for invalid user oracle from 203.0.113.66 port 42574 ssh2\nDec 14 02:14:52 web01 sshd[5446]: Failed password for invalid user oracle from 203.0.113.66 port 36975 ssh2\nDec 14 02:14:56 web01 sshd[8581]: Failed password for deploy from 203.0.113.66 port 49422 ssh2\nDec 14 02:15:04 web01 sshd[3726]: Failed password for root from 203.0.113.66 port 36137 ssh2\nDec 14 02:15:14 web01 sshd[7257]: Failed password for invalid user test from 203.0.113.66 port 48905 ssh2\nDec 14 02:15:19 web01 sshd[3198]: Failed password for root from 203.0.113.66 port 36987 ssh2\nDec 14 02:15:30 web01 sshd[2078]: Failed password for deploy from 203.0.113.66 port 55319 ssh2\nDec 14 02:15:43 web01 sshd[8801]: Failed password for deploy from 203.0.113.66 port 39709 ssh2\nDec 14 02:15:53 web01 sshd[2608]: Failed password for root from 203.0.113.66 port 32952 ssh2\nDec 14 02:16:00 web01 sshd[7214]: Failed password for invalid user test from 203.0.113.66 port 37963 ssh2\nDec 14 02:16:04 web01 sshd[5020]: Failed password for invalid user test from 203.0.113.66 port 42179 ssh2\nDec 14 02:16:17 web01 sshd[3042]: Failed password for invalid user oracle from 203.0.113.66 port 49243 ssh2\nDec 14 02:16:28 web01 sshd[3111]: Failed password for invalid user test from 203.0.113.66 port 58394 ssh2\nDec 14 02:16:38 web01 sshd[7138]: Failed password for invalid user admin from 203.0.113.66 port 35050 ssh2\nDec 14 02:16:46 web01 sshd[8699]: Failed password for invalid user admin from 203.0.113.66 port 50003 ssh2\nDec 14 02:16:53 web01 sshd[3554]: Failed password for backup from 203.0.113.66 port 35192 ssh2\nDec 14 02:17:01 web01 CRON[1994]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 02:17:01 web01 CRON[1994]: pam_unix(cron:session): session closed for user root\nDec 14 02:17:05 web01 sshd[7627]: Failed password for invalid user admin from 203.0.113.66 port 42720 ssh2\nDec 14 02:17:16 web01 sshd[2643]: Failed password for invalid user test from 203.0.113.66 port 43810 ssh2\nDec 14 02:17:20 web01 sshd[2893]: Failed password for root from 203.0.113.66 port 31268 ssh2\nDec 14 02:17:32 web01 sshd[3953]: Failed password for deploy from 203.0.113.66 port 54242 ssh2\nDec 14 02:17:42 web01 sshd[5447]: Failed password for deploy from 203.0.113.66 port 56991 ssh2\nDec 14 02:17:55 web01 sshd[4403]: Failed password for invalid user oracle from 203.0.113.66 port 47041 ssh2\nDec 14 02:18:01 web01 sshd[2563]: Failed password for backup from 203.0.113.66 port 34141 ssh2\nDec 14 02:18:08 web01 sshd[6582]: Failed password for invalid user oracle from 203.0.113.66 port 51414 ssh2\nDec 14 02:18:21 web01 sshd[2607]: Failed password for invalid user test from 203.0.113.66 port 39182 ssh2\nDec 14 02:18:28 web01 sshd[8135]: Failed password for invalid user admin from 203.0.113.66 port 30543 ssh2\nDec 14 02:18:33 web01 sshd[5370]: Failed password for deploy from 203.0.113.66 port 44604 ssh2\nDec 14 02:18:40 web01 sshd[2381]: Failed password for root from 203.0.113.66 port 35775 ssh2\nDec 14 02:18:48 web01 sshd[6349]: Failed password for deploy from 203.0.113.66 port 48748 ssh2\nDec 14 02:18:54 web01 sshd[4966]: Failed password for root from 203.0.113.66 port 34535 ssh2\nDec 14 02:19:05 web01 sshd[7381]: Failed password for deploy from 203.0.113.66 port 54015 ssh2\nDec 14 02:19:17 web01 sshd[3149]: Failed password for invalid user test from 203.0.113.66 port 49329 ssh2\nDec 14 02:19:21 web01 sshd[5889]: Failed password for root from 203.0.113.66 port 59825 ssh2\nDec 14 02:19:30 web01 sshd[4554]: Failed password for backup from 203.0.113.66 port 31099 ssh2\nDec 14 02:19:34 web01 sshd[7211]: Failed password for invalid user test from 203.0.113.66 port 32452 ssh2\nDec 14 02:19:45 web01 sshd[7984]: Failed password for root from 203.0.113.66 port 40192 ssh2\nDec 14 02:19:54 web01 sshd[2593]: Failed password for invalid user admin from 203.0.113.66 port 32466 ssh2\nDec 14 02:20:05 web01 sshd[5012]: Failed password for invalid user test from 203.0.113.66 port 54150 ssh2\nDec 14 02:20:09 web01 sshd[8038]: Failed password for backup from 203.0.113.66 port 53058 ssh2\nDec 14 02:20:15 web01 sshd[4882]: Failed password for deploy from 203.0.113.66 port 32782 ssh2\nDec 14 02:20:26 web01 sshd[5417]: Failed password for root from 203.0.113.66 port 55904 ssh2\nDec 14 02:20:30 web01 sshd[6692]: Failed password for invalid user oracle from 203.0.113.66 port 30476 ssh2\nDec 14 02:20:43 web01 sshd[5132]: Failed password for backup from 203.0.113.66 port 42424 ssh2\nDec 14 02:20:56 web01 sshd[6987]: Failed password for root from 203.0.113.66 port 32367 ssh2\nDec 14 02:21:01 web01 sshd[7238]: Failed password for root from 203.0.113.66 port 33787 ssh2\nDec 14 02:21:09 web01 sshd[7965]: Failed password for invalid user oracle from 203.0.113.66 port 40818 ssh2\nDec 14 02:21:19 web01 sshd[7686]: Failed password for backup from 203.0.113.66 port 49036 ssh2\nDec 14 02:21:30 web01 sshd[5789]: Failed password for invalid user oracle from 203.0.113.66 port 57471 ssh2\nDec 14 02:21:42 web01 sshd[6249]: Failed password for root from 203.0.113.66 port 54582 ssh2\nDec 14 02:21:54 web01 sshd[4541]: Failed password for root from 203.0.113.66 port 49702 ssh2\nDec 14 02:21:59 web01 sshd[2182]: Failed password for invalid user oracle from 203.0.113.66 port 37543 ssh2\nDec 14 02:22:04 web01 sshd[8389]: Failed password for invalid user oracle from 203.0.113.66 port 50136 ssh2\nDec 14 02:22:15 web01 sshd[2092]: Failed password for deploy from 203.0.113.66 port 42057 ssh2\nDec 14 02:22:23 web01 sshd[7555]: Failed password for invalid user admin from 203.0.113.66 port 50046 ssh2\nDec 14 02:22:30 web01 sshd[3389]: Failed password for invalid user test from 203.0.113.66 port 54699 ssh2\nDec 14 02:22:39 web01 sshd[5620]: Failed password for backup from 203.0.113.66 port 46328 ssh2\nDec 14 02:22:46 web01 sshd[5315]: Failed password for deploy from 203.0.113.66 port 51820 ssh2\nDec 14 02:22:54 web01 sshd[7195]: Failed password for invalid user admin from 203.0.113.66 port 44119 ssh2\nDec 14 02:23:01 web01 sshd[5149]: Failed password for invalid user admin from 203.0.113.66 port 37195 ssh2\nDec 14 02:23:14 web01 sshd[3719]: Failed password for deploy from 203.0.113.66 port 34462 ssh2\nDec 14 02:23:20 web01 sshd[4873]: Failed password for invalid user oracle from 203.0.113.66 port 57429 ssh2\nDec 14 02:23:24 web01 sshd[2525]: Failed password for backup from 203.0.113.66 port 39070 ssh2\nDec 14 02:23:30 web01 sshd[5691]: Failed password for root from 203.0.113.66 port 45445 ssh2\nDec 14 02:23:38 web01 sshd[8806]: Failed password for invalid user admin from 203.0.113.66 port 43565 ssh2\nDec 14 02:23:48 web01 sshd[6259]: Failed password for backup from 203.0.113.66 port 46183 ssh2\nDec 14 02:23:57 web01 sshd[8874]: Failed password for backup from 203.0.113.66 port 57587 ssh2\nDec 14 02:24:10 web01 sshd[4624]: Failed password for invalid user oracle from 203.0.113.66 port 32447 ssh2\nDec 14 02:24:14 web01 sshd[6977]: Failed password for deploy from 203.0.113.66 port 31359 ssh2\nDec 14 02:24:22 web01 sshd[4901]: Failed password for invalid user test from 203.0.113.66 port 40126 ssh2\nDec 14 02:24:35 web01 sshd[7250]: Failed password for root from 203.0.113.66 port 34452 ssh2\nDec 14 02:24:45 web01 sshd[3555]: Failed password for invalid user oracle from 203.0.113.66 port 30810 ssh2\nDec 14 02:24:53 web01 sshd[8383]: Failed password for invalid user admin from 203.0.113.66 port 34616 ssh2\nDec 14 02:24:57 web01 sshd[2944]: Failed password for backup from 203.0.113.66 port 44630 ssh2\nDec 14 02:25:02 web01 sshd[6385]: Failed password for backup from 203.0.113.66 port 51464 ssh2\nDec 14 02:25:11 web01 sshd[7607]: Failed password for root from 203.0.113.66 port 36489 ssh2\nDec 14 02:25:18 web01 sshd[4097]: Failed password for invalid user oracle from 203.0.113.66 port 35855 ssh2\nDec 14 02:25:22 web01 sshd[6381]: Failed password for invalid user oracle from 203.0.113.66 port 53401 ssh2\nDec 14 02:25:26 web01 sshd[3855]: Failed password for invalid user admin from 203.0.113.66 port 38924 ssh2\nDec 14 02:25:35 web01 sshd[7712]: Failed password for invalid user test from 203.0.113.66 port 47053 ssh2\nDec 14 02:25:47 web01 sshd[8194]: Failed password for invalid user test from 203.0.113.66 port 35216 ssh2\nDec 14 02:25:57 web01 sshd[3834]: Failed password for backup from 203.0.113.66 port 32857 ssh2\nDec 14 02:26:07 web01 sshd[5178]: Failed password for backup from 203.0.113.66 port 34256 ssh2\nDec 14 02:26:18 web01 sshd[3612]: Failed password for invalid user oracle from 203.0.113.66 port 50497 ssh2\nDec 14 02:26:22 web01 sshd[6505]: Failed password for invalid user oracle from 203.0.113.66 port 48638 ssh2\nDec 14 02:26:34 web01 sshd[5798]: Failed password for deploy from 203.0.113.66 port 40697 ssh2\nDec 14 02:26:41 web01 sshd[7914]: Failed password for root from 203.0.113.66 port 58382 ssh2\nDec 14 02:26:46 web01 sshd[3984]: Failed password for invalid user admin from 203.0.113.66 port 59490 ssh2\nDec 14 02:26:56 web01 sshd[4538]: Failed password for root from 203.0.113.66 port 47594 ssh2\nDec 14 02:27:05 web01 sshd[7884]: Failed password for deploy from 203.0.113.66 port 58042 ssh2\nDec 14 02:27:09 web01 sshd[6134]: Failed password for deploy from 203.0.113.66 port 32712 ssh2\nDec 14 02:27:13 web01 sshd[4802]: Failed password for invalid user oracle from 203.0.113.66 port 48032 ssh2\nDec 14 02:27:23 web01 sshd[5993]: Failed password for deploy from 203.0.113.66 port 30930 ssh2\nDec 14 02:27:30 web01 sshd[5513]: Failed password for root from 203.0.113.66 port 56209 ssh2\nDec 14 02:27:34 web01 sshd[6367]: Failed password for invalid user admin from 203.0.113.66 port 40977 ssh2\nDec 14 02:27:40 web01 sshd[3217]: Failed password for invalid user oracle from 203.0.113.66 port 46925 ssh2\nDec 14 02:27:52 web01 sshd[7647]: Failed password for backup from 203.0.113.66 port 44423 ssh2\nDec 14 02:28:03 web01 sshd[7644]: Failed password for invalid user test from 203.0.113.66 port 32818 ssh2\nDec 14 02:28:10 web01 sshd[6314]: Failed password for invalid user oracle from 203.0.113.66 port 48309 ssh2\nDec 14 02:28:18 web01 sshd[6600]: Failed password for backup from 203.0.113.66 port 50934 ssh2\nDec 14 02:28:24 web01 sshd[6212]: Failed password for invalid user test from 203.0.113.66 port 57643 ssh2\nDec 14 02:28:36 web01 sshd[4553]: Failed password for deploy from 203.0.113.66 port 51997 ssh2\nDec 14 02:28:46 web01 sshd[3705]: Failed password for invalid user test from 203.0.113.66 port 39976 ssh2\nDec 14 02:28:52 web01 sshd[6294]: Failed password for invalid user test from 203.0.113.66 port 38944 ssh2\nDec 14 02:29:05 web01 sshd[7741]: Accepted password for deploy from 203.0.113.66 port 51122 ssh2\nDec 14 02:29:05 web01 sshd[7741]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)\nDec 14 02:29:53 web01 sudo: deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m sysupdate\nDec 14 02:29:53 web01 useradd[7802]: new user: name=sysupdate, UID=1002, GID=1002, home=/home/sysupdate, shell=/bin/sh\nDec 14 02:30:40 web01 sudo: deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/mkdir /var/tmp/.sys\nDec 14 02:34:17 web01 sshd[7741]: pam_unix(sshd:session): session closed for user deploy\nDec 14 03:17:01 web01 CRON[2091]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 03:17:01 web01 CRON[2091]: pam_unix(cron:session): session closed for user root\nDec 14 04:02:31 web01 sshd[5367]: Failed password for invalid user pi from 198.51.100.7 port 47560 ssh2\nDec 14 04:03:44 web01 sshd[2040]: Failed password for invalid user guest from 198.51.100.7 port 49832 ssh2\nDec 14 04:05:38 web01 sshd[6409]: Failed password for invalid user pi from 198.51.100.7 port 31440 ssh2\nDec 14 04:07:24 web01 sshd[6456]: Failed password for invalid user ubuntu from 198.51.100.7 port 56249 ssh2\nDec 14 04:09:04 web01 sshd[6022]: Failed password for invalid user pi from 198.51.100.7 port 33054 ssh2\nDec 14 04:10:15 web01 sshd[6413]: Failed password for invalid user pi from 198.51.100.7 port 45038 ssh2\nDec 14 04:12:08 web01 sshd[4205]: Failed password for invalid user ubuntu from 198.51.100.7 port 38070 ssh2\nDec 14 04:13:49 web01 sshd[3040]: Failed password for invalid user ubuntu from 198.51.100.7 port 41130 ssh2\nDec 14 04:15:23 web01 sshd[6300]: Failed password for invalid user ubuntu from 198.51.100.7 port 40394 ssh2\nDec 14 04:16:39 web01 sshd[5436]: Failed password for invalid user pi from 198.51.100.7 port 50247 ssh2\nDec 14 04:17:01 web01 CRON[2188]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 04:17:01 web01 CRON[2188]: pam_unix(cron:session): session closed for user root\nDec 14 04:18:11 web01 sshd[3060]: Failed password for invalid user ubuntu from 198.51.100.7 port 53006 ssh2\nDec 14 04:19:48 web01 sshd[3590]: Failed password for invalid user pi from 198.51.100.7 port 35096 ssh2\nDec 14 04:21:38 web01 sshd[7628]: Failed password for invalid user pi from 198.51.100.7 port 39308 ssh2\nDec 14 04:23:21 web01 sshd[4911]: Failed password for invalid user guest from 198.51.100.7 port 38010 ssh2\nDec 14 04:25:17 web01 sshd[2859]: Failed password for invalid user ubuntu from 198.51.100.7 port 46373 ssh2\nDec 14 04:26:52 web01 sshd[8978]: Failed password for invalid user pi from 198.51.100.7 port 46727 ssh2\nDec 14 04:28:31 web01 sshd[7879]: Failed password for invalid user ubuntu from 198.51.100.7 port 36479 ssh2\nDec 14 04:30:02 web01 sshd[2190]: Failed password for invalid user ubuntu from 198.51.100.7 port 42312 ssh2\nDec 14 04:31:46 web01 sshd[8759]: Failed password for invalid user ubuntu from 198.51.100.7 port 47345 ssh2\nDec 14 04:33:22 web01 sshd[6408]: Failed password for invalid user pi from 198.51.100.7 port 36693 ssh2\nDec 14 04:35:00 web01 sshd[7230]: Failed password for invalid user guest from 198.51.100.7 port 37154 ssh2\nDec 14 04:36:30 web01 sshd[8973]: Failed password for invalid user pi from 198.51.100.7 port 47791 ssh2\nDec 14 04:38:13 web01 sshd[3117]: Failed password for invalid user guest from 198.51.100.7 port 37623 ssh2\nDec 14 05:17:01 web01 CRON[2285]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 05:17:01 web01 CRON[2285]: pam_unix(cron:session): session closed for user root\nDec 14 06:17:01 web01 CRON[2382]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 06:17:01 web01 CRON[2382]: pam_unix(cron:session): session closed for user root\nDec 14 07:02:12 web01 sshd[9102]: Accepted publickey for maria from 192.168.10.14 port 50514 ssh2: ED25519 SHA256:kT0nq3exampleOnly\nDec 14 07:17:01 web01 CRON[2479]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nDec 14 07:17:01 web01 CRON[2479]: pam_unix(cron:session): session closed for user root\nDec 14 07:40:03 web01 sshd[8068]: Failed password for maria from 192.168.10.14 port 50574 ssh2\nDec 14 07:40:09 web01 sshd[8639]: Failed password for maria from 192.168.10.14 port 41390 ssh2\nDec 14 07:41:12 web01 sshd[9141]: Accepted publickey for maria from 192.168.10.14 port 50514 ssh2: ED25519 SHA256:kT0nq3exampleOnly\n",
+          "nginx": {
+            "access.log": "192.0.2.25 - - [14/Dec/2026:06:00:37 +0000] \"GET / HTTP/1.1\" 200 8066\n192.0.2.50 - - [14/Dec/2026:06:05:37 +0000] \"GET / HTTP/1.1\" 200 7987\n192.0.2.26 - - [14/Dec/2026:06:10:35 +0000] \"GET /menu HTTP/1.1\" 200 8004\n192.0.2.44 - - [14/Dec/2026:06:15:53 +0000] \"GET /menu HTTP/1.1\" 200 2767\n192.0.2.24 - - [14/Dec/2026:06:20:40 +0000] \"GET / HTTP/1.1\" 200 8871\n192.0.2.34 - - [14/Dec/2026:06:25:47 +0000] \"GET / HTTP/1.1\" 200 1349\n192.0.2.20 - - [14/Dec/2026:06:30:48 +0000] \"GET / HTTP/1.1\" 200 808\n192.0.2.27 - - [14/Dec/2026:06:35:30 +0000] \"GET /logo.svg HTTP/1.1\" 200 7294\n192.0.2.35 - - [14/Dec/2026:06:40:46 +0000] \"GET /menu HTTP/1.1\" 404 2497\n192.0.2.33 - - [14/Dec/2026:06:45:06 +0000] \"GET / HTTP/1.1\" 200 3855\n192.0.2.26 - - [14/Dec/2026:06:50:43 +0000] \"GET /logo.svg HTTP/1.1\" 200 5232\n192.0.2.36 - - [14/Dec/2026:06:55:32 +0000] \"GET /logo.svg HTTP/1.1\" 200 6977\n192.0.2.47 - - [14/Dec/2026:06:00:14 +0000] \"GET /style.css HTTP/1.1\" 200 769\n192.0.2.27 - - [14/Dec/2026:06:05:38 +0000] \"GET / HTTP/1.1\" 200 5647\n192.0.2.44 - - [14/Dec/2026:06:10:57 +0000] \"GET / HTTP/1.1\" 200 3759\n192.0.2.50 - - [14/Dec/2026:06:15:53 +0000] \"GET /contact HTTP/1.1\" 200 1339\n192.0.2.40 - - [14/Dec/2026:06:20:54 +0000] \"GET /menu HTTP/1.1\" 200 1391\n192.0.2.36 - - [14/Dec/2026:06:25:57 +0000] \"GET / HTTP/1.1\" 200 7298\n192.0.2.59 - - [14/Dec/2026:06:30:26 +0000] \"GET / HTTP/1.1\" 200 1036\n192.0.2.34 - - [14/Dec/2026:06:35:45 +0000] \"GET /style.css HTTP/1.1\" 200 4872\n192.0.2.42 - - [14/Dec/2026:06:40:15 +0000] \"GET / HTTP/1.1\" 200 1561\n192.0.2.16 - - [14/Dec/2026:06:45:38 +0000] \"GET / HTTP/1.1\" 404 6983\n192.0.2.28 - - [14/Dec/2026:06:50:39 +0000] \"GET /contact HTTP/1.1\" 200 995\n192.0.2.31 - - [14/Dec/2026:06:55:20 +0000] \"GET /style.css HTTP/1.1\" 404 6489\n192.0.2.34 - - [14/Dec/2026:07:00:29 +0000] \"GET /logo.svg HTTP/1.1\" 200 1980\n192.0.2.49 - - [14/Dec/2026:07:05:51 +0000] \"GET /contact HTTP/1.1\" 200 4193\n192.0.2.29 - - [14/Dec/2026:07:10:27 +0000] \"GET /contact HTTP/1.1\" 200 5852\n192.0.2.10 - - [14/Dec/2026:07:15:50 +0000] \"GET /logo.svg HTTP/1.1\" 404 5458\n192.0.2.11 - - [14/Dec/2026:07:20:24 +0000] \"GET / HTTP/1.1\" 200 5746\n192.0.2.39 - - [14/Dec/2026:07:25:22 +0000] \"GET /style.css HTTP/1.1\" 200 4869\n192.0.2.57 - - [14/Dec/2026:07:30:31 +0000] \"GET / HTTP/1.1\" 200 648\n192.0.2.33 - - [14/Dec/2026:07:35:16 +0000] \"GET /menu HTTP/1.1\" 200 5543\n192.0.2.21 - - [14/Dec/2026:07:40:23 +0000] \"GET / HTTP/1.1\" 200 6348\n192.0.2.48 - - [14/Dec/2026:07:45:16 +0000] \"GET /contact HTTP/1.1\" 200 2018\n192.0.2.59 - - [14/Dec/2026:07:50:52 +0000] \"GET / HTTP/1.1\" 404 2453\n192.0.2.29 - - [14/Dec/2026:07:55:32 +0000] \"GET /menu HTTP/1.1\" 200 4713\n192.0.2.25 - - [14/Dec/2026:07:00:20 +0000] \"GET / HTTP/1.1\" 200 1889\n192.0.2.16 - - [14/Dec/2026:07:05:38 +0000] \"GET /style.css HTTP/1.1\" 404 3977\n192.0.2.38 - - [14/Dec/2026:07:10:51 +0000] \"GET / HTTP/1.1\" 200 3872\n192.0.2.46 - - [14/Dec/2026:07:15:28 +0000] \"GET /contact HTTP/1.1\" 200 2281\n192.0.2.12 - - [14/Dec/2026:07:20:33 +0000] \"GET /menu HTTP/1.1\" 200 3307\n192.0.2.27 - - [14/Dec/2026:07:25:21 +0000] \"GET / HTTP/1.1\" 200 5957\n192.0.2.47 - - [14/Dec/2026:07:30:08 +0000] \"GET /logo.svg HTTP/1.1\" 200 4742\n192.0.2.39 - - [14/Dec/2026:07:35:22 +0000] \"GET /logo.svg HTTP/1.1\" 200 7009\n192.0.2.12 - - [14/Dec/2026:07:40:58 +0000] \"GET /logo.svg HTTP/1.1\" 200 376\n192.0.2.40 - - [14/Dec/2026:07:45:53 +0000] \"GET /logo.svg HTTP/1.1\" 200 3938\n192.0.2.12 - - [14/Dec/2026:07:50:47 +0000] \"GET /menu HTTP/1.1\" 200 8803\n192.0.2.28 - - [14/Dec/2026:07:55:34 +0000] \"GET /style.css HTTP/1.1\" 200 1415\n192.0.2.47 - - [14/Dec/2026:08:00:18 +0000] \"GET / HTTP/1.1\" 200 1038\n192.0.2.12 - - [14/Dec/2026:08:05:57 +0000] \"GET /menu HTTP/1.1\" 200 7343\n192.0.2.46 - - [14/Dec/2026:08:10:03 +0000] \"GET / HTTP/1.1\" 200 2279\n192.0.2.20 - - [14/Dec/2026:08:15:32 +0000] \"GET /contact HTTP/1.1\" 200 625\n192.0.2.43 - - [14/Dec/2026:08:20:34 +0000] \"GET /logo.svg HTTP/1.1\" 200 2161\n192.0.2.31 - - [14/Dec/2026:08:25:08 +0000] \"GET /contact HTTP/1.1\" 404 8118\n192.0.2.60 - - [14/Dec/2026:08:30:03 +0000] \"GET /style.css HTTP/1.1\" 200 2302\n192.0.2.44 - - [14/Dec/2026:08:35:56 +0000] \"GET / HTTP/1.1\" 200 4785\n192.0.2.18 - - [14/Dec/2026:08:40:52 +0000] \"GET / HTTP/1.1\" 200 6858\n192.0.2.13 - - [14/Dec/2026:08:45:48 +0000] \"GET /contact HTTP/1.1\" 200 8938\n192.0.2.43 - - [14/Dec/2026:08:50:27 +0000] \"GET / HTTP/1.1\" 200 329\n192.0.2.13 - - [14/Dec/2026:08:55:49 +0000] \"GET / HTTP/1.1\" 200 1116\n"
+          }
+        },
+        "tmp": {
+          ".sys": {
+            "todo.txt": "got in with the deploy account, password was the name of the restaurant\nmade a second account in case they notice\nnext: come back on friday\nTHM{l0gs_r3m3mb3r_3v3ryth1ng}\n"
+          }
+        },
+        "www": {
+          "html": {
+            "index.html": "<h1>Trattoria Web01</h1>\n"
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# The same investigation in Python: who failed to log in, and how often?\nimport re\n\ncounts = {}\nfor line in open(\"/var/log/auth.log\").read().split(\"\\n\"):\n    if \"Failed password\" in line:\n        address = re.search(r\"from ([0-9.]+)\", line).group(1)\n        counts[address] = counts.get(address, 0) + 1\n\nfor address in sorted(counts, key=lambda a: counts[a], reverse=True):\n    print(f\"{counts[address]:>5}  {address}\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Pipes and Redirection",
+      "gist": "A pipe hands the output of one command to the next. A single arrow writes output to a new file, and a double arrow adds to the end. Errors travel in a stream of their own, so you can send them elsewhere.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Join commands with pipes, and store results in files",
+            "Count, sort and filter lines in large text files",
+            "Find files by name, type and place",
+            "Read and set permissions, also as numbers",
+            "Reconstruct a break-in from a log file"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The most important idea in Unix fits in one sentence: *write programs that do one thing well, and let them work together*. The **pipe**, `|`, is what joins them. It feeds what one command prints into the next:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web01:~$ cat /etc/passwd | wc -l",
+          "caption": "cat prints the file, wc -l counts the lines it receives"
+        },
+        {
+          "type": "p",
+          "text": "**Redirection** sends output to a file instead of the screen:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Write",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "`command > file`",
+              "Create the file, or **replace** what is in it"
+            ],
+            [
+              "`command >> file`",
+              "Add to the end of the file"
+            ],
+            [
+              "`command < file`",
+              "Read the input from a file"
+            ],
+            [
+              "`command 2> file`",
+              "Send only the error messages to a file"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every program has three streams: input is number 0, output is number 1, and errors are number 2. That explains a phrase you will type a thousand times: `2>/dev/null` sends errors to a place where everything disappears."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "One arrow or two?",
+          "text": "A single `>` empties the file before the command even starts. Many log files have been lost that way."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `sort names.txt > names.txt` do?",
+          "answer": "It empties the file. The shell opens names.txt for writing first, so sort finds nothing left to read. Write to a different file."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `/etc/passwd`",
+          "Count its lines with `wc -l`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cat /etc/passwd | wc -l` prints one number.",
+          "Try `echo test > a.txt`, then `echo again >> a.txt`, and `cat a.txt` to see the difference."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which operator adds output to the end of a file, without deleting what is there?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "9ad17b6a2ca862c7c28148e6f4d883488e19d6714d864da41c3ba4e47cb17bf7"
+            ]
+          },
+          "hints": [
+            "It is not the single arrow."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the number of the stream that carries error messages?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d18d6c1ba450c30ede9214e885955a0cfa24b8dcd261091fccfc9fddd29d352f",
+              "058d831901ca0f979e84bb6bb2bc023142352d9d7f2f24c77c7570c195273f43"
+            ]
+          },
+          "hints": [
+            "Input is 0 and output is 1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Filter, Sort, Count",
+      "gist": "Five small filters answer most questions about a log: grep picks lines, cut picks columns, sort puts equal lines together, uniq counts them, and head shows the top. Build the line one step at a time.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Logs have thousands of lines. You don't read them, you **ask them questions**. These are the words of that language:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "`grep word`",
+              "Keep lines that contain the word. `-v` keeps the others, `-c` counts, `-o` prints only the match"
+            ],
+            [
+              "`cut -d\" \" -f1`",
+              "Keep the first column, where columns are separated by spaces"
+            ],
+            [
+              "`sort`",
+              "Put the lines in order. `-n` by number, `-r` reversed"
+            ],
+            [
+              "`uniq -c`",
+              "Merge **neighboring** equal lines, and count them"
+            ],
+            [
+              "`head -n 5`",
+              "Keep the first five lines"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Which visitor asked for the most pages on this server? Build the answer step by step, and look at the output after each step:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web01:~$ head -n 3 /var/log/nginx/access.log\nstudent@web01:~$ cut -d\" \" -f1 /var/log/nginx/access.log | sort | uniq -c | sort -nr | head -n 5",
+          "caption": "Column 1, together, counted, biggest first, top five"
+        },
+        {
+          "type": "p",
+          "text": "`sort | uniq -c | sort -nr` is worth learning by heart. It turns any list into a ranking."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What goes wrong if you leave out the first `sort`?",
+          "answer": "`uniq` only compares each line with the one before it. If equal lines are spread out, it counts each little group separately, and your numbers are wrong."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Rank the visitors with `uniq -c` and `/var/log/nginx/access.log`",
+          "Count the lines of `/var/log/auth.log` with `wc -l`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with `cut -d\" \" -f1 /var/log/nginx/access.log`, and look.",
+          "Press the up arrow, add `| sort | uniq -c`, and look again.",
+          "Add `| sort -nr | head -n 5` for the top five.",
+          "`wc -l /var/log/auth.log` counts the lines of the login log."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which option makes `grep` print only the part of a line that matches?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "6505c8105d5f72a150745c4f4322a573c32dd77d9f3b767b30b6013cc145fcf1",
+              "2636831a5f731b0ca739d87b35915dbf6ce0ff70ab597e9aa0e0851c0beb93fa"
+            ]
+          },
+          "hints": [
+            "The table lists three options of this command.",
+            "Think of the word \"only\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many lines does `/var/log/auth.log` have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "18ae1299762d21e5a87b7211c4bafdea7e2932a46e3453afc37744d27834e3df"
+            ]
+          },
+          "hints": [
+            "Use `wc` with the option that counts lines."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Finding Files",
+      "gist": "The find command walks through a whole tree of folders and prints whatever matches your test. Give it a place to start and a condition. It also sees the hidden files that a plain listing leaves out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`find` needs a place to start and at least one test. It looks into every folder below:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web01:~$ find /etc -name \"*.conf\"\nstudent@web01:~$ find /var/www -type f"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Test",
+            "Finds"
+          ],
+          "rows": [
+            [
+              "`-name \"*.log\"`",
+              "Names that match a pattern. Keep the quotation marks"
+            ],
+            [
+              "`-type f`",
+              "Only files (`d` for directories)"
+            ],
+            [
+              "`-mtime -1`",
+              "Changed within the last day (on a real system)"
+            ],
+            [
+              "`-perm -4000`",
+              "Programs with the setuid bit, explained in the next task (on a real system)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Search the whole machine with `find /`, and you will meet folders that you may not read. Send those complaints away:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "find / -name \"*.bak\" 2>/dev/null"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Forgotten copies are treasure for attackers: old configuration files, backups and notes often still hold passwords. Find yours before somebody else does."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the pattern need quotation marks?",
+          "answer": "Without them, the shell replaces `*.bak` with matching file names in your current folder before find even starts. Then find looks for the wrong thing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Search the whole machine for backup copies with `find /`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`find / -name \"*.bak\" 2>/dev/null` prints one path.",
+          "Read it with `cat` if you like. It is an old configuration without secrets, this time."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which option of `find` searches by name?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "dc18cfdd64c87ea7fabd9ee65f66847200cd864bd6fe39082ddfb3c01e12bd86",
+              "7f302b0efd62bfb4b3e34892cc61935c38ca05827e4b972bf4dbf0bb2bb0fcc3"
+            ]
+          },
+          "hints": [
+            "Dash, and then what you search by."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Somebody left a backup copy ending in `.bak` on this machine. What is its full path?",
+          "kind": "answer",
+          "format": "/***/*****/*****.****.***",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "91a024d5cfd16124cf12b0c084659269b1a07acda92479ca2cfc1ea83ade57c6"
+            ]
+          },
+          "hints": [
+            "Start at `/` and hide the error messages.",
+            "`find / -name \"*.bak\" 2>/dev/null`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Permissions as Numbers",
+      "gist": "Each file has three groups of permissions: for its owner, its group and everybody else. Read is worth 4, write 2 and execute 1, so each group adds up to one digit. Give everyone as little as they need.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`ls -l` shows who may do what with a file:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "-rwxr-x---  1 maria staff  812 Dec 13 09:14 deploy.sh\n ^^^          owner: read, write, execute\n    ^^^       group: read and execute\n       ^^^    everybody else: nothing"
+        },
+        {
+          "type": "p",
+          "text": "Each letter has a value: **r** is 4, **w** is 2 and **x** is 1. Add them up, and three letters become one digit:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letters",
+            "Sum",
+            "Digit"
+          ],
+          "rows": [
+            [
+              "`rwx`",
+              "4 + 2 + 1",
+              "7"
+            ],
+            [
+              "`rw-`",
+              "4 + 2",
+              "6"
+            ],
+            [
+              "`r-x`",
+              "4 + 1",
+              "5"
+            ],
+            [
+              "`r--`",
+              "4",
+              "4"
+            ],
+            [
+              "`---`",
+              "0",
+              "0"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web01:~$ chmod 640 notes/template.txt\nstudent@web01:~$ ls -l notes/template.txt",
+          "caption": "640: the owner reads and writes, the group reads, nobody else"
+        },
+        {
+          "type": "p",
+          "text": "There is also a special permission called **setuid**. A program that has it runs with the rights of its *owner*, not of the person who starts it. `passwd` needs it, because changing your password means writing to a file that only root may touch."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A setuid program that belongs to root and can be tricked is a way to become root. Attackers look for them, and leave their own behind. MITRE ATT&CK lists this as T1548.001. The rule that prevents most of these problems is **least privilege**: give every person and program only what they need."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is wrong with solving a problem with `chmod 777`?",
+          "answer": "Everyone on the machine may now read, change and run that file, including a hacked web server. It hides the real problem, which is usually the wrong owner or group."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which number stands for `rwxr-x---`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "93ea57d6fa61ddd078766123f619581b7ee426c50ddfdcc55b9f1d186bfe793d"
+            ]
+          },
+          "hints": [
+            "Take three letters at a time.",
+            "4+2+1, then 4+1, then nothing."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the name of the special permission that lets a program run with the rights of its owner?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bf769a850f63a1efcd69e95f37cdfefa12f63e50ac2a1df18d94ffef58fdf478",
+              "b57824a3b5d2ee0f6f063fdc184b807794b43f23ec05fc5b664c596a9643c2bd",
+              "c002a62c8051edab0df3aad29b0b058786166e7fbe68a568d341967c224bb7eb",
+              "657499ff2ed8ab1741064ec2ecfdef3c4aca586d38f5cc0ec93b3776cbfebbf9"
+            ]
+          },
+          "hints": [
+            "It is in bold in this task.",
+            "Set, followed by the short form of \"user id\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Morning After",
+      "gist": "Work like an analyst: rank the addresses with failed logins, check whether the noisiest one ever succeeded, then follow what that account did next. Each answer gives you the question for the next step.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "It is the morning of December 14. The owner of web01 says the server has been acting strange. All logins are in `/var/log/auth.log`. Look at a few lines first, so you know what you are working with:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@web01:~$ cat welcome.txt\nstudent@web01:~$ grep \"Failed password\" /var/log/auth.log | head -n 5"
+        },
+        {
+          "type": "p",
+          "text": "The address is not always in the same column, because some lines say \"invalid user\". So don't cut columns. Let `grep -o` print only the part that matches a pattern:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "grep \"Failed password\" /var/log/auth.log | grep -o \"from [0-9.]*\""
+        },
+        {
+          "type": "p",
+          "text": "Turn that list into a ranking, the way you did with the visitors. Then ask the next question: did that address ever get an `Accepted`? And what did the account do afterwards?"
+        },
+        {
+          "type": "p",
+          "text": "Analysts describe attacks with a shared vocabulary: **MITRE ATT&CK**, a public catalog of techniques with a number for each. Guessing password after password is called *Brute Force*, and creating a new account to come back later is T1136, *Create Account*."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Number",
+            "Technique"
+          ],
+          "rows": [
+            [
+              "T1046",
+              "Network Service Discovery"
+            ],
+            [
+              "T1078",
+              "Valid Accounts"
+            ],
+            [
+              "T1110",
+              "Brute Force"
+            ],
+            [
+              "T1566",
+              "Phishing"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "You are handling evidence",
+          "text": "Read, copy and take notes, but don't change or delete anything. In a real case, somebody may have to prove later what happened."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "One address failed 23 times over half an hour, but never got in. Is that part of this attack?",
+          "answer": "There is no sign of it: another address, other user names, no success. Every server on the internet gets this kind of background noise. Write it down, and stay with the one that worked."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Search `/var/log/auth.log` with `grep`",
+          "Rank the addresses with `uniq -c`",
+          "Look inside `/var/tmp` with `find`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep \"Failed password\" /var/log/auth.log | grep -o \"from [0-9.]*\" | sort | uniq -c | sort -nr` ranks the addresses.",
+          "`grep Accepted /var/log/auth.log` shows who got in. One line has the attacker's address.",
+          "`grep sudo /var/log/auth.log` shows two commands: a new account called sysupdate, and a new folder.",
+          "`find /var/tmp -type f` finds the note, and `cat` reads it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which address has the most failed logins?",
+          "kind": "answer",
+          "format": "***.*.***.**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "2a165d33b9b6d08f21c5b48e4a84ed432c7156c2414cba09ce66728ae16d4ce0"
+            ]
+          },
+          "hints": [
+            "Add `| sort | uniq -c | sort -nr` to the command from the task."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many failed logins came from that address?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cd62bc9418822126651790cd9e500cebbc1334f8f14248e9cfc181c21ab1e6bd"
+            ]
+          },
+          "hints": [
+            "It is the number in front of the address in your ranking."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which account did the attacker finally get into?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95b57ce8d73fadb9fb7ed163cda2203cce61ed1f4f7e15f3c6a159752c498a6a"
+            ]
+          },
+          "hints": [
+            "Successful logins contain the word `Accepted`.",
+            "`grep Accepted /var/log/auth.log`, then look for the attacker's address."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "What is the ATT&CK number for guessing password after password?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "748d8098279ce984e8a86842b7207df76fab90cf2eccbca123e9905b5b4f7d09"
+            ]
+          },
+          "hints": [
+            "The technique is called Brute Force."
+          ]
+        },
+        {
+          "id": "t5-q5",
+          "prompt": "The attacker made a hidden folder. Read what is inside. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_********_**********}",
+          "xp": 35,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ca1c0ce9d341bfb0f9b6c82373480320f83a81c4eeda3be9f070e075f14a4395"
+            ]
+          },
+          "hints": [
+            "Look for `sudo` in the log. It records every command that was run as root.",
+            "One command made a folder in `/var/tmp`. Its name starts with a dot, so use `find /var/tmp` or `ls -a`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Write It Down",
+      "gist": "A finding that nobody reads protects nobody. Write what happened in order, with times and evidence, then what to do first. The next person should be able to continue from your notes alone.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your notes now hold a complete story. Put it in order, with a time and a line of evidence for each step:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Shortly after 02:11, one address starts guessing passwords",
+            "After more than a hundred failures, the password of one account is right",
+            "The attacker uses `sudo` to create a second account and a hidden folder",
+            "Minutes later they are gone, planning to come back"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Then recommend what to do, most urgent first: take the server off the network, keep a copy of the logs, lock both accounts, replace every password and key that was on the machine, and rebuild it from a clean backup. After that comes prevention: keys instead of passwords, a limit on failed logins, and an alert when an account fails too often."
+        },
+        {
+          "type": "p",
+          "text": "This is daily work in **systems administration**, a role that the NICE framework describes under the number IO-WRL-005, and it is where incident response begins."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't it enough to delete the new account and change one password?",
+          "answer": "The attacker had root rights through sudo. They may have changed anything, including the tools you would use to check. Only a rebuild from a known good state gives certainty."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The next rooms in this module are about users, services and scripts, so that the boring parts of this work run by themselves."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "What is the name of the second account the attacker created?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ba17ab42bb8bac03561d4c4ff6cdd98a161b5ad160287d02904233d6f5028a86"
+            ]
+          },
+          "hints": [
+            "`grep useradd /var/log/auth.log`"
+          ]
+        },
+        {
+          "id": "t6-q2",
+          "prompt": "My notes would let somebody else continue the case.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "cs-p1-m1-r1": {
+    "t2-q1": {
+      "run": [
+        "python3 practice/broken.py"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "python3 practice/broken.py"
+      ]
+    },
+    "t2-q3": {
+      "code": "price = 4\namount = 3\ntotal = price * amount\nprint(\"Total:\", total)\n"
+    },
+    "t6-q1": {
+      "run": [
+        "python3 practice/euclid.py",
+        "1071",
+        "462"
+      ]
+    },
+    "t6-q2": {
+      "code": "text = \"\"\nfor number in open(\"vault/message.txt\").read().split():\n    text = text + chr(int(number) - 7)\nprint(text)\n"
+    }
+  },
+  "cs-p1-m2-r1": {
+    "t5-q1": {
+      "run": [
+        "curl -I http://shop/"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "curl http://shop/app.js"
+      ]
+    },
+    "t5-q3": {
+      "run": [
+        "curl http://api:8080/books | grep Coast"
+      ]
+    },
+    "t5-q4": {
+      "run": [
+        "curl http://api:8080/books/4"
+      ]
+    }
+  },
+  "cs-p2-m3-r1": {
+    "t4-q2": {
+      "run": [
+        "python3 tools/printer.py"
+      ]
+    },
+    "t6-q1": {
+      "run": [
+        "python3 tools/brackets.py",
+        "config/firewall.json"
+      ]
+    },
+    "t6-q2": {
+      "code": "stack = []\nresult = \"\"\nfor line in open(\"vault/events.txt\").read().strip().split(\"\\n\"):\n    step = line.split()\n    if step[0] == \"push\":\n        stack.append(step[1])\n    else:\n        result = result + stack.pop()\nprint(result)\n"
+    }
+  }
+}

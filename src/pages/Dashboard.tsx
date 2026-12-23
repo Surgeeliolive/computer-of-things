@@ -5,8 +5,8 @@ import { RoomRow } from '../components/RoomRow'
 import { Countdown, MoveBits } from '../components/Moves'
 import { Button, DifficultyBadge, ProgressBar } from '../components/ui'
 import { DAILY_MOVES, PRO_PRICE, STREAK_DISCOUNTS } from '../config/economy'
-import { PACES, TRACKS, monthRange, phaseTimeline, trackRooms } from '../data/curriculum'
-import { getRoom } from '../data/rooms'
+import { PACES, monthRange, phaseTimeline, trackRooms } from '../data/curriculum'
+import { TRACK_ORDER, getRoom, getTrack } from '../data/majors'
 import * as repo from '../lib/db/repo'
 import { addDays, applyDiscount, formatPrice, rankFor } from '../lib/gamification'
 
@@ -59,13 +59,52 @@ function ActivityGrid({ rows, today }: { rows: repo.ActivityRow[]; today: string
   )
 }
 
+/** For a learner whose major isn't in this build. Without it, the page would act as if they had picked the first one. */
+function PickMajor() {
+  const app = useApp()
+  return (
+    <section className="mt-8 rounded-lg border border-line bg-card p-6" aria-labelledby="pick-major">
+      <h2 id="pick-major" className="text-[25px] font-medium leading-snug">
+        Choose a major to continue
+      </h2>
+      <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-ink-dim">
+        The major you were studying isn't in this version of the app. Everything you finished in it is saved, and shows up again in a version that includes it.
+      </p>
+      <div className="mt-5 space-y-2.5">
+        {TRACK_ORDER.map((id) => {
+          const t = getTrack(id)
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => void app.updateUser({ active_track: id })}
+              className="flex w-full items-center gap-4 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-raised"
+            >
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.color }} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{t.name}</span>
+                <span className="block text-sm text-ink-dim">{t.tagline}</span>
+              </span>
+              <ArrowRight size={16} className="shrink-0 text-ink-mute" />
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export function Dashboard() {
   const app = useApp()
-  const trackId = app.user.active_track ?? 'it'
-  const track = TRACKS[trackId]
+  const chosen = app.user.active_track !== null
+  const trackId = app.user.active_track ?? TRACK_ORDER[0]
+  const track = getTrack(trackId)
   const rooms = useMemo(() => trackRooms(trackId), [trackId])
-  const next = rooms.find((r) => r.playable && !app.completedRoomIds.has(r.id)) ?? rooms.find((r) => !app.completedRoomIds.has(r.id)) ?? rooms[0]
+  // What the learner can open comes first, so a Free learner isn't sent to a Pro room while Free ones are left.
+  const waiting = rooms.filter((r) => r.playable && !app.completedRoomIds.has(r.id))
+  const next = waiting.find((r) => app.isPro || r.tier === 'free') ?? waiting[0] ?? rooms.find((r) => !app.completedRoomIds.has(r.id)) ?? rooms[0]
   const content = getRoom(next.id)
+  const needsPro = next.tier === 'pro' && !app.isPro
   const total = content ? content.tasks.reduce((n, t) => n + t.questions.length, 0) : 0
   const solved = app.solvedByRoom[next.id] ?? 0
   const timeline = phaseTimeline(track, app.user.pace)
@@ -92,84 +131,96 @@ export function Dashboard() {
           <h1 className="text-[31px] font-medium tracking-tight">
             {greeting()}, {firstName}
           </h1>
-          <p className="mt-1 text-ink-dim">
-            {track.name}, {PACES[app.user.pace].label.toLowerCase()} pace
-          </p>
+          {chosen ? (
+            <p className="mt-1 text-ink-dim">
+              {track.name}, {PACES[app.user.pace].label.toLowerCase()} pace
+            </p>
+          ) : (
+            <PickMajor />
+          )}
 
-          <section className="mt-8 overflow-hidden rounded-lg border border-line bg-card">
-            <div className="flex items-stretch">
-              <div className="w-1.5 shrink-0 bg-go" />
-              <div className="flex flex-1 items-center gap-8 p-6">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ink-dim">{solved > 0 ? 'Continue where you left off' : app.completedRoomIds.size ? 'Up next' : 'Start here'}</p>
-                  <h2 className="mt-1.5 text-[25px] font-medium leading-snug">{next.title}</h2>
-                  {content && <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-ink-dim">{content.description}</p>}
-                  <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-ink-dim">
-                    <DifficultyBadge difficulty={next.difficulty} />
-                    <span className="flex items-center gap-1.5">
-                      <Clock size={15} /> {next.minutes} min
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Zap size={15} /> {next.xp} XP
-                    </span>
-                  </div>
-                  {total > 0 && (
-                    <div className="mt-5 max-w-md">
-                      <ProgressBar value={solved / total} label="Room progress" />
-                      <p className="mt-1.5 text-xs text-ink-mute">
-                        {solved} of {total} questions answered
-                      </p>
+          {chosen && (
+            <>
+              <section className="mt-8 overflow-hidden rounded-lg border border-line bg-card">
+                <div className="flex items-stretch">
+                  <div className="w-1.5 shrink-0 bg-go" />
+                  <div className="flex flex-1 items-center gap-8 p-6">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-ink-dim">{solved > 0 ? 'Continue where you left off' : app.completedRoomIds.size ? 'Up next' : 'Start here'}</p>
+                      <h2 className="mt-1.5 text-[25px] font-medium leading-snug">{next.title}</h2>
+                      {content && <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-ink-dim">{content.description}</p>}
+                      <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-ink-dim">
+                        <DifficultyBadge difficulty={next.difficulty} />
+                        <span className="flex items-center gap-1.5">
+                          <Clock size={15} /> {next.minutes} min
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <Zap size={15} /> {next.xp} XP
+                        </span>
+                      </div>
+                      {total > 0 && (
+                        <div className="mt-5 max-w-md">
+                          <ProgressBar value={solved / total} label="Room progress" />
+                          <p className="mt-1.5 text-xs text-ink-mute">
+                            {solved} of {total} questions answered
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  )}
+                    {content && needsPro ? (
+                      <Button variant="go" size="lg" onClick={() => app.openUpgrade('this room')}>
+                        <Crown size={16} /> See Pro Mentor
+                      </Button>
+                    ) : content ? (
+                      <Button variant="go" size="lg" onClick={() => app.navigate({ name: 'room', roomId: next.id })}>
+                        {solved > 0 ? 'Resume room' : 'Start room'}
+                      </Button>
+                    ) : (
+                      <p className="w-48 text-sm text-ink-mute">This room is in development. New rooms arrive with app updates.</p>
+                    )}
+                  </div>
                 </div>
-                {content ? (
-                  <Button variant="go" size="lg" onClick={() => app.navigate({ name: 'room', roomId: next.id })}>
-                    {solved > 0 ? 'Resume room' : 'Start room'}
-                  </Button>
-                ) : (
-                  <p className="w-48 text-sm text-ink-mute">This room is in development. New rooms arrive with app updates.</p>
-                )}
-              </div>
-            </div>
-          </section>
+              </section>
 
-          <section className="mt-10">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-sm text-ink-dim">
-                  Phase {phase.index}, {monthRange(phaseWindow.startMonth, phaseWindow.endMonth).toLowerCase()}
-                </p>
-                <h2 className="mt-1 text-xl font-medium">{phase.title}</h2>
-                <p className="mt-1 text-sm text-ink-dim">{phase.subtitle}</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => app.navigate({ name: 'roadmap', track: trackId })}>
-                <MapIcon size={15} /> Full roadmap
-              </Button>
-            </div>
-            <div className="mt-3 flex items-center gap-3">
-              <ProgressBar value={phaseRooms.length ? phaseDone / phaseRooms.length : 0} className="max-w-xs flex-1" label="Phase progress" />
-              <span className="text-xs text-ink-mute">
-                {phaseDone} of {phaseRooms.length} rooms
-              </span>
-            </div>
-            <div className="mt-5 space-y-5">
-              {phase.modules.map((m) => (
-                <div key={m.id} className="rounded-lg border border-line bg-panel px-2 pb-2 pt-4">
-                  <div className="px-3">
-                    <h3 className="font-medium">{m.title}</h3>
-                    <p className="mt-0.5 text-sm text-ink-dim">{m.summary}</p>
+              <section className="mt-10">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-ink-dim">
+                      Phase {phase.index}, {monthRange(phaseWindow.startMonth, phaseWindow.endMonth).toLowerCase()}
+                    </p>
+                    <h2 className="mt-1 text-xl font-medium">{phase.title}</h2>
+                    <p className="mt-1 text-sm text-ink-dim">{phase.subtitle}</p>
                   </div>
-                  <div className="mt-2">
-                    {rooms
-                      .filter((r) => r.moduleId === m.id)
-                      .map((r) => (
-                        <RoomRow key={r.id} room={r} />
-                      ))}
-                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => app.navigate({ name: 'roadmap', track: trackId })}>
+                    <MapIcon size={15} /> Full roadmap
+                  </Button>
                 </div>
-              ))}
-            </div>
-          </section>
+                <div className="mt-3 flex items-center gap-3">
+                  <ProgressBar value={phaseRooms.length ? phaseDone / phaseRooms.length : 0} className="max-w-xs flex-1" label="Phase progress" />
+                  <span className="text-xs text-ink-mute">
+                    {phaseDone} of {phaseRooms.length} rooms
+                  </span>
+                </div>
+                <div className="mt-5 space-y-5">
+                  {phase.modules.map((m) => (
+                    <div key={m.id} className="rounded-lg border border-line bg-panel px-2 pb-2 pt-4">
+                      <div className="px-3">
+                        <h3 className="font-medium">{m.title}</h3>
+                        <p className="mt-0.5 text-sm text-ink-dim">{m.summary}</p>
+                      </div>
+                      <div className="mt-2">
+                        {rooms
+                          .filter((r) => r.moduleId === m.id)
+                          .map((r) => (
+                            <RoomRow key={r.id} room={r} />
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
         </div>
 
         <aside className="space-y-4">
@@ -252,7 +303,7 @@ export function Dashboard() {
             {app.matcher ? (
               <>
                 <p className="text-[15px]">
-                  Your best match was <span style={{ color: TRACKS[app.matcher.recommended].color }}>{TRACKS[app.matcher.recommended].name}</span>.
+                  Your best match was <span style={{ color: getTrack(app.matcher.recommended).color }}>{getTrack(app.matcher.recommended).name}</span>.
                 </p>
                 <button type="button" onClick={() => app.navigate({ name: 'matcher' })} className="mt-3 flex items-center gap-1.5 text-sm text-tool hover:underline">
                   See the breakdown or retake <ArrowRight size={14} />
@@ -260,7 +311,7 @@ export function Dashboard() {
               </>
             ) : (
               <>
-                <p className="text-[15px] text-ink-dim">Not sure {track.short} is right for you? 30 questions show which major fits how you think.</p>
+                <p className="text-[15px] text-ink-dim">{TRACK_ORDER.length > 1 ? `Not sure ${chosen ? `${track.short} is right for you` : 'which one to choose'}? 30 questions show which major fits how you think.` : `30 questions show how well ${track.short} fits the way you think.`}</p>
                 <Button variant="tool" size="sm" className="mt-4 w-full" onClick={() => app.navigate({ name: 'matcher' })}>
                   <Compass size={15} /> Take the Major Matcher
                 </Button>

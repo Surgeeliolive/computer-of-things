@@ -1,7 +1,8 @@
 // Renders a lesson's content blocks: text, code, callouts, tables, videos and diagrams.
-import { Check, CircleCheckBig, CirclePlay, Copy, ExternalLink, Info, Lightbulb, Scale, TriangleExclamationPoint, WifiOff } from 'lucide-react'
+import { Brain, Check, CircleCheckBig, CirclePlay, Copy, ExternalLink, Info, Lightbulb, Scale, Target, TriangleExclamationPoint, WifiOff } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Rich } from '../components/ui'
+import { TRACK_LIST } from '../data/majors'
 import { openExternal } from '../lib/platform'
 import type { Block, CalloutVariant, RoomContent } from '../types/content'
 import { Widget } from './widgets'
@@ -146,6 +147,33 @@ export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; t
   )
 }
 
+/** Active recall: answer in your head first, then check. Nothing is scored. */
+function SelfCheck({ prompt, answer }: { prompt: string; answer: string }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="rounded-md border border-dashed border-line-strong px-4 py-3.5 text-[15px] leading-relaxed">
+      <p className="flex gap-3">
+        <Brain size={18} className="mt-0.5 shrink-0 text-tool" />
+        <span>
+          <span className="font-medium">Check yourself: </span>
+          <Rich text={prompt} />
+        </span>
+      </p>
+      <div className="mt-2 pl-[30px]">
+        {shown ? (
+          <p className="text-ink-dim">
+            <Rich text={answer} />
+          </p>
+        ) : (
+          <button type="button" onClick={() => setShown(true)} className="text-sm text-tool hover:underline">
+            Show the answer
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function BlockView({ block, room }: { block: Block; room: RoomContent }) {
   switch (block.type) {
     case 'p':
@@ -180,6 +208,39 @@ function BlockView({ block, room }: { block: Block; room: RoomContent }) {
       return <VideoEmbed youtubeId={block.youtubeId} title={block.title} channel={block.channel} />
     case 'widget':
       return <Widget id={block.widget} room={room} />
+    case 'outcomes':
+      return (
+        <section className="rounded-md border border-line bg-panel px-5 py-4">
+          <h3 className="flex items-center gap-2 text-[15px] font-medium">
+            <Target size={17} className="text-go" /> By the end you'll be able to
+          </h3>
+          <ul className="mt-2 list-disc space-y-1 pl-6 text-[15px] leading-relaxed text-ink-dim marker:text-go">
+            {block.items.map((item) => (
+              <li key={item} className="pl-1">
+                <Rich text={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    case 'selfcheck':
+      return <SelfCheck prompt={block.prompt} answer={block.answer} />
+    case 'perspectives':
+      return (
+        <dl className="divide-y divide-line rounded-md border border-line">
+          {TRACK_LIST.map((t) => (
+            <div key={t.id} className="flex gap-3.5 px-4 py-3 text-[15px] leading-relaxed">
+              <dt className="flex w-16 shrink-0 items-center gap-2 self-start font-medium">
+                <span className="h-2 w-2 rounded-full" style={{ background: t.color }} aria-hidden="true" />
+                {t.short}
+              </dt>
+              <dd className="min-w-0 text-ink-dim">
+                <Rich text={block.views[t.id]} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
     case 'table':
       return (
         <div className="overflow-x-auto rounded-md border border-line">

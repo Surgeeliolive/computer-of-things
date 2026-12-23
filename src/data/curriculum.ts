@@ -1,18 +1,15 @@
-import type { CurriculumModule, CurriculumPhase, Pace, RoomStub, Tier, Track, TrackId } from '../../types/content'
-import { KIND_XP_MULTIPLIER, ROOM_DEFAULTS } from '../../config/economy'
-import type { RoomSeedRow } from '../../lib/db/repo'
-import { ROOMS } from '../rooms'
-import cce from './cce.json'
-import cs from './cs.json'
-import it from './it.json'
+// Timelines, room facts and the SQLite catalogue, worked out from the majors in this build.
+import type { CurriculumModule, CurriculumPhase, Pace, RoomStub, Stage, Tier, Track, TrackId } from '../types/content'
+import { KIND_XP_MULTIPLIER, ROOM_DEFAULTS } from '../config/economy'
+import type { RoomSeedRow } from '../lib/db/repo'
+import { ROOMS, TRACK_LIST, TRACK_ORDER, getTrack } from './majors'
 
-export const TRACKS: Record<TrackId, Track> = {
-  cce: cce as Track,
-  cs: cs as Track,
-  it: it as Track,
+export const STAGES: Record<Stage, { title: string; subtitle: string }> = {
+  0: { title: 'Phase 0', subtitle: 'The foundation every major shares.' },
+  1: { title: 'Stage 1', subtitle: 'Foundations: first-year topics.' },
+  2: { title: 'Stage 2', subtitle: 'Core theory and systems: second-year topics.' },
+  3: { title: 'Stage 3', subtitle: 'Specialist skills, up to unguided labs.' },
 }
-
-export const TRACK_ORDER: TrackId[] = ['cce', 'cs', 'it']
 
 export const PACES: Record<Pace, { label: string; multiplier: number; hoursPerWeek: string; total: string }> = {
   fast: { label: 'Fast', multiplier: 0.5, hoursPerWeek: '15–20 h/week', total: '≈ 1 year' },
@@ -57,7 +54,10 @@ export interface RoomMeta extends RoomStub {
   minutes: number
   xp: number
   kind: NonNullable<RoomStub['kind']>
+  /** The phase decides, so a Pro room can't slip into Free content or the other way round. */
   tier: Tier
+  /** Has full content and can be opened. */
+  playable: boolean
   track: TrackId
   phaseIndex: number
   moduleId: string
@@ -76,7 +76,8 @@ export function roomMeta(stub: RoomStub, track: TrackId, phase: CurriculumPhase,
     kind,
     minutes: stub.minutes ?? content?.minutes ?? defaults.minutes,
     xp: stub.xp ?? contentXp ?? Math.round(defaults.xp * KIND_XP_MULTIPLIER[kind]),
-    tier: stub.free ? 'free' : phase.tier,
+    tier: phase.tier,
+    playable: content !== undefined,
     track,
     phaseIndex: phase.index,
     moduleId: module.id,
@@ -84,35 +85,30 @@ export function roomMeta(stub: RoomStub, track: TrackId, phase: CurriculumPhase,
 }
 
 export function trackRooms(trackId: TrackId): RoomMeta[] {
-  const track = TRACKS[trackId]
-  return track.phases.flatMap((phase) => phase.modules.flatMap((m) => m.rooms.map((r) => roomMeta(r, trackId, phase, m))))
+  return getTrack(trackId).phases.flatMap((phase) => phase.modules.flatMap((m) => m.rooms.map((r) => roomMeta(r, trackId, phase, m))))
 }
 
 export function trackStats(trackId: TrackId) {
   const rooms = trackRooms(trackId)
   return {
     rooms: rooms.length,
-    modules: TRACKS[trackId].phases.reduce((n, p) => n + p.modules.length, 0),
+    modules: getTrack(trackId).phases.reduce((n, p) => n + p.modules.length, 0),
     hours: Math.round(rooms.reduce((sum, r) => sum + r.minutes, 0) / 60),
     xp: rooms.reduce((sum, r) => sum + r.xp, 0),
   }
 }
 
-/** Rows for the SQLite `rooms` table. Shared rooms (room-01) are stored once as 'common'. */
+/** Rows for the SQLite `rooms` table. Phase 0 is shared by every major, so its rooms are stored once as 'common'. */
 export function buildRoomSeed(): { rows: RoomSeedRow[]; fingerprint: string } {
   const rows = new Map<string, RoomSeedRow>()
   let order = 0
   for (const trackId of TRACK_ORDER) {
     for (const room of trackRooms(trackId)) {
       order += 1
-      const existing = rows.get(room.id)
-      if (existing) {
-        existing.track = 'common'
-        continue
-      }
+      if (rows.has(room.id)) continue
       rows.set(room.id, {
         id: room.id,
-        track: trackId,
+        track: room.phaseIndex === 0 ? 'common' : trackId,
         phase: room.phaseIndex,
         module_id: room.moduleId,
         title: room.title,
@@ -138,7 +134,7 @@ function djb2(text: string): string {
 
 /** Where a room sits inside a track (for breadcrumbs). */
 export function locateRoom(roomId: string, trackId: TrackId) {
-  for (const phase of TRACKS[trackId].phases) {
+  for (const phase of getTrack(trackId).phases) {
     for (const module of phase.modules) {
       const index = module.rooms.findIndex((r) => r.id === roomId)
       if (index >= 0) return { phase, module, index }
@@ -149,5 +145,14 @@ export function locateRoom(roomId: string, trackId: TrackId) {
 
 /** The first rooms of a track, used for "what you'd study first" on the matcher results. */
 export function firstModules(trackId: TrackId, count = 3): CurriculumModule[] {
-  return TRACKS[trackId].phases.flatMap((p) => p.modules).slice(0, count)
+  return getTrack(trackId).phases.flatMap((p) => p.modules).slice(0, count)
+}
+
+/** Free or Pro, for any room in this build. Unknown rooms count as Pro, so a mistake never gives one away. */
+export function roomTier(roomId: string): Tier {
+  for (const track of TRACK_LIST) {
+    const place = locateRoom(roomId, track.id)
+    if (place) return place.phase.tier
+  }
+  return 'pro'
 }

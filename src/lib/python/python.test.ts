@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import room01 from '../../data/rooms/room-01.json'
+import room01 from '../../data/majors/phase0/room-01.json'
 import { InteractiveScript, PythonRepl, needsMoreInput, runPythonScript, type PyHost } from './index'
 import { md5, sha1, sha256, toHex } from './hash'
 

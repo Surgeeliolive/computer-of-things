@@ -1,13 +1,14 @@
 // The free 30-question Major Matcher: 15 hardware & logic questions, 15 networks & systems questions,
-// then six problem-solving scenarios. Scores accuracy, enjoyment, speed and style per major.
+// then six problem-solving scenarios. Scores accuracy, enjoyment, speed and style for the majors in this build.
 import { ArrowLeft, Check, CircleHelp, Clock, Compass, Frown, Meh, RotateCcw, Smile, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../app/context'
 import { Button, Chip, Kbd, ProgressBar, Rich } from '../components/ui'
-import { TRACKS, firstModules } from '../data/curriculum'
+import { firstModules } from '../data/curriculum'
+import { TRACK_ORDER, getTrack, isIncluded } from '../data/majors'
 import matcherJson from '../data/matcher.json'
 import * as repo from '../lib/db/repo'
-import { makePaper, scoreMatcher, type MatcherAnswer, type MatcherOutcome, type MatcherPaper, type StyleAnswer } from '../lib/matcher'
+import { makePaper, scenariosFor, scoreMatcher, type MatcherAnswer, type MatcherOutcome, type MatcherPaper, type StyleAnswer } from '../lib/matcher'
 import type { MatcherBank, TrackId } from '../types/content'
 
 const bank = matcherJson as MatcherBank
@@ -15,7 +16,10 @@ const SECTION_LABEL = { cce: 'Hardware & logic', it: 'Networks & systems' } as c
 const MATCHER_XP = 50
 
 const QUESTIONS = bank.questions.length
-const STEPS = QUESTIONS + bank.style.length
+const SCENARIOS = scenariosFor(bank, TRACK_ORDER).length
+const STEPS = QUESTIONS + SCENARIOS
+/** With a single major, the test asks how well it fits instead of which one fits best. */
+const ONLY = TRACK_ORDER.length === 1 ? getTrack(TRACK_ORDER[0]) : null
 
 /** A test in progress. Kept outside the page, so visiting another one doesn't lose 15 minutes of answers. */
 interface Sitting {
@@ -31,7 +35,10 @@ function parseOutcome(json: string | undefined): MatcherOutcome | null {
   if (!json) return null
   try {
     const o = JSON.parse(json) as MatcherOutcome
-    return o && Array.isArray(o.scores) && o.recommended ? o : null
+    if (!o || !Array.isArray(o.scores) || !isIncluded(o.recommended)) return null
+    // The result may come from a build with more majors than this one.
+    const scores = o.scores.filter((s) => isIncluded(s.track))
+    return { ...o, scores, runnerUp: scores.find((s) => s.track !== o.recommended)?.track ?? null }
   } catch {
     return null
   }
@@ -47,15 +54,15 @@ export function Matcher() {
   }, [sitting])
 
   const start = () => {
-    setSitting({ paper: makePaper(bank), answers: [], style: [] })
+    setSitting({ paper: makePaper(bank, TRACK_ORDER), answers: [], style: [] })
     setPhase({ kind: 'test', step: 0 })
   }
   // Questions are answered in order, so the number of answers says where to pick up.
   const resumeAt = sitting ? sitting.answers.length + sitting.style.length : 0
 
   const finish = async ({ answers, style }: Sitting) => {
-    const outcome = scoreMatcher(bank, answers, style)
-    const first = !app.matcher
+    const outcome = scoreMatcher(bank, answers, style, TRACK_ORDER)
+    const first = !(await repo.getLatestMatcherResult(app.db))
     await repo.saveMatcherResult(app.db, outcome.recommended, outcome, { answers, style })
     await app.markActive()
     if (first) {
@@ -86,11 +93,11 @@ export function Matcher() {
             item={sitting.paper.questions[phase.step]}
             onAnswered={(a) => setSitting({ ...sitting, answers: [...sitting.answers, a] })}
             onEnjoyment={(qid, enjoyment) => setSitting({ ...sitting, answers: sitting.answers.map((x) => (x.questionId === qid ? { ...x, enjoyment } : x)) })}
-            onNext={() => setPhase({ kind: 'test', step: phase.step + 1 })}
+            onNext={() => (phase.step + 1 < STEPS ? setPhase({ kind: 'test', step: phase.step + 1 }) : void finish(sitting))}
             onQuit={() => setPhase({ kind: 'intro' })}
           />
         )}
-        {phase.kind === 'test' && sitting && phase.step >= QUESTIONS && (
+        {phase.kind === 'test' && sitting && phase.step >= QUESTIONS && phase.step < STEPS && (
           <StyleStep
             key={phase.step}
             index={phase.step - QUESTIONS}
@@ -136,15 +143,15 @@ function Intro({
         <Compass size={22} />
         <span className="text-sm">Free, and it doesn't use any moves</span>
       </div>
-      <h1 className="mt-3 text-[39px] font-medium leading-tight tracking-tight">Which major fits the way you think?</h1>
+      <h1 className="mt-3 text-[39px] font-medium leading-tight tracking-tight">{ONLY ? `Does ${ONLY.name} fit the way you think?` : 'Which major fits the way you think?'}</h1>
       <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-ink-dim">
-        Thirty short questions, half about circuits, binary and how machines are built, half about networks, Linux and fixing things. Then six scenarios about how you like to
-        solve problems. It takes about 15 minutes.
+        Thirty short questions, half about circuits, binary and how machines are built, half about networks, Linux and fixing things.
+        {SCENARIOS > 0 && ` Then ${SCENARIOS} scenarios about how you like to solve problems.`} It takes about 15 minutes.
       </p>
       <div className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
         {[
           ['Accuracy', 'Which questions you get right, weighted by how much each one says about a major.'],
-          ['Topic affinity', 'Which kinds of problems you enjoy, and how you choose to approach open-ended ones.'],
+          ['Topic affinity', SCENARIOS > 0 ? 'Which kinds of problems you enjoy, and how you choose to approach open-ended ones.' : 'Which kinds of problems you enjoy.'],
           ['Reasoning speed', 'How quickly you reach correct answers compared with a confident student.'],
         ].map(([title, text]) => (
           <div key={title} className="bg-panel p-5">
@@ -167,7 +174,7 @@ function Intro({
         </Button>
         {previous && (
           <Button variant="ghost" size="lg" onClick={onViewPrevious}>
-            See my last result ({TRACKS[previous.recommended].short})
+            See my last result ({getTrack(previous.recommended).short})
           </Button>
         )}
       </div>
@@ -320,7 +327,7 @@ function QuizStep({
               </div>
             </div>
             <Button variant="go" size="lg" onClick={onNext} autoFocus>
-              {index + 1 < QUESTIONS ? 'Next question' : 'On to the scenarios'}
+              {index + 1 < QUESTIONS ? 'Next question' : SCENARIOS > 0 ? 'On to the scenarios' : 'See my result'}
             </Button>
           </div>
         </div>
@@ -360,7 +367,7 @@ function StyleStep({
     <div>
       <div className="flex items-center justify-between text-sm text-ink-dim">
         <span>
-          Scenario {index + 1} of {bank.style.length}
+          Scenario {index + 1} of {SCENARIOS}
         </span>
         <button type="button" onClick={onQuit} className="flex items-center gap-1 text-ink-mute hover:text-ink">
           <X size={14} /> Stop
@@ -403,21 +410,21 @@ const CONFIDENCE_TEXT = { strong: 'A strong match', moderate: 'A good match', cl
 
 export function Results({ outcome, onRetake }: { outcome: MatcherOutcome; onRetake: () => void }) {
   const app = useApp()
-  const best = TRACKS[outcome.recommended]
-  const runner = TRACKS[outcome.runnerUp]
+  const best = getTrack(outcome.recommended)
+  const runner = outcome.runnerUp ? getTrack(outcome.runnerUp) : null
   const enrolled = app.user.active_track
 
   const enroll = async (track: TrackId) => {
     await app.updateUser({ active_track: track, onboarded: 1 })
-    app.toast(`You're enrolled in ${TRACKS[track].name}.`, 'success')
+    app.toast(`You're enrolled in ${getTrack(track).name}.`, 'success')
     app.navigate({ name: 'dashboard' })
   }
 
   return (
     <div>
       <p className="text-sm text-ink-dim">
-        {CONFIDENCE_TEXT[outcome.confidence]}
-        {outcome.confidence === 'close' && ` between ${best.short} and ${runner.short}`}
+        {!runner && outcome.confidence === 'close' ? 'A stretch for now, but nothing here needs talent, only practice' : CONFIDENCE_TEXT[outcome.confidence]}
+        {runner && outcome.confidence === 'close' && ` between ${best.short} and ${runner.short}`}
       </p>
       <h1 className="mt-2 text-[39px] font-medium leading-tight tracking-tight" style={{ color: best.color }}>
         {best.name}
@@ -443,7 +450,7 @@ export function Results({ outcome, onRetake }: { outcome: MatcherOutcome; onReta
             Enroll in {best.name}
           </Button>
         )}
-        {enrolled !== runner.id && (
+        {runner && enrolled !== runner.id && (
           <Button variant="ghost" size="lg" onClick={() => void enroll(runner.id)}>
             Choose {runner.short} instead
           </Button>
@@ -454,10 +461,10 @@ export function Results({ outcome, onRetake }: { outcome: MatcherOutcome; onReta
       </div>
 
       <section className="mt-12">
-        <h2 className="text-lg font-medium">How each major scored</h2>
+        <h2 className="text-lg font-medium">{runner ? 'How each major scored' : 'Your score'}</h2>
         <div className="mt-4 space-y-4">
           {outcome.scores.map((s) => {
-            const t = TRACKS[s.track]
+            const t = getTrack(s.track)
             return (
               <div key={s.track} className="rounded-lg border border-line bg-panel p-4">
                 <div className="flex items-baseline justify-between gap-4">
@@ -477,7 +484,7 @@ export function Results({ outcome, onRetake }: { outcome: MatcherOutcome; onReta
                       ['Speed', s.speed],
                       ['Style', s.style],
                     ] as const
-                  ).map(([label, v]) => (
+                  ).filter(([label]) => label !== 'Style' || outcome.styleCounts[s.track] > 0 || outcome.runnerUp).map(([label, v]) => (
                     <div key={label}>
                       <dt className="text-xs text-ink-mute">{label}</dt>
                       <dd className="text-ink-dim">{Math.round(v * 100)}%</dd>
@@ -488,7 +495,7 @@ export function Results({ outcome, onRetake }: { outcome: MatcherOutcome; onReta
             )
           })}
         </div>
-        <p className="mt-3 text-xs text-ink-mute">Score = 35% accuracy + 25% enjoyment + 10% speed + 30% problem-solving style, each weighted by how strongly a question points to that major.</p>
+        <p className="mt-3 text-xs text-ink-mute">Score = 35% accuracy + 25% enjoyment + 10% speed + 30% problem-solving style, each weighted by how strongly a question points to that major.{!runner && ' Without scenarios, the first three share the whole score.'}</p>
       </section>
 
       <section className="mt-12 grid grid-cols-2 gap-8">

@@ -84,6 +84,21 @@ describe('the room catalogue', () => {
     expect(await repo.seedRooms(db, rows, 'a newer version')).toBe(true)
     expect(await repo.listRoomProgress(db)).toHaveLength(1)
   })
+
+  it('drops the rooms of a major that a new build leaves out, but never your progress', async () => {
+    const room = (id: string) => ({ ...buildRoomSeed().rows[0], id, track: 'cs' as const })
+    const ids = async () => (await db.select<{ id: string }>('SELECT id FROM rooms ORDER BY id')).map((r) => r.id)
+    await repo.seedRooms(db, [room(ROOM), room('cs-started'), room('cs-untouched')], 'with cs')
+    expect(await ids()).toEqual(['cs-started', 'cs-untouched', ROOM].sort())
+    await repo.startRoom(db, 'cs-started')
+    await repo.markSolved(db, 'cs-started', 't1', 't1-q1', 10)
+
+    await repo.seedRooms(db, [room(ROOM)], 'without cs')
+    expect(await ids()).toEqual(['cs-started', ROOM].sort())
+    await repo.seedRooms(db, [room(ROOM), room('cs-started'), room('cs-untouched')], 'with cs')
+    expect(await repo.listRoomProgress(db)).toHaveLength(1)
+    expect((await repo.getRoomProgress(db, 'cs-started')).questions).toMatchObject([{ solved: 1 }])
+  })
 })
 
 describe('reset progress', () => {

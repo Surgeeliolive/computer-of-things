@@ -1,0 +1,547 @@
+{
+  "id": "cce-p1-m1-r1",
+  "code": "CCE 1",
+  "title": "Bits, Gates & Adders",
+  "subtitle": "How switches learn to add",
+  "description": "Four kinds of gate are enough to build a calculator. See how a chip stores negative numbers, how gates make decisions, and how a chain of them adds. Then use one of those gates to unlock a hidden message.",
+  "difficulty": "Easy",
+  "minutes": 45,
+  "tags": [
+    "Stage 1",
+    "Digital logic",
+    "Binary",
+    "Python"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "gate-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to gate-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "gate-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "welcome.txt": "Welcome to the gate lab.\n\nlogic/  two programs that simulate gates and an adder\nboard/  data copied from a chip, and a note about it\n\nStart with:  python3 logic/truth_table.py\n",
+          "logic": {
+            "truth_table.py": "# Every gate below is built from NAND alone.\ndef nand(a, b):\n    return 0 if a and b else 1\n\ndef not_(a):\n    return nand(a, a)\n\ndef and_(a, b):\n    return not_(nand(a, b))\n\ndef or_(a, b):\n    return nand(not_(a), not_(b))\n\ndef xor(a, b):\n    return and_(or_(a, b), nand(a, b))\n\nprint(\" A B | AND  OR  XOR  NAND\")\nprint(\"-----+--------------------\")\nfor a in (0, 1):\n    for b in (0, 1):\n        print(f\" {a} {b} |  {and_(a, b)}   {or_(a, b)}    {xor(a, b)}    {nand(a, b)}\")\n",
+            "adder.py": "# An 8-bit adder: eight full adders in a row, each passing its carry to the next.\ndef full_adder(a, b, carry):\n    total = a ^ b ^ carry\n    carry_out = (a & b) | (carry & (a ^ b))\n    return total, carry_out\n\ndef add8(x, y):\n    result = 0\n    carry = 0\n    for position in range(8):\n        bit, carry = full_adder((x >> position) & 1, (y >> position) & 1, carry)\n        result = result | (bit << position)\n    return result, carry\n\nx = int(input(\"First number (0 to 255): \"))\ny = int(input(\"Second number (0 to 255): \"))\nresult, carry = add8(x, y)\nprint(format(x, \"08b\"), \"=\", x)\nprint(format(y, \"08b\"), \"=\", y)\nprint(format(result, \"08b\"), \"=\", result, \" carry out:\", carry)\n"
+          },
+          "board": {
+            "note.txt": "Copied from the memory chip on the old door controller.\n\nThe designer \"protected\" the message by XORing every byte with the same key.\nThe key is one byte: 2A in hexadecimal.\n\nXOR is its own opposite, so applying the same key again brings the message back.\n",
+            "message.hex": "7e626751521a58755e5d1b4919751e444e751b5e75491a47195975481e494157\n",
+            "decode.py": "# XORs every byte of message.hex with a key of your choice.\ndata = open(\"message.hex\").read().strip()\nkey = int(input(\"Key in hexadecimal: \"), 16)\ntext = \"\"\nfor i in range(0, len(data), 2):\n    byte = int(data[i:i + 2], 16)\n    text = text + chr(byte ^ key)\nprint(text)\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# Gates are operators in Python:  & is AND,  | is OR,  ^ is XOR\na = 0b1100\nb = 0b1010\nprint(\"AND\", format(a & b, \"04b\"))\nprint(\"OR \", format(a | b, \"04b\"))\nprint(\"XOR\", format(a ^ b, \"04b\"))\n\n# XOR with the same key twice gives the original back.\nsecret = ord(\"K\") ^ 0x2A\nprint(secret, \"->\", chr(secret ^ 0x2A))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Hexadecimal and Negative Numbers",
+      "gist": "Hexadecimal is a short way to write binary: one digit stands for four bits. To store a negative number, a computer flips every bit of the positive one and adds one, so the leftmost bit ends up as 1.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Convert between binary and hexadecimal in your head",
+            "Read a negative number stored in two's complement",
+            "Predict what AND, OR, XOR and NAND do",
+            "Explain how gates add two numbers, and what overflow is",
+            "Use XOR to hide a message and bring it back"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In Room 01 you read binary by adding up place values. Long binary numbers are hard on the eyes, so engineers group the bits in fours. Four bits have 16 possible values, and **hexadecimal** has exactly 16 digits: `0` to `9`, then `A` to `F` for 10 to 15."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "binary:   0011  1101\nhex:         3     D      because 0011 is 3 and 1101 is 13, written D\n\n0011 1101  =  0x3D  =  61",
+          "caption": "The prefix 0x says \"this is hexadecimal\""
+        },
+        {
+          "type": "h",
+          "text": "Where do negative numbers go?"
+        },
+        {
+          "type": "p",
+          "text": "There is no minus sign inside a chip, only bits. Nearly every computer uses **two's complement**: to make a number negative, flip every bit and then add 1."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": " 3  =  0000 0011\nflip   1111 1100\nadd 1  1111 1101  =  -3",
+          "caption": "The same steps turn -3 back into 3"
+        },
+        {
+          "type": "p",
+          "text": "The leftmost bit shows the sign: 0 for zero and up, 1 for negative. In 8 bits this covers -128 to 127. The clever part is that the same adding circuit works for both kinds of number."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is 1111 1111 in 8-bit two's complement?",
+          "answer": "It is -1. Flip the bits to get 0000 0000, add 1 to get 1, and put the minus sign back."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same byte means 255 or -1, depending on whether the program expects negative numbers. Programs that mix the two up can be talked into skipping a length check, and that is a real source of break-ins."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Write the binary number 1010 1111 in hexadecimal (two digits, without 0x).",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3c9b8af5938a3b626b86dfa3546761536ace064048dca496de31098ea420e764",
+              "32c5d9e4c9aff08d2fbb32948a76c46ba3bfc4923bdb034dee85d671ff9c3338",
+              "f154ab5774f0413549fa02e290728af6ff2b5ecdc0ce5bb5ee4ea359979923de"
+            ]
+          },
+          "hints": [
+            "Split it into 1010 and 1111, and convert each half.",
+            "1010 is 10 and 1111 is 15. Which letters stand for them?"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In 8-bit two's complement, which decimal number is 1111 1011?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "cb2defd218bed92fbc9168a555a56a9dbf377ff9e770a8d4e503ab240ab75327",
+              "52daf4f45fba2c4daa18be0e98c1bd341fbc42445013f65e874cf50fefd3affa",
+              "bd243475da3a5ac8f2c549686686ede403bd949fcc541999987c39f8232788ff"
+            ]
+          },
+          "hints": [
+            "The leftmost bit is 1, so the answer is negative.",
+            "Flip every bit, add 1, read the result, then put a minus sign in front."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Gates: Switches That Decide",
+      "gist": "A gate takes one or two bits and gives one bit back, following a fixed rule. A truth table lists every possible input with its result. Learn the rules of four gates and you can predict any circuit made from them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **logic gate** is a few transistors wired so that the output follows a rule. The rule is written as a **truth table**: every possible input, and the output for each."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "A",
+            "B",
+            "AND",
+            "OR",
+            "XOR"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "0"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "**AND** gives 1 when both inputs are 1. Two keys that must turn together.",
+            "**OR** gives 1 when at least one input is 1. Two doorbells, one bell.",
+            "**XOR** compares its inputs. Look closely at its column: it is the interesting one.",
+            "**NOT** has a single input and turns it around."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Put a NOT behind an AND and you get a fifth gate. In a chip it is cheaper to make than AND itself, and it has a superpower: every other gate can be built from copies of it. The Nand2Tetris course builds a whole computer from that single gate."
+        },
+        {
+          "type": "video",
+          "youtubeId": "gI-qXk7XojA",
+          "title": "Boolean Logic & Logic Gates: Crash Course Computer Science #3",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A car should beep when a door is open AND the lights are on. One sensor gives 1 when the door is closed. Which extra gate do you need?",
+          "answer": "A NOT on the door sensor, so that \"open\" becomes 1. Then an AND with the light sensor."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which gate gives 1 only when its two inputs are different?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1b1bbd472becd9c8592b0ab006f015821f9956d3708b9fa65ced0e1612d360b6",
+              "1bcb563e42044c2da715bcfc4657470a597b01198d713bffb403cad1120d8d3a",
+              "018228addfb249af2161a36764ccc4c79e9d9d6dff0fd40fb19d4f44a62622dc",
+              "0d8b941edc891933dd87ef019d7361d8dc459a742328a4a29e41c29e0fec5fa6"
+            ]
+          },
+          "hints": [
+            "Find the column in the table that is 0, 1, 1, 0.",
+            "Its name is short for \"exclusive or\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which gate always gives the opposite of AND?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5adcd65eaeb2bb2bb872b9508c44a0e1fb28b25936f8bd42680ce19b30efa05a"
+            ]
+          },
+          "hints": [
+            "It is an AND with a NOT behind it.",
+            "Squeeze the words NOT and AND together."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Adding with Gates",
+      "gist": "Adding two bits gives a sum and sometimes a carry, just like adding on paper. Two gates handle one column. Chain eight columns together and you can add whole bytes, until the last carry has nowhere to go.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Add two single bits and there are only four cases. The last one needs two digits, because 1 + 1 is `10` in binary: write 0, carry 1."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "A",
+            "B",
+            "Carry",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "0"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Compare those two columns with the truth table in the last task. Each one matches a gate you already know, so two gates side by side can add two bits. That circuit is called a **half adder**."
+        },
+        {
+          "type": "p",
+          "text": "To add longer numbers, every column must also accept the carry from the column on its right. That takes two half adders and an OR, and is called a **full adder**. Eight of them in a row add two bytes. This is the heart of the ALU you met in Phase 0."
+        },
+        {
+          "type": "h",
+          "text": "When the last carry falls off"
+        },
+        {
+          "type": "p",
+          "text": "An 8-bit adder has eight outputs. If the result needs a ninth bit, that bit is lost, and the number wraps around like the mileage counter of an old car. This is called **overflow**."
+        },
+        {
+          "type": "video",
+          "youtubeId": "1I5ZMmrOfnA",
+          "title": "How Computers Calculate - the ALU: Crash Course Computer Science #5",
+          "channel": "CrashCourse"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Suppose a program adds two sizes to decide how much memory to reserve. If the sum overflows, it reserves far too little and then writes past the end. Integer overflow is still on the lists of dangerous software weaknesses today."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In the table above, which gate makes the Carry column, and which makes the Sum column?",
+          "answer": "AND makes the carry, because it is 1 only when both bits are 1. XOR makes the sum, because it is 1 only when the bits differ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the circuit called that adds two bits and the carry from the column on its right? (two words)",
+          "kind": "answer",
+          "format": "**** *****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b45b77fc040a47e6f5e3d84581f13767b2648686261247f43e90fcf98c2319a2",
+              "35c4fe3a0ce70f9929c21e8620c01bd1f1d52c2eceb5e9395cb2a5c20decfa4d",
+              "a6cfe028a9e7ae9aa8ec8639e1abc34763a50c368bc611aa2a875fb64f8b8ee9"
+            ]
+          },
+          "hints": [
+            "Two of the smaller circuits and an OR make one.",
+            "The smaller one is only half of it."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "An 8-bit counter shows 255, its highest value. It counts one more. What does it show now?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c69f59b8143064d90a47361827f8b25d5b023fb04da62f4fb846d1609c1fb721",
+              "281c0616c85b37f572702650c998215baddde0c0efb234953b4af120837cbbaa",
+              "645403c369dddaabae88bcfbc2da8f2c1319098b645d77a0de254d3b911ba4b7"
+            ]
+          },
+          "hints": [
+            "255 is 1111 1111. What happens when you add 1?",
+            "The result needs nine bits, and only eight are kept."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Simulate the Circuit",
+      "gist": "The lab has a program that prints truth tables and one that adds like a chip does. Then there is a message from a memory chip, hidden with one of the gates you know. Apply the same key again and it becomes readable.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Time to try it. The programs in `logic` build every gate out of one simple function, and then build an adder out of gates."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@gate-lab:~$ cd logic\nstudent@gate-lab:~/logic$ python3 truth_table.py"
+        },
+        {
+          "type": "p",
+          "text": "`adder.py` asks you for two numbers and shows what the eight output wires carry. Give it numbers that fit, then numbers that don't."
+        },
+        {
+          "type": "h",
+          "text": "A gate that hides messages"
+        },
+        {
+          "type": "p",
+          "text": "XOR has one more trick. XOR a letter with a key, and it turns into something else. XOR the result with the **same key again**, and the letter comes back."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "letter K   0100 1011\nkey 2A     0010 1010\nXOR        0110 0001     something unreadable\nkey 2A     0010 1010\nXOR        0100 1011     K again"
+        },
+        {
+          "type": "p",
+          "text": "Real ciphers use XOR in their last step, with a long key that is never used twice. The designer of the door controller in `~/board` used one byte, over and over. Read the note, then decode the message."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "No key? No problem",
+          "text": "A key of one byte has only 256 possibilities. A program can try them all in a moment, which is why this was never real protection."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Print the gates with `python3` and `logic/truth_table.py`",
+          "Read `board/note.txt`",
+          "Decode the message with `python3` and `board/decode.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cd ~/logic` and run `python3 truth_table.py`. In the last row, AND and OR show 1, XOR and NAND show 0.",
+          "Run `python3 adder.py`, enter 200 and then 100. 300 minus 256 is 44, and the lost 256 is the carry out.",
+          "`cd ~/board`, then `cat note.txt`. The key is 2A.",
+          "Run `python3 decode.py` and type 2A. The flag appears."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Run `truth_table.py`. How many of the four gates give 1 when both inputs are 1?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cca9c0fe838c9a85e19cf16d9cf1c415c93eff051a3e7ca94cb931f26f2564af",
+              "7ad343cacd55eacea1c14db89f2de4aa2e6fcdf5713d13feb32ed99933f453c2"
+            ]
+          },
+          "hints": [
+            "Look at the last row of the table, where A and B are both 1.",
+            "Count the ones to the right of the line."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Run `adder.py` with 200 and 100. Which decimal number do the eight output bits show?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ba3c90cf05930638b63f736fe96ef71bd98b5c2245f0b2f0f09e484f6ae95bb9"
+            ]
+          },
+          "hints": [
+            "The true sum is 300, which needs nine bits.",
+            "Type `python3 adder.py` inside `~/logic`, enter 200, then 100, and read the last line."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Decode the message from the memory chip. What is the flag?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_**_*****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e2fc5b139d6584ebaf46b019db45af4bd07a3a683669e77a6322d73aac18a7e9"
+            ]
+          },
+          "hints": [
+            "`cat ~/board/note.txt` tells you the key.",
+            "In `~/board`, run `python3 decode.py` and type the key when it asks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What You Can Do Now",
+      "gist": "Look back at the four ideas of this room: hexadecimal, negative numbers, gates and adders. Try to explain each one out loud before you carry on.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "One hexadecimal digit is four bits",
+            "Two's complement stores negative numbers: flip the bits, add 1",
+            "AND, OR, XOR and NOT are rules made of transistors, and NAND can build them all",
+            "A chain of full adders adds bytes, and overflow makes them wrap around",
+            "XOR with the same key twice brings a message back"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Explain to a friend, in two sentences, how a computer adds 1 + 1.",
+          "answer": "Two gates look at the bits at the same time: XOR gives the sum bit, 0, and AND gives the carry bit, 1. Together they read `10`, which is 2 in binary."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The Internet of Everything is the second free room of this major. It takes these chips and puts them on a network."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can explain how gates add two numbers.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

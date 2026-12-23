@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DAILY_MOVES, MOVE_COSTS, type MoveAction } from '../config/economy'
 import { buildRoomSeed } from '../data/curriculum'
+import { TRACK_ORDER, isIncluded } from '../data/majors'
 import { getDb, type DbDriver } from '../lib/db'
 import * as repo from '../lib/db/repo'
 import { applyActivity, computeDiscount, effectiveStreak, localDay, movesRemaining } from '../lib/gamification'
@@ -32,7 +33,9 @@ async function load(db: DbDriver, today: string): Promise<LoadedData> {
     repo.countSolvedByRoom(db),
     repo.getLatestMatcherResult(db),
   ])
-  return { db, user, settings, today, movesUsed, streak, rooms, solvedByRoom, matcher }
+  // Saved choices can name a major that this build leaves out. They stay in the database, untouched.
+  if (!isIncluded(user.active_track)) user = { ...user, active_track: TRACK_ORDER.length === 1 ? TRACK_ORDER[0] : null }
+  return { db, user, settings, today, movesUsed, streak, rooms, solvedByRoom, matcher: matcher && isIncluded(matcher.recommended) ? matcher : null }
 }
 
 export function AppProvider({ children, fallback }: { children: ReactNode; fallback: (error: string | null) => ReactNode }) {

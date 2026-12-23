@@ -38,6 +38,7 @@ export function RoomRow({ room, compact = false }: { room: RoomMeta; compact?: b
       <Icon size={17} className={`shrink-0 ${iconClass}`} />
       <span className={`min-w-0 flex-1 truncate text-sm ${state === 'soon' ? 'text-ink-mute' : 'text-ink'}`}>{room.title}</span>
       {state === 'open' && solved > 0 && <span className="text-xs text-tool">In progress</span>}
+      {state === 'open' && solved === 0 && room.tier === 'free' && !app.isPro && <span className="text-xs text-go">Free</span>}
       {state === 'pro' && <span className="text-xs text-medium">Pro</span>}
       {state === 'soon' && <span className="text-xs text-ink-mute">In development</span>}
       {!compact && (

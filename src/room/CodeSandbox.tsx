@@ -5,7 +5,7 @@ import { useApp } from '../app/context'
 import { Button, Kbd } from '../components/ui'
 import { InteractiveScript, type ScriptStatus } from '../lib/python'
 import { highlightPython } from './highlight'
-import { STARTER_CODE, type LabSession } from './labSession'
+import type { LabSession } from './labSession'
 import { withFlags } from './TerminalView'
 
 const FILE = 'solve.py'
@@ -125,13 +125,13 @@ export function CodeSandbox({ session, visible, onAskTutor }: { session: LabSess
         <Button
           variant="quiet"
           size="sm"
-          disabled={code === STARTER_CODE}
+          disabled={code === session.starter}
           onClick={() => {
             const el = editor.current
             if (!el) return
             el.focus()
             el.select()
-            insert(el, STARTER_CODE)
+            insert(el, session.starter)
           }}
         >
           <RotateCcw size={14} /> Example

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
 import { Button, Modal } from '../components/ui'
 import { DAILY_MOVES, FREE_AI_MESSAGES_PER_DAY } from '../config/economy'
-import { PACES, TRACKS, TRACK_ORDER } from '../data/curriculum'
+import { PACES } from '../data/curriculum'
+import { TRACK_ORDER, getTrack } from '../data/majors'
 import { PROVIDERS, chat, readProviderConfig, type ProviderId } from '../lib/ai/providers'
 import * as repo from '../lib/db/repo'
 import { isTauri } from '../lib/platform'
@@ -74,7 +75,7 @@ function Profile() {
             )}
             {TRACK_ORDER.map((id) => (
               <option key={id} value={id}>
-                {TRACKS[id].name}
+                {getTrack(id).name}
               </option>
             ))}
           </select>
@@ -121,7 +122,7 @@ function Plan() {
           <div className="flex items-center justify-between gap-6">
             <div>
               <p className="font-medium">Free Teacher</p>
-              <p className="mt-1 text-sm text-ink-dim">Phase 0 of every roadmap, the Major Matcher, intro rooms, automated hints and {DAILY_MOVES} moves a day.</p>
+              <p className="mt-1 text-sm text-ink-dim">Phase 0, every major's introductory rooms, the Major Matcher, automated hints and {DAILY_MOVES} moves a day.</p>
             </div>
             <Button variant="go" size="sm" onClick={() => app.openUpgrade()}>
               <Crown size={14} /> See Pro Mentor
@@ -405,6 +406,10 @@ export function Settings({ section }: { section?: 'tutor' | 'license' }) {
         <Data />
         <p className="text-xs text-ink-mute">
           Computer of Things {APP_VERSION}, {isTauri() ? 'desktop app' : 'browser preview'}. Labs are simulations that run on your computer.
+        </p>
+        <p className="max-w-[90ch] text-xs leading-relaxed text-ink-mute">
+          The roadmaps follow the topics of open syllabuses, named and linked under each module. Every lesson, question and lab is written for this app. Computer of Things is
+          independent: it isn't affiliated with or endorsed by The Open University, MIT, NIST, MITRE, OWASP or any other organisation named here, and it awards no academic credit.
         </p>
       </div>
     </div>

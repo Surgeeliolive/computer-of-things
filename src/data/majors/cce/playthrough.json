@@ -1,0 +1,61 @@
+{
+  "cce-p1-m1-r1": {
+    "t4-q2": {
+      "run": [
+        "cd logic",
+        "python3 adder.py",
+        "200",
+        "100"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cd board",
+        "python3 decode.py",
+        "2A"
+      ]
+    }
+  },
+  "cce-p1-m2-r1": {
+    "t3-q1": {
+      "run": [
+        "nmap 192.168.50.20"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "curl -s http://192.168.50.20/api/devices | grep -c id"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "curl http://192.168.50.20/api/devices/thermostat"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "curl http://192.168.50.31/manual.txt"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "ssh camadmin@192.168.50.31",
+        "yes",
+        "camview2",
+        "cat flag.txt"
+      ]
+    }
+  },
+  "cce-p2-m1-r1": {
+    "t4-q2": {
+      "code": "lines = open(\"board/measurements.csv\").read().strip().split(\"\\n\")\nfor line in lines[1:]:\n    part, printed, volts, milliamps = line.split(\",\")\n    ohms = float(volts) / (float(milliamps) / 1000)\n    print(f\"{part} {ohms:.0f}\")\n"
+    },
+    "t4-q3": {
+      "run": [
+        "python3 board/report.py",
+        "R4",
+        "23500"
+      ]
+    }
+  }
+}

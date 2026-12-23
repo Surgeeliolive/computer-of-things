@@ -1,5 +1,6 @@
 // Shared content model for curriculum, rooms, labs and the Major Matcher.
-// All of it is plain JSON in src/data so it can be edited without touching UI code.
+// The content itself lives in src/data, so it can be edited without touching UI code.
+import type { SourceId } from '../data/majors/sources'
 
 export type TrackId = 'cce' | 'cs' | 'it'
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Insane'
@@ -8,7 +9,7 @@ export type Pace = 'fast' | 'standard' | 'relaxed'
 export type RoomKind = 'walkthrough' | 'challenge' | 'capstone'
 
 /* ------------------------------------------------------------------ */
-/* Curriculum (src/data/curriculum/*.json)                             */
+/* Curriculum (src/data/majors/*.ts)                                   */
 /* ------------------------------------------------------------------ */
 
 export interface RoomStub {
@@ -19,10 +20,6 @@ export interface RoomStub {
   /** Overrides the difficulty-based default. */
   minutes?: number
   xp?: number
-  /** Free even though the phase is Pro. */
-  free?: boolean
-  /** Has full content in src/data/rooms and can be opened. */
-  playable?: boolean
 }
 
 export interface CurriculumModule {
@@ -32,17 +29,24 @@ export interface CurriculumModule {
   topics: string[]
   /** Where cybersecurity enters this module, and why it sits here. */
   security: string
+  /** The open syllabuses this module takes its topics from. */
+  sources: SourceId[]
   rooms: RoomStub[]
 }
+
+/** 0 is the shared foundation; 1 to 3 follow the three stages of an Open University degree. */
+export type Stage = 0 | 1 | 2 | 3
 
 export interface CurriculumPhase {
   id: string
   index: number
+  stage: Stage
   title: string
   subtitle: string
   level: 'Foundation' | 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Extreme'
   /** Length at the standard (2-year) pace. */
   weeks: number
+  /** Decides every room in the phase: Free and Pro content never share one. */
   tier: Tier
   outcomes: string[]
   certs?: string[]
@@ -61,8 +65,13 @@ export interface Track {
   phases: CurriculumPhase[]
 }
 
+/** One major's own file: its phases after the shared Phase 0, and the rooms it brings along. */
+export interface Major extends Track {
+  rooms: RoomContent[]
+}
+
 /* ------------------------------------------------------------------ */
-/* Rooms (src/data/rooms/*.json)                                       */
+/* Rooms (src/data/majors/<major>/*.json)                              */
 /* ------------------------------------------------------------------ */
 
 export type CalloutVariant = 'info' | 'tip' | 'warning' | 'success' | 'ethics'
@@ -77,6 +86,12 @@ export type Block =
   | { type: 'video'; youtubeId: string; title: string; channel: string }
   | { type: 'widget'; widget: WidgetId }
   | { type: 'table'; headers: string[]; rows: string[][] }
+  /** "By the end you'll be able to...", at the top of a room. */
+  | { type: 'outcomes'; items: string[] }
+  /** A question to answer in your head, then reveal. Costs no moves and earns no XP. */
+  | { type: 'selfcheck'; prompt: string; answer: string }
+  /** The same topic as each major sees it. Only the majors in this build are shown. */
+  | { type: 'perspectives'; views: Record<TrackId, string> }
 
 export type AnswerMode = 'exact' | 'ci' | 'loose'
 
@@ -163,6 +178,8 @@ export interface LabSpec {
   /** Paths the learner cannot read ("Permission denied"). */
   denied?: string[]
   network: NetworkSpec
+  /** The program waiting in the Code Sandbox. Without one, the learner gets a general example. */
+  starter?: string
 }
 
 export interface RoomContent {
