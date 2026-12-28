@@ -1,10 +1,11 @@
 # Computer of Things
 
-A free, open source Windows app that teaches cybersecurity from "what is a computer?" up to expert level, for Computer & Communications Engineering (CCE), Computer Science (CS) and Information Technology (IT) students. The terminal, the network and the Python sandbox are simulated inside the app, so you need no virtual machine.
+A free, open source Windows app that teaches cybersecurity from "what is a computer?" up to advanced topics, for Computer & Communications Engineering (CCE), Computer Science (CS) and Information Technology (IT) students. The terminal, the network and the Python sandbox are simulated inside the app, so you need no virtual machine.
 
 - **Everything is free.** Every room, lab and walkthrough, with no account, no ads and no daily limits.
 - **Private.** Your progress stays on your computer. See the [privacy policy](PRIVACY.md).
 - **Yours to change.** The license is [GPL-3.0](LICENSE).
+- **For learning only.** It gives you no degree, certificate or professional title, and promises no job. See the [terms of use](TERMS.md).
 
 Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 
@@ -14,10 +15,10 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 | --- | --- |
 | Phase 0, "What is a Computer?" | Room 01, shared by every major: 7 tasks, 22 questions, 6 videos, a terminal lab and a code sandbox |
 | Rooms | 159 of 290 are written: 51 of 95 for CCE, 56 of 103 for CS and 52 of 92 for IT. The others are listed in the app as "In development" and are being added |
-| Roadmaps | A full syllabus for each major: 7 phases in 3 stages, over 1 to 3 years |
+| Roadmaps | An outline of topics for each major: 7 phases in 3 stages, over 1 to 3 years |
 | Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
-| Windows installer | Version 1.0.0 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
+| Windows installer | Version 1.0.1 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
 
 ## Run it in a browser
 
@@ -139,14 +140,13 @@ Learners choose a provider in Settings and use their own account. Without one, t
 
 The tutor can't look answers up, because rooms only contain hashes. It is told to teach with hints, and every reply is checked before it appears: flags and answers to unsolved questions are blanked out. That is why replies arrive all at once.
 
-API keys are saved unencrypted in the learner's local database.
+API keys are encrypted by Windows (DPAPI) before they are saved in the learner's local database. The browser preview can't do that, so don't use a real key there.
 
 The `unsafe-headers` feature in `src-tauri/Cargo.toml` lets the app remove the `Origin` header that Tauri adds. Ollama refuses requests that carry it.
 
 ## If you publish your own version
 
 - **Choose your own brand.** The look and the `THM{...}` flags follow TryHackMe, whose name and style belong to them. `FLAG_PREFIX` in `src/config/economy.ts` changes the format, but you also need to search the project for `THM`, update the room text and hash the flags again.
-- **Protect API keys**, for example with Windows Credential Manager.
 - **Follow the license.** Share your source code under GPL-3.0 as well, and give your version its own name so nobody mistakes it for this one.
 
 ## Help out
@@ -157,7 +157,7 @@ Reports of mistakes, new rooms and code are all welcome: [CONTRIBUTING.md](CONTR
 
 Computer of Things is free software under the [GNU General Public License, version 3](LICENSE). That covers the code and the rooms. The [terms of use](TERMS.md) and the [privacy policy](PRIVACY.md) apply to the app.
 
-It uses open source libraries under the MIT, Apache 2.0, BSD, ISC and MPL 2.0 licenses, plus the fonts Ubuntu (Ubuntu Font Licence) and JetBrains Mono (SIL Open Font License). `package.json` and `src-tauri/Cargo.toml` name them.
+It uses open source libraries under the MIT, Apache 2.0, BSD, ISC and MPL 2.0 licenses, plus the fonts Ubuntu (Ubuntu Font Licence) and JetBrains Mono (SIL Open Font License). [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) lists them all with their licenses. After changing packages, renew it with `node scripts/third-party-notices.mjs`.
 
 This is an independent project. It isn't affiliated with or endorsed by TryHackMe, Hack The Box or any other organisation named in it.
 

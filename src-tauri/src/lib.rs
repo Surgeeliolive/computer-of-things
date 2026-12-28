@@ -1,3 +1,5 @@
+mod secret;
+
 use tauri_plugin_sql::{Migration, MigrationKind};
 
 /// Connection string shared with the frontend (`src/lib/db/tauriDriver.ts`).
@@ -27,6 +29,7 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         // Opens external links (videos, sources, GitHub) in the default browser.
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![secret::seal_key, secret::open_key])
         .run(tauri::generate_context!())
         .expect("error while running Computer of Things");
 }

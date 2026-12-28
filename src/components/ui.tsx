@@ -1,7 +1,7 @@
 // Small shared building blocks: buttons, badges, progress, modal, inline rich text.
 import { X } from 'lucide-react'
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { openExternal } from '../lib/platform'
+import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { isWebLink, openExternal } from '../lib/platform'
 import type { Difficulty } from '../types/content'
 
 type Variant = 'go' | 'tool' | 'ghost' | 'quiet' | 'danger'
@@ -9,7 +9,7 @@ type Size = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
   go: 'bg-go text-chrome font-medium hover:bg-[#97dd1f] active:bg-go-deep disabled:bg-go/40 disabled:text-chrome/70',
-  tool: 'bg-tool text-white font-medium hover:bg-[#4b8ff8] active:bg-tool-deep disabled:bg-tool/40',
+  tool: 'bg-tool-deep text-white font-medium hover:bg-[#1d4ed8] active:bg-[#1e40af] disabled:bg-tool-deep/40',
   ghost: 'border border-line-strong text-ink hover:bg-raised hover:border-ink-mute disabled:opacity-50',
   quiet: 'text-ink-dim hover:text-ink hover:bg-raised disabled:opacity-50',
   danger: 'border border-danger/60 text-[#fca5a5] hover:bg-danger/15 disabled:opacity-50',
@@ -181,12 +181,14 @@ export function Rich({ text, className }: { text: string; className?: string }) 
     else if (tok.startsWith('`')) nodes.push(<code key={i++} className="inline-code">{tok.slice(1, -1)}</code>)
     else if (tok.startsWith('[')) {
       const lm = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(tok)
-      if (lm) {
+      if (lm && !isWebLink(lm[2])) nodes.push(lm[1])
+      else if (lm) {
         nodes.push(
           <a
             key={i++}
             href={lm[2]}
             className="link"
+            title={lm[2]}
             onClick={(e) => {
               e.preventDefault()
               void openExternal(lm[2])
@@ -201,6 +203,16 @@ export function Rich({ text, className }: { text: string; className?: string }) 
   }
   if (last < text.length) nodes.push(text.slice(last))
   return <span className={className}>{nodes}</span>
+}
+
+/** Arrow keys move between the choices of a group. Space or Enter picks one, as on every button. */
+export function moveWithArrows(e: ReactKeyboardEvent<HTMLElement>) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+  const choices = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=radio]:not(:disabled), [role=tab]')]
+  const at = choices.indexOf(document.activeElement as HTMLElement)
+  if (!step || at < 0) return
+  e.preventDefault()
+  choices[(at + step + choices.length) % choices.length].focus()
 }
 
 export function Kbd({ children }: { children: ReactNode }) {

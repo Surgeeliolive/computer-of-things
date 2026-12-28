@@ -364,7 +364,7 @@ export function TerminalView({
             window.getSelection()?.removeAllRanges()
           }}
           style={{ left: ask.x, top: ask.y }}
-          className="fixed z-50 flex items-center gap-1.5 rounded-md bg-tool px-2.5 py-1.5 font-sans text-[13px] font-medium text-white shadow-lg shadow-black/50 animate-fade hover:bg-[#4b8ff8]"
+          className="fixed z-50 flex items-center gap-1.5 rounded-md bg-tool-deep px-2.5 py-1.5 font-sans text-[13px] font-medium text-white shadow-lg shadow-black/50 animate-fade hover:bg-[#4b8ff8]"
         >
           <Bot size={15} /> Ask AI Tutor about this
         </button>

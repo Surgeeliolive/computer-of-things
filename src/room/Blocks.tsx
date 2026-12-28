@@ -105,7 +105,7 @@ function CodeBlock({ code, lang, caption }: { code: string; lang?: string; capti
   )
 }
 
-/** Shows only a thumbnail until it is clicked, so YouTube loads nothing before the learner asks for it. */
+/** Contacts YouTube only after the learner presses play, and says so first. Not even the preview picture is loaded before. */
 export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; title: string; channel?: string }) {
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -124,24 +124,26 @@ export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; t
             onLoad={() => setLoading(false)}
           />
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} className="group absolute inset-0 h-full w-full">
+          <button
+            type="button"
+            onClick={() => {
+              setOffline(!navigator.onLine)
+              setPlaying(navigator.onLine)
+            }}
+            aria-label={`Play video: ${title}`}
+            className="group absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-sm leading-relaxed text-ink-dim"
+          >
             {offline ? (
-              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm text-ink-dim">
+              <>
                 <WifiOff size={22} />
                 Videos need an internet connection. Everything else in this room works offline.
-              </span>
+              </>
             ) : (
               <>
-                <img
-                  src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  onError={() => setOffline(true)}
-                  className="h-full w-full object-cover opacity-75 transition-opacity group-hover:opacity-90"
-                />
-                <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-chrome/85 text-ink transition-colors group-hover:bg-tool group-hover:text-white">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-raised text-ink transition-colors group-hover:bg-tool-deep group-hover:text-white">
                   <CirclePlay size={30} />
                 </span>
+                <span className="max-w-[38ch]">Press play to load this video from YouTube. Google then receives your IP address and can store data on this computer.</span>
               </>
             )}
           </button>

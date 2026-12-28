@@ -135,7 +135,7 @@ export function QuestionRow({
             autoCapitalize="off"
             spellCheck={false}
             className={`h-10 w-full rounded-md border bg-chrome px-3 font-mono text-sm outline-none placeholder:text-ink-mute ${
-              solved ? 'border-go/50 text-go' : note?.tone === 'error' ? 'border-danger text-ink' : 'border-line-strong text-ink focus:border-go'
+              solved ? 'border-go/50 text-go' : note?.tone === 'error' ? 'border-danger text-ink' : 'border-field text-ink focus:border-go'
             }`}
           />
         </div>

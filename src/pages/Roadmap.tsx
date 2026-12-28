@@ -3,7 +3,7 @@ import { Award, BookOpen, Check, ChevronDown, Shield } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { useApp } from '../app/context'
 import { RoomRow } from '../components/RoomRow'
-import { Button, Chip, ProgressBar } from '../components/ui'
+import { Button, Chip, ProgressBar, moveWithArrows } from '../components/ui'
 import { PACES, STAGES, monthRange, phaseTimeline, totalMonths, trackRooms, trackStats } from '../data/curriculum'
 import { TRACK_ORDER, getTrack } from '../data/majors'
 import { SOURCES } from '../data/majors/sources'
@@ -44,7 +44,7 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-5xl px-8 pb-20 pt-8">
-        <div className={`gap-1 rounded-lg border border-line bg-panel p-1 ${TRACK_ORDER.length > 1 ? 'flex' : 'hidden'}`} role="tablist" aria-label="Majors">
+        <div className={`gap-1 rounded-lg border border-line bg-panel p-1 ${TRACK_ORDER.length > 1 ? 'flex' : 'hidden'}`} role="tablist" aria-label="Majors" onKeyDown={moveWithArrows}>
           {TRACK_ORDER.map((id) => {
             const t = getTrack(id)
             const active = id === trackId
@@ -69,11 +69,13 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
           <div>
             <h1 className="text-[31px] font-medium leading-tight tracking-tight">{track.name}</h1>
             <p className="mt-3 max-w-[65ch] text-[15px] leading-relaxed text-ink-dim">{track.description}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <p className="mt-4 text-sm text-ink-mute">Fields where these topics are used:</p>
+            <div className="mt-2 flex flex-wrap gap-2">
               {track.careers.map((c) => (
                 <Chip key={c}>{c}</Chip>
               ))}
             </div>
+            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-mute">For learning only: finishing a roadmap gives you no degree, certificate or professional title.</p>
           </div>
           <div className="w-64 space-y-4">
             {app.user.active_track === trackId ? (
@@ -95,7 +97,9 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line bg-panel p-4 text-sm">
               <div>
                 <dt className="text-xs text-ink-mute">Rooms</dt>
-                <dd>{stats.rooms}</dd>
+                <dd>
+                  {stats.ready} of {stats.rooms} ready
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-mute">Modules</dt>
@@ -115,7 +119,7 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <span className="text-sm text-ink-dim">Pace</span>
-          <div className="flex gap-1 rounded-lg border border-line bg-panel p-1" role="radiogroup" aria-label="Pace">
+          <div className="flex gap-1 rounded-lg border border-line bg-panel p-1" role="radiogroup" aria-label="Pace" onKeyDown={moveWithArrows}>
             {(Object.keys(PACES) as Pace[]).map((p) => (
               <button
                 key={p}
@@ -131,7 +135,7 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
             ))}
           </div>
           <span className="text-sm text-ink-dim">
-            About <span className="text-ink">{totalMonths(track, pace)} months</span> from zero to extreme mastery
+            About <span className="text-ink">{totalMonths(track, pace)} months</span> at this pace, as a rough estimate
           </span>
         </div>
 

@@ -34,8 +34,8 @@ export const PROVIDERS: Record<Exclude<ProviderId, 'off'>, ProviderInfo> = {
     needsKey: true,
     models: [
       { id: 'claude-opus-5-6', label: 'Claude Opus 5.6 (recommended)' },
-      { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 (half the price)' },
-      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (cheapest)' },
+      { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 (costs less)' },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (costs the least)' },
       { id: 'claude-fable-5-2', label: 'Claude Fable 5.2 (most capable)' },
     ],
   },
@@ -76,10 +76,12 @@ const appFetch: typeof fetch = async (input, init) => {
   const { fetch: desktopFetch } = await import('@tauri-apps/plugin-http')
   const headers = new Headers(init?.headers)
   headers.set('Origin', '')
-  return desktopFetch(input, { ...init, headers })
+  // A redirect could carry the key to another website, so none is followed.
+  return desktopFetch(input, { ...init, headers, maxRedirections: 0 })
 }
 
 function explainStatus(status: number, detail: string): TutorError {
+  if (status >= 300 && status < 400) return new TutorError('That address sends requests on to another one. Enter the final address in Settings.')
   const more = detail ? ` The provider said: ${detail}` : ''
   if (status === 401 || status === 403) return new TutorError(`The provider rejected the API key. Check it in Settings.${more}`)
   if (status === 402) return new TutorError(`This account has no credit left with the provider.${more}`)

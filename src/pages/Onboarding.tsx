@@ -3,9 +3,10 @@ import { Check, Compass } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
 import { Logo } from '../components/Titlebar'
-import { Button } from '../components/ui'
+import { Button, Rich, moveWithArrows } from '../components/ui'
 import { PACES, totalMonths, trackStats } from '../data/curriculum'
 import { TRACK_ORDER, getTrack } from '../data/majors'
+import { REPO_URL } from '../lib/platform'
 import type { Pace, TrackId } from '../types/content'
 
 const ROADMAPS = ['One roadmap takes', 'Two roadmaps take', 'Three roadmaps take'][TRACK_ORDER.length - 1]
@@ -48,7 +49,7 @@ export function Onboarding() {
             <Logo size={40} />
             <h1 className="mt-6 max-w-[20ch] text-[39px] font-medium leading-[1.15] tracking-tight">Learn how computers work. Then learn to break in and defend them.</h1>
             <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-dim">
-              {ROADMAPS} you from "what is a computer?" to expert-level security in one to three years. Every lab runs inside this app, so there are no virtual
+              {ROADMAPS} you from "what is a computer?" to advanced security topics, at a pace of one to three years. Every lab runs inside this app, so there are no virtual
               machines to install.
             </p>
           </div>
@@ -75,12 +76,13 @@ export function Onboarding() {
               maxLength={40}
               aria-label="Your first name"
               placeholder="Your first name"
-              className="h-11 w-80 rounded-md border border-line-strong bg-chrome px-3.5 text-[15px] text-ink outline-none placeholder:text-ink-mute focus:border-go"
+              className="h-11 w-80 rounded-md border border-field bg-chrome px-3.5 text-[15px] text-ink outline-none placeholder:text-ink-mute focus:border-go"
             />
+            <p className="mt-2 text-sm text-ink-mute">Optional, and it can be anything. It stays on this computer.</p>
           </Step>
 
           <Step n={2} title={TRACK_ORDER.length > 1 ? 'Pick your major' : 'Your major'}>
-            <div className={`grid gap-4 ${COLUMNS}`} role="radiogroup" aria-label="Major">
+            <div className={`grid gap-4 ${COLUMNS}`} role="radiogroup" aria-label="Major" onKeyDown={moveWithArrows}>
               {TRACK_ORDER.map((id) => {
                 const t = getTrack(id)
                 const stats = trackStats(id)
@@ -97,9 +99,9 @@ export function Onboarding() {
                     <span className="h-1 w-10 rounded-full" style={{ background: t.color }} />
                     <span className="mt-4 text-[17px] font-medium leading-snug">{t.name}</span>
                     <span className="mt-2 text-sm leading-relaxed text-ink-dim">{t.tagline}</span>
-                    <span className="mt-4 text-xs leading-relaxed text-ink-mute">Leads to: {t.careers.slice(0, 3).join(', ')}</span>
+                    <span className="mt-4 text-xs leading-relaxed text-ink-mute">Used in: {t.careers.slice(0, 3).join(', ')}</span>
                     <span className="mt-4 text-xs text-ink-mute">
-                      {stats.rooms} rooms, about {stats.hours} hours
+                      {stats.ready} of {stats.rooms} rooms are ready
                     </span>
                     {suggested === id && <span className="mt-3 self-start rounded-full bg-tool/15 px-2 py-0.5 text-xs text-tool">Matcher's pick for you</span>}
                     {selected && (
@@ -117,7 +119,7 @@ export function Onboarding() {
           </Step>
 
           <Step n={3} title="How fast do you want to go?">
-            <div className="grid grid-cols-3 gap-4" role="radiogroup" aria-label="Pace">
+            <div className="grid grid-cols-3 gap-4" role="radiogroup" aria-label="Pace" onKeyDown={moveWithArrows}>
               {(Object.keys(PACES) as Pace[]).map((p) => {
                 const info = PACES[p]
                 const selected = pace === p
@@ -146,7 +148,16 @@ export function Onboarding() {
           </Step>
         </div>
 
-        <div className="mt-14 flex items-center gap-4 pl-[3.25rem]">
+        <div className="mt-12 max-w-[75ch] pl-[3.25rem] text-sm leading-relaxed text-ink-dim">
+          <p>
+            <Rich text="**This app is for learning only.** It gives you no degree, certificate or academic credit, it doesn't make you an engineer or a computer scientist, and it doesn't promise a job. Only test systems that belong to you or that you have written permission to test." />
+          </p>
+          <p className="mt-2">
+            <Rich text={`Before you start, please read the [terms of use](${REPO_URL}/blob/main/TERMS.md) and the [privacy policy](${REPO_URL}/blob/main/PRIVACY.md).`} />
+          </p>
+        </div>
+
+        <div className="mt-6 flex items-center gap-4 pl-[3.25rem]">
           <Button variant="go" size="lg" disabled={!track || busy} onClick={() => void start()}>
             Start learning
           </Button>

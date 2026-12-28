@@ -10,14 +10,14 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-start-dragging",
     "core:window:allow-is-maximized",
-    "opener:default",
+    "allow-seal-key",
+    "allow-open-key",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] },
     "sql:default",
     "sql:allow-execute",
     {
       "identifier": "http:default",
       "allow": [
-        { "url": "https://api.anthropic.com" },
-        { "url": "https://api.openai.com" },
         { "url": "http://localhost:*" },
         { "url": "http://127.0.0.1:*" },
         { "url": "https://*" }

@@ -3,7 +3,7 @@
 import { ArrowLeft, Check, CircleHelp, Clock, Compass, Frown, Meh, RotateCcw, Smile, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../app/context'
-import { Button, Chip, Kbd, ProgressBar, Rich } from '../components/ui'
+import { Button, Chip, Kbd, ProgressBar, Rich, moveWithArrows } from '../components/ui'
 import { firstModules } from '../data/curriculum'
 import { TRACK_ORDER, getTrack, isIncluded } from '../data/majors'
 import matcherJson from '../data/matcher.json'
@@ -259,7 +259,7 @@ function QuizStep({
         <Rich text={q.prompt} />
       </h2>
       {q.code && <pre className="selectable mt-4 overflow-x-auto rounded-lg border border-line bg-chrome p-4 font-mono text-sm leading-relaxed text-ink">{q.code}</pre>}
-      <div className="mt-6 space-y-2.5" role="radiogroup" aria-label="Answer options">
+      <div className="mt-6 space-y-2.5" role="radiogroup" aria-label="Answer options" onKeyDown={moveWithArrows}>
         {order.map((i, position) => {
           const isChoice = choice === i
           const isCorrect = answered && i === q.correct

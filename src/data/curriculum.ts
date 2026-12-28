@@ -89,6 +89,7 @@ export function trackStats(trackId: TrackId) {
   const rooms = trackRooms(trackId)
   return {
     rooms: rooms.length,
+    ready: rooms.filter((r) => r.playable).length,
     modules: getTrack(trackId).phases.reduce((n, p) => n + p.modules.length, 0),
     hours: Math.round(rooms.reduce((sum, r) => sum + r.minutes, 0) / 60),
     xp: rooms.reduce((sum, r) => sum + r.xp, 0),

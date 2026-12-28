@@ -1,21 +1,20 @@
 import { Bot, CircleCheck, Code, Eye, EyeOff, KeyRound, LoaderCircle, TriangleExclamationPoint, User } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
-import { Button, Modal, Rich } from '../components/ui'
+import { Button, Modal, Rich, moveWithArrows } from '../components/ui'
 import { PACES } from '../data/curriculum'
 import { TRACK_ORDER, getTrack } from '../data/majors'
 import { PROVIDERS, chat, readProviderConfig, type ProviderId } from '../lib/ai/providers'
 import * as repo from '../lib/db/repo'
-import { isTauri } from '../lib/platform'
+import { REPO_URL, isTauri } from '../lib/platform'
 import { clearConversations } from '../room/conversations'
 import { clearLabSessions } from '../room/labSession'
 import type { Pace, TrackId } from '../types/content'
 
-const APP_VERSION = '1.0.0'
-const REPO_URL = 'https://github.com/Surgeeliolive/computer-of-things'
+const APP_VERSION = '1.0.1'
 
 const inputClass =
-  'h-10 w-full rounded-md border border-line-strong bg-chrome px-3 text-sm text-ink outline-none placeholder:text-ink-mute focus:border-go disabled:opacity-60'
+  'h-10 w-full rounded-md border border-field bg-chrome px-3 text-sm text-ink outline-none placeholder:text-ink-mute focus:border-go disabled:opacity-60'
 
 function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -112,10 +111,14 @@ function Tutor() {
   const dirty = provider !== saved.provider || Object.entries(fields).some(([k, v]) => (app.settings[k] ?? '') !== v)
 
   const save = async () => {
-    await app.setSetting('ai.provider', provider)
-    for (const [k, v] of Object.entries(fields)) await app.setSetting(k, v.trim())
-    setFields({})
-    app.toast('AI tutor settings saved.', 'success')
+    try {
+      await app.setSetting('ai.provider', provider)
+      for (const [k, v] of Object.entries(fields)) await app.setSetting(k, v.trim())
+      setFields({})
+      app.toast('AI tutor settings saved.', 'success')
+    } catch (e) {
+      setTest({ state: 'error', text: `Couldn't save: ${e instanceof Error ? e.message : String(e)}` })
+    }
   }
 
   const runTest = async () => {
@@ -147,7 +150,7 @@ function Tutor() {
         The tutor explains concepts, breaks down error messages and gives step-by-step hints. It never gives away answers or flags: rooms don't contain the answers in a
         readable form, and replies are checked before you see them.
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-3" role="radiogroup" aria-label="AI provider">
+      <div className="mt-5 grid grid-cols-2 gap-3" role="radiogroup" aria-label="AI provider" onKeyDown={moveWithArrows}>
         {options.map((o) => (
           <button
             key={o.id}
@@ -169,7 +172,7 @@ function Tutor() {
       {provider !== 'off' && (
         <div className="mt-5 grid grid-cols-2 gap-4">
           {PROVIDERS[provider].needsKey && (
-            <Field label="API key" hint="Stored only on this computer. Messages go straight from here to the provider.">
+            <Field label="API key" hint={isTauri() ? 'Encrypted by Windows and stored only on this computer. It is sent only to the provider.' : 'Stored in this browser without encryption. It is sent only to the provider.'}>
               <div className="relative">
                 <input
                   type={showKey ? 'text' : 'password'}
@@ -210,6 +213,14 @@ function Tutor() {
             </Field>
           )}
         </div>
+      )}
+
+      {(provider === 'anthropic' || provider === 'openai') && (
+        <p className="mt-5 max-w-[75ch] text-sm leading-relaxed text-ink-dim">
+          <Rich
+            text={`**What you share:** each message you send goes to the provider together with the conversation, the room and task you are on, and the last lines of the practice terminal. Your name is not sent. The provider's own terms, minimum age and prices apply. The [privacy policy](${REPO_URL}/blob/main/PRIVACY.md) has the details.`}
+          />
+        </p>
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -302,13 +313,16 @@ function About() {
   const file = (name: string) => `${REPO_URL}/blob/main/${name}`
   return (
     <Section id="about" icon={<Code size={18} />} title="Free and open source">
+      <p className="mb-3 max-w-[70ch] text-sm leading-relaxed text-ink-dim">
+        <Rich text="**This app is for learning only.** It gives you no degree, certificate or academic credit, it doesn't make you an engineer or a computer scientist, and it doesn't promise a job." />
+      </p>
       <p className="max-w-[70ch] text-sm leading-relaxed text-ink-dim">
         <Rich
           text={`Every room, walkthrough and lab is free, with no daily limits and no account. You can read, change and share the code: it's [on GitHub](${REPO_URL}), and that's also the place to [report a mistake](${REPO_URL}/issues) or suggest a room.`}
         />
       </p>
       <p className="mt-3 text-sm text-ink-dim">
-        <Rich text={`[License](${file('LICENSE')}), [privacy policy](${file('PRIVACY.md')}), [terms of use](${file('TERMS.md')})`} />
+        <Rich text={`[License](${file('LICENSE')}), [privacy and cookies](${file('PRIVACY.md')}), [terms of use](${file('TERMS.md')}), [licenses of the parts we use](${file('THIRD-PARTY-NOTICES.txt')})`} />
       </p>
     </Section>
   )
@@ -332,7 +346,7 @@ export function Settings({ section }: { section?: 'tutor' }) {
         </p>
         <p className="max-w-[90ch] text-xs leading-relaxed text-ink-mute">
           The roadmaps follow the topics of open syllabuses, named and linked under each module. Every lesson, question and lab is written for this app. Computer of Things is
-          independent: it isn't affiliated with or endorsed by The Open University, MIT, NIST, MITRE, OWASP or any other organisation named here, and it awards no academic credit.
+          independent: it isn't affiliated with or endorsed by The Open University, MIT, NIST, MITRE, OWASP or any other organisation named here.
         </p>
       </div>
     </div>

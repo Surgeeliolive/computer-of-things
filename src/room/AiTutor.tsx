@@ -283,12 +283,13 @@ export function AiTutor({
             </button>
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-lg border border-line-strong bg-chrome py-1.5 pl-3 pr-1.5 focus-within:border-tool">
+        <div className="flex items-end gap-2 rounded-lg border border-field bg-chrome py-1.5 pl-3 pr-1.5 focus-within:border-tool">
           <textarea
             ref={field}
             rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            maxLength={4000}
             onKeyDown={onKeyDown}
             aria-label="Message the tutor"
             placeholder={attachment ? 'Ask about the attached text' : 'Ask a question'}
@@ -305,7 +306,7 @@ export function AiTutor({
               title="Send"
               disabled={!input.trim() && !attachment}
               onClick={() => void send(input)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-tool text-white hover:bg-[#4b8ff8] disabled:bg-raised disabled:text-ink-mute"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-tool-deep text-white hover:bg-[#1d4ed8] disabled:bg-raised disabled:text-ink-mute"
             >
               <ArrowUp size={17} />
             </button>

@@ -4,6 +4,7 @@ import { buildRoomSeed } from '../data/curriculum'
 import { TRACK_ORDER, isIncluded } from '../data/majors'
 import { getDb, type DbDriver } from '../lib/db'
 import * as repo from '../lib/db/repo'
+import { getVault, loadSettings, saveSetting } from '../lib/db/secrets'
 import { applyActivity, effectiveStreak, localDay } from '../lib/gamification'
 import { AppContext, type AppContextValue, type LoadedData, type Route, type Toast } from './context'
 
@@ -12,7 +13,7 @@ async function load(db: DbDriver, today: string): Promise<LoadedData> {
   await repo.seedRooms(db, rows, fingerprint)
   let user = await repo.getUser(db)
   const [settings, streak, rooms, solvedByRoom, matcher] = await Promise.all([
-    repo.getSettings(db),
+    loadSettings(db, getVault()),
     repo.getStreak(db),
     repo.listRoomProgress(db),
     repo.countSolvedByRoom(db),
@@ -117,7 +118,7 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
         patch((x) => ({ ...x, user: { ...x.user, ...p } }))
       },
       setSetting: async (key, val) => {
-        await repo.setSetting(db, key, val)
+        await saveSetting(db, getVault(), key, val)
         patch((x) => ({ ...x, settings: { ...x.settings, [key]: val } }))
       },
       toast,

@@ -1,6 +1,6 @@
 [package]
 name = "computer-of-things"
-version = "1.0.0"
+version = "1.0.1"
 description = "Computer of Things: offline-first cybersecurity learning for CCE, CS and IT students"
 authors = ["Computer of Things"]
 edition = "2021"
@@ -21,8 +21,10 @@ tauri-plugin-sql = { version = "2", features = ["sqlite"] }
 # `unsafe-headers` lets the AI tutor drop the Origin header the plugin adds; Ollama rejects it otherwise.
 tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
 tauri-plugin-opener = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+
+# Encrypts the saved API key (see src/secret.rs). Tauri already uses this version.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 
 # Small, fast release binaries (recommended by the Tauri size guide).
 [profile.release]

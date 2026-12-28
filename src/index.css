@@ -2,7 +2,7 @@
 
 /*
   Design tokens. The palette is fixed by the brief (TryHackMe-style dark UI):
-  chrome #0d131f, base #111927, panel #161e2e, card #1f2937, primary green #88cc14, utility blue #3b82f6.
+  chrome #0d131f, base #111927, panel #161e2e, card #1f2937, primary green #88cc14, utility blue #62a2fb. Text colours reach 4.5:1 on every surface (WCAG AA).
   Ubuntu carries the interface (the lab machines are Ubuntu-flavoured); JetBrains Mono is reserved for
   terminals, code, flags and typed commands.
 */
@@ -17,18 +17,20 @@
   --color-raised: #273244;
   --color-line: #2a3547;
   --color-line-strong: #3a475c;
+  /* Borders of text fields: 3:1 against the field, so its edge is easy to see. */
+  --color-field: #64738b;
   --color-ink: #e6e9ef;
   --color-ink-dim: #b0b8c5;
-  --color-ink-mute: #8b95a6;
+  --color-ink-mute: #959fb0;
   --color-go: #88cc14;
   --color-go-deep: #6da30f;
-  --color-tool: #3b82f6;
+  --color-tool: #62a2fb;
   --color-tool-deep: #2563eb;
   --color-easy: #88cc14;
   --color-medium: #f59e0b;
-  --color-hard: #ef4444;
-  --color-insane: #a855f7;
-  --color-danger: #ef4444;
+  --color-hard: #f87171;
+  --color-insane: #c084fc;
+  --color-danger: #f87171;
   --color-warn: #f59e0b;
 
   --text-2xs: 0.6875rem;

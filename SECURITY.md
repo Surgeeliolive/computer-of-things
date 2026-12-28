@@ -14,6 +14,6 @@ This is a free project run in spare time, so there is no fixed answer time and n
 
 ## Known, and not a vulnerability
 
-- API keys are saved without encryption in the local database (see [PRIVACY.md](PRIVACY.md)).
+- API keys are encrypted with Windows' data protection (DPAPI). Programs that run under the same Windows account can still ask Windows to decrypt them (see [PRIVACY.md](PRIVACY.md)).
 - Answers can be guessed from their hashes, and progress can be edited. The app doesn't try to prevent cheating.
 - The practice labs contain weak passwords, keys and mistakes on purpose. None of them are real.
