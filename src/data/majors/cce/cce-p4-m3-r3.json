@@ -66,7 +66,7 @@
       "hosts": []
     },
     "tools": {
-      "boot": "import hashlib, re, sys\ndef load(n):\n    try: return open('flash/' + n).read()\n    except OSError: print(f'      flash/{n} is missing. HALT.'); sys.exit(1)\ndef check(who, name, text, want):\n    got = hashlib.sha256(text.encode()).hexdigest()\n    print(f'{who:<12} {name}: expected {want[:16]}..., found {got[:16]}...  {\"ok\" if got == want else \"WRONG\"}')\n    if got != want: print(f'{who:<12} stop. I will not start {name}.'); sys.exit(1)\nwant = '0e459b5ac8ebe3a78e7b72776e3b85e03e5585730031dc7b2ea43efab4f03cfe'\nprint('ROM          power on, reading the fuses')\nfor who, name, key in (('ROM', 'bootloader.bin', 'kernel_sha256'), ('bootloader', 'kernel.bin', 'app_sha256'), ('kernel', 'app.bin', '')):\n    t = load(name); check(who, name, t, want)\n    if key:\n        m = re.search(key + '=(\\\\w+)', t)\n        want = m.group(1) if m else '-'\nprint('app          controller 2.0 is running. THM{each_link_checks_the_next}')\n"
+      "boot": "import hashlib, re, sys\ndef load(n):\n    try: return open('flash/' + n).read()\n    except OSError: print(f'      flash/{n} is missing. HALT.'); sys.exit(1)\ndef check(who, name, text, want):\n    got = hashlib.sha256(text.encode()).hexdigest()\n    print(f'{who:<12} {name}: expected {want[:16]}..., found {got[:16]}...  {\"ok\" if got == want else \"WRONG\"}')\n    if got != want: print(f'{who:<12} stop. I will not start {name}.'); sys.exit(1)\nwant = '0e459b5ac8ebe3a78e7b72776e3b85e03e5585730031dc7b2ea43efab4f03cfe'\nprint('ROM          power on, reading the fuses')\nfor who, name, key in (('ROM', 'bootloader.bin', 'kernel_sha256'), ('bootloader', 'kernel.bin', 'app_sha256'), ('kernel', 'app.bin', '')):\n    t = load(name); check(who, name, t, want)\n    if key:\n        m = re.search(key + '=(\\\\w+)', t)\n        want = m.group(1) if m else '-'\nprint('app          controller 2.0 is running. COT{each_link_checks_the_next}')\n"
     }
   },
   "tasks": [
@@ -321,12 +321,12 @@
           "id": "t3-q4",
           "prompt": "What flag does the repaired controller show?",
           "kind": "flag",
-          "format": "THM{****_****_******_***_****}",
+          "format": "COT{****_****_******_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "79888c847306374f73c03b6eef81ad1d8f8b3f8a95a5b3a9fe908d52854e6f90"
+              "6aba23a532c40ae1c3a9f023d34aea504032b046cd796158078139e87970b271"
             ]
           },
           "hints": [

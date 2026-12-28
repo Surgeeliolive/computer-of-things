@@ -45,7 +45,7 @@
           },
           "board": {
             "note.txt": "Copied from the memory chip on the old door controller.\n\nThe designer \"protected\" the message by XORing every byte with the same key.\nThe key is one byte: 2A in hexadecimal.\n\nXOR is its own opposite, so applying the same key again brings the message back.\n",
-            "message.hex": "7e626751521a58755e5d1b4919751e444e751b5e75491a47195975481e494157\n",
+            "message.hex": "69657e51521a58755e5d1b4919751e444e751b5e75491a47195975481e494157\n",
             "decode.py": "# XORs every byte of message.hex with a key of your choice.\ndata = open(\"message.hex\").read().strip()\nkey = int(input(\"Key in hexadecimal: \"), 16)\ntext = \"\"\nfor i in range(0, len(data), 2):\n    byte = int(data[i:i + 2], 16)\n    text = text + chr(byte ^ key)\nprint(text)\n"
           }
         }
@@ -492,12 +492,12 @@
           "id": "t4-q3",
           "prompt": "Decode the message from the memory chip. What is the flag?",
           "kind": "flag",
-          "format": "THM{***_*****_***_**_*****_****}",
+          "format": "COT{***_*****_***_**_*****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e2fc5b139d6584ebaf46b019db45af4bd07a3a683669e77a6322d73aac18a7e9"
+              "1d7bd0c26f99622a9f20a6d93446330ad0d165f81fa2a55970876c13a9df3cff"
             ]
           },
           "hints": [

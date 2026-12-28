@@ -51,7 +51,7 @@
                     "new2": {},
                     "blue": {}
                   },
-                  "part00.txt": "00 T\n"
+                  "part00.txt": "00 C\n"
                 },
                 "new2": {
                   "blue": {
@@ -63,7 +63,7 @@
                     "right": {},
                     "attic": {}
                   },
-                  "part01.txt": "01 H\n"
+                  "part01.txt": "01 O\n"
                 }
               },
               "red": {
@@ -93,7 +93,7 @@
                   },
                   "part21.txt": "21 }\n"
                 },
-                "part02.txt": "02 M\n"
+                "part02.txt": "02 T\n"
               }
             },
             "red": {
@@ -593,12 +593,12 @@
           "id": "t4-q2",
           "prompt": "Put the characters in order. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_****_*******}",
+          "format": "COT{****_****_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "880068f6a6758cadf347dd16820d272680f23357b17edb753f372a72d76928ad"
+              "d48d74f751f3fd795ef319a92a205b493c8759b2491cf7418922bf1229c7dbe8"
             ]
           },
           "hints": [

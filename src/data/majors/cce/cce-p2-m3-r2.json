@@ -39,7 +39,7 @@
         "student": {
           "peek.c": "#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint8_t data[4] = {0x11, 0x22, 0x33, 0x44};\n    uint8_t *p = data;                 // p holds the address of data[0]\n\n    printf(\"p        = %p\\n\", (void *)p);\n    printf(\"*p       = 0x%02x\\n\", *p);\n    p = p + 2;\n    printf(\"p + 2    = %p\\n\", (void *)p);\n    printf(\"*(p + 2) = 0x%02x\\n\", *p);\n    printf(\"as one 32-bit number: 0x%08x\\n\", *(uint32_t *)data);\n    return 0;\n}\n",
           "status.txt": "Motor controller, STATUS register at address 0x40010804\nvalue now: 0x2C45   binary: 00101100 01000101\n\nbit   0      READY      1 = ready\nbit   1      ERROR      1 = fault\nbit   2      OVERHEAT   1 = too hot\nbits  4-7    CHANNEL    number of the active channel\nbits  8-13   LEVEL      motor level, 0 to 63\n",
-          "words.txt": "0x7B4D4854\n0x7474696C\n0x655F656C\n0x635F646E\n0x73656D6F\n0x7269665F\n0x207D7473\n"
+          "words.txt": "0x7B544F43\n0x7474696C\n0x655F656C\n0x635F646E\n0x73656D6F\n0x7269665F\n0x207D7473\n"
         }
       },
       "tmp": {},
@@ -58,7 +58,7 @@
     "tools": {
       "@peek-c0": "print(\"p        = 0x7ffc3a10\\n*p       = 0x11\\np + 2    = 0x7ffc3a12\\n*(p + 2) = 0x33\\nas one 32-bit number: 0x44332211\")",
       "gcc": "import os, re, sys\ntable = {'peek.c': [('uint32_t', '', '@peek-c0')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n",
-      "regcheck": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'STATUS register, value 0x2C45':\n    print('STATUS register, value 0x2C45')\nfor ask, want in [('Is ERROR set? (yes or no)', 'no'), ('CHANNEL as a decimal number?', '4'), ('LEVEL as a decimal number?', '44'), ('New register value after clearing OVERHEAT, in hex (0x....)?', '0x2c41')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{mask_shift_done}')\n"
+      "regcheck": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'STATUS register, value 0x2C45':\n    print('STATUS register, value 0x2C45')\nfor ask, want in [('Is ERROR set? (yes or no)', 'no'), ('CHANNEL as a decimal number?', '4'), ('LEVEL as a decimal number?', '44'), ('New register value after clearing OVERHEAT, in hex (0x....)?', '0x2c41')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{mask_shift_done}')\n"
     },
     "starter": "# Each line of words.txt is a 32-bit number with four characters inside.\n# The lowest byte comes first.\ntext = \"\"\nfor line in open(\"words.txt\"):\n    word = int(line, 16)\n    for i in range(4):\n        byte = word & 0xFF          # TODO: shift first, so that i picks the byte\n        text += chr(byte)\nprint(text)\n"
   },
@@ -362,12 +362,12 @@
           "id": "t3-q2",
           "prompt": "Pass `regcheck`. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_*****_****}",
+          "format": "COT{****_*****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "8562b20378e78876bcfaf3b1aa8115e0fbf001653bd0c838343be88dee1cdd1c"
+              "f92798b4025c0edb95d0153c71e2ec17ec99de5e2c5a7a7cb0bc9fe65d20aead"
             ]
           },
           "hints": [
@@ -431,12 +431,12 @@
           "id": "t4-q2",
           "prompt": "Repair the program. What is the flag?",
           "kind": "flag",
-          "format": "THM{******_***_*****_*****}",
+          "format": "COT{******_***_*****_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "430b3e7c812718eb1e3c19c93dc7cfda69a5327ea93aa0e599f0b98a0f3b37d7"
+              "843c2eebb78ca38563e551087a3c860ed2be17b0d2808e19c5e2c223344b14c3"
             ]
           },
           "hints": [

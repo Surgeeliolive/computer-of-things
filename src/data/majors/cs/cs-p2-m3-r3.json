@@ -38,7 +38,7 @@
       "home": {
         "student": {
           "README.txt": "tree.txt     one node per line: number, left child, right child, letter\n             \"-\" means that there is no child. The root is node 104.\nroutes.txt   a small routing table\nheap.txt     a min-heap stored as an array\n",
-          "tree.txt": "121 - - _\n106 - 127 o\n129 - - o\n111 - - e\n115 129 113 t\n113 - 119 _\n101 - - g\n124 - 111 l\n110 109 122 i\n102 112 118 r\n128 124 105 f\n118 108 116 e\n114 - - T\n108 - - t\n112 125 117 t\n109 - - _\n120 110 - s\n123 128 106 r\n125 123 - h\n100 - - }\n107 114 103 H\n105 - 121 t\n116 - 100 d\n103 - - M\n117 120 - o\n122 - 126 s\n104 107 102 {\n126 - - _\n119 - - r\n127 115 101 i\n",
+          "tree.txt": "121 - - _\n106 - 127 o\n129 - - o\n111 - - e\n115 129 113 t\n113 - 119 _\n101 - - g\n124 - 111 l\n110 109 122 i\n102 112 118 r\n128 124 105 f\n118 108 116 e\n114 - - C\n108 - - t\n112 125 117 t\n109 - - _\n120 110 - s\n123 128 106 r\n125 123 - h\n100 - - }\n107 114 103 O\n105 - 121 t\n116 - 100 d\n103 - - T\n117 120 - o\n122 - 126 s\n104 107 102 {\n126 - - _\n119 - - r\n127 115 101 i\n",
           "routes.txt": "prefix        next hop\n10.0.0.0/8    core\n10.20.0.0/16  branch\n10.20.30.0/24 lab\n0.0.0.0/0     internet\n",
           "heap.txt": "index  0  1  2  3  4  5  6  7  8  9\nvalue  2  5  3  9  6  8  4 12 10  7\n"
         }
@@ -436,12 +436,12 @@
           "id": "t5-q1",
           "prompt": "Which text does the tree contain? Enter the flag.",
           "kind": "flag",
-          "format": "THM{****_****_*****_**_******}",
+          "format": "COT{****_****_*****_**_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "aee8e28cc09ebef6239aaa797e89a661f39a01430381fe6a13d0dbafc7656d20"
+              "9a93b1a88c8126c5fe36179e783868f54db560699a04a8c97e99a63ea1d57007"
             ]
           },
           "hints": [

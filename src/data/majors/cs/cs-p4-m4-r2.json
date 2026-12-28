@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "vault": "import sys, json\nimport hashlib, base64, json\ndef _h256(k, m):\n    k = k if len(k) <= 64 else hashlib.sha256(k).digest()\n    k = k + b\"\\0\" * (64 - len(k))\n    return hashlib.sha256(bytes(x ^ 0x5c for x in k) + hashlib.sha256(bytes(x ^ 0x36 for x in k) + m).digest()).digest()\ndef ub(s): return base64.urlsafe_b64decode(s + \"=\" * (-len(s) % 4))\ndef jb(b): return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\ndef sign(header, payload, secret):\n    h = jb(json.dumps(header, separators=(\",\", \":\")).encode()); p = jb(json.dumps(payload, separators=(\",\", \":\")).encode())\n    return h + \".\" + p + \".\" + jb(_h256(secret.encode(), (h + \".\" + p).encode()))\ndef check(tok, secret):\n    h, p, s = tok.split(\".\")\n    if json.loads(ub(h)).get(\"alg\") == \"none\": return json.loads(ub(p)), True\n    return json.loads(ub(p)), jb(_h256(secret.encode(), (h + \".\" + p).encode())) == s\n\ntry: tok = open(sys.argv[1] if len(sys.argv) > 1 else 'token.txt').read().strip()\nexcept OSError: print('vault: cannot open the token'); sys.exit(1)\ntry: payload, ok = check(tok, 'summer')\nexcept Exception: print('vault: this is not a valid token'); sys.exit(1)\nif not ok: print('vault: the signature does not fit. The token was changed.'); sys.exit(1)\nprint('welcome, ' + str(payload.get('user')) + ', role ' + str(payload.get('role')))\nif payload.get('role') == 'admin': print('THM{a_signature_only_works_with_the_key}')\nelse: print('the archive is only for administrators.')\n"
+      "vault": "import sys, json\nimport hashlib, base64, json\ndef _h256(k, m):\n    k = k if len(k) <= 64 else hashlib.sha256(k).digest()\n    k = k + b\"\\0\" * (64 - len(k))\n    return hashlib.sha256(bytes(x ^ 0x5c for x in k) + hashlib.sha256(bytes(x ^ 0x36 for x in k) + m).digest()).digest()\ndef ub(s): return base64.urlsafe_b64decode(s + \"=\" * (-len(s) % 4))\ndef jb(b): return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\ndef sign(header, payload, secret):\n    h = jb(json.dumps(header, separators=(\",\", \":\")).encode()); p = jb(json.dumps(payload, separators=(\",\", \":\")).encode())\n    return h + \".\" + p + \".\" + jb(_h256(secret.encode(), (h + \".\" + p).encode()))\ndef check(tok, secret):\n    h, p, s = tok.split(\".\")\n    if json.loads(ub(h)).get(\"alg\") == \"none\": return json.loads(ub(p)), True\n    return json.loads(ub(p)), jb(_h256(secret.encode(), (h + \".\" + p).encode())) == s\n\ntry: tok = open(sys.argv[1] if len(sys.argv) > 1 else 'token.txt').read().strip()\nexcept OSError: print('vault: cannot open the token'); sys.exit(1)\ntry: payload, ok = check(tok, 'summer')\nexcept Exception: print('vault: this is not a valid token'); sys.exit(1)\nif not ok: print('vault: the signature does not fit. The token was changed.'); sys.exit(1)\nprint('welcome, ' + str(payload.get('user')) + ', role ' + str(payload.get('role')))\nif payload.get('role') == 'admin': print('COT{a_signature_only_works_with_the_key}')\nelse: print('the archive is only for administrators.')\n"
     },
     "starter": "import base64, hashlib, json\n\ndef ub(s):\n    return base64.urlsafe_b64decode(s + \"=\" * (-len(s) % 4))\n\ndef jb(b):\n    return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\n\ndef hmac_sha256(key, message):\n    key = key + b\"\\0\" * (64 - len(key))\n    inner = hashlib.sha256(bytes(k ^ 0x36 for k in key) + message).digest()\n    return hashlib.sha256(bytes(k ^ 0x5c for k in key) + inner).digest()\n\ntoken = open(\"token.txt\").read().strip()\nheader, payload, signature = token.split(\".\")\nprint(\"header: \", ub(header).decode())\nprint(\"payload:\", ub(payload).decode())\n\n# TODO 1: try every word in words.txt as the secret.\n#         The right one gives jb(hmac_sha256(word, (header + \".\" + payload).encode())) == signature.\n\n# TODO 2: change the payload so that role is \"admin\", keep the same header,\n#         sign it with the secret you found, and print the three parts joined by dots.\n"
   },
@@ -270,12 +270,12 @@
           "id": "t3-q1",
           "prompt": "Which flag does the `vault` show to an administrator?",
           "kind": "flag",
-          "format": "THM{*_*********_****_*****_****_***_***}",
+          "format": "COT{*_*********_****_*****_****_***_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f9014ddd95c0a7b0b2f211daaf7d20cbf89574e9ab3cfaf0fedc967a5ae08f74"
+              "4c41a12f673700c9d6a040185149cfe68774e56f96c68f8c1e3e6f09f677923c"
             ]
           },
           "hints": [

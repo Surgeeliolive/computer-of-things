@@ -46,7 +46,7 @@
             "issuing.pem": "-----BEGIN CERTIFICATE-----\nMWFmMjY2ZjBkODM3MjFiYTIxZjdjOWM0NzcyYzBiMDBmMzVlYmE2NWIyYmRhZWE0\nMDQ1MDg2MjU5NDIxMTk0MzU5MTU0OTU4NzAxYTExYWFjOTM3NzZkODg2NTk5YmVk\nN2Y5NTE5YmE1ODc0Njk0NjA4MWZlMDA0ODJlYjk2NzIwMWQxZTZlYTEwMmQ1OTZh\nYmQzMzAwM2MyMTJkZGU1YmYyZWRmNGM1Njg4OWVkMjcyMDg2Y2Q0NTJlOWM0NzUz\nNDI5NDA5NjkyNGE4OGViYjVhMTAxNDI0YzRlOTNlZGQwYTRkNWE4NzkzYmQzZDA4\nMDFmNGRjNDkxOGNjODBmN2UyZTdiOTE2OTA2NTMyNTY2MjhkMGMzZDdhOTNlODgz\n-----END CERTIFICATE-----\n",
             "root.pem": "-----BEGIN CERTIFICATE-----\nZDA1MDhjYjhhYzQyOTZlYmZmOWFhZmI5MDI5NzhmMGVmMTY3YjZjMDNhYTMzMmJl\nM2RlMGM2ZDE5NTllY2U1NThlYzAzMGYzNzI5MmUzODNhOWM5NWY0OTdlODIzNWI4\nYmY1OWQ2YTQ1NjRmOWY0OTk2NGVmMzc3ZjM5OGUzNWM3ZGEyNDEzZTlkNzkyYzk3\nNTkxODQzZGYyYzRjZmVmZGI3MGU4NWFlNTQ3ZWNmYzEzZTgyODg1ODFkMmQ3MDM3\nYWNhMTc5MDdjNTQ1ZDQ5YTZmMTdkYjFmMmYwNDk4NDIzZGQxMDlhYjM0NTBiM2Nj\nMDYxNTgwNDQzY2EzNDc0MWExNzEzMWJmOWM1ZjUxOGQ3ZTAwMzI1NGE0MjMxNTA1\n-----END CERTIFICATE-----\n"
           },
-          "exchange.txt": "p = 7919\ng = 7\nAlice sends A = 4318\nYour secret number b = 6155\nAlice sends the message (hex): d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\n"
+          "exchange.txt": "p = 7919\ng = 7\nAlice sends A = 4318\nYour secret number b = 6155\nAlice sends the message (hex): c1d9a58c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\n"
         }
       },
       "tmp": {},
@@ -82,9 +82,9 @@
       "openssl verify -CAfile certs/root.pem certs/shop.pem": "[exit 2]\nCN = shop.example\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror certs/shop.pem: verification failed\n"
     },
     "tools": {
-      "certaudit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Certificate audit: shop, mail, bank, blog':\n    print('Certificate audit: shop, mail, bank, blog')\nfor ask, want in [('Which certificate has expired?', 'mail'), ('Which certificate signed itself?', 'bank'), ('blog.pem is used for www.blog.example. Which certificate has the wrong name for its site?', 'blog')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{trust_is_a_chain}')\n"
+      "certaudit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Certificate audit: shop, mail, bank, blog':\n    print('Certificate audit: shop, mail, bank, blog')\nfor ask, want in [('Which certificate has expired?', 'mail'), ('Which certificate signed itself?', 'bank'), ('blog.pem is used for www.blog.example. Which certificate has the wrong name for its site?', 'blog')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{trust_is_a_chain}')\n"
     },
-    "starter": "import hashlib\n\np, g = 7919, 7\nA = 4318                 # from Alice\nb = 6155                 # your secret, never send it\nmessage = bytes.fromhex(\"d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\n\nB = 0                    # TODO: g to the power of b, modulo p\ns = 0                    # TODO: A to the power of b, modulo p\n\nprint(\"send to Alice:\", B)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nprint(bytes(x ^ y for x, y in zip(message, key)).decode(\"ascii\", \"replace\"))\n"
+    "starter": "import hashlib\n\np, g = 7919, 7\nA = 4318                 # from Alice\nb = 6155                 # your secret, never send it\nmessage = bytes.fromhex(\"c1d9a58c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\n\nB = 0                    # TODO: g to the power of b, modulo p\ns = 0                    # TODO: A to the power of b, modulo p\n\nprint(\"send to Alice:\", B)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nprint(bytes(x ^ y for x, y in zip(message, key)).decode(\"ascii\", \"replace\"))\n"
   },
   "tasks": [
     {
@@ -245,12 +245,12 @@
           "id": "t2-q2",
           "prompt": "Which flag does Alice's message contain?",
           "kind": "flag",
-          "format": "THM{*_******_******_**_******}",
+          "format": "COT{*_******_******_**_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "ebe9a531886dfd231fd9ffb6e7d2d00ec02856d19a9206e11674fcf39bf1ae79"
+              "a4330ab11371749f2d4edd93525b891b264887a5be8788e8bff2dbb63f9608d3"
             ]
           },
           "hints": [
@@ -530,12 +530,12 @@
           "id": "t5-q2",
           "prompt": "Which flag does `certaudit` print?",
           "kind": "flag",
-          "format": "THM{*****_**_*_*****}",
+          "format": "COT{*****_**_*_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "cf815c6d5bd5f8a42a66f1b0160a2788b680ce187caa9f083309bf34752e553d"
+              "5cc4869645280b1172340a62778279c51a0b87e5c4fb135bb5f899d5fcab76ab"
             ]
           },
           "hints": [

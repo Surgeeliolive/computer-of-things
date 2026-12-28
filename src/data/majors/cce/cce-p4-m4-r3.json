@@ -45,7 +45,7 @@
               },
               "cam": {
                 "config.json": "{\n \"admin\": {\n  \"user\": \"admin\",\n  \"password_md5\": \"6b1628b016dff46e6fa35684be6acc96\"\n },\n \"resolution\": \"1080p\",\n \"force_password_change\": false\n}\n",
-                "upload.conf": "url = http://ingest.camcloud.example/v1/video\nkey = VEhNe3Rlbl9vdXRfb2ZfdGVuX2Zvcl90aGVfYXR0YWNrZXJ9\ntls = off\n"
+                "upload.conf": "url = http://ingest.camcloud.example/v1/video\nkey = Q09Ue3Rlbl9vdXRfb2ZfdGVuX2Zvcl90aGVfYXR0YWNrZXJ9\ntls = off\n"
               }
             },
             "usr": {
@@ -435,12 +435,12 @@
           "id": "t4-q2",
           "prompt": "Which key does the camera use to upload its pictures (a flag)?",
           "kind": "flag",
-          "format": "THM{***_***_**_***_***_***_********}",
+          "format": "COT{***_***_**_***_***_***_********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "7aaebe0a7ade8661efc92f66c35b713782361fb0ba82c7de54a7dae3264cceb7"
+              "7592e04cf417fbd79759d56c7bf4cc52520ea068617fd2967d650bf1c8b2a20a"
             ]
           },
           "hints": [

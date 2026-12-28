@@ -62,7 +62,7 @@
         },
         "tmp": {
           ".sys": {
-            "todo.txt": "got in with the deploy account, password was the name of the restaurant\nmade a second account in case they notice\nnext: come back on friday\nTHM{l0gs_r3m3mb3r_3v3ryth1ng}\n"
+            "todo.txt": "got in with the deploy account, password was the name of the restaurant\nmade a second account in case they notice\nnext: come back on friday\nCOT{l0gs_r3m3mb3r_3v3ryth1ng}\n"
           }
         },
         "www": {
@@ -683,12 +683,12 @@
           "id": "t5-q5",
           "prompt": "The attacker made a hidden folder. Read what is inside. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_********_**********}",
+          "format": "COT{****_********_**********}",
           "xp": 35,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "ca1c0ce9d341bfb0f9b6c82373480320f83a81c4eeda3be9f070e075f14a4395"
+              "7fc817bab06dfab22c4313586bbcc8d0d81544ab9dc8cf7e90a78ed5da16f7d1"
             ]
           },
           "hints": [

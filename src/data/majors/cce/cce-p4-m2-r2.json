@@ -37,7 +37,7 @@
       },
       "home": {
         "student": {
-          "i2c.txt": "Start\nAddress write: 48\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 48\nACK\nData read: 19\nACK\nData read: 80\nNACK\nStop\nStart\nAddress write: 3C\nNACK\nStop\nStart\nAddress write: 50\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 50\nACK\nData read: 54\nACK\nData read: 48\nACK\nData read: 4D\nACK\nData read: 7B\nACK\nData read: 63\nACK\nData read: 68\nACK\nData read: 69\nACK\nData read: 70\nACK\nData read: 73\nACK\nData read: 5F\nACK\nData read: 68\nACK\nData read: 61\nACK\nData read: 76\nACK\nData read: 65\nACK\nData read: 5F\nACK\nData read: 6E\nACK\nData read: 6F\nACK\nData read: 5F\nACK\nData read: 73\nACK\nData read: 65\nACK\nData read: 63\nACK\nData read: 72\nACK\nData read: 65\nACK\nData read: 74\nACK\nData read: 73\nACK\nData read: 7D\nNACK\nStop\n",
+          "i2c.txt": "Start\nAddress write: 48\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 48\nACK\nData read: 19\nACK\nData read: 80\nNACK\nStop\nStart\nAddress write: 3C\nNACK\nStop\nStart\nAddress write: 50\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 50\nACK\nData read: 43\nACK\nData read: 4F\nACK\nData read: 54\nACK\nData read: 7B\nACK\nData read: 63\nACK\nData read: 68\nACK\nData read: 69\nACK\nData read: 70\nACK\nData read: 73\nACK\nData read: 5F\nACK\nData read: 68\nACK\nData read: 61\nACK\nData read: 76\nACK\nData read: 65\nACK\nData read: 5F\nACK\nData read: 6E\nACK\nData read: 6F\nACK\nData read: 5F\nACK\nData read: 73\nACK\nData read: 65\nACK\nData read: 63\nACK\nData read: 72\nACK\nData read: 65\nACK\nData read: 74\nACK\nData read: 73\nACK\nData read: 7D\nNACK\nStop\n",
           "spi.txt": "# MOSI MISO, one byte per line\n# CS falls\n9F FF\nFF EF\nFF 40\nFF 18\n# CS rises\n# CS falls\n05 FF\nFF 00\n# CS rises\n# CS falls\n03 FF\n01 FF\nF0 FF\n00 FF\nFF 73\nFF 73\nFF 69\nFF 64\nFF 3D\nFF 57\nFF 65\nFF 72\nFF 6B\nFF 73\nFF 74\nFF 61\nFF 74\nFF 74\nFF 3B\nFF 6B\nFF 65\nFF 79\nFF 3D\nFF 42\nFF 69\nFF 72\nFF 6B\nFF 65\nFF 2D\nFF 34\nFF 31\nFF 2D\nFF 4E\nFF 6F\nFF 72\nFF 64\nFF 3B\n# CS rises\n"
         }
       },
@@ -394,12 +394,12 @@
           "id": "t4-q2",
           "prompt": "What does the EEPROM contain (a flag)?",
           "kind": "flag",
-          "format": "THM{*****_****_**_*******}",
+          "format": "COT{*****_****_**_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "a449c848fc089b5351e742e077cb227d5a609bbebc3eb216027a8ab56fe571ed"
+              "01a236f143e3b828f8bc4b6c69e4a743326fc2768d8d9fa27835659ab177a25e"
             ]
           },
           "hints": [

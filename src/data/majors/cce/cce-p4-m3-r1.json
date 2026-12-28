@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the smart lock':\n    print('Security review of the smart lock')\nfor ask, want in [('Id of the highest risk?', 'T06'), ('How many threats have a risk of 12 or more?', '5'), ('Which STRIDE letter does T09 have?', 'E')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{draw_the_map_before_the_wall}')\n"
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the smart lock':\n    print('Security review of the smart lock')\nfor ask, want in [('Id of the highest risk?', 'T06'), ('How many threats have a risk of 12 or more?', '5'), ('Which STRIDE letter does T09 have?', 'E')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{draw_the_map_before_the_wall}')\n"
     }
   },
   "tasks": [
@@ -485,12 +485,12 @@
           "id": "t5-q3",
           "prompt": "What flag does the review give you?",
           "kind": "flag",
-          "format": "THM{****_***_***_******_***_****}",
+          "format": "COT{****_***_***_******_***_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "5a61cd7b33262cf714c9ea3bc86a0ea1313a0e3b37c95df892212c6c45ebd818"
+              "28fbdfe32d349908472accd915c195fe084392fb711958ebc7bd65816c4cb797"
             ]
           },
           "hints": [

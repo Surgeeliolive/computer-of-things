@@ -37,7 +37,7 @@
       },
       "home": {
         "student": {
-          "frame.hex": "0200c0a828080200c0a8281708004500007c3a7c400039063590c0a82817c0a82808c3c01f905e1c22a111f0730b501801f6141c0000474554202f73746174757320485454502f312e310d0a486f73743a20706c616e742e6578616d706c650d0a582d4e6f74653a2054484d7b686561646572735f616c6c5f7468655f7761795f646f776e7d0d0a0d0a\n",
+          "frame.hex": "0200c0a828080200c0a8281708004500007c3a7c400039063590c0a82817c0a82808c3c01f905e1c22a111f0730b501801f60d260000474554202f73746174757320485454502f312e310d0a486f73743a20706c616e742e6578616d706c650d0a582d4e6f74653a20434f547b686561646572735f616c6c5f7468655f7761795f646f776e7d0d0a0d0a\n",
           "LAYOUT.txt": "Positions in frame.hex, in hex digits (2 digits = 1 byte)\nEthernet   0  destination address (12 digits)\n          12  source address (12)\n          24  type of the content (4)\nIPv4      28  version and header length (2)\n          32  total length (4)\n          44  time to live (2)\n          46  protocol (2)\n          52  source address (8)\n          60  destination address (8)\nTCP       68  source port (4)\n          72  destination port (4)\ndata     108  everything up to the end\n"
         }
       },
@@ -474,12 +474,12 @@
           "id": "t4-q4",
           "prompt": "What flag is in the data?",
           "kind": "flag",
-          "format": "THM{*******_***_***_***_****}",
+          "format": "COT{*******_***_***_***_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "7c5899ae6cf09e642eef3a980bcf9b25bd758cb0f790cdb13f4c600e358c3d37"
+              "bf80162eb7e1fc7e22fbf18134479ea7e14e72ea6d0920e4af75a01813301531"
             ]
           },
           "hints": [

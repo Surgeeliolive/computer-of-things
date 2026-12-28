@@ -57,7 +57,7 @@
       "hosts": []
     },
     "tools": {
-      "submit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Test report, board CB':\n    print('Test report, board CB')\nfor ask, want in [('How many boards fail?', '4'), ('Serial number of the board that is furthest from 3.300 V?', 'CB-028'), ('Mean voltage of the good boards (three decimals)?', '3.302')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{forty_boards_one_coffee}')\n"
+      "submit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Test report, board CB':\n    print('Test report, board CB')\nfor ask, want in [('How many boards fail?', '4'), ('Serial number of the board that is furthest from 3.300 V?', 'CB-028'), ('Mean voltage of the good boards (three decimals)?', '3.302')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{forty_boards_one_coffee}')\n"
     },
     "starter": "good = []\nbad = []\nfor line in open(\"boards.csv\").read().split(\"\\n\")[1:]:   # skip the header\n    if line == \"\":\n        continue\n    serial, volt, mA, temp = line.split(\",\")\n    volt = float(volt)\n    # TODO: put volt into good, or (abs(volt - 3.3), serial) into bad\n\nprint(len(good), \"good,\", len(bad), \"bad\")\n# TODO: print the worst board and the mean of the good ones\n"
   },
@@ -364,12 +364,12 @@
           "id": "t4-q2",
           "prompt": "What is the flag of your report?",
           "kind": "flag",
-          "format": "THM{*****_******_***_******}",
+          "format": "COT{*****_******_***_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9f75f77f648ebfcbd957226fb8b05cf81ad0b0679239fec0f25040261800abcd"
+              "72b7c4f080103fcbfc9f5efc4ce4400eaa6a31d3dede723127f72cf8cd042437"
             ]
           },
           "hints": [

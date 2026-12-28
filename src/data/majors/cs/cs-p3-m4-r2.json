@@ -88,7 +88,7 @@
               "/store/": {
                 "headers": {
                   "X-Powered-By": "PHP/7.2.1",
-                  "X-Debug-Note": "THM{headers_talk_too}"
+                  "X-Debug-Note": "COT{headers_talk_too}"
                 },
                 "body": "<h1>Store</h1>\n<p>New beans every Friday.</p>\n"
               },
@@ -108,7 +108,7 @@
               },
               "/by-hand.txt": {
                 "contentType": "text/plain",
-                "body": "You spoke HTTP yourself: THM{plain_text_rules_the_web}\n"
+                "body": "You spoke HTTP yourself: COT{plain_text_rules_the_web}\n"
               },
               "/logo.png": {
                 "contentType": "image/png",
@@ -452,12 +452,12 @@
           "id": "t3-q2",
           "prompt": "Which flag did a developer leave in a header of /store/?",
           "kind": "flag",
-          "format": "THM{*******_****_***}",
+          "format": "COT{*******_****_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "80d396a53ee4f2f7fef38d75fcc719121f84d45c481af5f074387d22f9bfb868"
+              "2ef6166d1958da6ab35340a2aec7008b3e74607394b6c7162817e436567d2d20"
             ]
           },
           "hints": [
@@ -631,12 +631,12 @@
           "id": "t5-q1",
           "prompt": "Which flag is in /by-hand.txt?",
           "kind": "flag",
-          "format": "THM{*****_****_*****_***_***}",
+          "format": "COT{*****_****_*****_***_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "43954ec6ab8dc8f1392862bec0d2c7dc43b8c548b5dbac08d7cea225b3ce71b8"
+              "78dc618056faf117ba962e5da0acd14f8d0057999d6fabef88172ac90b7f45dc"
             ]
           },
           "hints": [

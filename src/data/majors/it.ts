@@ -11,7 +11,7 @@ export const it: Major = {
   tagline: 'From networks to the SOC',
   description:
     'An infrastructure-first path. Hardware support and Linux/Windows administration come first, then enterprise networking and server infrastructure with Active Directory. On top of that: penetration testing, Active Directory attack and defence, SOC operations, SIEM, incident response and cloud security, ending in full red-vs-blue operations.',
-  color: '#88cc14',
+  color: '#2fd6b5',
   careers: [
     'SOC Analyst (Tier 1 → 3)',
     'Penetration Tester / Red Teamer',
@@ -516,7 +516,7 @@ export const it: Major = {
         {
           id: 'it-p7-m4',
           title: 'Extreme Capstones (Unguided)',
-          summary: 'Hack The Box-style scenarios with no walkthroughs and no hints.',
+          summary: 'Realistic scenarios with no walkthroughs and no hints.',
           topics: ['Full red-team engagements', 'Large-scale threat hunts', 'Cloud breach response'],
           security: 'Prove mastery on both sides of the fence.',
           sources: ['ou-tm470', 'attack'],

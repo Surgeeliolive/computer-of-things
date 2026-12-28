@@ -13,8 +13,8 @@ const roomQuestion = (id: string) => room.tasks.flatMap((t) => t.questions).find
 
 describe('tutor reply guard', () => {
   it('masks flags, even spaced out', async () => {
-    const r = await guardReply('Sure, the flag is THM{s3cr3t_fl4g}. Or THM{ s3cr3t }.', [])
-    expect(r.text).toBe(`Sure, the flag is THM{${MASK}}. Or THM{${MASK}}.`)
+    const r = await guardReply('Sure, the flag is COT{s3cr3t_fl4g}. Or COT{ s3cr3t }.', [])
+    expect(r.text).toBe(`Sure, the flag is COT{${MASK}}. Or COT{${MASK}}.`)
     expect(r.redactions).toBe(2)
   })
 
@@ -32,8 +32,8 @@ describe('tutor reply guard', () => {
     expect((await guardReply('What is it called? A program can be tiny.', [q])).redactions).toBe(0)
   })
 
-  it('leaves THM{...} alone when it only means "a flag"', async () => {
-    const text = 'Copy the whole THM{...} string, or type THM{flag}.'
+  it('leaves COT{...} alone when it only means "a flag"', async () => {
+    const text = 'Copy the whole COT{...} string, or type COT{flag}.'
     expect(await guardReply(text, [])).toEqual({ text, redactions: 0 })
   })
 
@@ -56,6 +56,6 @@ describe('tutor reply guard', () => {
   })
 
   it('strips flags from context sent to a model', () => {
-    expect(stripFlags('cat flag1.txt\nTHM{abc}\n')).toBe('cat flag1.txt\nTHM{…}\n')
+    expect(stripFlags('cat flag1.txt\nCOT{abc}\n')).toBe('cat flag1.txt\nCOT{…}\n')
   })
 })

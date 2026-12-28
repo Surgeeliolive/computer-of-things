@@ -58,7 +58,7 @@
       "hosts": []
     },
     "tools": {
-      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Access audit':\n    print('Access audit')\nfor ask, want in [('How many people have left but still have VPN access?', '3'), ('How many admins have no VPN access?', '3'), ('How many different accounts are in vpn.txt or admins.txt?', '19')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{intersection_should_be_empty}')\n"
+      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Access audit':\n    print('Access audit')\nfor ask, want in [('How many people have left but still have VPN access?', '3'), ('How many admins have no VPN access?', '3'), ('How many different accounts are in vpn.txt or admins.txt?', '19')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{intersection_should_be_empty}')\n"
     },
     "starter": "# How likely is it that two people in a room share a birthday?\ndef shared(people, days):\n    different = 1.0\n    for i in range(people):\n        different = different * (days - i) / days\n    return 1 - different\n\nfor people in (10, 23, 50):\n    print(people, \"people:\", round(shared(people, 365) * 100, 1), \"%\")\n"
   },
@@ -531,12 +531,12 @@
           "id": "t5-q2",
           "prompt": "Hand in all three numbers. What is the flag?",
           "kind": "flag",
-          "format": "THM{************_******_**_*****}",
+          "format": "COT{************_******_**_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "ce42c868c69acb20a18983d8f946f5317b435913b597ace101569479f8dc64cf"
+              "ec62dd83e93246e8a41963f9ee538b254bf8e9b5492834dbf6957a61d3390e43"
             ]
           },
           "hints": [

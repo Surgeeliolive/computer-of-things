@@ -11,7 +11,7 @@ import { clearConversations } from '../room/conversations'
 import { clearLabSessions } from '../room/labSession'
 import type { Pace, TrackId } from '../types/content'
 
-const APP_VERSION = '1.0.1'
+const APP_VERSION = '1.0.0'
 
 const inputClass =
   'h-10 w-full rounded-md border border-field bg-chrome px-3 text-sm text-ink outline-none placeholder:text-ink-mute focus:border-go disabled:opacity-60'
@@ -240,7 +240,7 @@ function Tutor() {
         )}
       </div>
       {test.state === 'error' && (
-        <p role="alert" className="mt-3 flex gap-2 text-sm text-[#fca5a5]">
+        <p role="alert" className="mt-3 flex gap-2 text-sm text-[#ffb3b3]">
           <TriangleExclamationPoint size={15} className="mt-0.5 shrink-0" />
           {test.text}
         </p>
@@ -315,6 +315,9 @@ function About() {
     <Section id="about" icon={<Code size={18} />} title="Free and open source">
       <p className="mb-3 max-w-[70ch] text-sm leading-relaxed text-ink-dim">
         <Rich text="**This app is for learning only.** It gives you no degree, certificate or academic credit, it doesn't make you an engineer or a computer scientist, and it doesn't promise a job." />
+      </p>
+      <p className="mb-3 max-w-[70ch] text-sm leading-relaxed text-ink-dim">
+        <Rich text="**Made with the help of AI.** The code and the lessons were made with Claude, an AI by Anthropic. Lessons can contain mistakes, so check important things in the official documentation." />
       </p>
       <p className="max-w-[70ch] text-sm leading-relaxed text-ink-dim">
         <Rich

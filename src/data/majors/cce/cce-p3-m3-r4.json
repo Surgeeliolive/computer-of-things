@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "station": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('What does the probe say (4 letters)?', 'KITE')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The control room frowns.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{averages_beat_the_noise}')\n"
+      "station": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('What does the probe say (4 letters)?', 'KITE')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The control room frowns.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{averages_beat_the_noise}')\n"
     }
   },
   "tasks": [
@@ -411,12 +411,12 @@
           "id": "t4-q3",
           "prompt": "What flag does the station give you?",
           "kind": "flag",
-          "format": "THM{********_****_***_*****}",
+          "format": "COT{********_****_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e49c5614e47047a1f83d3068a69988a087d97305b9c40d3f7cbdb58185794bee"
+              "aa22761798629d5062edd19a2c37c2bbda37ad1cefa21229906a9a935f4b62c6"
             ]
           },
           "hints": [

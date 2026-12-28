@@ -83,7 +83,7 @@
       ]
     },
     "tools": {
-      "review": "import re, sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'report.txt').read()\nexcept OSError: print('review: cannot open the report'); sys.exit(1)\npart = {}\nfor l in t.split('\\n'):\n    m = re.match(r'(Summary|Affected|Steps|Impact|Contact):(.*)', l)\n    if m: last = m.group(1); part[last] = m.group(2).strip()\n    elif l.strip() and part: part[last] += ' ' + l.strip()\nbad = []\nfor k in ('Summary', 'Affected', 'Steps', 'Impact', 'Contact'):\n    if len(part.get(k, '')) < (8 if k == 'Contact' else 15): bad.append(f'{k}: missing or too short.')\nlow = t.lower()\nif 'lind' in low or 'lamp' in low: bad.append('The report contains personal data of a customer. Leave it out.')\nif re.search(r'pay me|or i |publish|bitcoin', low): bad.append('Money in exchange for silence is blackmail. Remove every threat and demand.')\nif '.shop.example' not in part.get('Affected', ''): bad.append('Affected: name the host, for example www.shop.example.')\nif len(re.findall(r'\\b\\d\\.', part.get('Steps', ''))) < 3: bad.append('Steps: number them (1. 2. 3.), so that somebody else can repeat it.')\nif 'hacked' in low or '!!' in t: bad.append('Stay polite and precise.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Thank you for this clear report. We have repaired the problem.'); print('THM{permission_first_then_tools}')\n"
+      "review": "import re, sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'report.txt').read()\nexcept OSError: print('review: cannot open the report'); sys.exit(1)\npart = {}\nfor l in t.split('\\n'):\n    m = re.match(r'(Summary|Affected|Steps|Impact|Contact):(.*)', l)\n    if m: last = m.group(1); part[last] = m.group(2).strip()\n    elif l.strip() and part: part[last] += ' ' + l.strip()\nbad = []\nfor k in ('Summary', 'Affected', 'Steps', 'Impact', 'Contact'):\n    if len(part.get(k, '')) < (8 if k == 'Contact' else 15): bad.append(f'{k}: missing or too short.')\nlow = t.lower()\nif 'lind' in low or 'lamp' in low: bad.append('The report contains personal data of a customer. Leave it out.')\nif re.search(r'pay me|or i |publish|bitcoin', low): bad.append('Money in exchange for silence is blackmail. Remove every threat and demand.')\nif '.shop.example' not in part.get('Affected', ''): bad.append('Affected: name the host, for example www.shop.example.')\nif len(re.findall(r'\\b\\d\\.', part.get('Steps', ''))) < 3: bad.append('Steps: number them (1. 2. 3.), so that somebody else can repeat it.')\nif 'hacked' in low or '!!' in t: bad.append('Stay polite and precise.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Thank you for this clear report. We have repaired the problem.'); print('COT{permission_first_then_tools}')\n"
     }
   },
   "tasks": [
@@ -480,12 +480,12 @@
           "id": "t5-q1",
           "prompt": "Which flag do you get for a good report?",
           "kind": "flag",
-          "format": "THM{**********_*****_****_*****}",
+          "format": "COT{**********_*****_****_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "906d9bfdae397e7dbde935e32553cb38d2526c41b678e8cf0d6416083007fe13"
+              "00a32faf1c5451b253ce52b8ff6577b0ab00e405bf472c5489e6002c9e92cf27"
             ]
           },
           "hints": [

@@ -123,7 +123,7 @@
               },
               "/books/4": {
                 "contentType": "application/json",
-                "body": "{\n  \"id\": 4,\n  \"title\": \"Night Trains\",\n  \"price\": 9.75,\n  \"stock\": 0,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 5.85,\n  \"internal_note\": \"THM{th3_4p1_s3nt_m0r3_th4n_th3_p4g3}\"\n}\n"
+                "body": "{\n  \"id\": 4,\n  \"title\": \"Night Trains\",\n  \"price\": 9.75,\n  \"stock\": 0,\n  \"supplier\": \"Harbour Wholesale\",\n  \"cost\": 5.85,\n  \"internal_note\": \"COT{th3_4p1_s3nt_m0r3_th4n_th3_p4g3}\"\n}\n"
               }
             }
           }
@@ -658,12 +658,12 @@
           "id": "t5-q4",
           "prompt": "One book is sold out. Ask the API for its details, and find something the page never shows.",
           "kind": "flag",
-          "format": "THM{***_***_****_****_****_***_****}",
+          "format": "COT{***_***_****_****_****_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "89fd3ae1729bb698a3e0bb4137ba1244282847047ff0e900acb98c772c81f5e6"
+              "97babc5d1ca7170ddf84992f702b8c4d34730fbd8e59545c0327ebda73d54cf3"
             ]
           },
           "hints": [

@@ -57,7 +57,7 @@
     },
     "tools": {
       "cache": "import sys\na = sys.argv[1:]\ndef opt(k, d):\n    try: return int(a[a.index(k) + 1]) if k in a else d\n    except (IndexError, ValueError): print(f'cache: {k} needs a number'); sys.exit(1)\nsize, line, ways = opt('--size', 512), opt('--line', 64), opt('--ways', 1)\nif not a or a[0].startswith('-'): print('usage: cache TRACE [--size BYTES] [--line BYTES] [--ways N] [-v]'); sys.exit(1)\nsets = size // (line * ways)\nif sets < 1 or size % (line * ways): print('cache: size must be a multiple of line x ways'); sys.exit(1)\ntry: addrs = [int(x, 16) for x in open(a[0]).read().split()]\nexcept OSError: print(f'cache: {a[0]}: No such file or directory'); sys.exit(1)\nexcept ValueError: print('cache: a trace has one hexadecimal address per line'); sys.exit(1)\nstore = [[] for _ in range(sets)]; hit = 0\nfor n, x in enumerate(addrs):\n    tag, s = x // line // sets, x // line % sets; was = tag in store[s]\n    if was: store[s].remove(tag); hit += 1\n    elif len(store[s]) == ways: store[s].pop(0)\n    store[s].append(tag)\n    if '-v' in a and n < 20: print(f'{x:#07x}  set {s:<3} tag {tag:<4} {\"hit\" if was else \"miss\"}')\nprint(f'{sets} sets x {ways} way(s) x {line} bytes = {size} bytes')\nprint(f'{len(addrs)} accesses, {hit} hits, {len(addrs) - hit} misses, hit rate {100 * hit / len(addrs):.1f} %')\n",
-      "safe": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Key (8 hex digits)?', '1525ed7c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The door stays closed.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{fast_means_it_was_here}')\n"
+      "safe": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Key (8 hex digits)?', '1525ed7c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The door stays closed.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{fast_means_it_was_here}')\n"
     }
   },
   "tasks": [
@@ -499,12 +499,12 @@
           "id": "t5-q2",
           "prompt": "What flag is in the safe?",
           "kind": "flag",
-          "format": "THM{****_*****_**_***_****}",
+          "format": "COT{****_*****_**_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9eeb53d050d06ef80ad1ace62cc14e564529ab8d43e0bd50e08c1bf5fc8b8687"
+              "4a21098bd9a54a3caa70165c1811b49f54ccd6c8c3fe73f3c660887f60ce7ae6"
             ]
           },
           "hints": [

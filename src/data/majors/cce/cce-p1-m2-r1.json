@@ -151,7 +151,7 @@
               },
               "home": {
                 "camadmin": {
-                  "flag.txt": "THM{ch4ng3_th3_d3f4ult_p4ssw0rd}\n",
+                  "flag.txt": "COT{ch4ng3_th3_d3f4ult_p4ssw0rd}\n",
                   "README.txt": "You logged in with the password from a public manual.\nAnyone on this network could have done the same, and could now watch the front door.\n"
                 }
               },
@@ -527,12 +527,12 @@
           "id": "t4-q2",
           "prompt": "Log in to the camera and read the flag in the home directory.",
           "kind": "flag",
-          "format": "THM{******_***_*******_********}",
+          "format": "COT{******_***_*******_********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "17b4202eaab0f067b70fa35c8ea4bf1d2507edc1a8b8156f39e1e411c5e79867"
+              "5391540782b6607a032730f2fcb8eeed0c089a44df488c332b0387d6a5e6ef7a"
             ]
           },
           "hints": [

@@ -37,7 +37,7 @@
       },
       "home": {
         "student": {
-          "adverts.txt": "# address            signal  payload\nf4:5c:89:aa:10:02  -61 dBm  02010603030d18080948656172742d37\nc8:0f:10:22:31:9e  -80 dBm  02010605094c616d70020a04\n5e:12:aa:07:c1:44  -93 dBm  020106190954484d7b626561636f6e5f696e5f7468655f61747469637d\n"
+          "adverts.txt": "# address            signal  payload\nf4:5c:89:aa:10:02  -61 dBm  02010603030d18080948656172742d37\nc8:0f:10:22:31:9e  -80 dBm  02010605094c616d70020a04\n5e:12:aa:07:c1:44  -93 dBm  0201061909434f547b626561636f6e5f696e5f7468655f61747469637d\n"
         }
       },
       "tmp": {},
@@ -433,12 +433,12 @@
           "id": "t4-q4",
           "prompt": "What is the name of the Bluetooth device with the weakest signal (a flag)?",
           "kind": "flag",
-          "format": "THM{******_**_***_*****}",
+          "format": "COT{******_**_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e9fe0c86bfe0eadb9e48363039b2929f68aade10e7d460e82df0c730616150ee"
+              "c946e024995b44044a01a58553edef12636bd4a74b5356f9150dfaccac848cf3"
             ]
           },
           "hints": [

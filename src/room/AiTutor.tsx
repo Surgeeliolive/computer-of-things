@@ -306,7 +306,7 @@ export function AiTutor({
               title="Send"
               disabled={!input.trim() && !attachment}
               onClick={() => void send(input)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-tool-deep text-white hover:bg-[#1d4ed8] disabled:bg-raised disabled:text-ink-mute"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-tool-deep text-white hover:bg-[#5b41cc] disabled:bg-raised disabled:text-ink-mute"
             >
               <ArrowUp size={17} />
             </button>

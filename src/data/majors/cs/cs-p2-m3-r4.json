@@ -38,7 +38,7 @@
       "home": {
         "student": {
           "README.txt": "maze.txt   # is a wall, @ is the start, $ is the exit\n           Letters lie on the floor. Only those on the shortest way matter.\nfriends.txt   who knows whom\n",
-          "maze.txt": "#########################################\n#@#..x#xx.#x..f.i.r.#vg.i.n.d.s.#.e._.s.#\n#T###j#.#_#.#_#####s###f#######_#h#####h#\n#.H.#.y.#.n.#.h.#j#.t._.#wkbx.#.t.#q..#.#\n###M###########t#.#########v#.#####e###o#\n#.#.{.b.r.e.a.d.#...y..m.c..#f#..b.k#.r.#\n#.###############o###.#######.###v#t#t###\n#...#.ln.of..q#...#wv.#h#...#h#eoj#.#.e.#\n#.###.#####i###.###.###o#_#c#s#.#######s#\n#..hbvyr#.e.#..v#...#p.k.j#ojo#s#..sca#.#\n#########x###.###z#####.#######_#.#w###t#\n#po...o.qb#fd.#.d.#.z.#._x.f....#h#j.x#.#\n#.#########.###y###_#.#####.#####i###.#}#\n#..z#hgh...s#.#.#.._#...#vuf#._k..#h#.#.#\n#.#.#o#######u#.#.#####t#####v#####y#c#.#\n#x#fuy.wahs.t.#.eo..af#..fs..c.n..ez#..$#\n#########################################\n",
+          "maze.txt": "#########################################\n#@#..x#xx.#x..f.i.r.#vg.i.n.d.s.#.e._.s.#\n#C###j#.#_#.#_#####s###f#######_#h#####h#\n#.O.#.y.#.n.#.h.#j#.t._.#wkbx.#.t.#q..#.#\n###T###########t#.#########v#.#####e###o#\n#.#.{.b.r.e.a.d.#...y..m.c..#f#..b.k#.r.#\n#.###############o###.#######.###v#t#t###\n#...#.ln.of..q#...#wv.#h#...#h#eoj#.#.e.#\n#.###.#####i###.###.###o#_#c#s#.#######s#\n#..hbvyr#.e.#..v#...#p.k.j#ojo#s#..sca#.#\n#########x###.###z#####.#######_#.#w###t#\n#po...o.qb#fd.#.d.#.z.#._x.f....#h#j.x#.#\n#.#########.###y###_#.#####.#####i###.#}#\n#..z#hgh...s#.#.#.._#...#vuf#._k..#h#.#.#\n#.#.#o#######u#.#.#####t#####v#####y#c#.#\n#x#fuy.wahs.t.#.eo..af#..fs..c.n..ez#..$#\n#########################################\n",
           "friends.txt": "mia: tom lena\ntom: mia paul\nlena: mia sara\npaul: tom ivan\nsara: lena ivan\nivan: paul sara olga\nolga: ivan\n"
         }
       },
@@ -395,12 +395,12 @@
           "id": "t4-q2",
           "prompt": "What is written along the way? Enter the flag.",
           "kind": "flag",
-          "format": "THM{*******_*****_*****_***_********}",
+          "format": "COT{*******_*****_*****_***_********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9a071cfd841df89885e0c5e935ddc1a97d2fdcd193dff5790bd0949870780b76"
+              "89ea40bf440987c0fbe11334590ac4f6906a2f8ae8521e92d4f647b1b20bcf86"
             ]
           },
           "hints": [

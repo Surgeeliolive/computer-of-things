@@ -87,7 +87,7 @@
       ]
     },
     "tools": {
-      "coordinate": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Before you do anything:':\n    print('Before you do anything:')\nfor ask, want in [('How many devices from targets.txt may you test?', '4'), ('To which mail address do you report the finding?', 'psirt@lockworks.example'), ('Which day of June 2026 is 90 days after 5 March? (number)', '3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{ask_first_then_report}')\n"
+      "coordinate": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Before you do anything:':\n    print('Before you do anything:')\nfor ask, want in [('How many devices from targets.txt may you test?', '4'), ('To which mail address do you report the finding?', 'psirt@lockworks.example'), ('Which day of June 2026 is 90 days after 5 March? (number)', '3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{ask_first_then_report}')\n"
     }
   },
   "tasks": [
@@ -488,12 +488,12 @@
           "id": "t5-q3",
           "prompt": "What flag do you get?",
           "kind": "flag",
-          "format": "THM{***_*****_****_******}",
+          "format": "COT{***_*****_****_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "a785cf6617000da8233d2e08c05cbef97cf099b06134d2d7a0a0266204d4f9d0"
+              "8d4b01c13c0e956adffcecf28df0edaaf995c3bb11923a6b81f7e2f6554ddca8"
             ]
           },
           "hints": [

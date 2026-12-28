@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "fit": "import sys\nrows = [l.strip().split(\",\") for l in open(\"/home/student/parts.csv\") if l.strip()][1:]\nparts = {r[0]: r for r in rows}\nwant = sys.argv[1:]\nif not want:\n    print(\"usage: fit PART PART ...   (one of each type: cpu board ram disk gpu psu case)\")\n    raise SystemExit(1)\nbad = []\nfor w in want:\n    if w not in parts:\n        print(\"unknown part: \" + w)\n        raise SystemExit(1)\nkind = {}\nfor w in want:\n    t = parts[w][1]\n    if t in kind:\n        bad.append(\"two parts of the type \" + t)\n    kind[t] = parts[w]\nmissing = [t for t in (\"cpu\", \"board\", \"ram\", \"disk\", \"gpu\", \"psu\", \"case\") if t not in kind]\nif missing:\n    print(\"still missing: \" + \", \".join(missing))\n    raise SystemExit(1)\nif kind[\"cpu\"][2] != kind[\"board\"][2]:\n    bad.append(\"the processor needs \" + kind[\"cpu\"][2] + \", the board has \" + kind[\"board\"][2])\nif kind[\"ram\"][3] != kind[\"board\"][3]:\n    bad.append(\"the board takes \" + kind[\"board\"][3] + \", the memory is \" + kind[\"ram\"][3])\nif kind[\"board\"][4] == \"ATX\" and kind[\"case\"][4] != \"ATX\":\n    bad.append(\"the board is too large for this case\")\nif kind[\"disk\"][4] != \"NVMe\":\n    bad.append(\"the customer ordered an NVMe drive\")\nneed = sum(int(p[5]) for t, p in kind.items() if t != \"psu\")\nsupply = int(kind[\"psu\"][5])\nprice = sum(int(p[6]) for p in kind.values())\nprint(\"power: the parts need \" + str(need) + \" W, the supply delivers \" + str(supply) + \" W\")\nprint(\"price: \" + str(price) + \" EUR\")\nif supply < need * 1.3:\n    bad.append(\"the supply has less than 30 % reserve\")\nif price > 850:\n    bad.append(\"over budget by \" + str(price - 850) + \" EUR\")\nfor b in bad:\n    print(\"PROBLEM: \" + b)\nif not bad:\n    print(\"Everything fits. THM{it_all_fits_in_one_case}\")\n"
+      "fit": "import sys\nrows = [l.strip().split(\",\") for l in open(\"/home/student/parts.csv\") if l.strip()][1:]\nparts = {r[0]: r for r in rows}\nwant = sys.argv[1:]\nif not want:\n    print(\"usage: fit PART PART ...   (one of each type: cpu board ram disk gpu psu case)\")\n    raise SystemExit(1)\nbad = []\nfor w in want:\n    if w not in parts:\n        print(\"unknown part: \" + w)\n        raise SystemExit(1)\nkind = {}\nfor w in want:\n    t = parts[w][1]\n    if t in kind:\n        bad.append(\"two parts of the type \" + t)\n    kind[t] = parts[w]\nmissing = [t for t in (\"cpu\", \"board\", \"ram\", \"disk\", \"gpu\", \"psu\", \"case\") if t not in kind]\nif missing:\n    print(\"still missing: \" + \", \".join(missing))\n    raise SystemExit(1)\nif kind[\"cpu\"][2] != kind[\"board\"][2]:\n    bad.append(\"the processor needs \" + kind[\"cpu\"][2] + \", the board has \" + kind[\"board\"][2])\nif kind[\"ram\"][3] != kind[\"board\"][3]:\n    bad.append(\"the board takes \" + kind[\"board\"][3] + \", the memory is \" + kind[\"ram\"][3])\nif kind[\"board\"][4] == \"ATX\" and kind[\"case\"][4] != \"ATX\":\n    bad.append(\"the board is too large for this case\")\nif kind[\"disk\"][4] != \"NVMe\":\n    bad.append(\"the customer ordered an NVMe drive\")\nneed = sum(int(p[5]) for t, p in kind.items() if t != \"psu\")\nsupply = int(kind[\"psu\"][5])\nprice = sum(int(p[6]) for p in kind.values())\nprint(\"power: the parts need \" + str(need) + \" W, the supply delivers \" + str(supply) + \" W\")\nprint(\"price: \" + str(price) + \" EUR\")\nif supply < need * 1.3:\n    bad.append(\"the supply has less than 30 % reserve\")\nif price > 850:\n    bad.append(\"over budget by \" + str(price - 850) + \" EUR\")\nfor b in bad:\n    print(\"PROBLEM: \" + b)\nif not bad:\n    print(\"Everything fits. COT{it_all_fits_in_one_case}\")\n"
     },
     "sudo": [
       "(ALL) NOPASSWD: ALL"
@@ -433,12 +433,12 @@
           "id": "t4-q3",
           "prompt": "Plan a PC that fits the order. What is the flag?",
           "kind": "flag",
-          "format": "THM{**_***_****_**_***_****}",
+          "format": "COT{**_***_****_**_***_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "aa65afcd74fb631df8e83379d343cb31d99021718ab36320be1c5515f1252e5f"
+              "e5bbd51257ccc04c0b2fa37ba28d22a8ac8c5b9de44c1dc1f44d104595c48e72"
             ]
           },
           "hints": [

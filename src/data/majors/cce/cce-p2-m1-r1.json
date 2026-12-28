@@ -42,7 +42,7 @@
           "board": {
             "ticket.txt": "TICKET 0412: door sensor, model DS-3\n\nThe sensor works on the bench but fails in the cold.\nI measured the voltage across every resistor and the current through it.\nAll five should be within 5 percent of the value printed on the board.\nOne of them is not. Which one, and what is its real value?\n",
             "measurements.csv": "part,printed_ohms,volts,milliamps\nR1,330,3.30,10.0\nR2,1000,2.04,2.0\nR3,10000,3.00,0.3\nR4,4700,2.35,0.1\nR5,220,1.08,5.0\n",
-            "report.py": "# Checks a diagnosis. The message only decodes with the right part and the right value.\nmessage = \"067c7f48580304214140006a44476357016c46005c3607406c055e536149\"\npart = input(\"Faulty part (for example R9): \").strip().upper()\nohms = input(\"Measured resistance in ohms: \").strip()\nkey = part + ohms\ntext = \"\"\nfor i in range(0, len(message), 2):\n    byte = int(message[i:i + 2], 16)\n    if key:\n        byte = byte ^ ord(key[(i // 2) % len(key)])\n    text = text + chr(byte)\nif text.startswith(\"THM\"):\n    print(\"Diagnosis confirmed:\", text)\nelse:\n    print(\"That does not explain the measurements. Work it out again.\")\n"
+            "report.py": "# Checks a diagnosis. The message only decodes with the right part and the right value.\nmessage = \"117b6648580304214140006a44476357016c46005c3607406c055e536149\"\npart = input(\"Faulty part (for example R9): \").strip().upper()\nohms = input(\"Measured resistance in ohms: \").strip()\nkey = part + ohms\ntext = \"\"\nfor i in range(0, len(message), 2):\n    byte = int(message[i:i + 2], 16)\n    if key:\n        byte = byte ^ ord(key[(i // 2) % len(key)])\n    text = text + chr(byte)\nif text.startswith(\"COT\"):\n    print(\"Diagnosis confirmed:\", text)\nelse:\n    print(\"That does not explain the measurements. Work it out again.\")\n"
           }
         }
       },
@@ -419,12 +419,12 @@
           "id": "t4-q3",
           "prompt": "Hand in your diagnosis with `report.py`. What is the flag?",
           "kind": "flag",
-          "format": "THM{*******_*****_******_****}",
+          "format": "COT{*******_*****_******_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "4046fb6efef68af6cd01b5162e382de81b648dfac71d4e0968efcf282af9db20"
+              "7ed00aa85a4d25e5f8c49e1c4ec7ce22c332cc7953be68588c3b1d26e8e90634"
             ]
           },
           "hints": [

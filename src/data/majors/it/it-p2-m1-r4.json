@@ -64,7 +64,7 @@
       "hosts": []
     },
     "tools": {
-      "verify": "import hashlib, os, sys\nwant = {'data/customers.csv': '79b7d0e48d11cc560b755131c9e804474c8272e6d0f87d4ec5cf311040d06974', 'data/prices.csv': '2c88dc4ff97f6a78f3dc962a5ac4c94039fec493992d60ef6f079685279d8399', 'data/notes.txt': '323e04d62328d4c1dc4e832566fc45a30b98c39a886ac6c69af849d0933a64e5', 'data/orders.csv': 'd060fd55e925362cd72ffa3b867347b34008b6705f2cd0fef367049d02e68638'}\nbase = sys.argv[1] if len(sys.argv) > 1 else \"restore\"\nif not os.path.isdir(base):\n    print(\"usage: verify FOLDER   (the folder you unpacked the archives into)\")\n    raise SystemExit(1)\nbad = 0\nfor name in sorted(want):\n    path = base + \"/\" + name\n    ok = os.path.exists(path) and hashlib.sha256(open(path).read().encode()).hexdigest() == want[name]\n    print((\"ok        \" if ok else \"missing   \" if not os.path.exists(path) else \"not as on the evening of 2 December   \") + name)\n    bad += not ok\nprint(\"THM{a_backup_is_only_real_after_a_restore}\" if not bad else str(bad) + \" file(s) still wrong. Unpack from the oldest to the newest archive you need, and no further.\")\n"
+      "verify": "import hashlib, os, sys\nwant = {'data/customers.csv': '79b7d0e48d11cc560b755131c9e804474c8272e6d0f87d4ec5cf311040d06974', 'data/prices.csv': '2c88dc4ff97f6a78f3dc962a5ac4c94039fec493992d60ef6f079685279d8399', 'data/notes.txt': '323e04d62328d4c1dc4e832566fc45a30b98c39a886ac6c69af849d0933a64e5', 'data/orders.csv': 'd060fd55e925362cd72ffa3b867347b34008b6705f2cd0fef367049d02e68638'}\nbase = sys.argv[1] if len(sys.argv) > 1 else \"restore\"\nif not os.path.isdir(base):\n    print(\"usage: verify FOLDER   (the folder you unpacked the archives into)\")\n    raise SystemExit(1)\nbad = 0\nfor name in sorted(want):\n    path = base + \"/\" + name\n    ok = os.path.exists(path) and hashlib.sha256(open(path).read().encode()).hexdigest() == want[name]\n    print((\"ok        \" if ok else \"missing   \" if not os.path.exists(path) else \"not as on the evening of 2 December   \") + name)\n    bad += not ok\nprint(\"COT{a_backup_is_only_real_after_a_restore}\" if not bad else str(bad) + \" file(s) still wrong. Unpack from the oldest to the newest archive you need, and no further.\")\n"
     }
   },
   "tasks": [
@@ -423,12 +423,12 @@
           "id": "t4-q3",
           "prompt": "Restore the folder and check it. What is the flag?",
           "kind": "flag",
-          "format": "THM{*_******_**_****_****_*****_*_*******}",
+          "format": "COT{*_******_**_****_****_*****_*_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "6f00cf655a6ae516063f65ebca474fa22c374801ac54b5191b07a9a24689894e"
+              "b240f5d885f1008dc1b328075ab57301ee76d263ed684a8e7aa344a3e15d3c0f"
             ]
           },
           "hints": [

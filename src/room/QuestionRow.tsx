@@ -163,7 +163,7 @@ export function QuestionRow({
 
       <div aria-live="polite">
         {note && !solved && (
-          <p id={`${id}-note`} className={`mt-2 text-sm ${note.tone === 'error' ? 'text-[#fca5a5]' : 'text-ink-dim'}`}>
+          <p id={`${id}-note`} className={`mt-2 text-sm ${note.tone === 'error' ? 'text-[#ffb3b3]' : 'text-ink-dim'}`}>
             <Rich text={note.text} />
           </p>
         )}

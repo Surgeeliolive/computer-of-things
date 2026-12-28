@@ -156,7 +156,7 @@ export function CodeSandbox({ session, visible, onAskTutor }: { session: LabSess
             {Array.from({ length: lines }, (_, i) => `${i + 1}\n`).join('')}
           </div>
           <div className="relative flex-1">
-            <pre aria-hidden="true" className={`pointer-events-none min-h-full py-3 pr-6 text-[#d7dce4] ${editorText}`}>
+            <pre aria-hidden="true" className={`pointer-events-none min-h-full py-3 pr-6 text-[#ddd8ea] ${editorText}`}>
               {colored}
               {'\n'}
             </pre>
@@ -183,7 +183,7 @@ export function CodeSandbox({ session, visible, onAskTutor }: { session: LabSess
         <div className="flex h-9 shrink-0 items-center gap-3 px-4 text-[13px]">
           <span className="font-medium">Output</span>
           {status && (
-            <span className={`flex items-center gap-1.5 ${waiting ? 'text-tool' : run!.exitCode === 0 ? 'text-ink-mute' : 'text-[#fca5a5]'}`}>
+            <span className={`flex items-center gap-1.5 ${waiting ? 'text-tool' : run!.exitCode === 0 ? 'text-ink-mute' : 'text-[#ffb3b3]'}`}>
               {waiting && <LoaderCircle size={13} className="animate-spin" />}
               {status}
             </span>
@@ -195,7 +195,7 @@ export function CodeSandbox({ session, visible, onAskTutor }: { session: LabSess
             </button>
           )}
         </div>
-        <div ref={outputBox} className="selectable min-h-0 flex-1 overflow-auto px-4 pb-3 font-mono text-[13px] leading-[1.55] text-[#d7dce4]">
+        <div ref={outputBox} className="selectable min-h-0 flex-1 overflow-auto px-4 pb-3 font-mono text-[13px] leading-[1.55] text-[#ddd8ea]">
           {!run ? (
             <p className="font-sans text-sm text-ink-mute">
               Press Run or <Kbd>Ctrl</Kbd> <Kbd>Enter</Kbd>. What your program prints shows up here.

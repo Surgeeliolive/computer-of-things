@@ -45,7 +45,7 @@
           },
           "vault": {
             "note.txt": "Every letter has a number inside a computer: A is 65, B is 66, and so on.\nI wrote down the number of each letter in my message, plus 7.\nTake the 7 off again and turn the numbers back into letters.\n\nIn Python, chr(65) gives \"A\" and ord(\"A\") gives 65.\n",
-            "message.txt": "91 79 84 130 115 55 55 119 122 102 107 55 102 123 111 58 102 105 55 121 56 117 110 102 126 55 121 114 132\n"
+            "message.txt": "74 86 91 130 115 55 55 119 122 102 107 55 102 123 111 58 102 105 55 121 56 117 110 102 126 55 121 114 132\n"
           }
         }
       },
@@ -644,12 +644,12 @@
           "id": "t6-q2",
           "prompt": "Decode the message in the vault. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_**_***_******_****}",
+          "format": "COT{*****_**_***_******_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "187e84995202e17c99d58eb34efb5dbc80095ec8b0f66ab2cbcfcfd2dd5a6015"
+              "23cf4f452121cb36086d87214f2432e53013edeb36926f2f2c227fd93617e24e"
             ]
           },
           "hints": [

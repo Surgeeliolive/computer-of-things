@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "cut": "import sys\nE = [l.split() for l in open('/home/student/edges.txt').read().split('\\n') if l]\nNEED = {'db-main vault': 'The database keeps its keys in the vault. It needs this login.', 'deploy db-main': 'Updates of the database start here. This login is needed.'}\nif len(sys.argv) != 3 or sys.argv[1:] not in E: print('usage: cut FROM TO     (a line of edges.txt)'); sys.exit(1)\nif ' '.join(sys.argv[1:]) in NEED: print(NEED[' '.join(sys.argv[1:])]); sys.exit(1)\nseen = ['laptop-17']\nfor x in seen:\n    for a, b in E:\n        if a == x and b not in seen and [a, b] != sys.argv[1:]: seen.append(b)\nif 'vault' in seen: print(f'Without this login, an intruder on laptop-17 still reaches {len(seen) - 1} computers, and the vault is one of them.'); sys.exit(1)\nprint(f'The vault is out of reach. An intruder on laptop-17 now gets to {len(seen) - 1} computers.')\nprint('THM{cut_the_right_edge}')\n"
+      "cut": "import sys\nE = [l.split() for l in open('/home/student/edges.txt').read().split('\\n') if l]\nNEED = {'db-main vault': 'The database keeps its keys in the vault. It needs this login.', 'deploy db-main': 'Updates of the database start here. This login is needed.'}\nif len(sys.argv) != 3 or sys.argv[1:] not in E: print('usage: cut FROM TO     (a line of edges.txt)'); sys.exit(1)\nif ' '.join(sys.argv[1:]) in NEED: print(NEED[' '.join(sys.argv[1:])]); sys.exit(1)\nseen = ['laptop-17']\nfor x in seen:\n    for a, b in E:\n        if a == x and b not in seen and [a, b] != sys.argv[1:]: seen.append(b)\nif 'vault' in seen: print(f'Without this login, an intruder on laptop-17 still reaches {len(seen) - 1} computers, and the vault is one of them.'); sys.exit(1)\nprint(f'The vault is out of reach. An intruder on laptop-17 now gets to {len(seen) - 1} computers.')\nprint('COT{cut_the_right_edge}')\n"
     },
     "starter": "graph = {}\nfor line in open(\"edges.txt\"):\n    a, b = line.split()\n    graph.setdefault(a, []).append(b)\n\ndef shortest(start, goal):\n    came_from = {start: None}\n    queue = [start]\n    while queue:\n        here = queue.pop(0)          # the oldest one first\n        for there in graph.get(here, []):\n            # TODO: if we haven't been there, note where we came from\n            #       and put it at the end of the queue\n            pass\n    if goal not in came_from:\n        return None\n    path = [goal]\n    while came_from[path[0]]:\n        path.insert(0, came_from[path[0]])\n    return path\n\nprint(shortest(\"laptop-17\", \"vault\"))\n"
   },
@@ -526,12 +526,12 @@
           "id": "t5-q3",
           "prompt": "Which flag do you get for the right cut?",
           "kind": "flag",
-          "format": "THM{***_***_*****_****}",
+          "format": "COT{***_***_*****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "cb5de356af8b52130f2de307e02b045a4f13cc992ce7b471b5bec57316b70efa"
+              "bf4c34f81d892b806fd5d3914b4b7b724d54ee8b86e4d382a119b2d0dae5d730"
             ]
           },
           "hints": [

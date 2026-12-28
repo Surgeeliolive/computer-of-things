@@ -57,7 +57,7 @@
     },
     "tools": {
       "@sizes-c0": "print(\"uint8_t   1 byte\\nuint16_t  2 bytes\\nuint32_t  4 bytes\\nint       4 bytes\\nfloat     4 bytes\\ndouble    8 bytes\")",
-      "@average-c0": "print(\"sum     = 1640\\naverage = 205\\n\\n[bench] That matches the sensor. THM{mind_the_size_of_your_box}\")",
+      "@average-c0": "print(\"sum     = 1640\\naverage = 205\\n\\n[bench] That matches the sensor. COT{mind_the_size_of_your_box}\")",
       "@average-c1": "print(\"sum     = 104\\naverage = 13\")",
       "gcc": "import os, re, sys\ntable = {'sizes.c': [('sizeof', '', '@sizes-c0')], 'average.c': [('(uint16_t|uint32_t|int|unsigned|long)\\\\s+sum', '', '@average-c0'), ('uint8_t\\\\s+sum', \"average.c: In function 'main':\\naverage.c:9:15: warning: conversion from 'int' to 'uint8_t' {aka 'unsigned char'} may change value [-Wconversion]\\n    9 |         sum = sum + reading[i];\\n      |               ^~~\", '@average-c1')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n"
     }
@@ -453,12 +453,12 @@
           "id": "t4-q3",
           "prompt": "Repair the program. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_***_****_**_****_***}",
+          "format": "COT{****_***_****_**_****_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "cd261221dd797a0cbb8140bc9da49ece49651523ede4b14845f1b4aa65641232"
+              "fdc10e3529ab61661191bc60e9a7b8e251a21d434809c5c1e3cc36d7a6e4a568"
             ]
           },
           "hints": [

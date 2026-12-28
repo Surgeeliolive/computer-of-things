@@ -55,7 +55,7 @@
             "official-checksum.txt": "From the maker's website, https://backup-tool.example/download\n\nBackup tool 3.2, SHA-256:\nf9438a6b34811c11c85a4396d15c013482ecbeafe5be9688d27bc94549ec46e2\n"
           },
           "report": {
-            "report.py": "# Hand in your findings. The message only decodes when all three are right.\nmessage = \"662b25171b0d505c08370e5c0351405037155f103e510f590f0418\"\nmail = input(\"Number of the phishing email: \").strip()\nuser = input(\"Account with a leaked password: \").strip().lower()\ncopy = input(\"Copy of the backup tool that was changed (a or b): \").strip().lower()\nkey = mail + user + copy\ntext = \"\"\nfor i in range(0, len(message), 2):\n    byte = int(message[i:i + 2], 16)\n    if key:\n        byte = byte ^ ord(key[(i // 2) % len(key)])\n    text = text + chr(byte)\nif text.startswith(\"THM\"):\n    print(\"Report accepted:\", text)\nelse:\n    print(\"Something in this report is not right yet. Check your findings again.\")\n"
+            "report.py": "# Hand in your findings. The message only decodes when all three are right.\nmessage = \"712c3c171b0d505c08370e5c0351405037155f103e510f590f0418\"\nmail = input(\"Number of the phishing email: \").strip()\nuser = input(\"Account with a leaked password: \").strip().lower()\ncopy = input(\"Copy of the backup tool that was changed (a or b): \").strip().lower()\nkey = mail + user + copy\ntext = \"\"\nfor i in range(0, len(message), 2):\n    byte = int(message[i:i + 2], 16)\n    if key:\n        byte = byte ^ ord(key[(i // 2) % len(key)])\n    text = text + chr(byte)\nif text.startswith(\"COT\"):\n    print(\"Report accepted:\", text)\nelse:\n    print(\"Something in this report is not right yet. Check your findings again.\")\n"
           }
         }
       },
@@ -595,12 +595,12 @@
           "id": "t5-q1",
           "prompt": "Hand in your report with `report.py`. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_******_***_*****}",
+          "format": "COT{*****_******_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f9118988710ad83d81623190bd661417f9c7b1bc023dce9731968aaba3a15580"
+              "574e7794923127ee4fd830b9c9981625cacc7b814254fcac8e84425e1cad3cbc"
             ]
           },
           "hints": [

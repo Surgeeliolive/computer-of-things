@@ -1,6 +1,6 @@
 [package]
 name = "computer-of-things"
-version = "1.0.1"
+version = "1.0.0"
 description = "Computer of Things: offline-first cybersecurity learning for CCE, CS and IT students"
 authors = ["Computer of Things"]
 edition = "2021"

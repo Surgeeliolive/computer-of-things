@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "guess": "print(\"I'm thinking of a number from 1 to 1000. You have 10 guesses.\")\nn = 0\nwhile n < 10:\n    try:\n        g = int(input(\"Guess \" + str(n + 1) + \": \"))\n    except ValueError:\n        print(\"  a whole number, please\")\n        continue\n    n += 1\n    if g == 618:\n        print(\"  right, after \" + str(n) + \" guesses! \" + 'THM{halve_the_haystack}')\n        break\n    print(\"  too low\" if g < 618 else \"  too high\")\nelse:\n    print(\"No guesses left. How can one guess rule out half of what is left?\")\n"
+      "guess": "print(\"I'm thinking of a number from 1 to 1000. You have 10 guesses.\")\nn = 0\nwhile n < 10:\n    try:\n        g = int(input(\"Guess \" + str(n + 1) + \": \"))\n    except ValueError:\n        print(\"  a whole number, please\")\n        continue\n    n += 1\n    if g == 618:\n        print(\"  right, after \" + str(n) + \" guesses! \" + 'COT{halve_the_haystack}')\n        break\n    print(\"  too low\" if g < 618 else \"  too high\")\nelse:\n    print(\"No guesses left. How can one guess rule out half of what is left?\")\n"
     },
     "starter": "# How many numbers in the file are larger than all the numbers before them?\nbest = 0\nrecords = 0\nfor line in open(\"numbers.txt\"):\n    n = int(line)\n    # TODO: if n is larger than best, it is a new record\nprint(\"records:\", records)\nprint(\"largest:\", best)\n"
   },
@@ -364,12 +364,12 @@
           "id": "t4-q1",
           "prompt": "What is the flag for winning?",
           "kind": "flag",
-          "format": "THM{*****_***_********}",
+          "format": "COT{*****_***_********}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "dd414d9f69b6e72490db34e2deef05da063cad3eaaff262394d769967ce618dc"
+              "ebd4151ee08b3ab28c72d1db11814d0f024ee715cf4b34db26aaa7c82c824251"
             ]
           },
           "hints": [

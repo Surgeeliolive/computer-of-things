@@ -40,7 +40,7 @@
           "README.txt": "small.txt      RSA with very small numbers\nkeys.txt       eight public keys: name, n, e\nmessage.txt    a message for one of these people\nbank.txt       the public key of a bank: n, e\nmail1-3.txt    three mails with signatures (second line)\necdh.txt       a key exchange on a small curve\nec             calculates on this curve\n",
           "small.txt": "n = 4897\ne = 3\nmessage = 1183 1831 3913 3650 1931 2650 3913\n",
           "keys.txt": "mia 245801182667929407669689237564879928403 65537\ntom 179289334568288629307010215669416675621 65537\neva 135448013558075629288738512209852305873 65537\njan 125195499732153886549866515437066077101 65537\nleo 157416558175966320149139148443156472679 65537\nida 196065947053727103572753813712108095983 65537\nmax 164863808589752016322148427407932658051 65537\nzoe 151015490283837544069993567512616595809 65537\n",
-          "message.txt": "to: eva\n62943042146115654430444379650521018172\n12988509449697500092085676013631018896\n86939480447565339957800780069420502781\n86244117289260936576823002131848317681\n",
+          "message.txt": "to: eva\n62943042146115654430444379650521018172\n87101254844079372570432958357767453040\n86939480447565339957800780069420502781\n86244117289260936576823002131848317681\n",
           "bank.txt": "167738610942855050099047073822091980447 65537\n",
           "mail1.txt": "Dear customer, please confirm your PIN on our new website.\n82725863587762215497676517308739205328\n",
           "mail2.txt": "Dear customer, our branch in Harbour Street is closed on Monday.\n163183213298832538292404406158903116490\n",
@@ -308,12 +308,12 @@
           "id": "t3-q2",
           "prompt": "Which flag is in the message to Eva?",
           "kind": "flag",
-          "format": "THM{****_******_****_****_****}",
+          "format": "COT{****_******_****_****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "3bc91069abad91117381530b14149df5edafee32a19dc68e89dcc8bcfdb8c1a4"
+              "f2fee3a9b383746d0e0340b786ac15e5adfe1aefb151392656ef89fce029c4ab"
             ]
           },
           "hints": [

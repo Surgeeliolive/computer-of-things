@@ -39,8 +39,8 @@
         "student": {
           "README.txt": "order.txt     moved letters\nstory.txt     exchanged letters\nletter.txt    a cipher that was called unbreakable\nkey.txt       your findings for story.txt, one per line: SECRET=PLAIN\nsub           shows a text with the letters you know: sub key.txt story.txt\nrepeats       finds groups of letters that occur several times\n",
           "order.txt": "Xppe esp nzfctpc le esp yzces rlep le ytyp. Esp ylxp td Qlwvypc. Mfcy estd yzep.\n",
-          "story.txt": "Kxq lho hgmxkxlinq eqqcqj djlkq w hqkkqj qyqjz qyqtgtm. Xq tqyqj nqtk kxqf. Xq eqck kxq hqkkqjn gt w dlloqt rxqnk itoqj kxq nkwgjn wto kxlimxk kxwk tlvloz dliho qyqj jqwo kxqf.\nDxqt kxq xlinq dwn nlho, kxq tqd ldtqj alito kxq rxqnk wto lcqtqo gk. Qyqjz cwmq dwn aihh la nkjwtmq dljon. Nxq rlitkqo kxq hqkkqjn alj kxjqq owzn. Kxq flnk rlfflt ngmt xwo kl nkwto alj ltq hqkkqj, wto kxq nxljk dljo wk kxq nkwjk la nl fwtz hgtqn xwo kl vq kxq.\nWakqj kxwk, kxq jqnk dwn qwnz. Kxq mjqwk nqrjqk la kxq eqqcqj dwn w jqrgcq alj agnx nlic. Vqkdqqt kxq cwmqn nxq whnl alito w nfwhh rwjo. Lt gk nkllo lthz kxgn: KXF{rlitk_kxq_hqkkqjn}\n",
-          "letter.txt": "Fg jirk nxmvgl, zlv pqtxvk qt xyba zsng qy pfgo gru mpk imxvorxl ixi utzq. Xyx xksgem niix ixi wkqkrueg, hyk mpkc exdkv rls clp B kgqv. Xdkvp fwxrzgo O ares zs kam neiuwav rgl islgb zlv lpotj. Mpkvv pmxi jxdkr fy bnid hv Ssewie eew mrimxv uj kams se Yzohrr. Bni ctzmijm wti sxturxl bu xyx jxskamx sw mpk qrrwx, eew vuffwg qrfpa clrm qz grkzoij.\nHvk imxvorx B ukx kam hvfmpkv fy bni dtguv zg bni cbjxeir. Pk ejdmj qv ppkxyxz O pzdm zlv lmg. M jtqj xytb O pzdm zlv fwarktqtw, rgl ni ctcmlvw nuv r ewtk kbuk. Wzgkk xytb jep mpkvv aiy fvxv g qrg iz xyx kuvexz uj dr azvvxb. Ni ixijw kam yedx vkajiivii xdkvp fwxrzgo.\nVpvtak wvgl zlv gmdx cxbziil bu xyx jgovkg, tsk mw zlv awawv. Mpk frdmx mj awtijm ith jam timxz lsizmzw rggzlzgo. Clvg guy nkqzi kh pkv, llm zlvlm csiwa, ys kaiz wyx stsnl bnek mpk pvmbkv thukw wkws cfn: BNQ{jawxx_bxgy_vvimgx_kamswvedkw}\n",
+          "story.txt": "Kxq lho hgmxkxlinq eqqcqj djlkq w hqkkqj qyqjz qyqtgtm. Xq tqyqj nqtk kxqf. Xq eqck kxq hqkkqjn gt w dlloqt rxqnk itoqj kxq nkwgjn wto kxlimxk kxwk tlvloz dliho qyqj jqwo kxqf.\nDxqt kxq xlinq dwn nlho, kxq tqd ldtqj alito kxq rxqnk wto lcqtqo gk. Qyqjz cwmq dwn aihh la nkjwtmq dljon. Nxq rlitkqo kxq hqkkqjn alj kxjqq owzn. Kxq flnk rlfflt ngmt xwo kl nkwto alj ltq hqkkqj, wto kxq nxljk dljo wk kxq nkwjk la nl fwtz hgtqn xwo kl vq kxq.\nWakqj kxwk, kxq jqnk dwn qwnz. Kxq mjqwk nqrjqk la kxq eqqcqj dwn w jqrgcq alj agnx nlic. Vqkdqqt kxq cwmqn nxq whnl alito w nfwhh rwjo. Lt gk nkllo lthz kxgn: RLK{rlitk_kxq_hqkkqjn}\n",
+          "letter.txt": "Fg jirk nxmvgl, zlv pqtxvk qt xyba zsng qy pfgo gru mpk imxvorxl ixi utzq. Xyx xksgem niix ixi wkqkrueg, hyk mpkc exdkv rls clp B kgqv. Xdkvp fwxrzgo O ares zs kam neiuwav rgl islgb zlv lpotj. Mpkvv pmxi jxdkr fy bnid hv Ssewie eew mrimxv uj kams se Yzohrr. Bni ctzmijm wti sxturxl bu xyx jxskamx sw mpk qrrwx, eew vuffwg qrfpa clrm qz grkzoij.\nHvk imxvorx B ukx kam hvfmpkv fy bni dtguv zg bni cbjxeir. Pk ejdmj qv ppkxyxz O pzdm zlv lmg. M jtqj xytb O pzdm zlv fwarktqtw, rgl ni ctcmlvw nuv r ewtk kbuk. Wzgkk xytb jep mpkvv aiy fvxv g qrg iz xyx kuvexz uj dr azvvxb. Ni ixijw kam yedx vkajiivii xdkvp fwxrzgo.\nVpvtak wvgl zlv gmdx cxbziil bu xyx jgovkg, tsk mw zlv awawv. Mpk frdmx mj awtijm ith jam timxz lsizmzw rggzlzgo. Clvg guy nkqzi kh pkv, llm zlvlm csiwa, ys kaiz wyx stsnl bnek mpk pvmbkv thukw wkws cfn: KUX{jawxx_bxgy_vvimgx_kamswvedkw}\n",
           "key.txt": "# one pair per line, for example  Q=E\n"
         }
       },
@@ -238,12 +238,12 @@
           "id": "t2-q2",
           "prompt": "Which flag stands on the card?",
           "kind": "flag",
-          "format": "THM{*****_***_*******}",
+          "format": "COT{*****_***_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "69a856d95618cff522e071bcac75927136d7aa7335865626047213d923054edc"
+              "3ef79d15c23a265abfcc0ccd3356f80fdaf1fcbc84d897854ecd749bafbf091f"
             ]
           },
           "hints": [
@@ -334,12 +334,12 @@
           "id": "t3-q3",
           "prompt": "Which flag is at the end of the letter?",
           "kind": "flag",
-          "format": "THM{*****_****_******_**********}",
+          "format": "COT{*****_****_******_**********}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "4922c0a72383aff1149ce93c5291513fad4377389a90e3c2a2311fd37a01c3e6"
+              "0ec39c497690249d1844971eee022647f021bf23a8548303b40a4e5c92829b0a"
             ]
           },
           "hints": [

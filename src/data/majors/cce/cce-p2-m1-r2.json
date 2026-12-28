@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "check": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Bench 2: unknown capacitor':\n    print('Bench 2: unknown capacitor')\nfor ask, want in [('Time constant in ms?', '47'), ('Capacitance in uF?', '10'), ('Cut-off frequency in Hz (one decimal is enough)?', '3.386')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{sixty_three_percent}')\n"
+      "check": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Bench 2: unknown capacitor':\n    print('Bench 2: unknown capacitor')\nfor ask, want in [('Time constant in ms?', '47'), ('Capacitance in uF?', '10'), ('Cut-off frequency in Hz (one decimal is enough)?', '3.386')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{sixty_three_percent}')\n"
     },
     "starter": "import math\n\nR = 10000        # ohm\nC = 10e-9        # farad: 10 nF\ntau = R * C\nprint(\"tau =\", tau, \"s\")\nprint(\"cut-off =\", round(1 / (2 * math.pi * R * C), 1), \"Hz\")\n"
   },
@@ -448,12 +448,12 @@
           "id": "t4-q3",
           "prompt": "Give all three numbers to `check`. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_*****_*******}",
+          "format": "COT{*****_*****_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "1ea812e4cedffb94ffc26d35b59c8498d8b4adf0671e07c13148f7f47763f007"
+              "cf491e98ab98ff900a2f10760d2555f8ce950b93b14c8551c24955a35ac66c38"
             ]
           },
           "hints": [

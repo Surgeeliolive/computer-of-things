@@ -557,7 +557,7 @@ export const cs: Major = {
         {
           id: 'cs-p7-m4',
           title: 'Extreme Capstones (Unguided)',
-          summary: 'Hack The Box-style boxes with no walkthroughs and no hints.',
+          summary: 'Realistic boxes with no walkthroughs and no hints.',
           topics: ['Multi-stage exploit chains', 'Exploit reliability', 'Technical write-ups'],
           security: 'Prove mastery: plan, execute and document a full exploit chain on your own.',
           sources: ['ou-tm470'],

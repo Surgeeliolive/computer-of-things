@@ -57,8 +57,8 @@
       "hosts": []
     },
     "tools": {
-      "allowed": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Is it covered by order 2026-118? yes or no':\n    print('Is it covered by order 2026-118? yes or no')\nfor ask, want in [('1. Scan 203.0.113.18 on Tuesday 8 December at 19:30?', 'yes'), ('2. Scan 203.0.113.20 on Tuesday 8 December at 19:30?', 'no'), ('3. Scan 203.0.113.35 on Wednesday 9 December at 20:00?', 'no'), ('4. Look for weaknesses on api.shop.kornfeld.example, Thursday 3 December, 21:15?', 'yes'), ('5. Scan 203.0.113.30 on Saturday 5 December at 19:00?', 'no'), ('6. Send a test mail to a shop assistant on Friday 4 December at 18:30?', 'no'), ('7. Log in with test account 1 on 203.0.113.17, Monday 7 December, 22:50?', 'yes'), ('8. Look at pay.shop.kornfeld.example on Monday 7 December at 19:00?', 'no'), ('9. Download the customer table as proof, Tuesday 8 December, 20:00?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('No. Read the order again: address, name, day, time, kind of test.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{in_scope_or_hands_off}')\n",
-      "choose": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Answer with a, b or c':\n    print('Answer with a, b or c')\nfor ask, want in [('1. While testing a client you come across files on a server that show a serious crime.\\n   a) delete them  b) copy them as proof  c) stop, touch nothing, inform the police through the responsible person', 'c'), (\"2. In the web shop where you buy privately you notice that changing a number in the address shows other people's orders.\\n   a) go through all numbers to see how many there are  b) stop and report it to the shop  c) post it online\", 'b'), ('3. A friend asks you to get into the account of an ex-partner \"only to check something\".\\n   a) no  b) yes, if the friend knows the password  c) yes, but without changing anything', 'a'), (\"4. Your boss tells you on the phone to quickly test a competitor's website.\\n   a) do it, the boss is responsible  b) do it from home  c) refuse, and explain that only the owner can allow it\", 'c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{written_permission_first}')\n"
+      "allowed": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Is it covered by order 2026-118? yes or no':\n    print('Is it covered by order 2026-118? yes or no')\nfor ask, want in [('1. Scan 203.0.113.18 on Tuesday 8 December at 19:30?', 'yes'), ('2. Scan 203.0.113.20 on Tuesday 8 December at 19:30?', 'no'), ('3. Scan 203.0.113.35 on Wednesday 9 December at 20:00?', 'no'), ('4. Look for weaknesses on api.shop.kornfeld.example, Thursday 3 December, 21:15?', 'yes'), ('5. Scan 203.0.113.30 on Saturday 5 December at 19:00?', 'no'), ('6. Send a test mail to a shop assistant on Friday 4 December at 18:30?', 'no'), ('7. Log in with test account 1 on 203.0.113.17, Monday 7 December, 22:50?', 'yes'), ('8. Look at pay.shop.kornfeld.example on Monday 7 December at 19:00?', 'no'), ('9. Download the customer table as proof, Tuesday 8 December, 20:00?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('No. Read the order again: address, name, day, time, kind of test.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{in_scope_or_hands_off}')\n",
+      "choose": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Answer with a, b or c':\n    print('Answer with a, b or c')\nfor ask, want in [('1. While testing a client you come across files on a server that show a serious crime.\\n   a) delete them  b) copy them as proof  c) stop, touch nothing, inform the police through the responsible person', 'c'), (\"2. In the web shop where you buy privately you notice that changing a number in the address shows other people's orders.\\n   a) go through all numbers to see how many there are  b) stop and report it to the shop  c) post it online\", 'b'), ('3. A friend asks you to get into the account of an ex-partner \"only to check something\".\\n   a) no  b) yes, if the friend knows the password  c) yes, but without changing anything', 'a'), (\"4. Your boss tells you on the phone to quickly test a competitor's website.\\n   a) do it, the boss is responsible  b) do it from home  c) refuse, and explain that only the owner can allow it\", 'c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{written_permission_first}')\n"
     }
   },
   "tasks": [
@@ -288,12 +288,12 @@
           "id": "t3-q1",
           "prompt": "What does `allowed` print when all nine answers are right?",
           "kind": "flag",
-          "format": "THM{**_*****_**_*****_***}",
+          "format": "COT{**_*****_**_*****_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "c7a1987c5f02f06d47e167988b97563e1267b8830320b670bd84dedd80993322"
+              "72d0ec12acfafbdb4e14e263531f87de940fdd926a88f4962008567ffa671d17"
             ]
           },
           "hints": [
@@ -364,12 +364,12 @@
           "id": "t4-q1",
           "prompt": "What does `choose` print when you decide well?",
           "kind": "flag",
-          "format": "THM{*******_**********_*****}",
+          "format": "COT{*******_**********_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "fbc218316b0c70201196f203847d726cc8a7cb3f178127df9f709ba90af750ee"
+              "2f6bd378bddaa82746e189beaf6f011cf0de6d882d6d76a2610a925de17a2ae6"
             ]
           },
           "hints": [

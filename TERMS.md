@@ -19,9 +19,13 @@ The [GNU General Public License, version 3](LICENSE) gives you the right to use,
 
 ## Use what you learn legally
 
-The app teaches how attacks work so that you can prevent them. Everything happens in simulations inside the app.
+The app teaches how attacks work so that you can prevent them. It is made for education and defence. The terminal, the network and the tools in the rooms are simulations inside the app, and they can't reach or attack a real computer.
 
 **Only test systems that belong to you, or that you have clear written permission to test.** Attacking other people's computers, networks or accounts is a crime in most countries, even if you only want to look. You are responsible for what you do with your knowledge, and for following the laws where you live.
+
+## Made with the help of AI
+
+The code, the lessons and the labs were made with the help of AI (Claude, by Anthropic). Automatic tests check that the labs and their answers work, but no teacher or other expert has reviewed the lessons. Mistakes are possible. If you find one, please [open an issue](https://github.com/Surgeeliolive/computer-of-things/issues).
 
 ## No professional advice
 

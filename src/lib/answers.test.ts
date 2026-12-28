@@ -20,8 +20,8 @@ describe('answer format', () => {
 
   it('tells one flag from another', () => {
     expect(formatProblem(q('t4-q4'), 'h3ll0')).toMatch(/Flags look like/)
-    expect(formatProblem(q('t4-q4'), 'THM{not_this_one}')).toBeNull()
-    expect(fitsFormat(q('t4-q4'), 'THM{not_this_one}')).toBe(false)
+    expect(formatProblem(q('t4-q4'), 'COT{not_this_one}')).toBeNull()
+    expect(fitsFormat(q('t4-q4'), 'COT{not_this_one}')).toBe(false)
   })
 
   it('still accepts a synonym of another length', async () => {

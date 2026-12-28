@@ -78,7 +78,7 @@
       "/srv/clinic/office/contracts.txt": "-rw-r-----"
     },
     "tools": {
-      "triage": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the animal clinic':\n    print('Security review of the animal clinic')\nfor ask, want in [('Which file in the office can every user read?', 'owners.txt'), ('Which public file was changed?', 'medicine.txt'), ('How many minutes was the booking system down?', '237'), ('Which risk comes first? Give its id.', 'R3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{secret_correct_and_always_there}')\n"
+      "triage": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the animal clinic':\n    print('Security review of the animal clinic')\nfor ask, want in [('Which file in the office can every user read?', 'owners.txt'), ('Which public file was changed?', 'medicine.txt'), ('How many minutes was the booking system down?', '237'), ('Which risk comes first? Give its id.', 'R3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{secret_correct_and_always_there}')\n"
     }
   },
   "tasks": [
@@ -478,12 +478,12 @@
           "id": "t5-q1",
           "prompt": "Which flag does `triage` print?",
           "kind": "flag",
-          "format": "THM{******_*******_***_******_*****}",
+          "format": "COT{******_*******_***_******_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "aa79f1a999206c68feaa620cf494141dc573ed3f753279d7357f35cbaf4341fd"
+              "735d4b75bb888383e95803f5c697db46b90f28bc81df196ea490243d0cbb3481"
             ]
           },
           "hints": [

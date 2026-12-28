@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Incident: slow parameter table':\n    print('Incident: slow parameter table')\nfor ask, want in [('Which bucket is overloaded?', '13'), ('How many of the names land in it?', '46'), ('Which address sends them?', '203.0.113.77')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_bucket_to_slow_them_all}')\n"
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Incident: slow parameter table':\n    print('Incident: slow parameter table')\nfor ask, want in [('Which bucket is overloaded?', '13'), ('How many of the names land in it?', '46'), ('Which address sends them?', '203.0.113.77')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{one_bucket_to_slow_them_all}')\n"
     },
     "starter": "def bucket(name, size=64):\n    h = 0\n    for c in name:\n        h = (h * 31 + ord(c)) % size\n    return h\n\ncount = [0] * 64\nfor line in open(\"requests.log\"):\n    address, name = line.split()\n    # TODO: count this name in its bucket\n\nfor i in range(64):\n    if count[i] > 5:\n        print(\"bucket\", i, \"has\", count[i], \"names\")\n"
   },
@@ -427,12 +427,12 @@
           "id": "t5-q2",
           "prompt": "Hand in your report. What is the flag?",
           "kind": "flag",
-          "format": "THM{***_******_**_****_****_***}",
+          "format": "COT{***_******_**_****_****_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "27e3239f8d272f2f982fcc6b45ca28c3b75989374bfcd13cba3142581b3585c1"
+              "24616945b4ad22ebf346a11b06394e24a56163aba2f80997d6b6e1beb7bca101"
             ]
           },
           "hints": [

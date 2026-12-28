@@ -158,7 +158,7 @@
           "http": {
             "80": {
               "/": {
-                "body": "<h1>Camera test by Ben</h1>\n<p>Do not unplug! Password is still the default.</p>\n<!-- THM{trust_no_unknown_box} -->\n"
+                "body": "<h1>Camera test by Ben</h1>\n<p>Do not unplug! Password is still the default.</p>\n<!-- COT{trust_no_unknown_box} -->\n"
               }
             }
           }
@@ -483,12 +483,12 @@
           "id": "t3-q3",
           "prompt": "What does the comment on the web page of the unknown device say?",
           "kind": "flag",
-          "format": "THM{*****_**_*******_***}",
+          "format": "COT{*****_**_*******_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "8e3509d73c81b3eec873ab5b0ea56f36d692b1981c8c962c37c7ae7259dda4f6"
+              "8f393c406e76a0f9c3777c85646f9a40e8dfbdcd44d4802ee25202f0d07344de"
             ]
           },
           "hints": [

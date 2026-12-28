@@ -57,7 +57,7 @@
     },
     "tools": {
       "@swap-c0": "print(\"x = 8, y = 3\")",
-      "@badge-c0": "print(\"Badge for: Ada Lovelace\")\nprint(\"[bench] No byte out of place. THM{count_the_zero_byte_too}\")",
+      "@badge-c0": "print(\"Badge for: Ada Lovelace\")\nprint(\"[bench] No byte out of place. COT{count_the_zero_byte_too}\")",
       "@badge-c1-0": "print(\"Badge for: Ada Lovelace\")\nprint(\"*** stack smashing detected ***: terminated\\nAborted (core dumped)\")\nraise SystemExit(134)",
       "@badge-c1-1": "print(\"=================================================================\\n==4711==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffd1c2a4e48\\nWRITE of size 13 at 0x7ffd1c2a4e48 thread T0\\n    #0 0x7f2c1e in strcpy\\n    #1 0x401213 in main /home/student/badge.c:6\\n  [32, 40) 'name' (line 5) <== Memory access at offset 40 overflows this variable\\nSUMMARY: AddressSanitizer: stack-buffer-overflow badge.c:6 in main\\n==4711==ABORTING\")\nraise SystemExit(1)",
       "gcc": "import os, re, sys\ntable = {'swap.c': [('swap\\\\(\\\\s*&x\\\\s*,\\\\s*&y\\\\s*\\\\)', '', '@swap-c0'), ('swap\\\\(', \"swap.c: In function 'main':\\nswap.c:11:10: error: passing argument 1 of 'swap' makes pointer from integer without a cast [-Wint-conversion]\\n   11 |     swap(x, y);\\n      |          ^\\nswap.c:3:16: note: expected 'int *' but argument is of type 'int'\", None)], 'badge.c': [('name\\\\[(1[3-9]|[2-9]\\\\d|\\\\d{3,})\\\\]', '', '@badge-c0'), ('name\\\\[\\\\d+\\\\]', '', {'': '@badge-c1-0', '-fsanitize=address': '@badge-c1-1'})]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n"
@@ -388,12 +388,12 @@
           "id": "t4-q2",
           "prompt": "Repair it. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_***_****_****_***}",
+          "format": "COT{*****_***_****_****_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f1e0afbf327b163ecf55c7b64ed2ef0e3e78a2f0abe179bcc7cb7caf2aaeb677"
+              "94720b61e324e533da0701bbd82d60001f8a412bf130a646b01ac8e474d9c7ec"
             ]
           },
           "hints": [

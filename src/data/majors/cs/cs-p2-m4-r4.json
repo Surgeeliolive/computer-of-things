@@ -39,7 +39,7 @@
         "student": {
           "README.txt": "report.py     prints a report from sales.txt. It has more than one bug.\ntrybuild N    tests an old build of another program (1 to 128)\n",
           "report.py": "def read(path):\n    rows = []\n    for line in open(path):\n        number, amount = line.strip().split(\";\")\n        rows.append(int(amount))\n    return rows\n\n\ndef decode(rows):\n    text = \"\"\n    for i in range(1, len(rows)):\n        text = text + chr(rows[i] - 1000)\n    return text\n\n\nrows = read(\"sales.txt\")\nprint(len(rows), \"rows\")\nprint(\"message:\", decode(row))\n",
-          "sales.txt": "1;1084\n2;1072\n3;1077\n4;1123\n5;1114\n6;1101\n7;1097\n8;1100\n9;1095\n# corrected by hand\n10;1116\n11;1104\n12;1101\n13;1095\n14;1108\n15;1097\n16;1115\n17;1116\n18;1095\n19;1108\n20;1105\n21;1110\n22;1101\n23;1095\n24;1102\n25;1105\n26;1114\n27;1115\n28;1116\n29;1125\n"
+          "sales.txt": "1;1067\n2;1079\n3;1084\n4;1123\n5;1114\n6;1101\n7;1097\n8;1100\n9;1095\n# corrected by hand\n10;1116\n11;1104\n12;1101\n13;1095\n14;1108\n15;1097\n16;1115\n17;1116\n18;1095\n19;1108\n20;1105\n21;1110\n22;1101\n23;1095\n24;1102\n25;1105\n26;1114\n27;1115\n28;1116\n29;1125\n"
         }
       },
       "tmp": {},
@@ -381,12 +381,12 @@
           "id": "t4-q2",
           "prompt": "Repair all three. What is the message? Enter the flag.",
           "kind": "flag",
-          "format": "THM{****_***_****_****_*****}",
+          "format": "COT{****_***_****_****_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "0466ad7021c66b0627bd56ce1e5beb3ca8d5f2bc93194d95e5e5b9a2517aa417"
+              "0e2f4b824d1e7d89412d506ef134817021d82d6b2176185a348f21091aeca2a6"
             ]
           },
           "hints": [

@@ -59,8 +59,8 @@
       "hosts": []
     },
     "tools": {
-      "schedule": "import os, sys\nS = ['wed-12', 'wed-20', 'thu-20', 'fri-20', 'sat-08', 'sun-08']; D = ['wed', 'wed', 'thu', 'fri', 'sat', 'sun']; G = ['pilot', 'web', 'clients', 'dc1', 'dc2', 'file']\nP = {}\nfor l in open('/home/student/plan.txt').read().split('\\n'):\n    if '=' in l and l[0] != '#': k, _, v = l.partition('='); P[k.strip()] = v.strip().lower()\nbad = [f'{g}: no valid slot' for g in G if P.get(g) not in S]\nif bad: print('\\n'.join(bad)); sys.exit(1)\nI = {g: S.index(P[g]) for g in G}; day = lambda g: ['wed', 'thu', 'fri', 'sat', 'sun'].index(D[I[g]])\nE = []\nif any(day(g) <= day('pilot') for g in ('clients', 'dc1', 'dc2', 'file')): E.append('Rule 1: somebody does not wait until the day after the pilot group.')\nif I['web'] > 1: E.append('Rule 2: web-1 is open to the internet for too long.')\nif I['dc1'] == I['dc2']: E.append('Rule 3: nobody could log in while both domain controllers restart.')\nif 'fri-20' in P.values(): E.append('Rule 4: nothing on Friday evening.')\nif P['file'] != 'sun-08': E.append('Rule 5: wrong time for the file server.')\nif I['clients'] > 2: E.append('Rule 6: the clients come too late.')\nif any(list(I.values()).count(n) > 2 for n in range(6)): E.append('Rule 7: more than two groups in one slot.')\nprint('\\n'.join(E) if E else 'The plan follows all rules. ' + 'THM{calm_plan_quiet_weekend}')\n",
-      "close": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on Friday morning':\n    print('Report on Friday morning')\nfor ask, want in [('How many clients have the update completely installed?', '78'), ('How many still need a restart?', '3'), ('On which PC did it fail?', 'pc-057'), ('What is it lacking? (two words)', 'disk space')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_disk_was_full}')\n"
+      "schedule": "import os, sys\nS = ['wed-12', 'wed-20', 'thu-20', 'fri-20', 'sat-08', 'sun-08']; D = ['wed', 'wed', 'thu', 'fri', 'sat', 'sun']; G = ['pilot', 'web', 'clients', 'dc1', 'dc2', 'file']\nP = {}\nfor l in open('/home/student/plan.txt').read().split('\\n'):\n    if '=' in l and l[0] != '#': k, _, v = l.partition('='); P[k.strip()] = v.strip().lower()\nbad = [f'{g}: no valid slot' for g in G if P.get(g) not in S]\nif bad: print('\\n'.join(bad)); sys.exit(1)\nI = {g: S.index(P[g]) for g in G}; day = lambda g: ['wed', 'thu', 'fri', 'sat', 'sun'].index(D[I[g]])\nE = []\nif any(day(g) <= day('pilot') for g in ('clients', 'dc1', 'dc2', 'file')): E.append('Rule 1: somebody does not wait until the day after the pilot group.')\nif I['web'] > 1: E.append('Rule 2: web-1 is open to the internet for too long.')\nif I['dc1'] == I['dc2']: E.append('Rule 3: nobody could log in while both domain controllers restart.')\nif 'fri-20' in P.values(): E.append('Rule 4: nothing on Friday evening.')\nif P['file'] != 'sun-08': E.append('Rule 5: wrong time for the file server.')\nif I['clients'] > 2: E.append('Rule 6: the clients come too late.')\nif any(list(I.values()).count(n) > 2 for n in range(6)): E.append('Rule 7: more than two groups in one slot.')\nprint('\\n'.join(E) if E else 'The plan follows all rules. ' + 'COT{calm_plan_quiet_weekend}')\n",
+      "close": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on Friday morning':\n    print('Report on Friday morning')\nfor ask, want in [('How many clients have the update completely installed?', '78'), ('How many still need a restart?', '3'), ('On which PC did it fail?', 'pc-057'), ('What is it lacking? (two words)', 'disk space')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{one_disk_was_full}')\n"
     }
   },
   "tasks": [
@@ -254,12 +254,12 @@
           "id": "t3-q1",
           "prompt": "What does `schedule` print at the end of the line when the plan follows all rules?",
           "kind": "flag",
-          "format": "THM{****_****_*****_*******}",
+          "format": "COT{****_****_*****_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b96e586a08551c668f36e4c216a1c1adbbfed1ef712141b6f24ea92d8c053846"
+              "dec9ee461e23a03fe099bbda570950bc441820cdcab7ded82ecf76c025890be0"
             ]
           },
           "hints": [
@@ -330,12 +330,12 @@
           "id": "t4-q1",
           "prompt": "What does `close` print when your report is right?",
           "kind": "flag",
-          "format": "THM{***_****_***_****}",
+          "format": "COT{***_****_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e525cc869053d1ae31b4dbc84a203f8fcc7a12ecf9354fd3d2c2a22e26471b8d"
+              "8ef25b3cd05cff6d8a7f02fb060496396c7a48eb83a51359922e562c09b2feb2"
             ]
           },
           "hints": [

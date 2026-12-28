@@ -223,12 +223,12 @@ describe('basic commands', () => {
 
   it('reads files and hides dotfiles until asked', () => {
     const { run } = setup()
-    expect(run('cat flag1.txt')).toContain('THM{h3ll0_fr0m_th3_sh3ll}')
+    expect(run('cat flag1.txt')).toContain('COT{h3ll0_fr0m_th3_sh3ll}')
     run('cd documents')
     expect(run('pwd')).toBe('/home/student/documents\n')
     expect(run('ls')).not.toContain('.hidden_flag.txt')
     expect(run('ls -a')).toContain('.hidden_flag.txt')
-    expect(run('cat .hidden_flag.txt')).toContain('THM{d0tf1l3s_ar3_n0t_1nv1s1bl3}')
+    expect(run('cat .hidden_flag.txt')).toContain('COT{d0tf1l3s_ar3_n0t_1nv1s1bl3}')
     expect(run('cd -')).toBe('/home/student\n')
     expect(run('cd')).toBe('')
   })
@@ -244,11 +244,11 @@ describe('basic commands', () => {
 
   it('searches with grep and find', () => {
     const { run } = setup()
-    expect(run('grep THM /var/log/syslog')).toContain('THM{gr3p_f1nds_th3_n33dl3}')
+    expect(run('grep COT /var/log/syslog')).toContain('COT{gr3p_f1nds_th3_n33dl3}')
     expect(run('echo $?')).toBe('0\n')
-    expect(run('grep -c THM /var/log/syslog')).toBe('1\n')
+    expect(run('grep -c COT /var/log/syslog')).toBe('1\n')
     expect(run('grep nothing-like-this /var/log/syslog; echo $?')).toBe('1\n')
-    expect(run('grep -o "THM{[a-z0-9_]*}" /var/log/syslog')).toBe('THM{gr3p_f1nds_th3_n33dl3}\n')
+    expect(run('grep -o "COT{[a-z0-9_]*}" /var/log/syslog')).toBe('COT{gr3p_f1nds_th3_n33dl3}\n')
     const found = run('find / -name "*flag*" 2>/dev/null')
     expect(found).toContain('/home/student/flag1.txt')
     expect(found).not.toContain('Permission denied')
@@ -259,7 +259,7 @@ describe('basic commands', () => {
 describe('pipes, redirects and sequences', () => {
   it('pipes text between commands', () => {
     const { run } = setup()
-    expect(run('cat /var/log/syslog | grep -c THM')).toBe('1\n')
+    expect(run('cat /var/log/syslog | grep -c COT')).toBe('1\n')
     expect(run("cut -d ':' -f 1 /etc/passwd | head -n 1")).toBe('root\n')
     expect(run("printf 'b\\na\\nb\\n' | sort | uniq -c")).toBe('      1 a\n      2 b\n')
     expect(run('echo -n hello | base64')).toBe('aGVsbG8=\n')
@@ -333,7 +333,7 @@ describe('network', () => {
     const r = shell.submit('nova2026!')
     expect(r.events).toContainEqual(expect.objectContaining({ type: 'ssh-login', user: 'guest' }))
     expect(stripAnsi(shell.prompt)).toBe('guest@nova:~$ ')
-    expect(run('cat flag.txt')).toContain('THM{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}')
+    expect(run('cat flag.txt')).toContain('COT{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}')
     expect(run('whoami')).toBe('guest\n')
     expect(run('cat /home/admin/notes.txt')).toContain('Permission denied')
     expect(run('exit')).toBe('logout\nConnection to 10.10.13.37 closed.\n')
@@ -346,7 +346,7 @@ describe('network', () => {
     const { run } = setup()
     run('ssh guest@nova cat flag.txt')
     run('yes')
-    expect(run('nova2026!')).toContain('THM{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}')
+    expect(run('nova2026!')).toContain('COT{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}')
     expect(run('hostname')).toBe('cot-lab\n')
   })
 
@@ -416,7 +416,7 @@ describe('shell conveniences', () => {
     const { run } = setup()
     expect(run('pyhton3')).toContain('pyhton3: command not found')
     expect(run('pyhton3')).toContain('did you mean python3?')
-    expect(run('THM{whatever}')).toContain('answer box')
+    expect(run('COT{whatever}')).toContain('answer box')
     for (const [typo, meant] of [['sl', 'ls'], ['pdw', 'pwd'], ['gerp', 'grep'], ['cta', 'cat'], ['clera', 'clear'], ['whomai', 'whoami']]) {
       expect(run(typo)).toContain(`did you mean ${meant}?`)
     }

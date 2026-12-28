@@ -10,13 +10,13 @@ import { useDismiss } from './ui'
 export function Logo({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="7" fill="#16223a" />
-      <g stroke="#88cc14" strokeWidth="1.6" strokeLinecap="round">
+      <rect x="1" y="1" width="30" height="30" rx="7" fill="#2b2147" />
+      <g stroke="#2fd6b5" strokeWidth="1.6" strokeLinecap="round">
         <path d="M12 5v3M16 5v3M20 5v3M12 24v3M16 24v3M20 24v3M5 12h3M5 16h3M5 20h3M24 12h3M24 16h3M24 20h3" />
       </g>
-      <rect x="8.5" y="8.5" width="15" height="15" rx="2.5" fill="#111927" stroke="#9ad81f" strokeWidth="1.4" />
+      <rect x="8.5" y="8.5" width="15" height="15" rx="2.5" fill="#181326" stroke="#5ce6ca" strokeWidth="1.4" />
       <path d="M12.2 13l3 3-3 3" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16.6 19.2h3.4" stroke="#88cc14" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M16.6 19.2h3.4" stroke="#2fd6b5" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   )
 }
@@ -114,7 +114,7 @@ function MajorSelector() {
         aria-expanded={open}
         className="flex h-7 items-center gap-2 rounded-md border border-line px-2.5 text-xs hover:border-line-strong hover:bg-raised"
       >
-        <span className="h-2 w-2 rounded-full" style={{ background: active?.color ?? '#6f7a8c' }} />
+        <span className="h-2 w-2 rounded-full" style={{ background: active?.color ?? '#8a7fa6' }} />
         <span className="text-ink">{active ? active.short : 'Choose major'}</span>
         <ChevronDown size={14} className="text-ink-mute" />
       </button>

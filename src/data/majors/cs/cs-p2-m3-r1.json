@@ -49,7 +49,7 @@
             "backup.json": "{\n  \"when\": \"02:00\",\n  \"folders\": [\"/etc\", \"/home\"],\n  \"keep\": {\"daily\": 7, \"weekly\": 4}\n}\n"
           },
           "vault": {
-            "events.txt": "push }\npush t\npush T\npop\npush u\npush 0\npush _\npush t\npush s\npush r\npush 1\npush f\npush _\npush H\npop\npush {\npush M\npop\npop\npush n\npush l\npop\npush 4\npop\npush 1\npush _\npush t\npush s\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\n",
+            "events.txt": "push }\npush t\npush C\npop\npush u\npush 0\npush _\npush t\npush s\npush r\npush 1\npush f\npush _\npush O\npop\npush {\npush T\npop\npop\npush n\npush l\npop\npush 4\npop\npush 1\npush _\npush t\npush s\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\n",
             "note.txt": "A recording of one stack, one step per line.\n\"push X\" puts the character X on top. \"pop\" takes the top one off.\nWrite the characters down in the order they come OFF.\n"
           }
         }
@@ -590,12 +590,12 @@
           "id": "t6-q2",
           "prompt": "Finish the program and replay the recording. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_**_*****_***}",
+          "format": "COT{****_**_*****_***}",
           "xp": 35,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "2c76357db99d861ff0b447d1bb35f250bc340ec36c7a170e5f87c4d2a9816c0e"
+              "70a0d14bbdf38dacf86adfe43200e4f76bb1ac32070e2d222309bce6fc8bcf19"
             ]
           },
           "hints": [

@@ -38,7 +38,7 @@
       "home": {
         "student": {
           "README.txt": "pairs.txt   pairs of 8-bit numbers. Added up, each pair is one character.\nmux.txt     a 4-to-1 multiplexer with its inputs\n",
-          "pairs.txt": "01000001 00010011\n00111010 00001110\n00010011 00111010\n00101111 01001100\n00100111 00111100\n00001111 01010010\n00101101 01000101\n00111110 00110100\n00001110 01101011\n01010010 00001101\n00010101 01011111\n00000101 01100011\n01011101 00001000\n00001010 01010101\n01011010 00010101\n00010100 01011010\n01001100 00011001\n01010101 00101000\n",
+          "pairs.txt": "01000001 00000010\n00111010 00010101\n00010011 01000001\n00101111 01001100\n00100111 00111100\n00001111 01010010\n00101101 01000101\n00111110 00110100\n00001110 01101011\n01010010 00001101\n00010101 01011111\n00000101 01100011\n01011101 00001000\n00001010 01010101\n01011010 00010101\n00010100 01011010\n01001100 00011001\n01010101 00101000\n",
           "mux.txt": "input  carries\n00     fan speed\n01     battery level\n10     temperature\n11     test pattern\n\nselect lines at the moment: S1 = 1, S0 = 0\n"
         }
       },
@@ -405,12 +405,12 @@
           "id": "t4-q2",
           "prompt": "Repair the adder. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_***_***}",
+          "format": "COT{*****_***_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "6ec843590ce57542f381f8d79dec6ecec2cec7f09c66bc20f5b31473c24fe30b"
+              "1019d0c4222b9a2c133259c2e32b55a886fa8942c955778ff7b79c86b084fce7"
             ]
           },
           "hints": [

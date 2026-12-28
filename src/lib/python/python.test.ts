@@ -53,7 +53,7 @@ describe('python basics', () => {
     expect(run('print("banana".count("an"), "banana".find("nan"), "banana".replace("a", "o", 2), "  pad ".strip() + "|")')).toBe(
       '2 2 bonona pad|\n',
     )
-    expect(run('print("THM{x}".startswith("THM{"), "file.txt".endswith((".py", ".txt")), "abc".zfill(5), "hi".center(6, "*"))')).toBe(
+    expect(run('print("COT{x}".startswith("COT{"), "file.txt".endswith((".py", ".txt")), "abc".zfill(5), "hi".center(6, "*"))')).toBe(
       'True True 00abc **hi**\n',
     )
   })

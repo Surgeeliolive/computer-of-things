@@ -68,7 +68,7 @@
       ".\\Find-OldAccounts.ps1 -Days 90 -Disable -WhatIf": "What if: would disable adam.k\nWhat if: would disable carla.m\nWhat if: would disable erik.old\nWhat if: would disable guest-event\nWhat if: would disable ina.l\nWhat if: would disable intern-2024\nWhat if: would disable svc-backup\n",
       ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup -Disable -WhatIf": "What if: would disable adam.k\nWhat if: would disable carla.m\nWhat if: would disable erik.old\nWhat if: would disable guest-event\nWhat if: would disable ina.l\nWhat if: would disable intern-2024\n",
       ".\\Find-OldAccounts.ps1 -Days 90 -Disable": "(simulator) Stop! This would also switch off the nightly backup. Read notes.txt and leave that account out with -Exclude.\n",
-      ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup -Disable": "disabled adam.k\ndisabled carla.m\ndisabled erik.old\ndisabled guest-event\ndisabled ina.l\ndisabled intern-2024\n6 accounts done. THM{dry_run_first_then_for_real}\n"
+      ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup -Disable": "disabled adam.k\ndisabled carla.m\ndisabled erik.old\ndisabled guest-event\ndisabled ina.l\ndisabled intern-2024\n6 accounts done. COT{dry_run_first_then_for_real}\n"
     }
   },
   "tasks": [
@@ -505,12 +505,12 @@
           "id": "t5-q4",
           "prompt": "Disable all the others with one call. What is the flag?",
           "kind": "flag",
-          "format": "THM{***_***_*****_****_***_****}",
+          "format": "COT{***_***_*****_****_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "806ab83a85d46738ade2e6dd2ea42a1adb400d52454b733c68e5a6bc72633937"
+              "96a5802ec582a363f94027c01a71f90093bbaa9109ddbd1300683da5fd18a18f"
             ]
           },
           "hints": [

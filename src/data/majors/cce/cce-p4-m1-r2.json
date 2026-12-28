@@ -60,7 +60,7 @@
       "arm-none-eabi-nm -S -n firmware.elf": "08000000 00000188 R g_vectors\n080001c0 0000004c T Reset_Handler\n0800020c 00000030 T HardFault_Handler\n0800023c 00000004 T Default_Handler\n08000400 000001a8 T main\n08000a10 00000074 T uart_send\n08001200 000001f0 T i2c_transfer\n08001a20 0000009c T sensor_read\n08001abc 00000068 T sensor_average\n08002b40 000002d0 T display_update\n08003f00 0000009c T memcpy\n"
     },
     "tools": {
-      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Crash report for firmware.elf':\n    print('Crash report for firmware.elf')\nfor ask, want in [('In which function did it crash?', 'sensor_read'), ('Which function had called it?', 'sensor_average'), ('Which address could not be read (hexadecimal)?', '0x3ff00010')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{the_stack_remembers}')\n"
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Crash report for firmware.elf':\n    print('Crash report for firmware.elf')\nfor ask, want in [('In which function did it crash?', 'sensor_read'), ('Which function had called it?', 'sensor_average'), ('Which address could not be read (hexadecimal)?', '0x3ff00010')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{the_stack_remembers}')\n"
     }
   },
   "tasks": [
@@ -464,12 +464,12 @@
           "id": "t4-q3",
           "prompt": "What flag do you get for your report?",
           "kind": "flag",
-          "format": "THM{***_*****_*********}",
+          "format": "COT{***_*****_*********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "594b1005954e2b428f05dad2ddccb87aa34451d31c7447145f544d657de22541"
+              "f6f31bab9f16ccad375fdd034a04b7c6dba67f45212d929376ec787c86a2bdca"
             ]
           },
           "hints": [

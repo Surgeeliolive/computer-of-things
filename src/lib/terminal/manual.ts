@@ -64,7 +64,7 @@ export const MANUAL: Record<string, ManEntry> = {
       ['-E', 'PATTERN is an extended regular expression (+ ? | () {} work unescaped)'],
       ['-F', 'PATTERN is a plain string, not a regex'],
     ],
-    examples: ['grep -n error /var/log/syslog', 'grep -ri "password" ~', 'cat file.txt | grep -c THM'],
+    examples: ['grep -n error /var/log/syslog', 'grep -ri "password" ~', 'cat file.txt | grep -c COT'],
   },
   find: {
     summary: 'search for files in a directory hierarchy',

@@ -168,7 +168,7 @@
                 "body": "{\"id\": 1033, \"owner\": \"customer-854\", \"type\": \"valve\", \"location\": \"garden\"}"
               },
               "/api/v1/devices/1034": {
-                "body": "{\"id\": 1034, \"owner\": \"customer-861\", \"type\": \"meter\", \"location\": \"roof\", \"note\": \"THM{check_who_is_asking}\"}"
+                "body": "{\"id\": 1034, \"owner\": \"customer-861\", \"type\": \"meter\", \"location\": \"roof\", \"note\": \"COT{check_who_is_asking}\"}"
               },
               "/api/v1/devices/1035": {
                 "body": "{\"id\": 1035, \"owner\": \"customer-868\", \"type\": \"gateway\", \"location\": \"garden\"}"
@@ -554,12 +554,12 @@
           "id": "t4-q2",
           "prompt": "In the entry of a stranger's device there is a note. What does it say (a flag)?",
           "kind": "flag",
-          "format": "THM{*****_***_**_******}",
+          "format": "COT{*****_***_**_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "76f2c53c0d92f47de99d2bd7b7da2c64c6d831c2f68068b35793c61559be5ee9"
+              "a66b00ef857cd11c3ba8386967e6a89f3898b53877bca55fdfe5f078df73ece9"
             ]
           },
           "hints": [

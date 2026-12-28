@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Morning report':\n    print('Morning report')\nfor ask, want in [('Servers with a disk of 90 % or more?', '3'), ('Servers with an agent older than 3.2.0?', '4'), ('The server with both problems?', 'srv-10'), ('The server that did not answer?', 'srv-08')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{twenty_servers_before_coffee}')\n"
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Morning report':\n    print('Morning report')\nfor ask, want in [('Servers with a disk of 90 % or more?', '3'), ('Servers with an agent older than 3.2.0?', '4'), ('The server with both problems?', 'srv-10'), ('The server that did not answer?', 'srv-08')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{twenty_servers_before_coffee}')\n"
     },
     "starter": "import json\n\nservers = json.load(open(\"inventory.json\"))\n\nusage = {}\nfor line in open(\"disks.txt\"):\n    # srv-01;/;63%      but one line looks different\n    parts = line.strip().split(\";\")\n    # TODO: put the number into usage[name], skip lines you can't read\n\nfor s in servers:\n    # TODO: print servers with a disk of 90 % or more\n    pass\n"
   },
@@ -404,12 +404,12 @@
           "id": "t4-q2",
           "prompt": "Hand in the report. What is the flag?",
           "kind": "flag",
-          "format": "THM{******_*******_******_******}",
+          "format": "COT{******_*******_******_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "3ea5c96ca4d0caed4bb712e70656e16f2ff618381cabc4a33bbead9c31079a07"
+              "149e2a9c1b8efe5e0d322cfa621466464ae4686ed4d8d9a9cd23f3a18bbb64b3"
             ]
           },
           "hints": [

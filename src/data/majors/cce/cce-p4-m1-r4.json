@@ -57,7 +57,7 @@
     "commands": {
       "arm-none-eabi-size firmware.elf": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n  98716\t   1180\t  19000\t 118896\t  1d070\tfirmware.elf\n",
       "arm-none-eabi-objdump -h firmware.elf": "\nfirmware.elf:     file format elf32-littlearm\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .isr_vector   000001c0  08000000  08000000  00010000  2**2\n  1 .text         00017fdc  080001c0  080001c0  000101c0  2**3\n  2 .data         0000049c  20000000  0801819c  00030000  2**2\n  3 .bss          00004a38  2000049c  2000049c  0003049c  2**2\n",
-      "arm-none-eabi-objdump -s -j .rodata firmware.elf": "\nfirmware.elf:     file format elf32-littlearm\n\nContents of section .rodata:\n 08018600 4669726d 77617265 20322e34 20286329  Firmware 2.4 (c)\n 08018610 20323032 36005448 4d7b6576 65727974   2026.THM{everyt\n 08018620 68696e67 5f686173 5f616e5f 61646472  hing_has_an_addr\n 08018630 6573737d 004f4b00 4552524f 52202564  ess}.OK.ERROR %d\n 08018640 00000000 00000000 00000000 00000000  ................\n"
+      "arm-none-eabi-objdump -s -j .rodata firmware.elf": "\nfirmware.elf:     file format elf32-littlearm\n\nContents of section .rodata:\n 08018600 4669726d 77617265 20322e34 20286329  Firmware 2.4 (c)\n 08018610 20323032 3600434f 547b6576 65727974   2026.COT{everyt\n 08018620 68696e67 5f686173 5f616e5f 61646472  hing_has_an_addr\n 08018630 6573737d 004f4b00 4552524f 52202564  ess}.OK.ERROR %d\n 08018640 00000000 00000000 00000000 00000000  ................\n"
     }
   },
   "tasks": [
@@ -419,12 +419,12 @@
           "id": "t4-q4",
           "prompt": "What flag is among the constants?",
           "kind": "flag",
-          "format": "THM{**********_***_**_*******}",
+          "format": "COT{**********_***_**_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "0adda7920e3c1284f183f16d98f791894a05407f1931599c542f343dcfdf5139"
+              "40431cf92c75f932981535cadc954511b15df5ad1893eda7f0c351730112a5c9"
             ]
           },
           "hints": [

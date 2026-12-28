@@ -513,7 +513,7 @@ export const cce: Major = {
         {
           id: 'cce-p7-m4',
           title: 'Extreme Capstones (Unguided)',
-          summary: 'Hack The Box-style boxes with no walkthroughs and no hints.',
+          summary: 'Realistic boxes with no walkthroughs and no hints.',
           topics: ['Full kill chains', 'Report writing', 'Responsible disclosure'],
           security: 'Prove mastery: plan, execute and report an attack chain on your own.',
           sources: ['ou-tm470', 'ou-tm359'],

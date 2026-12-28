@@ -148,7 +148,7 @@
       ]
     },
     "tools": {
-      "claim": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Coupon check':\n    print('Coupon check')\nfor ask, want in [('Which coupon code is valid?', 'BONUS500')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{sort_by_length_find_the_odd_one}')\n"
+      "claim": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Coupon check':\n    print('Coupon check')\nfor ask, want in [('Which coupon code is valid?', 'BONUS500')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{sort_by_length_find_the_odd_one}')\n"
     }
   },
   "tasks": [
@@ -401,12 +401,12 @@
           "id": "t3-q3",
           "prompt": "Which flag does `claim` print for the valid code?",
           "kind": "flag",
-          "format": "THM{****_**_******_****_***_***_***}",
+          "format": "COT{****_**_******_****_***_***_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b390739d45d7bd3bc04bd0fa1e07ffce9b310ea26693e4dcc6444ef075302ca2"
+              "b1aa6b58804c66fec7c2c9eac3fe36bf04a1c40626c18e09b7039777a76c91a5"
             ]
           },
           "hints": [

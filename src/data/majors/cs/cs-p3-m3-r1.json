@@ -52,7 +52,7 @@
         "2290": {
           "status": "Name:\tkworker/u8:3\nState:\tR (running)\nPid:\t2290\nPPid:\t634\nThreads:\t8\n",
           "cmdline": "[kworker/u8:3]",
-          "environ": "HOME=/tmp/.cache\nPOOL=stratum.example:3333\nNOTE=THM{every_process_has_a_parent}\n"
+          "environ": "HOME=/tmp/.cache\nPOOL=stratum.example:3333\nNOTE=COT{every_process_has_a_parent}\n"
         },
         "57": {
           "status": "Name:\tkworker/u8:2\nState:\tI (idle)\nPid:\t57\nPPid:\t2\nThreads:\t1\n",
@@ -84,7 +84,7 @@
     },
     "tools": {
       "sched": "import sys\n\ndef plan(policy, jobs, q=4):\n    left = {n: b for n, b in jobs}; order = [n for n, b in jobs]; t = 0; blocks = []; end = {}\n    if policy == 'sjf': order.sort(key=lambda n: left[n])\n    while order:\n        n = order.pop(0); run = left[n] if policy != 'rr' else min(q, left[n])\n        if blocks and blocks[-1][0] == n: blocks[-1][2] += run\n        else: blocks.append([n, t, t + run])\n        t += run; left[n] -= run\n        if left[n]: order.append(n)\n        else: end[n] = t\n    return blocks, end\n\na = sys.argv[1:]\nif len(a) < 2 or a[0] not in ('fifo', 'sjf', 'rr'): print('usage: sched fifo|sjf|rr FILE [QUANTUM]'); sys.exit(1)\ntry: jobs = [(l.split()[0], int(l.split()[1])) for l in open(a[1]).read().split('\\n') if l.strip()]\nexcept OSError: print('sched: cannot open ' + a[1]); sys.exit(1)\nblocks, end = plan(a[0], jobs, int(a[2]) if len(a) > 2 else 4)\nprint('  '.join(f'{n} {s}-{e}' for n, s, e in blocks))\nfor n, b in jobs: print(f'{n:<8} needs {b:>3} ms   waits {end[n] - b:>3} ms')\nv = sum(end[n] - b for n, b in jobs) / len(jobs)\nprint(f'average waiting time: {f\"{v:.2f}\".rstrip(\"0\").rstrip(\".\")} ms')\n",
-      "tune": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Scheduler report':\n    print('Scheduler report')\nfor ask, want in [('Average waiting time with fifo?', '24.75'), ('Average waiting time with sjf?', '5'), ('Which of the two can keep a long job waiting forever?', 'sjf')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{short_jobs_first}')\n"
+      "tune": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Scheduler report':\n    print('Scheduler report')\nfor ask, want in [('Average waiting time with fifo?', '24.75'), ('Average waiting time with sjf?', '5'), ('Which of the two can keep a long job waiting forever?', 'sjf')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{short_jobs_first}')\n"
     }
   },
   "tasks": [
@@ -354,12 +354,12 @@
           "id": "t3-q3",
           "prompt": "Which flag does `tune` print?",
           "kind": "flag",
-          "format": "THM{*****_****_*****}",
+          "format": "COT{*****_****_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "4d9f151ac5a5bb85db6805dd1206708c3fa3dc4d356d7b1f79f45243918b0426"
+              "e5dcc14f9642f3cfd63197a81eabaa54988f92a4c856e34540edea003f2a92ed"
             ]
           },
           "hints": [
@@ -474,12 +474,12 @@
           "id": "t4-q3",
           "prompt": "Which flag is hidden in its environment?",
           "kind": "flag",
-          "format": "THM{*****_*******_***_*_******}",
+          "format": "COT{*****_*******_***_*_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "bf2bad35de2f99be79825f87f97e72f62849f7aa4d24c3ba851c7a0486186cbe"
+              "98f1e2042d53b5545f33375a28edfd7f84297ccf0fcdfa24fbc48e58aec8c11b"
             ]
           },
           "hints": [

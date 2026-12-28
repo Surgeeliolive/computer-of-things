@@ -51,7 +51,7 @@ describe('lab objectives', () => {
     expect(h.run('cd notes && cat todo.txt')).toEqual([0])
     expect(h.run('ls -la ~/documents')).toEqual([0, 1])
     expect(h.run('grep flag /var/log/syslog')).toEqual([0, 1])
-    expect(h.run('cat /var/log/syslog | grep THM')).toEqual([0, 1, 2])
+    expect(h.run('cat /var/log/syslog | grep COT')).toEqual([0, 1, 2])
   })
 
   it('follows the network hop in Task 6', () => {

@@ -59,7 +59,7 @@ function flagsPresent(spec: ObjectiveSpec, e: CommandEvent): boolean {
 
 /**
  * True when one batch of events (everything a single Enter produced) satisfies the objective.
- * A pipeline such as `cat /var/log/syslog | grep THM` counts for "grep /var/log/syslog".
+ * A pipeline such as `cat /var/log/syslog | grep COT` counts for "grep /var/log/syslog".
  */
 export function objectiveMet(spec: ObjectiveSpec, events: ShellEvent[], home: string): boolean {
   if (spec.command === 'ssh') return events.some((e) => e.type === 'ssh-login')

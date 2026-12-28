@@ -6,6 +6,7 @@ A free, open source Windows app that teaches cybersecurity from "what is a compu
 - **Private.** Your progress stays on your computer. See the [privacy policy](PRIVACY.md).
 - **Yours to change.** The license is [GPL-3.0](LICENSE).
 - **For learning only.** It gives you no degree, certificate or professional title, and promises no job. See the [terms of use](TERMS.md).
+- **Made with the help of AI.** The code and the lessons were made by Surgeeliolive with Claude, an AI by Anthropic. Lessons can contain mistakes. If you find one, please [open an issue](https://github.com/Surgeeliolive/computer-of-things/issues).
 
 Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 
@@ -18,7 +19,7 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 | Roadmaps | An outline of topics for each major: 7 phases in 3 stages, over 1 to 3 years |
 | Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
-| Windows installer | Version 1.0.1 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
+| Windows installer | Version 1.0.0 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
 
 ## Run it in a browser
 
@@ -114,7 +115,7 @@ The desktop app keeps a learner's data in `%APPDATA%\com.computerofthings.deskto
 4. Hash each answer and paste the result into the question. Rooms never contain readable answers.
 
    ```powershell
-   npm run hash-answer -- t1-q1 exact "THM{your_flag}"
+   npm run hash-answer -- t1-q1 exact "COT{your_flag}"
    ```
 
    Use `exact` for flags, `ci` to ignore upper and lower case, and `loose` to ignore punctuation too. The question's `id` is part of the hash, so if you rename a question, hash its answers again.
@@ -146,7 +147,7 @@ The `unsafe-headers` feature in `src-tauri/Cargo.toml` lets the app remove the `
 
 ## If you publish your own version
 
-- **Choose your own brand.** The look and the `THM{...}` flags follow TryHackMe, whose name and style belong to them. `FLAG_PREFIX` in `src/config/economy.ts` changes the format, but you also need to search the project for `THM`, update the room text and hash the flags again.
+- **Choose your own brand.** The colors are in `src/index.css` and the icon is `app-icon.svg`. `FLAG_PREFIX` in `src/config/economy.ts` changes the `COT{...}` flag format, but you also need to search the project for `COT`, update the room text and hash the flags again.
 - **Follow the license.** Share your source code under GPL-3.0 as well, and give your version its own name so nobody mistakes it for this one.
 
 ## Help out

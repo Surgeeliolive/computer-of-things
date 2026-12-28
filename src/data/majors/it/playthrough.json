@@ -593,7 +593,7 @@
     },
     "t5-q1": {
       "run": [
-        "tshark -r office.pcap -q -z follow,tcp,ascii,0 | grep THM"
+        "tshark -r office.pcap -q -z follow,tcp,ascii,0 | grep COT"
       ]
     },
     "t5-q2": {
@@ -620,7 +620,7 @@
     },
     "t3-q3": {
       "run": [
-        "curl -s http://10.40.0.77 | grep THM"
+        "curl -s http://10.40.0.77 | grep COT"
       ]
     },
     "t4-q1": {

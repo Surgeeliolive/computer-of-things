@@ -59,8 +59,8 @@
       "hosts": []
     },
     "tools": {
-      "clinic": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The Kerberos clinic':\n    print('The Kerberos clinic')\nfor ask, want in [('ticket 1: By how many seconds do the clocks differ?', '435'), ('ticket 2: Which account must lose the SPN?', 'OLDWEB01'), ('ticket 3: What is missing to use Kerberos, a name or a password?', 'name')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{five_minutes_make_the_difference}')\n",
-      "hunt": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on events.csv':\n    print('Report on events.csv')\nfor ask, want in [('Which account collected tickets?', 'fmoss'), ('From which address?', '10.40.5.32'), ('How many service accounts are affected?', '12'), ('Which encryption type did the tickets have (as in the file)?', '0x17')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_user_many_tickets}')\n"
+      "clinic": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The Kerberos clinic':\n    print('The Kerberos clinic')\nfor ask, want in [('ticket 1: By how many seconds do the clocks differ?', '435'), ('ticket 2: Which account must lose the SPN?', 'OLDWEB01'), ('ticket 3: What is missing to use Kerberos, a name or a password?', 'name')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{five_minutes_make_the_difference}')\n",
+      "hunt": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on events.csv':\n    print('Report on events.csv')\nfor ask, want in [('Which account collected tickets?', 'fmoss'), ('From which address?', '10.40.5.32'), ('How many service accounts are affected?', '12'), ('Which encryption type did the tickets have (as in the file)?', '0x17')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{one_user_many_tickets}')\n"
     }
   },
   "tasks": [
@@ -340,12 +340,12 @@
           "id": "t3-q1",
           "prompt": "What does `clinic` print when all three are right?",
           "kind": "flag",
-          "format": "THM{****_*******_****_***_**********}",
+          "format": "COT{****_*******_****_***_**********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "83db076fa676ab4eea854358894e85f4d3fea0461c6375d8b9cc8b4b68ce10b5"
+              "9e47be98b17992976a6c4bdc6e944c92c42ba314d5df1620db5dea06e200d0d6"
             ]
           },
           "hints": [
@@ -529,12 +529,12 @@
           "id": "t5-q1",
           "prompt": "What does `hunt` print when your report is right?",
           "kind": "flag",
-          "format": "THM{***_****_****_*******}",
+          "format": "COT{***_****_****_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "fa821dd41acbe6e3996f13d568ec3ca81d4eea13401d212defbe6df43d54279d"
+              "9a7b41dfa33680d7d6761174878b1e900f50c94497442ab5556e1f3c60f79bb0"
             ]
           },
           "hints": [

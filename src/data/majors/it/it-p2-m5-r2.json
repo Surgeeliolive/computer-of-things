@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Review of November':\n    print('Review of November')\nfor ask, want in [('Tickets solved too late?', '2'), ('Category with the most tickets?', 'password'), ('Which category has all its tickets on a single floor?', 'wifi'), ('Which floor is it?', 'C')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{sixty_tickets_one_cause}')\n"
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Review of November':\n    print('Review of November')\nfor ask, want in [('Tickets solved too late?', '2'), ('Category with the most tickets?', 'password'), ('Which category has all its tickets on a single floor?', 'wifi'), ('Which floor is it?', 'C')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{sixty_tickets_one_cause}')\n"
     }
   },
   "tasks": [
@@ -393,12 +393,12 @@
           "id": "t4-q3",
           "prompt": "Hand in the review. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_*******_***_*****}",
+          "format": "COT{*****_*******_***_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "1d9f2615a888163e3d509ff9d2240357776d30dfd440eb38ff68ffb0a0dbc252"
+              "24c10b67795e21e10dba65aa3a01c058e680e3382676d836dd4994a1a862480f"
             ]
           },
           "hints": [

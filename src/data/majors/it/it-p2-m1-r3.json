@@ -70,7 +70,7 @@
       "Get-Content handover.txt": "New PC for the front desk. User: mara.\nInstalled on Friday at 17:50, \"just before the weekend\".\nPlease check it before it goes to the desk. Results go into:  checklist\n"
     },
     "tools": {
-      "checklist": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check of WS-FRONT-02':\n    print('Check of WS-FRONT-02')\nfor ask, want in [('How many days old are the virus signatures?', '41'), ('Which firewall profile is switched off?', 'public'), ('Is drive C: encrypted, yes or no?', 'no'), ('Which leftover account has to go?', 'setup'), ('Who works here every day and is an administrator?', 'mara')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{safe_from_the_first_day}')\n"
+      "checklist": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check of WS-FRONT-02':\n    print('Check of WS-FRONT-02')\nfor ask, want in [('How many days old are the virus signatures?', '41'), ('Which firewall profile is switched off?', 'public'), ('Is drive C: encrypted, yes or no?', 'no'), ('Which leftover account has to go?', 'setup'), ('Who works here every day and is an administrator?', 'mara')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{safe_from_the_first_day}')\n"
     }
   },
   "tasks": [
@@ -491,12 +491,12 @@
           "id": "t4-q4",
           "prompt": "Fill in the checklist. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_****_***_*****_***}",
+          "format": "COT{****_****_***_*****_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "3023fd0ae23446a0d528294fe62e30537078574c3a533f594a444e4e4539d43b"
+              "6e4cd9487ec07089cc755043df3a3502aa3cab41a3f3f873c988fd635eeb73e6"
             ]
           },
           "hints": [

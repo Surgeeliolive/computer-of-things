@@ -74,7 +74,7 @@
       "curl -s -i -H 'Origin: https://shop.example' https://api.bank.example/partner": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nContent-Type: application/json\n\n{\"balance\":4210}\n"
     },
     "tools": {
-      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'CORS audit of the bank API':\n    print('CORS audit of the bank API')\nfor ask, want in [('Which endpoint returns data for any site that asks? Give its path.', '/me'), ('Does /me also allow credentials? (yes/no)', 'yes'), ('How many of the four origin pairs are the same origin?', '1')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{star_and_credentials_never_mix}')\n"
+      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'CORS audit of the bank API':\n    print('CORS audit of the bank API')\nfor ask, want in [('Which endpoint returns data for any site that asks? Give its path.', '/me'), ('Does /me also allow credentials? (yes/no)', 'yes'), ('How many of the four origin pairs are the same origin?', '1')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{star_and_credentials_never_mix}')\n"
     }
   },
   "tasks": [
@@ -318,12 +318,12 @@
           "id": "t3-q2",
           "prompt": "Which flag does `audit` print?",
           "kind": "flag",
-          "format": "THM{****_***_***********_*****_***}",
+          "format": "COT{****_***_***********_*****_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "76ce4930527daeca0169250c7376f44b59ec361c6371b7d5d5631259b6cabb34"
+              "449a2c477d9f92dc25f5c9f1cb25121ea5244ad0ef577d36108f739476d8f339"
             ]
           },
           "hints": [

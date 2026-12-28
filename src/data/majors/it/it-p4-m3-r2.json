@@ -58,8 +58,8 @@
       "hosts": []
     },
     "tools": {
-      "board": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Meeting of the management':\n    print('Meeting of the management')\nfor ask, want in [('Which risk costs the most per year?', 'R1'), ('How much per year (euros)?', '36000'), ('Which measure brings the greatest benefit?', 'M1'), ('How many of the six measures pay off at all?', '2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{numbers_calm_the_nerves}')\n",
-      "sorter": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Govern, Identify, Protect, Detect, Respond or Recover?':\n    print('Govern, Identify, Protect, Detect, Respond or Recover?')\nfor ask, want in [('01  The management names a person responsible for security.', 'Govern'), ('02  List of all devices and programs, updated every month.', 'Identify'), ('03  Second factor for all logins.', 'Protect'), ('04  Alarm when an account logs in from two countries.', 'Detect'), ('05  During an incident, one person leads and calls the others.', 'Respond'), ('06  Restore from the backup is tested every quarter.', 'Recover'), ('07  Rule: how much risk does the company accept?', 'Govern'), ('08  All laptops are encrypted.', 'Protect'), ('09  Logs are searched automatically for known patterns.', 'Detect'), ('10  People affected by an incident are informed quickly.', 'Respond')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{govern_comes_first}')\n"
+      "board": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Meeting of the management':\n    print('Meeting of the management')\nfor ask, want in [('Which risk costs the most per year?', 'R1'), ('How much per year (euros)?', '36000'), ('Which measure brings the greatest benefit?', 'M1'), ('How many of the six measures pay off at all?', '2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{numbers_calm_the_nerves}')\n",
+      "sorter": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Govern, Identify, Protect, Detect, Respond or Recover?':\n    print('Govern, Identify, Protect, Detect, Respond or Recover?')\nfor ask, want in [('01  The management names a person responsible for security.', 'Govern'), ('02  List of all devices and programs, updated every month.', 'Identify'), ('03  Second factor for all logins.', 'Protect'), ('04  Alarm when an account logs in from two countries.', 'Detect'), ('05  During an incident, one person leads and calls the others.', 'Respond'), ('06  Restore from the backup is tested every quarter.', 'Recover'), ('07  Rule: how much risk does the company accept?', 'Govern'), ('08  All laptops are encrypted.', 'Protect'), ('09  Logs are searched automatically for known patterns.', 'Detect'), ('10  People affected by an incident are informed quickly.', 'Respond')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{govern_comes_first}')\n"
     }
   },
   "tasks": [
@@ -330,12 +330,12 @@
           "id": "t3-q1",
           "prompt": "What does `board` print when your numbers are right?",
           "kind": "flag",
-          "format": "THM{*******_****_***_******}",
+          "format": "COT{*******_****_***_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b4d7709ce88497d57500fa70c1c64dff982e030e3d83d4b9ed9f102743487bef"
+              "f9b7bb5edfd47e3a630773affea6128c4dc71fe63a1081e16d7159e5950b63b6"
             ]
           },
           "hints": [
@@ -457,12 +457,12 @@
           "id": "t4-q1",
           "prompt": "What does `sorter` print when all ten are right?",
           "kind": "flag",
-          "format": "THM{******_*****_*****}",
+          "format": "COT{******_*****_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "0a4b08f30746f9926527ab9ce54b360b7000aed98d4b3bdf413274089016c501"
+              "d144dd990689b8d37d597d8f63e782cde2212c47d63475735b829ec6af0db4c0"
             ]
           },
           "hints": [

@@ -61,7 +61,7 @@
       "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4732}": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 02:23:50 4732 Information      A member was added to a security-enabled local group.\n",
       "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4732} | Format-List": "\nA member was added to a security-enabled local group.\n\n    Changed by:           WS-LAB-03\\helpdesk\n    Member:               svc-print$\n    Group:                Administrators\n",
       "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045}": "\n   ProviderName: Service Control Manager\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 02:25:12 7045 Information      A service was installed in the system.\n",
-      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} | Format-List": "\nA service was installed in the system.\n\n    Service Name:         THM{event_7045_tells_on_you}\n    Service File Name:    C:\\Windows\\Temp\\pr.exe\n    Service Type:         user mode service\n    Service Start Type:   auto start\n    Service Account:      LocalSystem\n",
+      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} | Format-List": "\nA service was installed in the system.\n\n    Service Name:         COT{event_7045_tells_on_you}\n    Service File Name:    C:\\Windows\\Temp\\pr.exe\n    Service Type:         user mode service\n    Service Start Type:   auto start\n    Service Account:      LocalSystem\n",
       "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102}": "Get-WinEvent: No events were found that match the specified selection criteria.\n",
       "Get-WinEvent -FilterHashtable @{LogName='System'; Id=41}": "\n   ProviderName: Microsoft-Windows-Kernel-Power\n\nTimeCreated         Id LevelDisplayName Message\n-----------         -- ---------------- -------\n12/02/2026 07:59:41 41 Critical         The system has rebooted without cleanly shutting down first.\n",
       "Get-WinEvent -LogName System -MaxEvents 4": "\n   ProviderName: several\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 08:00:03 6005 Information      The Event log service was started.\n12/02/2026 07:59:41   41 Critical         The system has rebooted without cleanly shutting down first.\n12/02/2026 02:25:12 7045 Information      A service was installed in the system.\n12/02/2026 01:00:00 7036 Information      The Windows Update service entered the running state.\n",
@@ -500,12 +500,12 @@
           "id": "t4-q5",
           "prompt": "They installed a service as well. What is its name (a flag)?",
           "kind": "flag",
-          "format": "THM{*****_****_*****_**_***}",
+          "format": "COT{*****_****_*****_**_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "1efb684120120af768eaee4d532c47c9c3deed99a9b493522a2b7b23dc2c2bfd"
+              "0b01102cd66c6359d460cea0e062b137c73e8a527df37d4252be9adaa08d44ba"
             ]
           },
           "hints": [

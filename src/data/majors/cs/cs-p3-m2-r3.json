@@ -67,7 +67,7 @@
       "readelf -S app": "There are 32 section headers, starting at offset 0x3780:\n\nSection Headers:\n  [Nr]  Name            Type      Address   Offset  Size    Flags\n  [14]  .text           PROGBITS  00001080  001080  0001c5  AX\n  [16]  .rodata         PROGBITS  00002000  002000  00004a  A\n  [23]  .got            PROGBITS  00003fb8  002fb8  000048  WA\n  [24]  .data           PROGBITS  00004000  003000  000018  WA\n  [25]  .bss            NOBITS    00004020  003018  000400  WA\n  [26]  .comment        PROGBITS  00000000  003018  00002b\n  [27]  .note.team      PROGBITS  00000000  003043  000022\nKey to Flags:  W (write), A (loaded into memory), X (execute)\n",
       "readelf -l app": "Program Headers:\n  Type           Offset    Address   Size in file  Size in memory  Flags\n  LOAD           0x000000  0x000000  0x000630      0x000630        R\n  LOAD           0x001000  0x001000  0x000251      0x000251        R E\n  LOAD           0x002000  0x002000  0x0000f4      0x0000f4        R\n  LOAD           0x002da8  0x003da8  0x000270      0x000678        RW\n  DYNAMIC        0x002db8  0x003db8  0x0001f0      0x0001f0        RW\n  GNU_STACK      0x000000  0x000000  0x000000      0x000000        RW\n  GNU_RELRO      0x002da8  0x003da8  0x000258      0x000258        R\n",
       "readelf -d app": "Dynamic section at offset 0x2db8 contains 28 entries:\n  Tag                 Type       Name/Value\n  0x0000000000000001  (NEEDED)   Shared library: [libmetrics.so.2]\n  0x0000000000000001  (NEEDED)   Shared library: [libc.so.6]\n  0x000000000000001d  (RUNPATH)  Library runpath: [/opt/shared/lib]\n  0x000000000000001e  (FLAGS)    BIND_NOW\n",
-      "readelf -p .note.team app": "String dump of section '.note.team':\n  [     0]  THM{sections_tell_stories}\n",
+      "readelf -p .note.team app": "String dump of section '.note.team':\n  [     0]  COT{sections_tell_stories}\n",
       "readelf -p .comment app": "String dump of section '.comment':\n  [     0]  GCC: (Ubuntu 13.2.0) 13.2.0\n",
       "ldd app": "\tlinux-vdso.so.1 (0x00007ffd3a5f2000)\n\tlibmetrics.so.2 => /opt/shared/lib/libmetrics.so.2 (0x00007f1c2a400000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1c2a000000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f1c2a63e000)\n",
       "checksec app": "RELRO        Stack canary   NX           PIE          RUNPATH            Symbols\nFull RELRO   Canary found   NX enabled   PIE enabled  RW-RUNPATH found   71 symbols\n",
@@ -76,7 +76,7 @@
     },
     "tools": {
       "patchelf": "import os, sys\na = sys.argv[1:]\nS = '/tmp/.runpath'\nnow = open(S).read() if os.path.exists(S) else '/opt/shared/lib'\nif a == ['--print-rpath', 'app']: print(now)\nelif len(a) == 3 and a[0] == '--set-rpath' and a[2] == 'app': open(S, 'w').write(a[1])\nelif a == ['--remove-rpath', 'app']: open(S, 'w').write('')\nelse: print('usage: patchelf --print-rpath app | --set-rpath PATH app | --remove-rpath app'); sys.exit(1)\n",
-      "whichlib": "import os\nS = '/tmp/.runpath'\nnow = open(S).read() if os.path.exists(S) else '/opt/shared/lib'\nif now in ('', '/usr/lib', '/usr/lib/x86_64-linux-gnu', '/lib/x86_64-linux-gnu'):\n    print('libmetrics.so.2 => /usr/lib/x86_64-linux-gnu/libmetrics.so.2'); print('Only root can change that folder.'); print('THM{no_path_no_surprise}')\nelif now == '/opt/shared/lib': print('libmetrics.so.2 => /opt/shared/lib/libmetrics.so.2'); print('Everybody in the group \"staff\" can replace that file.')\nelse: print(f'libmetrics.so.2 => not found in {now}')\n"
+      "whichlib": "import os\nS = '/tmp/.runpath'\nnow = open(S).read() if os.path.exists(S) else '/opt/shared/lib'\nif now in ('', '/usr/lib', '/usr/lib/x86_64-linux-gnu', '/lib/x86_64-linux-gnu'):\n    print('libmetrics.so.2 => /usr/lib/x86_64-linux-gnu/libmetrics.so.2'); print('Only root can change that folder.'); print('COT{no_path_no_surprise}')\nelif now == '/opt/shared/lib': print('libmetrics.so.2 => /opt/shared/lib/libmetrics.so.2'); print('Everybody in the group \"staff\" can replace that file.')\nelse: print(f'libmetrics.so.2 => not found in {now}')\n"
     }
   },
   "tasks": [
@@ -299,12 +299,12 @@
           "id": "t2-q2",
           "prompt": "Which text is stored in the section that the developers added themselves?",
           "kind": "flag",
-          "format": "THM{********_****_*******}",
+          "format": "COT{********_****_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "82f8344ced8398620f1ac61ee49e677908df56bf9f01e540e7fc358a982c95b1"
+              "e253dffe61439c4cec132e5ce42bc8065f334fe221b3c2d849814c370e9531b5"
             ]
           },
           "hints": [
@@ -596,12 +596,12 @@
           "id": "t5-q2",
           "prompt": "Which flag does `whichlib` print when the program loads the safe library?",
           "kind": "flag",
-          "format": "THM{**_****_**_********}",
+          "format": "COT{**_****_**_********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "ff2eaf3c07935c70cbb80e5f885fe81fa634dd9811b84c5c2e363fc656160cad"
+              "f21a66aea37942874462bf0b27e32166ad4038802909775370c96353af1521d0"
             ]
           },
           "hints": [

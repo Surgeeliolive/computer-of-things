@@ -170,7 +170,7 @@
       "/usr/local/bin/check": "-rwxr-xr-x"
     },
     "tools": {
-      "judge": "import sys\na, b, c = sys.argv[1:4]\nnames = ['web-01', 'web-02', 'db-01', 'db-02', 'mail-01', 'files-01', 'print-01', 'cam-01', 'wiki-01', 'build-01']\ndown = ['cam-01', 'db-02', 'print-01']\nwant = [n + (\" down\" if n in down else \" up\") for n in names]\ngot = [\" \".join(l.split()) for l in a.split(\"\\n\") if l.strip()]\nif not got:\n    print(\"Your script printed nothing for hosts.txt.\")\nelif any(l.startswith(\"#\") or l.startswith(\"old\") for l in got):\n    print(\"Lines that start with # are comments. Skip them.\")\nelif len(got) != len(want):\n    print(\"Expected \" + str(len(want)) + \" lines like 'web-01 up', got \" + str(len(got)) + \".\")\nelif got != want:\n    bad = [g for g, w in zip(got, want) if g != w]\n    print(\"This line isn't right: \" + bad[0])\nelif b == \"0\":\n    print(\"The list is right. But the exit code must be 1 when at least one server is down.\")\nelif c == \"0\":\n    print(\"Called without a file name, the script should complain and exit with a code other than 0.\")\nelse:\n    print(\"The list is right, the exit code is right, and a missing file name is caught.\")\n    print(\"THM{scripts_never_get_bored}\")\n"
+      "judge": "import sys\na, b, c = sys.argv[1:4]\nnames = ['web-01', 'web-02', 'db-01', 'db-02', 'mail-01', 'files-01', 'print-01', 'cam-01', 'wiki-01', 'build-01']\ndown = ['cam-01', 'db-02', 'print-01']\nwant = [n + (\" down\" if n in down else \" up\") for n in names]\ngot = [\" \".join(l.split()) for l in a.split(\"\\n\") if l.strip()]\nif not got:\n    print(\"Your script printed nothing for hosts.txt.\")\nelif any(l.startswith(\"#\") or l.startswith(\"old\") for l in got):\n    print(\"Lines that start with # are comments. Skip them.\")\nelif len(got) != len(want):\n    print(\"Expected \" + str(len(want)) + \" lines like 'web-01 up', got \" + str(len(got)) + \".\")\nelif got != want:\n    bad = [g for g, w in zip(got, want) if g != w]\n    print(\"This line isn't right: \" + bad[0])\nelif b == \"0\":\n    print(\"The list is right. But the exit code must be 1 when at least one server is down.\")\nelif c == \"0\":\n    print(\"Called without a file name, the script should complain and exit with a code other than 0.\")\nelse:\n    print(\"The list is right, the exit code is right, and a missing file name is caught.\")\n    print(\"COT{scripts_never_get_bored}\")\n"
     }
   },
   "tasks": [
@@ -545,12 +545,12 @@
           "id": "t4-q3",
           "prompt": "Let `check` test your script. What is the flag?",
           "kind": "flag",
-          "format": "THM{*******_*****_***_*****}",
+          "format": "COT{*******_*****_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "56998fd5440828e7db08f3dd4dacb7ab214a379868e28b853311251de3941cd7"
+              "253b4f744018a7dff89db547837eb94a361fc5b4310f8d9a98a09f8a8b4f3aeb"
             ]
           },
           "hints": [

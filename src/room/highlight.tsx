@@ -14,7 +14,7 @@ const TOKENS = new RegExp(
   'g',
 )
 
-const COLORS = ['#7d8798', '#e6b566', '#6ea8fb', '#c79bfd', '#6fd3e3']
+const COLORS = ['#958aae', '#e6b566', '#a99bff', '#f48fd0', '#6fd3e3']
 
 export function highlightPython(code: string): ReactNode[] {
   const out: ReactNode[] = []

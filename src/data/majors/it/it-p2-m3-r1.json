@@ -84,7 +84,7 @@
       "Get-Content C:\\Logs\\app.log -Tail 3": "2026-12-02 08:01:44 INFO  user jonas signed in\n2026-12-02 08:03:05 ERROR service Spooler is not running\n2026-12-02 08:05:12 INFO  debug mode is still on\n",
       "Select-String -Path C:\\Logs\\app.log -Pattern ERROR": "C:\\Logs\\app.log:112:2026-12-02 07:41:10 ERROR cannot reach printer P2-07\nC:\\Logs\\app.log:187:2026-12-02 07:52:31 ERROR label queue is full (14 jobs)\nC:\\Logs\\app.log:201:2026-12-02 08:03:05 ERROR service Spooler is not running\n",
       "(Select-String -Path C:\\Logs\\app.log -Pattern ERROR).Count": "3\n",
-      "Get-Content C:\\Logs\\archive\\note.txt": "Remember: switch off the debug mode of LabelPrint after the test.\nTHM{objects_not_text}\n"
+      "Get-Content C:\\Logs\\archive\\note.txt": "Remember: switch off the debug mode of LabelPrint after the test.\nCOT{objects_not_text}\n"
     }
   },
   "tasks": [
@@ -519,12 +519,12 @@
           "id": "t4-q4",
           "prompt": "There is a text file in a subfolder of C:\\Logs. What flag does it contain?",
           "kind": "flag",
-          "format": "THM{*******_***_****}",
+          "format": "COT{*******_***_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b3755602afdf6ff489c75a37310a50a70c0cb135b71292ada27347717971e976"
+              "de65c7cbbaf4083922d0991741d4e9a8e25abc7f0c6bd5779e55bdeb68029fa2"
             ]
           },
           "hints": [

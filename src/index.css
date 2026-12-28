@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
-  Design tokens. The palette is fixed by the brief (TryHackMe-style dark UI):
-  chrome #0d131f, base #111927, panel #161e2e, card #1f2937, primary green #88cc14, utility blue #62a2fb. Text colours reach 4.5:1 on every surface (WCAG AA).
+  Design tokens. The palette is a purple circuit board with mint signals:
+  surfaces in board purple, mint for main actions and progress, lavender for tools. Text colours reach 4.5:1 on every surface (WCAG AA).
   Ubuntu carries the interface (the lab machines are Ubuntu-flavoured); JetBrains Mono is reserved for
   terminals, code, flags and typed commands.
 */
@@ -10,28 +10,28 @@
   --font-sans: 'Ubuntu', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  --color-chrome: #0d131f;
-  --color-base: #111927;
-  --color-panel: #161e2e;
-  --color-card: #1f2937;
-  --color-raised: #273244;
-  --color-line: #2a3547;
-  --color-line-strong: #3a475c;
+  --color-chrome: #120e1d;
+  --color-base: #181326;
+  --color-panel: #1e182f;
+  --color-card: #282040;
+  --color-raised: #33294f;
+  --color-line: #372d54;
+  --color-line-strong: #4b3f6e;
   /* Borders of text fields: 3:1 against the field, so its edge is easy to see. */
-  --color-field: #64738b;
-  --color-ink: #e6e9ef;
-  --color-ink-dim: #b0b8c5;
-  --color-ink-mute: #959fb0;
-  --color-go: #88cc14;
-  --color-go-deep: #6da30f;
-  --color-tool: #62a2fb;
-  --color-tool-deep: #2563eb;
-  --color-easy: #88cc14;
-  --color-medium: #f59e0b;
-  --color-hard: #f87171;
-  --color-insane: #c084fc;
-  --color-danger: #f87171;
-  --color-warn: #f59e0b;
+  --color-field: #7d709f;
+  --color-ink: #ece9f4;
+  --color-ink-dim: #beb6d1;
+  --color-ink-mute: #a69cbd;
+  --color-go: #2fd6b5;
+  --color-go-deep: #1fa88d;
+  --color-tool: #a99bff;
+  --color-tool-deep: #6a4fe0;
+  --color-easy: #2fd6b5;
+  --color-medium: #f5a524;
+  --color-hard: #ff8080;
+  --color-insane: #f48fd0;
+  --color-danger: #ff8080;
+  --color-warn: #f5a524;
 
   --text-2xs: 0.6875rem;
 

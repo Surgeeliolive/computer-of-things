@@ -56,7 +56,7 @@
       "hosts": []
     },
     "tools": {
-      "plan": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Maintenance night':\n    print('Maintenance night')\nfor ask, want in [('Highest number of risk points you can remove in 10 hours?', '47'), ('Points if you always take the update with the most points that still fits?', '47')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{write_it_down_once}')\n"
+      "plan": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Maintenance night':\n    print('Maintenance night')\nfor ask, want in [('Highest number of risk points you can remove in 10 hours?', '47'), ('Points if you always take the update with the most points that still fits?', '47')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{write_it_down_once}')\n"
     },
     "starter": "def distance(a, b):\n    # row[j] = changes needed to turn the letters so far into b[:j]\n    row = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        new = [i]\n        for j, y in enumerate(b, 1):\n            delete = row[j] + 1\n            insert = new[j - 1] + 1\n            replace = row[j - 1] + (x != y)\n            new.append(0)            # TODO: the smallest of the three\n        row = new\n    return row[-1]\n\nprint(distance(\"kitten\", \"sitting\"))      # should print 3\n\nfor name in open(\"domains.txt\").read().split():\n    d = distance(name, \"northbank\")\n    if d <= 2:\n        print(d, name)\n"
   },
@@ -423,12 +423,12 @@
           "id": "t4-q2",
           "prompt": "Which flag does `plan` give you?",
           "kind": "flag",
-          "format": "THM{*****_**_****_****}",
+          "format": "COT{*****_**_****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "42440253a1545d2608eb18103aaa8e6e2b7fb26ebf786e987687f87ead70a746"
+              "c12cd887f6e2148feaa9486d90e027482a2c1ad37ccb624a1d34834aa1e692fd"
             ]
           },
           "hints": [

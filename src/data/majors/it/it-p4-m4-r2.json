@@ -61,8 +61,8 @@
       "hosts": []
     },
     "tools": {
-      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check a finding':\n    print('Check a finding')\nfor ask, want in [('Which CVE did the scan from outside report for OpenSSH?', 'CVE-2024-6387'), ('Installed version of openssh-server? (complete)', '1:9.2p1-2+deb12u3'), ('Is this version vulnerable, yes or no?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{trust_but_check_the_package}')\n",
-      "rescan": "import re, sys\nV = {}\nfor l in open('/home/student/servers.txt').read().split('\\n'):\n    w = l.split()\n    if len(w) >= 3 and w[0][0] != '#': V[(w[0], w[1])] = ' '.join(w[2:])\ng = lambda a, b: V.get((a, b), '')\nnum = lambda s: [int(x) for x in re.findall(r'\\d+', s)]\ntls = [x.strip() for x in g('web-1', 'tls').split(',')]\nR = [(10.0, 'files-1', 'Log4j ' + g('files-1', 'log4j') + ': remote code execution', num(g('files-1', 'log4j')) >= [2, 17, 1]), (10.0, 'old-1', 'No more updates, and reachable from the office', g('old-1', 'network') in ('isolated', 'quarantine', 'off')), (7.8, 'web-1', 'sudo ' + g('web-1', 'sudo') + ': any user becomes root', num(g('web-1', 'sudo')) >= [1, 9, 5, 2]),\n (7.5, 'print-1', 'SNMP community is easy to guess', len(g('print-1', 'snmp')) >= 12 and 'public' not in g('print-1', 'snmp') or g('print-1', 'snmp') == 'off'), (4.8, 'print-1', 'Telnet: login without encryption', g('print-1', 'telnet') == 'off'), (4.3, 'web-1', 'Old TLS versions are offered', 'TLSv1.0' not in tls and 'TLSv1.1' not in tls and ('TLSv1.2' in tls or 'TLSv1.3' in tls))]\nleft = [r for r in R if not r[3]]\nfor s, h, t, ok in left: print(f'{s:>5}  {h:<8} {t}')\nprint(f'{len(left)} findings of the first list are still open')\nif not left: print('THM{rescan_is_the_proof}')\n"
+      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check a finding':\n    print('Check a finding')\nfor ask, want in [('Which CVE did the scan from outside report for OpenSSH?', 'CVE-2024-6387'), ('Installed version of openssh-server? (complete)', '1:9.2p1-2+deb12u3'), ('Is this version vulnerable, yes or no?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{trust_but_check_the_package}')\n",
+      "rescan": "import re, sys\nV = {}\nfor l in open('/home/student/servers.txt').read().split('\\n'):\n    w = l.split()\n    if len(w) >= 3 and w[0][0] != '#': V[(w[0], w[1])] = ' '.join(w[2:])\ng = lambda a, b: V.get((a, b), '')\nnum = lambda s: [int(x) for x in re.findall(r'\\d+', s)]\ntls = [x.strip() for x in g('web-1', 'tls').split(',')]\nR = [(10.0, 'files-1', 'Log4j ' + g('files-1', 'log4j') + ': remote code execution', num(g('files-1', 'log4j')) >= [2, 17, 1]), (10.0, 'old-1', 'No more updates, and reachable from the office', g('old-1', 'network') in ('isolated', 'quarantine', 'off')), (7.8, 'web-1', 'sudo ' + g('web-1', 'sudo') + ': any user becomes root', num(g('web-1', 'sudo')) >= [1, 9, 5, 2]),\n (7.5, 'print-1', 'SNMP community is easy to guess', len(g('print-1', 'snmp')) >= 12 and 'public' not in g('print-1', 'snmp') or g('print-1', 'snmp') == 'off'), (4.8, 'print-1', 'Telnet: login without encryption', g('print-1', 'telnet') == 'off'), (4.3, 'web-1', 'Old TLS versions are offered', 'TLSv1.0' not in tls and 'TLSv1.1' not in tls and ('TLSv1.2' in tls or 'TLSv1.3' in tls))]\nleft = [r for r in R if not r[3]]\nfor s, h, t, ok in left: print(f'{s:>5}  {h:<8} {t}')\nprint(f'{len(left)} findings of the first list are still open')\nif not left: print('COT{rescan_is_the_proof}')\n"
     }
   },
   "tasks": [
@@ -333,12 +333,12 @@
           "id": "t3-q1",
           "prompt": "What does `verdict` print when your judgement is right?",
           "kind": "flag",
-          "format": "THM{*****_***_*****_***_*******}",
+          "format": "COT{*****_***_*****_***_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "bf5d75b8299f578508f5c34d5fc5d0cc51faa10bcef9b389e4482ec0fd7cc838"
+              "40b96b1eede98257b42094f9a223ed1271801bc26ede6b78be9cbbb02d17d285"
             ]
           },
           "hints": [
@@ -460,12 +460,12 @@
           "id": "t4-q1",
           "prompt": "What does `rescan` print when all findings are closed?",
           "kind": "flag",
-          "format": "THM{******_**_***_*****}",
+          "format": "COT{******_**_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "4fe4ccf4aa61d594f49358fc054520a90eb805b8faa45cfcfdf238609885749c"
+              "2aa153f98bd30c00a5b9f725b8e014c03b849a0e44b663c1395d17f49ef6106e"
             ]
           },
           "hints": [

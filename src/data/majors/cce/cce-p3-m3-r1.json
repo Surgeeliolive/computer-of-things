@@ -55,7 +55,7 @@
     },
     "tools": {
       "scope": "import sys, math\na = sys.argv[1:]\ntry: f = float(a[0]); rate = float(a[a.index('--rate') + 1]) if '--rate' in a else 1000.0\nexcept (IndexError, ValueError): print('usage: scope FREQUENCY --rate SAMPLES_PER_SECOND'); sys.exit(1)\nif f <= 0 or rate <= 0: print('scope: both numbers must be larger than 0'); sys.exit(1)\nW, H, S = 61, 9, 5\ng = [[' '] * W for _ in range(H)]\ny = lambda t: round((1 - math.sin(2 * math.pi * f * t + 0.3)) / 2 * (H - 1))\nfor x in range(W): g[y(x / S / rate)][x] = '.'\nfor x in range(0, W, S): g[y(x / S / rate)][x] = 'O'\nfor row in g: print('|' + ''.join(row).rstrip())\nprint('+' + '-' * W); r = f % rate; seen = min(r, rate - r)\nprint(f'.  the real wave: {f:g} Hz')\nprint(f'O  the samples, {rate:g} per second. They look like {seen:g} Hz')\n",
-      "pump": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('True frequency of the vibration (Hz)?', '284')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The mechanic listens to the pump and shakes their head.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_clocks_never_lie}')\n"
+      "pump": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('True frequency of the vibration (Hz)?', '284')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The mechanic listens to the pump and shakes their head.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{three_clocks_never_lie}')\n"
     }
   },
   "tasks": [
@@ -389,12 +389,12 @@
           "id": "t4-q3",
           "prompt": "What flag does the program `pump` print?",
           "kind": "flag",
-          "format": "THM{*****_******_*****_***}",
+          "format": "COT{*****_******_*****_***}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b1cb3151cecb1b9a89b5042bce61556023dff1028cec65d257dfb75d3b99c45f"
+              "c11be0f4c710a479049abd7f56cb9aa860370cabe78bba9ccc3f541806d25ba3"
             ]
           },
           "hints": [

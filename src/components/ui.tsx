@@ -8,11 +8,11 @@ type Variant = 'go' | 'tool' | 'ghost' | 'quiet' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
-  go: 'bg-go text-chrome font-medium hover:bg-[#97dd1f] active:bg-go-deep disabled:bg-go/40 disabled:text-chrome/70',
-  tool: 'bg-tool-deep text-white font-medium hover:bg-[#1d4ed8] active:bg-[#1e40af] disabled:bg-tool-deep/40',
+  go: 'bg-go text-chrome font-medium hover:bg-[#5ce6ca] active:bg-go-deep disabled:bg-go/40 disabled:text-chrome/70',
+  tool: 'bg-tool-deep text-white font-medium hover:bg-[#5b41cc] active:bg-[#4c35b0] disabled:bg-tool-deep/40',
   ghost: 'border border-line-strong text-ink hover:bg-raised hover:border-ink-mute disabled:opacity-50',
   quiet: 'text-ink-dim hover:text-ink hover:bg-raised disabled:opacity-50',
-  danger: 'border border-danger/60 text-[#fca5a5] hover:bg-danger/15 disabled:opacity-50',
+  danger: 'border border-danger/60 text-[#ffb3b3] hover:bg-danger/15 disabled:opacity-50',
 }
 
 const SIZES: Record<Size, string> = {
@@ -140,7 +140,7 @@ export function Modal({
   }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#05080f]/70 p-6 backdrop-blur-[2px] animate-fade" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08060f]/70 p-6 backdrop-blur-[2px] animate-fade" onMouseDown={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -165,7 +165,7 @@ export function Modal({
 }
 
 /**
- * Inline markdown used across room content: **bold**, *italic*, `code`, [text](url) and THM{flags}.
+ * Inline markdown used across room content: **bold**, *italic*, `code`, [text](url) and COT{flags}.
  * Links open in the system browser.
  */
 export function Rich({ text, className }: { text: string; className?: string }) {

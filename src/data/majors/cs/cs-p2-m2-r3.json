@@ -39,7 +39,7 @@
         "student": {
           "network.txt": "switch2 db\nfirewall switch2\nswitch1 nas\npc2 printer\npc1 nas\nswitch2 backup\nswitch1 pc3\nswitch2 mail\nnas firewall\nswitch1 pc1\nfirewall web\nswitch1 firewall\ndb backup\nswitch1 pc2\nswitch1 printer\nswitch2 web\nweb db\n",
           "before.txt": "t05 t30\nt23 t03\nt17 t02\nt19 t02\nt33 t01\nt23 t15\nt25 t06\nt29 t08\nt01 t14\nt08 t26\nt12 t28\nt07 t24\nt15 t16\nt02 t20\nt28 t05\nt32 t16\nt11 t18\nt12 t21\nt03 t09\nt32 t12\nt19 t23\nt08 t16\nt06 t28\nt03 t05\nt24 t33\nt01 t21\nt08 t27\nt11 t15\nt16 t13\nt03 t29\nt34 t18\nt09 t31\nt17 t07\nt23 t09\nt11 t10\nt27 t17\nt13 t02\nt20 t22\nt04 t10\nt24 t25\nt10 t12\nt14 t20\nt24 t26\nt19 t07\nt26 t32\nt18 t09\nt22 t04\nt14 t26\nt21 t34\nt13 t21\nt32 t11\nt12 t05\nt01 t26\nt07 t33\nt12 t34\nt31 t25\nt11 t22\n",
-          "letters.txt": "t19 T\nt28 e\nt25 r\nt32 s\nt15 _\nt11 o\nt08 n\nt20 r\nt22 e\nt30 }\nt34 a\nt06 d\nt18 n\nt16 t\nt04 _\nt33 c\nt29 {\nt14 e\nt27 o\nt05 r\nt24 y\nt26 _\nt23 H\nt01 l\nt10 i\nt21 _\nt02 e\nt17 _\nt09 _\nt13 h\nt12 s\nt07 c\nt31 o\nt03 M\n",
+          "letters.txt": "t19 C\nt28 e\nt25 r\nt32 s\nt15 _\nt11 o\nt08 n\nt20 r\nt22 e\nt30 }\nt34 a\nt06 d\nt18 n\nt16 t\nt04 _\nt33 c\nt29 {\nt14 e\nt27 o\nt05 r\nt24 y\nt26 _\nt23 O\nt01 l\nt10 i\nt21 _\nt02 e\nt17 _\nt09 _\nt13 h\nt12 s\nt07 c\nt31 o\nt03 T\n",
           "README.txt": "network.txt   one cable per line: two devices\nbefore.txt    one rule per line: the first task has to be done before the second\nletters.txt   the letter of each task\n"
         }
       },
@@ -412,12 +412,12 @@
           "id": "t5-q2",
           "prompt": "Which text do the letters form? Enter the flag.",
           "kind": "flag",
-          "format": "THM{**_*****_**_*****_**_**_*****}",
+          "format": "COT{**_*****_**_*****_**_**_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "3d49dd0e460f603f69de590b6db6d70bf588f211a57aea62e2fdeaef0d16d5e0"
+              "718842a0f4987343f00b67e6ab2d5515b9bf87259374a5fbba7d07635155a8aa"
             ]
           },
           "hints": [

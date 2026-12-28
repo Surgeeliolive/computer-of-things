@@ -63,7 +63,7 @@
       "hosts": []
     },
     "tools": {
-      "install": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Name of the package (without .pkg)?', 'delta')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The thermostat refuses, or worse: it accepts. Think again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{newer_is_not_a_string}')\n"
+      "install": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Name of the package (without .pkg)?', 'delta')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The thermostat refuses, or worse: it accepts. Think again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{newer_is_not_a_string}')\n"
     }
   },
   "tasks": [
@@ -394,12 +394,12 @@
           "id": "t4-q4",
           "prompt": "What flag do you get for installing the right package?",
           "kind": "flag",
-          "format": "THM{*****_**_***_*_******}",
+          "format": "COT{*****_**_***_*_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "2aef4927a0a2c8b1a99111b4c6de4c2fdac764cb460de937bdb229b52073f067"
+              "9dba16ad07d96f481a2b7b9cb92d0d61fc43cc3cfbdcecc8ca86eb74901e9e9e"
             ]
           },
           "hints": [

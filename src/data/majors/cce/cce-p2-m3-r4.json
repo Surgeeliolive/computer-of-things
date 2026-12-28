@@ -54,7 +54,7 @@
       "hosts": []
     },
     "tools": {
-      "chip": "import sys\nif len(sys.argv) != 2:\n    print(\"usage: chip FILE       sends the bits in FILE to the chip\")\n    raise SystemExit(1)\nb = \"\".join(open(sys.argv[1]).read().split())\ndef no(text):\n    print(\"chip: no answer.  Logic analyzer note:\", text)\n    raise SystemExit(1)\nif b.strip(\"01\"):\n    no(\"only 0 and 1 make sense on a wire\")\nif len(b) != 19:\n    no(\"the frame has \" + str(len(b)) + \" bits, the datasheet says something else\")\nif b[0] != \"0\":\n    no(\"the line never went low, so nothing started\")\nif b[1:8] != \"0101010\":\n    no(\"the address on the wire is 0x\" + format(int(b[1:8], 2), \"02X\") + \". Is the highest bit first?\")\nif b[8] != \"0\":\n    no(\"the R/W bit says read\")\nif b[9:17] != \"01011100\":\n    no(\"the command on the wire is 0x\" + format(int(b[9:17], 2), \"02X\"))\nif b[17] != str(b[1:17].count(\"1\") % 2):\n    no(\"parity error\")\nif b[18] != \"1\":\n    no(\"the line did not return to idle\")\nwith open(\"reply.txt\", \"w\") as f:\n    f.write('0010101010110110011\\n0010101010010101111\\n0010101010101010011\\n0010101010010110001\\n0010101010100100001\\n0010101010100110101\\n0010101010111101001\\n0010101010111101001\\n0010101010111010011\\n0010101010011001001\\n0010101010111101101\\n0010101010111000011\\n0010101010111110111\\n0010101010111010011\\n0010101010010100011\\n0010101010010101111\\n0010101010110000111\\n0010101010110101101\\n0010101010011010001\\n0010101010111001001\\n0010101010110100101\\n0010101010101010001\\n0010101010111010001\\n0010101010111100111\\n0010101010101111101\\n0010101010110011001\\n0010101010110100101\\n0010101010010011111\\n0010101010110110001\\n0010101010111010001\\n0010101010110010101\\n0010101010111001001\\n0010101010110011101\\n0010101010010110001\\n0010101010111111011\\n0010101010011010111\\n0010101010111001101\\n0010101010101001111\\n0010101010110111111\\n0010101010010101111\\n0010101010111001111\\n0010101010101111101\\n0010101010111010001\\n0010101010110011101\\n0010101010100011111\\n0010101010110100011\\n0010101010110010101\\n0010101010101111101\\n0010101010110111011\\n0010101010110111101\\n0010101010010100101\\n0010101010110100101\\n0010101010011001111\\n0010101010111001111\\n0010101010110010101\\n0010101010111011111\\n0010101010111100101\\n0010101010111110101\\n0010101010010000111' + \"\\n\")\nprint(\"chip: ACK\", 'THM{ack_received}')\nprint(\"The answer is in reply.txt, one frame per line. The cable is long, and some frames are damaged.\")\n"
+      "chip": "import sys\nif len(sys.argv) != 2:\n    print(\"usage: chip FILE       sends the bits in FILE to the chip\")\n    raise SystemExit(1)\nb = \"\".join(open(sys.argv[1]).read().split())\ndef no(text):\n    print(\"chip: no answer.  Logic analyzer note:\", text)\n    raise SystemExit(1)\nif b.strip(\"01\"):\n    no(\"only 0 and 1 make sense on a wire\")\nif len(b) != 19:\n    no(\"the frame has \" + str(len(b)) + \" bits, the datasheet says something else\")\nif b[0] != \"0\":\n    no(\"the line never went low, so nothing started\")\nif b[1:8] != \"0101010\":\n    no(\"the address on the wire is 0x\" + format(int(b[1:8], 2), \"02X\") + \". Is the highest bit first?\")\nif b[8] != \"0\":\n    no(\"the R/W bit says read\")\nif b[9:17] != \"01011100\":\n    no(\"the command on the wire is 0x\" + format(int(b[9:17], 2), \"02X\"))\nif b[17] != str(b[1:17].count(\"1\") % 2):\n    no(\"parity error\")\nif b[18] != \"1\":\n    no(\"the line did not return to idle\")\nwith open(\"reply.txt\", \"w\") as f:\n    f.write('0010101010110110011\\n0010101010010101111\\n0010101010100001111\\n0010101010010110001\\n0010101010100111111\\n0010101010101010011\\n0010101010111101001\\n0010101010111101001\\n0010101010111010011\\n0010101010011001001\\n0010101010111101101\\n0010101010111000011\\n0010101010111110111\\n0010101010111010011\\n0010101010010100011\\n0010101010010101111\\n0010101010110000111\\n0010101010110101101\\n0010101010011010001\\n0010101010111001001\\n0010101010110100101\\n0010101010101010001\\n0010101010111010001\\n0010101010111100111\\n0010101010101111101\\n0010101010110011001\\n0010101010110100101\\n0010101010010011111\\n0010101010110110001\\n0010101010111010001\\n0010101010110010101\\n0010101010111001001\\n0010101010110011101\\n0010101010010110001\\n0010101010111111011\\n0010101010011010111\\n0010101010111001101\\n0010101010101001111\\n0010101010110111111\\n0010101010010101111\\n0010101010111001111\\n0010101010101111101\\n0010101010111010001\\n0010101010110011101\\n0010101010100011111\\n0010101010110100011\\n0010101010110010101\\n0010101010101111101\\n0010101010110111011\\n0010101010110111101\\n0010101010010100101\\n0010101010110100101\\n0010101010011001111\\n0010101010111001111\\n0010101010110010101\\n0010101010111011111\\n0010101010111100101\\n0010101010111110101\\n0010101010010000111' + \"\\n\")\nprint(\"chip: ACK\", 'COT{ack_received}')\nprint(\"The answer is in reply.txt, one frame per line. The cable is long, and some frames are damaged.\")\n"
     },
     "starter": "def parity(bits):\n    \"\"\"1 if the number of ones is odd, so that the total becomes even\"\"\"\n    return \"?\"            # your turn\n\ndef frame(address, rw, data):\n    bits = format(address, \"07b\") + str(rw) + format(data, \"08b\")\n    return \"0\" + bits + parity(bits) + \"1\"\n\nwith open(\"frame.txt\", \"w\") as f:\n    f.write(frame(0x2A, 0, 0x5C))\nprint(open(\"frame.txt\").read())\n"
   },
@@ -174,12 +174,12 @@
           "id": "t2-q2",
           "prompt": "What does the chip answer? Enter the flag.",
           "kind": "flag",
-          "format": "THM{***_********}",
+          "format": "COT{***_********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "da4c5616dd442e9757771abe04c80618b74e1c4ce225c63db6b68d8ad00e6efd"
+              "c3d4d85dac0df937509d93b0829e1bf764180e4cf7467a657a20cf798cc1af68"
             ]
           },
           "hints": [
@@ -229,12 +229,12 @@
           "id": "t3-q2",
           "prompt": "What does the chip have in its memory? Enter the flag.",
           "kind": "flag",
-          "format": "THM{******_*******_***_*****}",
+          "format": "COT{******_*******_***_*****}",
           "xp": 40,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "5d18341cfce27dc2ce24b921df478db17a625e70dd94b3db8a59980dcf350311"
+              "abe6dc1f1ed73236a7b1c36d7c3ebc47a98e54d1859ff205caae0fd5ff0360d1"
             ]
           },
           "hints": [

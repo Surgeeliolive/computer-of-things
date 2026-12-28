@@ -58,8 +58,8 @@
       "hosts": []
     },
     "tools": {
-      "review": "import re, sys\nH = '/home/student/'\nrd = lambda p: [l for l in open(H + p).read().split('\\n') if l.strip() and l[0] != '#']\nHR = {l.split(',')[0]: (l.split(',')[1], l.split(',')[2]) for l in rd('hr.csv')[1:]}\npairs = lambda p: {l.partition('=')[0].strip(): sorted({x.strip() for x in l.partition('=')[2].split(',') if x.strip()}) for l in rd(p)}\nROLE = pairs('roles.txt'); ACC = pairs('access.txt')\n\nbad = []; kinds = {}\ndef add(k, t): bad.append((k, t)); kinds[k] = kinds.get(k, 0) + 1\nfor a, r in ACC.items():\n    if a not in HR: add('orphan', f'{a}: nobody with this name works here'); continue\n    d, s = HR[a]\n    if s != 'active':\n        if r: add('leaver', f'{a}: {s}, but still has {\", \".join(r)}')\n        continue\n    more = [x for x in r if x not in ROLE[d]]; less = [x for x in ROLE[d] if x not in r]\n    if 'erp-enter' in r and 'erp-approve' in r: add('conflict', f'{a}: may enter AND approve payments')\n    elif more: add('too much', f'{a} ({d}): {\", \".join(more)}')\n    if less: add('missing', f'{a} ({d}): {\", \".join(less)}')\nfor n, (d, s) in HR.items():\n    if s == 'active' and n not in ACC: add('missing', f'{n}: has no account')\nfor k, t in bad: print(f'{k:<10}{t}')\nprint(f'{len(bad)} findings' if bad else 'THM{joiners_movers_leavers}')\n",
-      "mfa-case": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Case: requests on the phone at night':\n    print('Case: requests on the phone at night')\nfor ask, want in [('Which account was attacked?', 'dina'), ('From which address?', '198.51.100.140'), ('How many requests were sent to the phone from there?', '17'), ('Was one approved in the end, yes or no?', 'yes')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{stop_pressing_yes}')\n"
+      "review": "import re, sys\nH = '/home/student/'\nrd = lambda p: [l for l in open(H + p).read().split('\\n') if l.strip() and l[0] != '#']\nHR = {l.split(',')[0]: (l.split(',')[1], l.split(',')[2]) for l in rd('hr.csv')[1:]}\npairs = lambda p: {l.partition('=')[0].strip(): sorted({x.strip() for x in l.partition('=')[2].split(',') if x.strip()}) for l in rd(p)}\nROLE = pairs('roles.txt'); ACC = pairs('access.txt')\n\nbad = []; kinds = {}\ndef add(k, t): bad.append((k, t)); kinds[k] = kinds.get(k, 0) + 1\nfor a, r in ACC.items():\n    if a not in HR: add('orphan', f'{a}: nobody with this name works here'); continue\n    d, s = HR[a]\n    if s != 'active':\n        if r: add('leaver', f'{a}: {s}, but still has {\", \".join(r)}')\n        continue\n    more = [x for x in r if x not in ROLE[d]]; less = [x for x in ROLE[d] if x not in r]\n    if 'erp-enter' in r and 'erp-approve' in r: add('conflict', f'{a}: may enter AND approve payments')\n    elif more: add('too much', f'{a} ({d}): {\", \".join(more)}')\n    if less: add('missing', f'{a} ({d}): {\", \".join(less)}')\nfor n, (d, s) in HR.items():\n    if s == 'active' and n not in ACC: add('missing', f'{n}: has no account')\nfor k, t in bad: print(f'{k:<10}{t}')\nprint(f'{len(bad)} findings' if bad else 'COT{joiners_movers_leavers}')\n",
+      "mfa-case": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Case: requests on the phone at night':\n    print('Case: requests on the phone at night')\nfor ask, want in [('Which account was attacked?', 'dina'), ('From which address?', '198.51.100.140'), ('How many requests were sent to the phone from there?', '17'), ('Was one approved in the end, yes or no?', 'yes')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{stop_pressing_yes}')\n"
     }
   },
   "tasks": [
@@ -331,12 +331,12 @@
           "id": "t3-q2",
           "prompt": "What does `review` print when everything is right?",
           "kind": "flag",
-          "format": "THM{*******_******_*******}",
+          "format": "COT{*******_******_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9dced588c423228926fb7bbdcd591b743a0d04d19670e33a732b2aa1ecb3a74d"
+              "f4e11782602761d1ebe638dfb061ac585be4dea82a3ea3c4aca98e71e55b923b"
             ]
           },
           "hints": [
@@ -503,12 +503,12 @@
           "id": "t5-q1",
           "prompt": "What does `mfa-case` print when your answers are right?",
           "kind": "flag",
-          "format": "THM{****_********_***}",
+          "format": "COT{****_********_***}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e71ca270799bb85875fa3f1ea78c82d4f274a08cbe088fc55b1661a347402f16"
+              "334bbc881f258915d5dca59be667b034af384d5bf962e14fe3cca1a1e7c7cc0e"
             ]
           },
           "hints": [

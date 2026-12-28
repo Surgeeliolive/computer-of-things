@@ -203,8 +203,8 @@
     ],
     "tools": {
       "compare": "import os, re, sys\nf = sys.argv[1] if len(sys.argv) > 1 else ''\nif not f or not os.path.exists(f): print('usage: compare FILE     (FILE holds the saved output of nmap)'); sys.exit(1)\nok = {}\nfor l in open('/home/student/expected.csv').read().split('\\n')[1:]:\n    if l.strip(): c = l.split(','); ok[c[0]] = (c[1], c[3].split())\nnow = {}; ip = ''; t = open(f).read()\nfor l in t.split('\\n'):\n    m = re.match(r'Nmap scan report for (?:(\\S+) \\()?([\\d.]+)', l)\n    if m: ip = m.group(2); now[ip] = [m.group(1) or '?', []]\n    m = re.match(r'(\\d+)/tcp +open', l)\n    if m and ip: now[ip][1].append(m.group(1))\nif not now: print('There is no scan report in this file.'); sys.exit(1)\nn = 0\nfor ip in now:\n    if ip not in ok: n += 1; print(f'UNKNOWN DEVICE  {ip}  {now[ip][0]}  open: {\" \".join(now[ip][1]) or \"-\"}'); continue\n    for p in now[ip][1]:\n        if p not in ok[ip][1]: n += 1; print(f'NOT ALLOWED     {ip}  {ok[ip][0]}  port {p}')\nfor ip in ok:\n    if ip not in now: print(f'not seen        {ip}  {ok[ip][0]}')\nprint(f'{n} differences')\n",
-      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report of the first scan':\n    print('Report of the first scan')\nfor ask, want in [('Address of the unknown device?', '10.80.0.66'), ('Which port of web-1 should not be reachable?', '3306'), ('Hidden port on files-1?', '48022'), ('Port of the printer that sends passwords unencrypted?', '23')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{no_surprises_in_my_network}')\n",
-      "alarm": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Monday compared with Tuesday':\n    print('Monday compared with Tuesday')\nfor ask, want in [('How many ports are new on Tuesday?', '3'), ('How many are gone?', '1'), ('On which PC was remote desktop switched on? (address)', '10.80.0.42')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{diff_is_a_silent_alarm}')\n"
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report of the first scan':\n    print('Report of the first scan')\nfor ask, want in [('Address of the unknown device?', '10.80.0.66'), ('Which port of web-1 should not be reachable?', '3306'), ('Hidden port on files-1?', '48022'), ('Port of the printer that sends passwords unencrypted?', '23')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{no_surprises_in_my_network}')\n",
+      "alarm": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Monday compared with Tuesday':\n    print('Monday compared with Tuesday')\nfor ask, want in [('How many ports are new on Tuesday?', '3'), ('How many are gone?', '1'), ('On which PC was remote desktop switched on? (address)', '10.80.0.42')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{diff_is_a_silent_alarm}')\n"
     }
   },
   "tasks": [
@@ -486,12 +486,12 @@
           "id": "t3-q2",
           "prompt": "What does `report` print when your findings are right?",
           "kind": "flag",
-          "format": "THM{**_*********_**_**_*******}",
+          "format": "COT{**_*********_**_**_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "e5fdbc0400ec3f40626f14c4516ebba3eb55a6041402ac44666f046c01d827fd"
+              "a171cd162317b7efa60f5c5eaea1e1a30f029b8e57fd12b5425f1db24e3e86a2"
             ]
           },
           "hints": [
@@ -548,12 +548,12 @@
           "id": "t4-q1",
           "prompt": "What does `alarm` print when your answers are right?",
           "kind": "flag",
-          "format": "THM{****_**_*_******_*****}",
+          "format": "COT{****_**_*_******_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "aa871521fe2ebe29202652ea55857645af62076a913dec982d5bb628dc6705c8"
+              "8b739c7afee5490dd658ad1679e2101bc37ff1cdd9eb082a8c6f8e2e89c24455"
             ]
           },
           "hints": [

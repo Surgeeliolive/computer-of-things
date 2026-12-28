@@ -12,7 +12,7 @@ The app saves these things in a database on your computer, at `%APPDATA%\com.com
 - your answers, attempts, hints, XP, streak and Major Matcher results
 - your AI tutor settings, including an API key if you enter one
 
-**API keys are encrypted by Windows** (since version 1.0.1; version 1.0.0 saved them as plain text, and the newer version encrypts those when it starts). Someone who copies the database can't read the key without your Windows account. A program that runs under your own account still could, so use a key with a spending limit, and don't enter one on a shared computer.
+**API keys are encrypted by Windows**. The very first test versions saved them as plain text, and this version encrypts those when it starts. Someone who copies the database can't read the key without your Windows account. A program that runs under your own account still could, so use a key with a spending limit, and don't enter one on a shared computer.
 
 Conversations with the tutor and the files in your practice labs are not saved. They are gone when you close the app.
 

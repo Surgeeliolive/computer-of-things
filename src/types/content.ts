@@ -95,9 +95,9 @@ export type AnswerMode = 'exact' | 'ci' | 'loose'
 export interface Question {
   id: string
   prompt: string
-  /** 'none' = "No answer needed" (TryHackMe-style acknowledgement). */
+  /** 'none' = "No answer needed" (just an acknowledgement). */
   kind: 'answer' | 'flag' | 'none'
-  /** Answer mask shown in the input, e.g. THM{*****}. */
+  /** Answer mask shown in the input, e.g. COT{*****}. */
   format?: string
   /** SHA-256 of `${questionId}:${normalize(answer, mode)}`; plaintext answers never ship. */
   answer?: { mode: AnswerMode; hashes: string[] }

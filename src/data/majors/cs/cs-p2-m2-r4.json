@@ -38,7 +38,7 @@
       "home": {
         "student": {
           "public.key": "n = 9523\ne = 5\n",
-          "message.txt": "8267 5923 4729 2437 5483 4633 3576 5993 5993 478 664 1613 5318 4633 3459 5483 478 4937 5318 2400 478 664 1613 4448 4937 5993 3459 4633 911\n",
+          "message.txt": "1782 3685 8267 2437 5483 4633 3576 5993 5993 478 664 1613 5318 4633 3459 5483 478 4937 5318 2400 478 664 1613 4448 4937 5993 3459 4633 911\n",
           "README.txt": "public.key    a tiny RSA key. Real ones have more than 600 digits.\nmessage.txt   one number for each character, encrypted with that key\n"
         }
       },
@@ -445,12 +445,12 @@
           "id": "t5-q3",
           "prompt": "Decrypt the message. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_******_***_*******}",
+          "format": "COT{*****_******_***_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "c41ead853817ea936fc771a5222bd883681f1c308fe029f311c6515d1b2a43cd"
+              "bef224315786c8a03198d3968fd4f176bdf1a7a2cba5c389bbb5ec3ab9b7e4c2"
             ]
           },
           "hints": [

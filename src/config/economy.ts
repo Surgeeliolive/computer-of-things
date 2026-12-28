@@ -1,7 +1,7 @@
 // Every gamification knob lives here, so the rules can be tuned without touching UI code.
 
 /** Prefix of capture-the-flag answers. Change it (and the room content) to rebrand flags. */
-export const FLAG_PREFIX = 'THM'
+export const FLAG_PREFIX = 'COT'
 
 /** Default XP and duration for curriculum rooms that don't override them. */
 export const ROOM_DEFAULTS = {

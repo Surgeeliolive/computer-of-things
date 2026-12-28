@@ -59,7 +59,7 @@
       "hosts": []
     },
     "tools": {
-      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Design review, board rev A':\n    print('Design review, board rev A')\nfor ask, want in [('led.txt: value of R1 in ohm?', '300'), ('relay.txt: which part is missing across the coil?', 'diode'), ('relay.txt: coil current in mA?', '30'), ('sensor.txt: gain of the amplifier?', '10'), ('sensor.txt: output in V at 0.25 V in?', '2.5')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{review_before_you_solder}')\n"
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Design review, board rev A':\n    print('Design review, board rev A')\nfor ask, want in [('led.txt: value of R1 in ohm?', '300'), ('relay.txt: which part is missing across the coil?', 'diode'), ('relay.txt: coil current in mA?', '30'), ('sensor.txt: gain of the amplifier?', '10'), ('sensor.txt: output in V at 0.25 V in?', '2.5')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{review_before_you_solder}')\n"
     }
   },
   "tasks": [
@@ -449,12 +449,12 @@
           "id": "t4-q3",
           "prompt": "Finish the review. What is the flag?",
           "kind": "flag",
-          "format": "THM{******_******_***_******}",
+          "format": "COT{******_******_***_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "ac8562d5b6691e659897b489bc42782aa91e8c0e6cbd326cd86c1a0c0e8bc874"
+              "884413cd720397f1007fcdd8c0bc666484fe90f81c349cebde7c319e2f717a95"
             ]
           },
           "hints": [

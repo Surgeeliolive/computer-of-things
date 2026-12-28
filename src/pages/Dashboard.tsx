@@ -36,7 +36,7 @@ function ActivityGrid({ rows, today }: { rows: repo.ActivityRow[]; today: string
     if (r.xp_earned >= 30) return 2
     return 1
   }
-  const shades = ['bg-line/70', 'bg-go/35', 'bg-go/65', 'bg-go shadow-[0_0_6px_rgba(136,204,20,0.5)]']
+  const shades = ['bg-line/70', 'bg-go/35', 'bg-go/65', 'bg-go shadow-[0_0_6px_rgba(47,214,181,0.5)]']
   return (
     <div className="flex gap-[3px]" role="img" aria-label="Your activity over the last 16 weeks">
       {columns.map((col, i) => (

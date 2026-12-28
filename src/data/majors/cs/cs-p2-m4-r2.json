@@ -55,7 +55,7 @@
             "chunk14": "\n",
             "chunk15": "d21_q\n",
             "chunk16": "s3k4f\n",
-            "chunk17": "THM{t\n",
+            "chunk17": "COT{t\n",
             "chunk18": "jccv1\n",
             "chunk19": "rmh_s\n",
             "chunk20": "bfgmu\n",
@@ -413,12 +413,12 @@
           "id": "t4-q2",
           "prompt": "Join the pieces in the right order. What is the flag?",
           "kind": "flag",
-          "format": "THM{***_*****_*******_**_*********}",
+          "format": "COT{***_*****_*******_**_*********}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "c4e53a77cb76d075fb921c897518f581f7b20ff4237e2a59f302005536b27051"
+              "aac8b8b3f260c5cc3b5b3977f0e301fc16b3521716616cb55ab0748758364897"
             ]
           },
           "hints": [

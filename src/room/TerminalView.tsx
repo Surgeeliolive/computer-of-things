@@ -10,15 +10,15 @@ import type { Chunk, Shell, ShellResult } from '../lib/terminal/shell'
 import type { LabSession } from './labSession'
 
 const ANSI_COLORS: Record<string, string> = {
-  black: '#4b5563',
-  red: '#f87171',
-  green: '#9ad81f',
+  black: '#5d5380',
+  red: '#ff8080',
+  green: '#4fe0a8',
   yellow: '#facc15',
-  blue: '#5b9cf8',
-  magenta: '#c084fc',
+  blue: '#8f9dff',
+  magenta: '#f48fd0',
   cyan: '#22d3ee',
-  white: '#f3f4f6',
-  gray: '#8b95a5',
+  white: '#f4f2fa',
+  gray: '#9b90b5',
 }
 
 const MAX_LINES = 2500
@@ -303,7 +303,7 @@ export function TerminalView({
     <div
       ref={scrollRef}
       tabIndex={-1}
-      className="selectable relative h-full overflow-y-auto overflow-x-hidden bg-chrome px-4 py-3 font-mono text-[13px] leading-[1.55] text-[#d7dce4] outline-none"
+      className="selectable relative h-full overflow-y-auto overflow-x-hidden bg-chrome px-4 py-3 font-mono text-[13px] leading-[1.55] text-[#ddd8ea] outline-none"
       onKeyDown={(e) => {
         // Typing after selecting text goes back to the prompt.
         if (e.target !== inputRef.current && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) focus()
@@ -328,7 +328,7 @@ export function TerminalView({
           {!running && (
             <>
               {!masked && input.slice(0, cursor)}
-              <span className={focused ? 'bg-[#e6e9ef] text-chrome animate-blink' : 'outline outline-1 -outline-offset-1 outline-ink-mute'}>{masked ? ' ' : (input[cursor] ?? ' ')}</span>
+              <span className={focused ? 'bg-[#ece9f4] text-chrome animate-blink' : 'outline outline-1 -outline-offset-1 outline-ink-mute'}>{masked ? ' ' : (input[cursor] ?? ' ')}</span>
               {!masked && input.slice(cursor + 1)}
             </>
           )}
@@ -364,7 +364,7 @@ export function TerminalView({
             window.getSelection()?.removeAllRanges()
           }}
           style={{ left: ask.x, top: ask.y }}
-          className="fixed z-50 flex items-center gap-1.5 rounded-md bg-tool-deep px-2.5 py-1.5 font-sans text-[13px] font-medium text-white shadow-lg shadow-black/50 animate-fade hover:bg-[#4b8ff8]"
+          className="fixed z-50 flex items-center gap-1.5 rounded-md bg-tool-deep px-2.5 py-1.5 font-sans text-[13px] font-medium text-white shadow-lg shadow-black/50 animate-fade hover:bg-[#a99bff]"
         >
           <Bot size={15} /> Ask AI Tutor about this
         </button>

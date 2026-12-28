@@ -60,7 +60,7 @@
       "hosts": []
     },
     "tools": {
-      "physmem": "import sys\nM = {522996240: 'THM{two_steps_and_an_offset}', 436219904: 'machine code of the program', 544284672: 'machine code that nobody compiled', 1048576: 'the kernel'}\nif len(sys.argv) < 2: print('usage: physmem ADDRESS   (a physical address, for example 0x1a003000)'); sys.exit(1)\ntry: a = int(sys.argv[1], 16)\nexcept ValueError: print('physmem: give a hexadecimal address'); sys.exit(1)\nprint(f'{a:#010x}: ' + M.get(a, 'nothing readable here'))\n"
+      "physmem": "import sys\nM = {522996240: 'COT{two_steps_and_an_offset}', 436219904: 'machine code of the program', 544284672: 'machine code that nobody compiled', 1048576: 'the kernel'}\nif len(sys.argv) < 2: print('usage: physmem ADDRESS   (a physical address, for example 0x1a003000)'); sys.exit(1)\ntry: a = int(sys.argv[1], 16)\nexcept ValueError: print('physmem: give a hexadecimal address'); sys.exit(1)\nprint(f'{a:#010x}: ' + M.get(a, 'nothing readable here'))\n"
     }
   },
   "tasks": [
@@ -380,12 +380,12 @@
           "id": "t4-q3",
           "prompt": "What text lies there (a flag)?",
           "kind": "flag",
-          "format": "THM{***_*****_***_**_******}",
+          "format": "COT{***_*****_***_**_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "6cb7a14c9360b0184a602c346fc256eaa5a1b6afe021581153ce87b43de50aa8"
+              "28f96f239862550cbca1a15e17e33a1295ea2ab3e91aa47fcb1751866f9ce2ed"
             ]
           },
           "hints": [

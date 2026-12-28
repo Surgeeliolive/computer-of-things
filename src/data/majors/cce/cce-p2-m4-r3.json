@@ -60,7 +60,7 @@
       "make": "import hashlib, os, sys\ndef read(p):\n    return open(p).read() if os.path.exists(p) else None\ndef tag(*files):\n    return hashlib.md5(\"\".join(open(f).read() for f in files).encode()).hexdigest()\nif \"clean\" in sys.argv:\n    print(\"rm -f *.o sensor\")\n    for f in (\"main.o\", \"adc.o\", \"sensor\"):\n        if os.path.exists(f):\n            with open(f, \"w\") as out:\n                out.write(\"\")\n    raise SystemExit(0)\ndid = False\nfor obj, src in ((\"main.o\", \"main.c\"), (\"adc.o\", \"adc.c\")):\n    want = \"ELF object \" + tag(src, \"adc.h\") + \"\\n\"\n    if read(obj) != want:\n        print(\"gcc -Wall -g -c \" + src)\n        with open(obj, \"w\") as out:\n            out.write(want)\n        did = True\nkey = \"@fixed\" if \"&defaults\" in read(\"main.c\") else \"@crash\"\nif did or not read(\"sensor\"):\n    print(\"gcc main.o adc.o -o sensor\")\n    with open(\"sensor\", \"w\") as out:\n        out.write(\"ELF\\n\" + key + \"\\n\")\n    os.chmod(\"sensor\", 0o755)\nelse:\n    print(\"make: 'sensor' is up to date.\")\n",
       "gdb": "import os, sys\nif len(sys.argv) < 2 or not os.path.exists(sys.argv[1]):\n    print(\"gdb: give me a program, for example:  gdb ./sensor   (build it with make first)\")\n    raise SystemExit(1)\nif \"@fixed\" in open(sys.argv[1]).read():\n    print(\"(simulator) This version doesn't crash. There is nothing to look for.\")\n    raise SystemExit(0)\nimport re\nstates = {'start': [('(r|run)', 'Starting program: /home/student/sensor\\n\\nProgram received signal SIGSEGV, Segmentation fault.\\n0x0000555555555171 in adc_read (cfg=0x0, channel=0) at adc.c:8\\n8\\t    return value * cfg->gain + cfg->offset;', 'crash', 'run'), ('(b|break) (main|adc_read)', 'Breakpoint 1 at 0x555555555151', 'start', 'break main'), ('(l|list).*', '6\\tint main(void)\\n7\\t{\\n8\\t    const adc_config *cfg = NULL;\\n9\\t\\n10\\t    printf(\"channel 0: %d\\\\n\", adc_read(cfg, 0));', 'start', 'list'), ('(bt|backtrace|info .*|p .*|print .*)', 'No stack.')], 'crash': [('(bt|backtrace|where)', '#0  0x0000555555555171 in adc_read (cfg=0x0, channel=0) at adc.c:8\\n#1  0x00005555555551a2 in main () at main.c:10', 'crash', 'bt'), ('(p|print) cfg', '$1 = (const adc_config *) 0x0', 'crash', 'print cfg'), ('(p|print) value', '$2 = 512', 'crash', 'print value'), ('(p|print) channel', '$3 = 0', 'crash', 'print channel'), ('(p|print) (cfg->\\\\w+|\\\\*cfg)', 'Cannot access memory at address 0x0'), ('(i|info) locals', 'value = 512', 'crash', 'info locals'), ('(up|frame 1|f 1)', '#1  0x00005555555551a2 in main () at main.c:10\\n10\\t    printf(\"channel 0: %d\\\\n\", adc_read(cfg, 0));', 'crash', 'frame 1'), ('(l|list).*', '6\\t{\\n7\\t    int value = raw[channel];\\n8\\t    return value * cfg->gain + cfg->offset;\\n9\\t}', 'crash', 'list'), ('(c|continue)', 'Program terminated with signal SIGSEGV, Segmentation fault.\\nThe program no longer exists.', 'start')]}\nstate = 'start'\nprint('Reading symbols from ./sensor...')\nwhile True:\n    try:\n        line = input(\"(gdb) \").strip()\n    except EOFError:\n        break\n    if line in (\"q\", \"quit\", \"exit\"):\n        break\n    if line == \"\":\n        continue\n    for row in states[state]:\n        if re.fullmatch(row[0], line):\n            print(row[1])\n            if len(row) > 2:\n                state = row[2]\n            break\n    else:\n        print(\"(simulator) Not recorded here. Try: \" + \", \".join(sorted(set(r[3] if len(r) > 3 else r[0] for r in states[state] if len(r) > 3))) )\n",
       "@crash": "print(\"Segmentation fault (core dumped)\")\nraise SystemExit(139)",
-      "@fixed": "print(\"channel 0: 1000\")\nprint(\"[bench] Correct reading. THM{null_pointers_lead_nowhere}\")"
+      "@fixed": "print(\"channel 0: 1000\")\nprint(\"[bench] Correct reading. COT{null_pointers_lead_nowhere}\")"
     },
     "commands": {
       "nm adc.o": "0000000000000000 T adc_read\n0000000000000000 r raw\n",
@@ -471,12 +471,12 @@
           "id": "t4-q3",
           "prompt": "Repair and rebuild the program. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_********_****_*******}",
+          "format": "COT{****_********_****_*******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "dbcd6703a75f90cf1e91b7f1261d4145c9289e6d085f43dd7ac5a379c0ee0b4e"
+              "22cd737ccc7c458e358fe2cda35ba08168205210a0f12cbc77396369f6565c1b"
             ]
           },
           "hints": [

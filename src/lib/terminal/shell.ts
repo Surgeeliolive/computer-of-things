@@ -716,7 +716,7 @@ export class Shell implements ShellApi {
       return known
     }
     if (!plain && needsScript(line)) return this.execScript(parseScript(line), session, { out: term, err, stdin }, interactive)
-    if (/^\s*THM\{[^}]*\}\s*$/.test(line)) {
+    if (/^\s*COT\{[^}]*\}\s*$/.test(line)) {
       term(`${color.yellow('That looks like a flag!')} Paste it into the answer box next to the question, not into the terminal.\n`)
       session.env['?'] = '127'
       return 127

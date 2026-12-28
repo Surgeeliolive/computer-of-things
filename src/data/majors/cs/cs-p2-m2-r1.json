@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "solve": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The case of the missing backup':\n    print('The case of the missing backup')\nfor ask, want in [('Who did it?', 'Dia'), ('Who did not tell the truth?', 'Cem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{exactly_four_told_the_truth}')\n"
+      "solve": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The case of the missing backup':\n    print('The case of the missing backup')\nfor ask, want in [('Who did it?', 'Dia'), ('Who did not tell the truth?', 'Cem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{exactly_four_told_the_truth}')\n"
     },
     "starter": "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n# Claim 1: is n*n + n + 41 always prime?\nn = 0\nwhile is_prime(n * n + n + 41):\n    n += 1\nprint(\"The claim is false for n =\", n)\n"
   },
@@ -496,12 +496,12 @@
           "id": "t5-q2",
           "prompt": "Hand in both names. What is the flag?",
           "kind": "flag",
-          "format": "THM{*******_****_****_***_*****}",
+          "format": "COT{*******_****_****_***_*****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "dee0a867fdb0caf25461bc801e02996e2e9bcbcb532529da4904753ffc95ca71"
+              "905097742c3713fc9b4d779b2bd4cd267aca39b4c70f5db5b08c72eb385ac516"
             ]
           },
           "hints": [

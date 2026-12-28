@@ -38,7 +38,7 @@
       "home": {
         "student": {
           "README.txt": "token.txt      an encrypted token: IV and three blocks, in hex (AES, CBC)\noracle FILE    sends every line of a file to the server and shows its answers\nattack.py      a program with two gaps\nserver.conf    the settings of the server, for the last task (harden server.conf)\n",
-          "token.txt": "06c321f4b144dcf90c3b9bed8bdd26c034666d31ce47350e6f071fab4bbd01daba98d5a9b003d214ddd929285d3b45a0a772eb92f3634bb3173e8111e180bdd7\n",
+          "token.txt": "a531d221640541b1bd8bd659942cbabe0ccbc2b73ffb700633e10513804e9842314dcb9fc97e73023f66eddbe89f17eb6ba2c337973574e5a976892eeb153ea7\n",
           "attack.py": "import os, sys\n\n# One step of the attack on one block. It is started again and again:\n#   python3 attack.py 3     writes tries.txt with 256 tokens\n#   oracle tries.txt | grep ok > answer.txt\n# found.txt remembers the bytes that the cipher produced, from the end of the block.\n\ntoken = bytes.fromhex(open(\"token.txt\").read())\nblocks = [token[i:i + 16] for i in range(0, len(token), 16)]     # blocks[0] is the IV\nnumber = int(sys.argv[1])\n\nfound = b\"\"\nif os.path.exists(\"found.txt\"):\n    found = bytes.fromhex(open(\"found.txt\").read())\n\nif os.path.exists(\"answer.txt\"):\n    guess = int(open(\"answer.txt\").read().split()[0]) - 1        # which of the 256 tries was ok?\n    pad = len(found) + 1\n    new = 0                        # TODO 1: which byte did the cipher produce here?\n    found = bytes([new]) + found\n    open(\"found.txt\", \"w\").write(found.hex())\n\nif len(found) == 16:\n    plain = bytes(a ^ b for a, b in zip(found, blocks[number - 1]))\n    print(plain)\n    sys.exit(1)                    # finished, this ends the loop\n\npad = len(found) + 1\ntail = b\"\"                         # TODO 2: change the known bytes so that each one becomes pad\nwith open(\"tries.txt\", \"w\") as out:\n    for g in range(256):\n        before = bytes(16 - pad) + bytes([g]) + tail\n        out.write((before + blocks[number]).hex() + \"\\n\")\n",
           "server.conf": "# settings of the token service\ncipher = aes-128-cbc      # aes-128-cbc or aes-128-gcm\nmac    = none             # none, mac-then-encrypt or encrypt-then-mac\nerrors = detailed         # detailed or uniform\n"
         }
@@ -57,8 +57,8 @@
       "hosts": []
     },
     "tools": {
-      "oracle": "import sys, hashlib\nKNOWN = {'34666d31ce47350e6f071fab4bbd01da': '73b044868c29b5983755f499eee07288', 'ba98d5a9b003d214ddd929285d3b45a0': '791d1946a11854601c707ad938e275b5', 'a772eb92f3634bb3173e8111e180bdd7': 'd6fc8ac0c45cb378b1a42f2e5b3d43a6'}\nif len(sys.argv) != 2: print('usage: oracle FILE     (sends each line of the file to the server as a token)'); sys.exit(1)\ntry: rows = open(sys.argv[1]).read().split()\nexcept OSError: print('oracle: cannot open ' + sys.argv[1]); sys.exit(1)\nif len(rows) > 256: print('oracle: at most 256 tokens at once, the server is slow'); sys.exit(1)\nfor i, r in enumerate(rows, 1):\n    if len(r) < 64 or len(r) % 32: print(f'{i} wrong length'); continue\n    c = r[-32:]; before = r[-64:-32]\n    d = bytes.fromhex(KNOWN[c] if c in KNOWN else hashlib.sha256(('k' + c).encode()).hexdigest()[:32]); m = [x ^ y for x, y in zip(d, bytes.fromhex(before))]\n    n = m[-1]; good = 0 < n < 17 and len([x for x in m[-n:] if x != n]) == 0\n    print(f'{i} ' + ('ok' if good else 'bad padding'))\n",
-      "harden": "import sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'server.conf').read()\nexcept OSError: print('harden: cannot open the file'); sys.exit(1)\nc = {}\nfor l in t.split('\\n'):\n    l = l.split('#')[0]\n    if '=' in l: k, v = l.split('=', 1); c[k.strip()] = v.strip()\nok = {'cipher': ('aes-128-cbc', 'aes-128-gcm'), 'mac': ('none', 'mac-then-encrypt', 'encrypt-then-mac'), 'errors': ('detailed', 'uniform')}\nfor k in ok:\n    if c.get(k) not in ok[k]: print(f'harden: {k} must be one of: ' + ', '.join(ok[k])); sys.exit(1)\nbad = []\nif c['errors'] == 'detailed': bad.append('Two different answers for two kinds of mistakes: a stranger can still tell them apart.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'none': bad.append('A changed token is decrypted, and nobody notices the change.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'mac-then-encrypt': bad.append('The padding is still examined before the check value. The time of the answer tells the difference.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Changed tokens are refused before anything is decrypted, always with the same answer.'); print('THM{check_first_then_decrypt}')\n"
+      "oracle": "import sys, hashlib\nKNOWN = {'0ccbc2b73ffb700633e10513804e9842': 'd042b753596828d086e5b92df111f9f1', '314dcb9fc97e73023f66eddbe89f17eb': '58b0b6c050a4116840966061f311ec2d', '6ba2c337973574e5a976892eeb153ea7': '5d2994f6bd21126e531bebddee9911ed'}\nif len(sys.argv) != 2: print('usage: oracle FILE     (sends each line of the file to the server as a token)'); sys.exit(1)\ntry: rows = open(sys.argv[1]).read().split()\nexcept OSError: print('oracle: cannot open ' + sys.argv[1]); sys.exit(1)\nif len(rows) > 256: print('oracle: at most 256 tokens at once, the server is slow'); sys.exit(1)\nfor i, r in enumerate(rows, 1):\n    if len(r) < 64 or len(r) % 32: print(f'{i} wrong length'); continue\n    c = r[-32:]; before = r[-64:-32]\n    d = bytes.fromhex(KNOWN[c] if c in KNOWN else hashlib.sha256(('k' + c).encode()).hexdigest()[:32]); m = [x ^ y for x, y in zip(d, bytes.fromhex(before))]\n    n = m[-1]; good = 0 < n < 17 and len([x for x in m[-n:] if x != n]) == 0\n    print(f'{i} ' + ('ok' if good else 'bad padding'))\n",
+      "harden": "import sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'server.conf').read()\nexcept OSError: print('harden: cannot open the file'); sys.exit(1)\nc = {}\nfor l in t.split('\\n'):\n    l = l.split('#')[0]\n    if '=' in l: k, v = l.split('=', 1); c[k.strip()] = v.strip()\nok = {'cipher': ('aes-128-cbc', 'aes-128-gcm'), 'mac': ('none', 'mac-then-encrypt', 'encrypt-then-mac'), 'errors': ('detailed', 'uniform')}\nfor k in ok:\n    if c.get(k) not in ok[k]: print(f'harden: {k} must be one of: ' + ', '.join(ok[k])); sys.exit(1)\nbad = []\nif c['errors'] == 'detailed': bad.append('Two different answers for two kinds of mistakes: a stranger can still tell them apart.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'none': bad.append('A changed token is decrypted, and nobody notices the change.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'mac-then-encrypt': bad.append('The padding is still examined before the check value. The time of the answer tells the difference.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Changed tokens are refused before anything is decrypted, always with the same answer.'); print('COT{check_first_then_decrypt}')\n"
     }
   },
   "tasks": [
@@ -214,7 +214,7 @@
           "answer": {
             "mode": "loose",
             "hashes": [
-              "e87ab3f6d628c2cd678769eb39a53dd4c2e4bb823d2cec76d93a946d674597f7"
+              "5005ac393277cdb8656b69c78c7044f7fcb46d098255d33ddbbf858367b248e3"
             ]
           },
           "hints": [
@@ -230,7 +230,7 @@
           "answer": {
             "mode": "loose",
             "hashes": [
-              "5d662eee4300bfdc321cb7fe45863d41d07b7facf51de80c2f8fc286e54d339b"
+              "1333de4dd2c0f96b53198aa77479ffc80e3695b7cc8104021497a5d49510238a"
             ]
           },
           "hints": [
@@ -317,12 +317,12 @@
           "id": "t3-q2",
           "prompt": "Which flag is in the token?",
           "kind": "flag",
-          "format": "THM{***_*******_****_**_***}",
+          "format": "COT{***_*******_****_**_***}",
           "xp": 40,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "2508e2e308c382fe1cdf4faa244807b2dbc1e0507b873e7bb764f5e620b07ae2"
+              "53d05ba5a45507babc5b515302c920579f9b0f8678697ddac0cffbc056b65761"
             ]
           },
           "hints": [
@@ -389,12 +389,12 @@
           "id": "t4-q1",
           "prompt": "Which flag does `harden` print?",
           "kind": "flag",
-          "format": "THM{*****_*****_****_*******}",
+          "format": "COT{*****_*****_****_*******}",
           "xp": 40,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "33eee7fa71b02fa6081a2e35991044a309f5377b41a4093e588805b2e981dce7"
+              "f120b045efb9da998f2ebb166df570613717ee276616f60bfaafbcd8540abe50"
             ]
           },
           "hints": [

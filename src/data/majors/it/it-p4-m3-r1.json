@@ -56,8 +56,8 @@
       "hosts": []
     },
     "tools": {
-      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which goal is hurt most? C = confidentiality, I = integrity, A = availability':\n    print('Which goal is hurt most? C = confidentiality, I = integrity, A = availability')\nfor ask, want in [('1. A thief copies the customer list from an unlocked laptop.', 'C'), ('2. A flood of requests brings the web shop down for four hours.', 'A'), ('3. Somebody changes the account number on 30 invoices.', 'I'), ('4. A backup disk breaks, and there is no second one.', 'A'), ('5. An e-mail with salaries goes to the wrong person.', 'C'), ('6. A bug rounds every price down to whole euros.', 'I'), ('7. A cleaner pulls out the plug of the server.', 'A'), ('8. A colleague reads the medical file of a neighbour.', 'C'), ('9. A download was replaced by a manipulated version.', 'I')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_goals_one_company}')\n",
-      "defend": "import sys\nCOST = {'C01': 3, 'C02': 9, 'C03': 3, 'C04': 3, 'C05': 2, 'C06': 1, 'C07': 1, 'C08': 1, 'C09': 1, 'C10': 2, 'C11': 8}\nS = [('stolen password', ('C01',), ('C04',), ('C08',)), ('ransomware by mail', ('C05', 'C10'), ('C04',), ('C03',)), ('stolen laptop', ('C09',), (), ()), ('break-in into the server room', ('C06',), ('C04', 'C11'), ('C03',)), ('known hole in a program', ('C10',), ('C04',), ('C03', 'C08'))]\na = [x.upper().strip(',') for x in sys.argv[1:]]\nif not a or any(x not in COST for x in a): print('usage: defend C01 C02 ...    (the controls you want to buy, see controls.csv)'); sys.exit(1)\na = sorted(set(a)); cost = sum(COST[x] for x in a); print('Cost:', cost, 'of 16'); good = cost <= 16\nif cost > 16: print('Too expensive.')\nfor name, p, d, c in S:\n    r = [('prevent', p), ('detect', d), ('correct', c)]; out = []\n    for label, need in r:\n        if need: hit = any(x in a for x in need); good = good and hit; out.append(f'{label} {\"yes\" if hit else \"NO\"}')\n    print(f'  {name:<32}' + ', '.join(out))\nprint('THM{layers_beat_one_big_wall}' if good else 'Not every scenario is covered in all three ways.')\n"
+      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which goal is hurt most? C = confidentiality, I = integrity, A = availability':\n    print('Which goal is hurt most? C = confidentiality, I = integrity, A = availability')\nfor ask, want in [('1. A thief copies the customer list from an unlocked laptop.', 'C'), ('2. A flood of requests brings the web shop down for four hours.', 'A'), ('3. Somebody changes the account number on 30 invoices.', 'I'), ('4. A backup disk breaks, and there is no second one.', 'A'), ('5. An e-mail with salaries goes to the wrong person.', 'C'), ('6. A bug rounds every price down to whole euros.', 'I'), ('7. A cleaner pulls out the plug of the server.', 'A'), ('8. A colleague reads the medical file of a neighbour.', 'C'), ('9. A download was replaced by a manipulated version.', 'I')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{three_goals_one_company}')\n",
+      "defend": "import sys\nCOST = {'C01': 3, 'C02': 9, 'C03': 3, 'C04': 3, 'C05': 2, 'C06': 1, 'C07': 1, 'C08': 1, 'C09': 1, 'C10': 2, 'C11': 8}\nS = [('stolen password', ('C01',), ('C04',), ('C08',)), ('ransomware by mail', ('C05', 'C10'), ('C04',), ('C03',)), ('stolen laptop', ('C09',), (), ()), ('break-in into the server room', ('C06',), ('C04', 'C11'), ('C03',)), ('known hole in a program', ('C10',), ('C04',), ('C03', 'C08'))]\na = [x.upper().strip(',') for x in sys.argv[1:]]\nif not a or any(x not in COST for x in a): print('usage: defend C01 C02 ...    (the controls you want to buy, see controls.csv)'); sys.exit(1)\na = sorted(set(a)); cost = sum(COST[x] for x in a); print('Cost:', cost, 'of 16'); good = cost <= 16\nif cost > 16: print('Too expensive.')\nfor name, p, d, c in S:\n    r = [('prevent', p), ('detect', d), ('correct', c)]; out = []\n    for label, need in r:\n        if need: hit = any(x in a for x in need); good = good and hit; out.append(f'{label} {\"yes\" if hit else \"NO\"}')\n    print(f'  {name:<32}' + ', '.join(out))\nprint('COT{layers_beat_one_big_wall}' if good else 'Not every scenario is covered in all three ways.')\n"
     }
   },
   "tasks": [
@@ -197,12 +197,12 @@
           "id": "t2-q1",
           "prompt": "What does `classify` print when all nine are right?",
           "kind": "flag",
-          "format": "THM{*****_*****_***_*******}",
+          "format": "COT{*****_*****_***_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "2ddf1eb7e5a6f43a5c229529cc59fa36b2325c37ecf608add2d1d2c0d8f59564"
+              "a0d6a4c9cd71d0f8760a214d2ce60f0cb71118589c7fe3671d92eec95fe61281"
             ]
           },
           "hints": [
@@ -390,12 +390,12 @@
           "id": "t4-q1",
           "prompt": "What does `defend` print for a good choice?",
           "kind": "flag",
-          "format": "THM{******_****_***_***_****}",
+          "format": "COT{******_****_***_***_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "43cfb1ff31c3018ceb4323039aedb28c53146f61a7479005c1847870698d5dcf"
+              "d32bd104680ebae2f0205b7bb75542c74b4cf70e6577dadd054f9329f6fb8062"
             ]
           },
           "hints": [

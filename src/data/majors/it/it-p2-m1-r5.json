@@ -91,7 +91,7 @@
       "hosts": []
     },
     "tools": {
-      "resolve": "import sys\nwant = {'1041': 'DNS_WRONG', '1042': 'DISK_FULL', '1043': 'SPOOLER', '1044': 'OLD_PASSWORD', '1045': 'DRIVER', '1046': 'PHISHING'}\ncodes = ['CABLE', 'DHCP_NONE', 'DISK_DYING', 'DISK_FULL', 'DNS_WRONG', 'DRIVER', 'FIREWALL', 'LICENCE', 'OLD_PASSWORD', 'OVERHEATING', 'PAPER', 'PASSWORD_EXPIRED', 'PHISHING', 'RAM_BAD', 'SPAM', 'SPOOLER']\nargs = sys.argv[1:]\nif len(args) != 7 or \"=\" in args[0]:\n    print(\"usage: resolve FIRST 1041=CODE 1042=CODE 1043=CODE 1044=CODE 1045=CODE 1046=CODE\")\n    print(\"FIRST is the number of the ticket you handle before all others.\")\n    raise SystemExit(1)\ngiven = dict(a.split(\"=\", 1) for a in args[1:] if \"=\" in a)\nwrong = [c for c in given.values() if c not in codes]\nif wrong:\n    print(\"unknown code: \" + \", \".join(wrong) + \"   (see codes.txt)\")\n    raise SystemExit(1)\ngood = [t for t in want if given.get(t) == want[t]]\nprint(str(len(good)) + \" of 6 causes are right.\")\nif args[0] != \"1046\":\n    print(\"The ticket you want to do first can wait. Another one gets worse with every minute.\")\nelif len(good) == 6:\n    print(\"THM{queue_empty_time_for_coffee}\")\n"
+      "resolve": "import sys\nwant = {'1041': 'DNS_WRONG', '1042': 'DISK_FULL', '1043': 'SPOOLER', '1044': 'OLD_PASSWORD', '1045': 'DRIVER', '1046': 'PHISHING'}\ncodes = ['CABLE', 'DHCP_NONE', 'DISK_DYING', 'DISK_FULL', 'DNS_WRONG', 'DRIVER', 'FIREWALL', 'LICENCE', 'OLD_PASSWORD', 'OVERHEATING', 'PAPER', 'PASSWORD_EXPIRED', 'PHISHING', 'RAM_BAD', 'SPAM', 'SPOOLER']\nargs = sys.argv[1:]\nif len(args) != 7 or \"=\" in args[0]:\n    print(\"usage: resolve FIRST 1041=CODE 1042=CODE 1043=CODE 1044=CODE 1045=CODE 1046=CODE\")\n    print(\"FIRST is the number of the ticket you handle before all others.\")\n    raise SystemExit(1)\ngiven = dict(a.split(\"=\", 1) for a in args[1:] if \"=\" in a)\nwrong = [c for c in given.values() if c not in codes]\nif wrong:\n    print(\"unknown code: \" + \", \".join(wrong) + \"   (see codes.txt)\")\n    raise SystemExit(1)\ngood = [t for t in want if given.get(t) == want[t]]\nprint(str(len(good)) + \" of 6 causes are right.\")\nif args[0] != \"1046\":\n    print(\"The ticket you want to do first can wait. Another one gets worse with every minute.\")\nelif len(good) == 6:\n    print(\"COT{queue_empty_time_for_coffee}\")\n"
     }
   },
   "tasks": [
@@ -287,12 +287,12 @@
           "id": "t3-q1",
           "prompt": "Close all six tickets. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_*****_****_***_******}",
+          "format": "COT{*****_*****_****_***_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f9f726e69ade510915e6137db039ee580ddb157fb59298a56c37d359f66cbab8"
+              "8fb8cd8a3475f3697c8b45c00ea80fc3c572262dc3e1e02ba5fe8cca2ca9f351"
             ]
           },
           "hints": [

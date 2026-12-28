@@ -66,7 +66,7 @@
       "hosts": []
     },
     "tools": {
-      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board':\n    print('Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board')\nfor ask, want in [('pc-17:', 'fan'), ('pc-22:', 'disk'), ('pc-31:', 'module-2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{swap_one_thing_at_a_time}')\n"
+      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board':\n    print('Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board')\nfor ask, want in [('pc-17:', 'fan'), ('pc-22:', 'disk'), ('pc-31:', 'module-2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{swap_one_thing_at_a_time}')\n"
     }
   },
   "tasks": [
@@ -406,12 +406,12 @@
           "id": "t4-q3",
           "prompt": "Name the broken part of all three PCs. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_***_*****_**_*_****}",
+          "format": "COT{****_***_*****_**_*_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9c5555d8308773240114d79a97fcba8c06f1532873599ed6a7f05945a63583d6"
+              "7a0bfbce15689fa7a889a2d62cfdf30ba286038cb3487230592e8c9bad66c001"
             ]
           },
           "hints": [

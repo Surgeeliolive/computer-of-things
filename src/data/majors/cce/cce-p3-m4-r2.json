@@ -55,7 +55,7 @@
       "hosts": []
     },
     "tools": {
-      "cable": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Numbers of the damaged frames (ascending, with spaces)?', '3 9 11')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not these. Count again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_flipped_bit_is_enough}')\n"
+      "cable": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Numbers of the damaged frames (ascending, with spaces)?', '3 9 11')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not these. Count again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{one_flipped_bit_is_enough}')\n"
     }
   },
   "tasks": [
@@ -414,12 +414,12 @@
           "id": "t4-q3",
           "prompt": "What flag does `cable` print?",
           "kind": "flag",
-          "format": "THM{***_*******_***_**_******}",
+          "format": "COT{***_*******_***_**_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "fe19a0e9b47440917f98b12fbac051939316291c6f9a276b2aecd9dc569cd8a3"
+              "428d4c86dae79be9d3aeec88978c7d8f78632a8f6f6cae95582f24f4b12676f4"
             ]
           },
           "hints": [

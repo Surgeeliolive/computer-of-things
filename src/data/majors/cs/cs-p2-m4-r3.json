@@ -58,7 +58,7 @@
       "hosts": []
     },
     "tools": {
-      "ci": "import os, re\nfor f in (\"cart.py\", \"requirements.txt\"):\n    if not os.path.exists(f):\n        print(\"Run this in the folder with cart.py and requirements.txt.\")\n        raise SystemExit(1)\ncode = open(\"cart.py\").read().split(\"# ---- tests\")[0]\nreq = [l.strip() for l in open(\"requirements.txt\").read().split(\"\\n\") if l.strip() and not l.startswith(\"#\")]\nprint(\"stage 1/4  install\")\nloose = [l for l in req if not re.fullmatch(r\"[\\w.-]+==[\\d.]+\", l)]\nif loose:\n    print(\"  FAILED  not pinned to one version:\", \", \".join(loose))\n    raise SystemExit(1)\nprint(\"  ok      \" + \", \".join(req))\nprint(\"stage 2/4  build\")\nprint(\"  ok      cart-app.zip\")\nprint(\"stage 3/4  test\")\nm = re.search(r\"if s *(>=|>|<|<=) *([\\d.]+)\", code)\nif not m or not re.search(r\"0\\.9\\b\", code):\n    print(\"  FAILED  discount above 100\")\n    raise SystemExit(1)\nif m.group(1) != \">=\" or float(m.group(2)) != 100:\n    print(\"  FAILED  exactly 100: expected 90.0\" if m.group(1) == \">\" and float(m.group(2)) == 100 else \"  FAILED  the discount starts at the wrong place\")\n    raise SystemExit(1)\nprint(\"  ok      4 of 4 tests\")\nprint(\"stage 4/4  deploy\")\nprint(\"  ok     \", 'THM{green_means_go}')\n"
+      "ci": "import os, re\nfor f in (\"cart.py\", \"requirements.txt\"):\n    if not os.path.exists(f):\n        print(\"Run this in the folder with cart.py and requirements.txt.\")\n        raise SystemExit(1)\ncode = open(\"cart.py\").read().split(\"# ---- tests\")[0]\nreq = [l.strip() for l in open(\"requirements.txt\").read().split(\"\\n\") if l.strip() and not l.startswith(\"#\")]\nprint(\"stage 1/4  install\")\nloose = [l for l in req if not re.fullmatch(r\"[\\w.-]+==[\\d.]+\", l)]\nif loose:\n    print(\"  FAILED  not pinned to one version:\", \", \".join(loose))\n    raise SystemExit(1)\nprint(\"  ok      \" + \", \".join(req))\nprint(\"stage 2/4  build\")\nprint(\"  ok      cart-app.zip\")\nprint(\"stage 3/4  test\")\nm = re.search(r\"if s *(>=|>|<|<=) *([\\d.]+)\", code)\nif not m or not re.search(r\"0\\.9\\b\", code):\n    print(\"  FAILED  discount above 100\")\n    raise SystemExit(1)\nif m.group(1) != \">=\" or float(m.group(2)) != 100:\n    print(\"  FAILED  exactly 100: expected 90.0\" if m.group(1) == \">\" and float(m.group(2)) == 100 else \"  FAILED  the discount starts at the wrong place\")\n    raise SystemExit(1)\nprint(\"  ok      4 of 4 tests\")\nprint(\"stage 4/4  deploy\")\nprint(\"  ok     \", 'COT{green_means_go}')\n"
     }
   },
   "tasks": [
@@ -372,12 +372,12 @@
           "id": "t4-q2",
           "prompt": "Turn the pipeline green. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_*****_**}",
+          "format": "COT{*****_*****_**}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "8334f5d203c38c84857377c2b2263041688b711738384189ea0fbfe78b0cd3d7"
+              "956bf28aa5c9e252014d3c76fb39f5fcedefa75f145e4d510e06f64e32dc4a91"
             ]
           },
           "hints": [

@@ -161,7 +161,7 @@
               },
               "/v1/members/3": {
                 "contentType": "application/json",
-                "body": "{\n  \"id\": 3,\n  \"name\": \"eva\",\n  \"city\": \"Graz\",\n  \"email\": \"eva@mail.example\",\n  \"passwordHash\": \"07e1fe5f5df8e962c5814d36103af253\",\n  \"internalNote\": \"THM{only_send_what_is_needed}\"\n}\n"
+                "body": "{\n  \"id\": 3,\n  \"name\": \"eva\",\n  \"city\": \"Graz\",\n  \"email\": \"eva@mail.example\",\n  \"passwordHash\": \"07e1fe5f5df8e962c5814d36103af253\",\n  \"internalNote\": \"COT{only_send_what_is_needed}\"\n}\n"
               }
             }
           }
@@ -175,7 +175,7 @@
       "curl -i -X DELETE http://api.library.lab/v1/books/12 -H 'Authorization: Bearer lab-token'": "HTTP/1.1 204 No Content\n"
     },
     "tools": {
-      "inventory": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Library inventory':\n    print('Library inventory')\nfor ask, want in [('How many books are there on all pages?', '11'), ('How many copies in total?', '36')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{all_pages_counted}')\n"
+      "inventory": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Library inventory':\n    print('Library inventory')\nfor ask, want in [('How many books are there on all pages?', '11'), ('How many copies in total?', '36')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{all_pages_counted}')\n"
     }
   },
   "tasks": [
@@ -462,12 +462,12 @@
           "id": "t3-q2",
           "prompt": "Which flag does `inventory` print?",
           "kind": "flag",
-          "format": "THM{***_*****_*******}",
+          "format": "COT{***_*****_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "a226619668f8c0e55ac50783848b8db359b3bf7fcbeab0f760d43a74f3216166"
+              "b035ef7f640ddcb5510f1db3437d922c561675b49e7e1ace908c2c33856990ef"
             ]
           },
           "hints": [
@@ -655,12 +655,12 @@
           "id": "t5-q2",
           "prompt": "Which flag is in the internal note of member 3?",
           "kind": "flag",
-          "format": "THM{****_****_****_**_******}",
+          "format": "COT{****_****_****_**_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "727c8f8d0b34c37b93309c8c2591f2e6b84134211982dcc478166a682b6cd9bb"
+              "6004984e921f49fcf4bc91ebade69e17b15056ca2b0c26494921c55845fc6c12"
             ]
           },
           "hints": [

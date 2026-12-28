@@ -80,7 +80,7 @@
       "Get-Content ticket.txt": "Ticket 2288, from Mara\n\"Since Friday the PC takes ages to start, and every ten minutes a black window flashes up.\"\n"
     },
     "tools": {
-      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2288: programs that start by themselves':\n    print('Ticket 2288: programs that start by themselves')\nfor ask, want in [('Name of the unwanted value in the Run key?', 'Updater'), ('Name of the unwanted service?', 'WinHelpSvc'), ('File started by the unwanted task (name only)?', 'odsync.exe'), ('Which account does the unwanted service run as?', 'LocalSystem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_uninvited_guests}')\n"
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2288: programs that start by themselves':\n    print('Ticket 2288: programs that start by themselves')\nfor ask, want in [('Name of the unwanted value in the Run key?', 'Updater'), ('Name of the unwanted service?', 'WinHelpSvc'), ('File started by the unwanted task (name only)?', 'odsync.exe'), ('Which account does the unwanted service run as?', 'LocalSystem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{three_uninvited_guests}')\n"
     }
   },
   "tasks": [
@@ -442,12 +442,12 @@
           "id": "t4-q3",
           "prompt": "Hand in your findings. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_*********_******}",
+          "format": "COT{*****_*********_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "682d8c47346caab612beb5cda4e1105ed70b836684430f8c42e20bb097cc58a4"
+              "29ed0eb0c5f4f8b38bdfde6feb3ed6b673e08b4c252e9020ec364ebb058ada1c"
             ]
           },
           "hints": [

@@ -60,8 +60,8 @@
       "hosts": []
     },
     "tools": {
-      "when": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'In which phase? requirements, design, coding, testing or operation':\n    print('In which phase? requirements, design, coding, testing or operation')\nfor ask, want in [('You think about attackers and draw trust boundaries.', 'design'), ('You write down that passwords must be stored as slow hashes.', 'requirements'), ('A program checks every change of the source code for dangerous functions.', 'coding'), ('Specialists attack the finished program before the opening.', 'testing'), ('You install updates and read the logs.', 'operation')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{the_right_check_at_the_right_time}')\n",
-      "ci": "import re, sys\ndef rd(n):\n    try: return open(n).read()\n    except OSError: print(f'ci: {n} is missing'); sys.exit(1)\nc = re.sub(r'(?m)#.*$', '', rd('app/config.py')); q = rd('app/requirements.txt'); bad = 0\ndef gate(name, ok, why):\n    global bad\n    print(f'{name:<14}' + ('passed' if ok else 'FAILED   ' + why))\n    if not ok: bad += 1\ngate('unit tests', True, '')\ngate('secrets', not re.search(r'(?i)(password|token|key)\\w*\\s*=\\s*[\"\\']', c) and re.search(r'DB_PASSWORD\\s*=\\s*os\\.(environ|getenv)', c) is not None, 'app/config.py: a password in the source code. Read it with os.environ[\"DB_PASSWORD\"]')\ngate('settings', re.search(r'(?m)^DEBUG\\s*=\\s*False', c) is not None, 'app/config.py: DEBUG shows internal details to every visitor')\nm = re.search(r'(?m)^picturekit==(\\d+)\\.(\\d+)\\.(\\d+)', q)\ngate('dependencies', m is not None and [int(m.group(i)) for i in (1, 2, 3)] >= [2, 1, 4], 'app/requirements.txt: picturekit has a known hole, repaired in version 2.1.4')\nprint()\nif bad: print(f'{bad} of 4 gates failed. Nothing is delivered.'); sys.exit(1)\nprint('All gates passed. The program is delivered.'); print('THM{green_before_it_goes_live}')\n"
+      "when": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'In which phase? requirements, design, coding, testing or operation':\n    print('In which phase? requirements, design, coding, testing or operation')\nfor ask, want in [('You think about attackers and draw trust boundaries.', 'design'), ('You write down that passwords must be stored as slow hashes.', 'requirements'), ('A program checks every change of the source code for dangerous functions.', 'coding'), ('Specialists attack the finished program before the opening.', 'testing'), ('You install updates and read the logs.', 'operation')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{the_right_check_at_the_right_time}')\n",
+      "ci": "import re, sys\ndef rd(n):\n    try: return open(n).read()\n    except OSError: print(f'ci: {n} is missing'); sys.exit(1)\nc = re.sub(r'(?m)#.*$', '', rd('app/config.py')); q = rd('app/requirements.txt'); bad = 0\ndef gate(name, ok, why):\n    global bad\n    print(f'{name:<14}' + ('passed' if ok else 'FAILED   ' + why))\n    if not ok: bad += 1\ngate('unit tests', True, '')\ngate('secrets', not re.search(r'(?i)(password|token|key)\\w*\\s*=\\s*[\"\\']', c) and re.search(r'DB_PASSWORD\\s*=\\s*os\\.(environ|getenv)', c) is not None, 'app/config.py: a password in the source code. Read it with os.environ[\"DB_PASSWORD\"]')\ngate('settings', re.search(r'(?m)^DEBUG\\s*=\\s*False', c) is not None, 'app/config.py: DEBUG shows internal details to every visitor')\nm = re.search(r'(?m)^picturekit==(\\d+)\\.(\\d+)\\.(\\d+)', q)\ngate('dependencies', m is not None and [int(m.group(i)) for i in (1, 2, 3)] >= [2, 1, 4], 'app/requirements.txt: picturekit has a known hole, repaired in version 2.1.4')\nprint()\nif bad: print(f'{bad} of 4 gates failed. Nothing is delivered.'); sys.exit(1)\nprint('All gates passed. The program is delivered.'); print('COT{green_before_it_goes_live}')\n"
     }
   },
   "tasks": [
@@ -226,12 +226,12 @@
           "id": "t2-q1",
           "prompt": "Which flag does `when` print?",
           "kind": "flag",
-          "format": "THM{***_*****_*****_**_***_*****_****}",
+          "format": "COT{***_*****_*****_**_***_*****_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f2e61a9b1979477070a4d9a9328d07e10f51ad4b966a3d7c37870dba7d5dad3a"
+              "3493bd6a5e9b33cb2a93c0a1b5b2017751c1ffb128bb17969cf114f7633d32b7"
             ]
           },
           "hints": [
@@ -422,12 +422,12 @@
           "id": "t4-q2",
           "prompt": "Which flag does the green pipeline print?",
           "kind": "flag",
-          "format": "THM{*****_******_**_****_****}",
+          "format": "COT{*****_******_**_****_****}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "9d93f44208dc28904d3574e4411c7f44cfc5348eb5b38b9d79cdb3fb96b86a8c"
+              "b8570cfc9f4dc3477c23b6c0d411e7fb48bcbdfa2cdeed0d27700976356b0e0c"
             ]
           },
           "hints": [

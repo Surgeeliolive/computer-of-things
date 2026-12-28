@@ -61,8 +61,8 @@
       "hosts": []
     },
     "tools": {
-      "login": "import sys, hashlib\na = sys.argv[1:]\nif len(a) < 2: print('usage: login NAME PASSWORD [CODE]'); sys.exit(1)\nif a[0] != 'mia' or hashlib.md5(a[1].encode()).hexdigest() != 'fc5930a6007fef9b7d998f205417e671': print('Wrong name or password.'); sys.exit(1)\nif len(a) < 3: print('The password is right. This account also needs the code from the phone:  login NAME PASSWORD CODE'); sys.exit(1)\nif hashlib.sha256(a[2].encode()).hexdigest() != '34ec5953357160c98d8aa07971ca4184f27261537992dc1bb516a9045211918b': print('Wrong code. (The time stands in clock.txt.)'); sys.exit(1)\nprint('Welcome back, Mia!'); print('THM{something_you_know_and_have}')\n",
-      "audit": "import sys\ndef load(n):\n    d = {}\n    for l in open(n):\n        if ':' in l: k, v = l.split(':', 1); d[k.strip()] = v.split()\n    return d\ntry: roles = load('roles.txt'); people = load('people.txt'); left = open('left.txt').read().split()\nexcept OSError: print('audit: roles.txt, people.txt and left.txt must be in this folder'); sys.exit(1)\nmay = {}\nfor p in people:\n    may[p] = set()\n    for r in people[p]:\n        if r not in roles: print(f'audit: {p} has an unknown role: {r}'); sys.exit(1)\n        may[p].update(roles[r])\nbad = 0\nn = len([p for p in may if 'create_payment' in may[p] and 'approve_payment' in may[p]])\nif n: print(f'Rule 1 broken: {n} person can create AND approve payments.'); bad += 1\nn = len([p for p in may if p in left and people[p]])\nif n: print(f'Rule 2 broken: {n} person has left the company, but still has a role.'); bad += 1\nn = len([r for r in roles if 'delete_log' in roles[r]])\nif n: print(f'Rule 3 broken: {n} role may delete the log. Nobody should.'); bad += 1\nneed = {'read_customers', 'write_orders', 'read_invoices', 'create_payment', 'read_reports', 'approve_payment', 'reset_password', 'read_log'}\ncan = set()\nfor p in may: can.update(may[p])\nlost = sorted(need - can)\nif lost: print('Nobody can do this any more: ' + ', '.join(lost)); bad += 1\nif not bad: print('All rules are kept, and everybody can work.'); print('THM{nobody_holds_both_keys}')\n"
+      "login": "import sys, hashlib\na = sys.argv[1:]\nif len(a) < 2: print('usage: login NAME PASSWORD [CODE]'); sys.exit(1)\nif a[0] != 'mia' or hashlib.md5(a[1].encode()).hexdigest() != 'fc5930a6007fef9b7d998f205417e671': print('Wrong name or password.'); sys.exit(1)\nif len(a) < 3: print('The password is right. This account also needs the code from the phone:  login NAME PASSWORD CODE'); sys.exit(1)\nif hashlib.sha256(a[2].encode()).hexdigest() != '34ec5953357160c98d8aa07971ca4184f27261537992dc1bb516a9045211918b': print('Wrong code. (The time stands in clock.txt.)'); sys.exit(1)\nprint('Welcome back, Mia!'); print('COT{something_you_know_and_have}')\n",
+      "audit": "import sys\ndef load(n):\n    d = {}\n    for l in open(n):\n        if ':' in l: k, v = l.split(':', 1); d[k.strip()] = v.split()\n    return d\ntry: roles = load('roles.txt'); people = load('people.txt'); left = open('left.txt').read().split()\nexcept OSError: print('audit: roles.txt, people.txt and left.txt must be in this folder'); sys.exit(1)\nmay = {}\nfor p in people:\n    may[p] = set()\n    for r in people[p]:\n        if r not in roles: print(f'audit: {p} has an unknown role: {r}'); sys.exit(1)\n        may[p].update(roles[r])\nbad = 0\nn = len([p for p in may if 'create_payment' in may[p] and 'approve_payment' in may[p]])\nif n: print(f'Rule 1 broken: {n} person can create AND approve payments.'); bad += 1\nn = len([p for p in may if p in left and people[p]])\nif n: print(f'Rule 2 broken: {n} person has left the company, but still has a role.'); bad += 1\nn = len([r for r in roles if 'delete_log' in roles[r]])\nif n: print(f'Rule 3 broken: {n} role may delete the log. Nobody should.'); bad += 1\nneed = {'read_customers', 'write_orders', 'read_invoices', 'create_payment', 'read_reports', 'approve_payment', 'reset_password', 'read_log'}\ncan = set()\nfor p in may: can.update(may[p])\nlost = sorted(need - can)\nif lost: print('Nobody can do this any more: ' + ', '.join(lost)); bad += 1\nif not bad: print('All rules are kept, and everybody can work.'); print('COT{nobody_holds_both_keys}')\n"
     },
     "starter": "import hashlib\n\ndef hmac_sha1(key, message):\n    key = key + b\"\\0\" * (64 - len(key))\n    inner = hashlib.sha1(bytes(k ^ 0x36 for k in key) + message).digest()\n    return hashlib.sha1(bytes(k ^ 0x5c for k in key) + inner).digest()\n\ndef code(secret, now):\n    counter = 0          # TODO: how many steps of 30 seconds have passed since 1970?\n    h = hmac_sha1(secret, counter.to_bytes(8, \"big\"))\n    i = h[-1] & 15\n    number = int.from_bytes(h[i:i + 4], \"big\") & 0x7FFFFFFF\n    return f\"{number % 1000000:06d}\"\n\nsecret = open(\"secret.txt\").read().strip().encode()\nnow = int(open(\"clock.txt\").read())\nprint(\"code:\", code(secret, now))\n"
   },
@@ -340,12 +340,12 @@
           "id": "t3-q2",
           "prompt": "Which flag welcomes Mia?",
           "kind": "flag",
-          "format": "THM{*********_***_****_***_****}",
+          "format": "COT{*********_***_****_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "790c19f5a748c751a08068a6c1acb23bd1a68768cb6b17f553feac43f2c110b1"
+              "a3f0829c05ee9677e37d3e3e9f29c0e60fcba0ade13c350be30876e94463cac9"
             ]
           },
           "hints": [
@@ -491,12 +491,12 @@
           "id": "t5-q1",
           "prompt": "Which flag does `audit` print?",
           "kind": "flag",
-          "format": "THM{******_*****_****_****}",
+          "format": "COT{******_*****_****_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "02c2aab49d957e5d2167d1140987ffcf062daec9410a82e3b301d6fac900d331"
+              "c7cafdd707937f2d201896f9696ed3f705ca4300a2793124f6eff7748d833de2"
             ]
           },
           "hints": [

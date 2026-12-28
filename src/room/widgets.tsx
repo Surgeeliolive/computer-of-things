@@ -177,7 +177,7 @@ function BinarySwitches() {
               <span className={`relative block h-14 w-8 rounded-md border transition-colors ${lit ? 'border-go/60 bg-go/10' : 'border-line-strong bg-chrome'}`}>
                 <span
                   className={`absolute left-1 right-1 top-1 h-6 rounded-[4px] transition-transform duration-150 ${
-                    lit ? 'bg-go shadow-[0_0_12px_rgba(136,204,20,0.5)]' : 'translate-y-[22px] bg-line-strong'
+                    lit ? 'bg-go shadow-[0_0_12px_rgba(47,214,181,0.5)]' : 'translate-y-[22px] bg-line-strong'
                   }`}
                 />
               </span>
@@ -285,7 +285,7 @@ function FdeCycle() {
           const active = cpu.last === s
           return (
             <li key={s} aria-current={active ? 'step' : undefined} className="flex flex-col gap-1.5">
-              <span className={`h-1.5 rounded-full transition-colors ${active ? 'bg-go shadow-[0_0_8px_rgba(136,204,20,0.55)]' : 'bg-line'}`} />
+              <span className={`h-1.5 rounded-full transition-colors ${active ? 'bg-go shadow-[0_0_8px_rgba(47,214,181,0.55)]' : 'bg-line'}`} />
               <span className={`text-sm ${active ? 'font-medium text-go' : 'text-ink-mute'}`}>{STAGE_NAME[s]}</span>
             </li>
           )

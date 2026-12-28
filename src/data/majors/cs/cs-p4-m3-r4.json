@@ -65,8 +65,8 @@
     },
     "tools": {
       "scan": "import os, re, sys\nrules = []\ntry: t = open('rules.txt').read()\nexcept OSError: print('scan: rules.txt is missing'); sys.exit(1)\nfor n, l in enumerate(t.split('\\n'), 1):\n    if not l.strip() or l.strip()[0] == '#': continue\n    p = [x.strip() for x in l.split(' | ')]\n    if len(p) != 4: print(f'scan: rules.txt line {n}: four parts are needed, separated by \" | \"'); sys.exit(1)\n    try: re.compile(p[2])\n    except Exception: print(f'scan: rules.txt line {n}: the pattern is not valid'); sys.exit(1)\n    rules.append(p)\nfound = 0\nfor f in sorted(os.listdir('src')):\n    for n, l in enumerate(open('src/' + f).read().split('\\n'), 1):\n        if 'noscan' in l: continue\n        for p in rules:\n            if re.search(p[2], l): found += 1; print(f'src/{f}:{n}   {p[0]}  {p[1]:<6}  {p[3]}')\nprint(f'{found} findings')\n",
-      "target": "import re, sys\na = [x for x in sys.argv[1:]]\nif len(a) != 1: print('usage: target FILE     (one input per line, for example  5:hello)'); sys.exit(1)\ntry: rows = open(a[0]).read().split('\\n')\nexcept OSError: print('target: cannot open ' + a[0]); sys.exit(1)\nif rows and rows[-1] == '': rows.pop()\nseen = set()\nfor i, r in enumerate(rows, 1):\n    m = re.match(r'(\\d+):(.*)$', r)\n    if not m: seen.add('no number'); continue\n    n = int(m.group(1)); t = m.group(2)\n    if n > 999: seen.add('too large'); continue\n    if n == len(t): seen.add('fits'); continue\n    if n < len(t): seen.add('cut off'); continue\n    seen.add('too short')\n    if n > len(t) + 8:\n        print(f'input {i}: {r}')\n        print('=================================================================')\n        print('==4711==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000018')\n        print(f'READ of size {n} at 0x602000000018 thread T0')\n        print('    #0 read_field parser.c:31')\n        print('    #1 main parser.c:58')\n        print('bytes behind the buffer: ' + 'session=8841;note=THM{strange_input_strange_memory}'[:n - len(t)])\n        print(f'parts of the program reached: {len(seen)} of 5'); sys.exit(1)\nprint(f'{len(rows)} inputs, no crash'); print(f'parts of the program reached: {len(seen)} of 5')\n",
-      "findings": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Triage. Give the file names without src/':\n    print('Triage. Give the file names without src/')\nfor ask, want in [('Which file reports something harmless, although MD5 is used?', 'cache.py'), ('Which file only talks about a dangerous function?', 'help.py'), ('In which file is the hole that the old rules missed?', 'session.py')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{a_good_rule_finds_it_first}')\n"
+      "target": "import re, sys\na = [x for x in sys.argv[1:]]\nif len(a) != 1: print('usage: target FILE     (one input per line, for example  5:hello)'); sys.exit(1)\ntry: rows = open(a[0]).read().split('\\n')\nexcept OSError: print('target: cannot open ' + a[0]); sys.exit(1)\nif rows and rows[-1] == '': rows.pop()\nseen = set()\nfor i, r in enumerate(rows, 1):\n    m = re.match(r'(\\d+):(.*)$', r)\n    if not m: seen.add('no number'); continue\n    n = int(m.group(1)); t = m.group(2)\n    if n > 999: seen.add('too large'); continue\n    if n == len(t): seen.add('fits'); continue\n    if n < len(t): seen.add('cut off'); continue\n    seen.add('too short')\n    if n > len(t) + 8:\n        print(f'input {i}: {r}')\n        print('=================================================================')\n        print('==4711==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000018')\n        print(f'READ of size {n} at 0x602000000018 thread T0')\n        print('    #0 read_field parser.c:31')\n        print('    #1 main parser.c:58')\n        print('bytes behind the buffer: ' + 'session=8841;note=COT{strange_input_strange_memory}'[:n - len(t)])\n        print(f'parts of the program reached: {len(seen)} of 5'); sys.exit(1)\nprint(f'{len(rows)} inputs, no crash'); print(f'parts of the program reached: {len(seen)} of 5')\n",
+      "findings": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Triage. Give the file names without src/':\n    print('Triage. Give the file names without src/')\nfor ask, want in [('Which file reports something harmless, although MD5 is used?', 'cache.py'), ('Which file only talks about a dangerous function?', 'help.py'), ('In which file is the hole that the old rules missed?', 'session.py')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{a_good_rule_finds_it_first}')\n"
     },
     "starter": "import random\n\nseeds = [\"5:hello\", \"3:abc\"]\nlines = []\nfor i in range(2000):\n    text = random.choice(seeds)\n    # TODO: change the text a little: exchange, insert or delete a random character.\n    lines.append(text)\n\nopen(\"inputs.txt\", \"w\").write(\"\\n\".join(lines) + \"\\n\")\nprint(lines[:5])\n"
   },
@@ -329,12 +329,12 @@
           "id": "t3-q2",
           "prompt": "Which flag does `findings` print?",
           "kind": "flag",
-          "format": "THM{*_****_****_*****_**_*****}",
+          "format": "COT{*_****_****_*****_**_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "b3a55700c07d62a892bd4cc4285724b7cbec68ac80a599c1d48169dbf01a53f3"
+              "5e4215fada3c606418efdc1736811717c9a93d03f7c6ae164ebeb6cac13ac598"
             ]
           },
           "hints": [
@@ -443,12 +443,12 @@
           "id": "t4-q3",
           "prompt": "Which flag stands in the memory behind the buffer?",
           "kind": "flag",
-          "format": "THM{*******_*****_*******_******}",
+          "format": "COT{*******_*****_*******_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "01a10daa8e82731770ee45112c0d1b112e8c102357ca0f44a8b88c8a650b16bf"
+              "8c6fdf8fe69014ffe80bcdb49b20d56a1384d75faa3303262a3b929d06a7a849"
             ]
           },
           "hints": [

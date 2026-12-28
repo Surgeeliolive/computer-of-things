@@ -927,7 +927,7 @@
       "code": "print(\"send:\", pow(7, 6155, 7919))\n"
     },
     "t2-q2": {
-      "code": "import hashlib\ns = pow(4318, 6155, 7919)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nmessage = bytes.fromhex(\"d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\nprint(bytes(x ^ y for x, y in zip(message, key)).decode())\n"
+      "code": "import hashlib\ns = pow(4318, 6155, 7919)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nmessage = bytes.fromhex(\"c1d9a58c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\nprint(bytes(x ^ y for x, y in zip(message, key)).decode())\n"
     },
     "t3-q1": {
       "run": [
@@ -1876,7 +1876,7 @@
     },
     "t2-q1": {
       "run": [
-        "curl -s -X PUT http://notes.lab/notes/secret -d hello | grep -o 'THM{[^}]*}'"
+        "curl -s -X PUT http://notes.lab/notes/secret -d hello | grep -o 'COT{[^}]*}'"
       ]
     },
     "t3-q1": {

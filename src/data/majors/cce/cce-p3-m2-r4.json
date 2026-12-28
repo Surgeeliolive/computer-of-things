@@ -40,7 +40,7 @@
           "f1.s": "# unsigned int f1(unsigned int n)\nf1:\n    mov  eax, edi\n    imul rax, rax, 0x51eb851f\n    shr  rax, 37\n    ret\n",
           "f2.s": "# long f2(long n)\nf2:\n    lea  rax, [rdi+rdi*8]\n    lea  rax, [rdi+rax*4]\n    add  rax, rax\n    ret\n",
           "f3.s": "# int f3(unsigned int state)\nf3:\n    cmp  edi, 4\n    ja   other\n    mov  eax, edi\n    lea  rdx, [rip+table]\n    movzx eax, byte ptr [rdx+rax]\n    xor  eax, 0x5a\n    ret\nother:\n    mov  eax, -1\n    ret\n.data\ntable: .byte 0x5a, 0x52, 0x37, 0x4b, 0x19\n",
-          "door.s": "# int door(const char *text)\ndoor:\n    xor  ecx, ecx\n    lea  rsi, [rip+secret]\nagain:\n    movzx eax, byte ptr [rdi+rcx]\n    lea  edx, [rcx+rcx*2+0x1f]\n    xor  eax, edx\n    cmp  al, byte ptr [rsi+rcx]\n    jne  closed\n    inc  rcx\n    cmp  rcx, 33\n    jne  again\n    mov  eax, 1\n    ret\nclosed:\n    xor  eax, eax\n    ret\n.data\nsecret: .byte 0x4b, 0x6a, 0x68, 0x53, 0x48, 0x41, 0x5f, 0x47, 0x43, 0x5b, 0x53, 0x34, 0x30, 0x19, 0x3d, 0x2d, 0x23, 0x39, 0x0a, 0x31, 0x3d, 0x01, 0x18, 0x0b, 0x12, 0x35, 0x01, 0x19, 0x00, 0x02, 0x1c, 0x12, 0x02\n",
+          "door.s": "# int door(const char *text)\ndoor:\n    xor  ecx, ecx\n    lea  rsi, [rip+secret]\nagain:\n    movzx eax, byte ptr [rdi+rcx]\n    lea  edx, [rcx+rcx*2+0x1f]\n    xor  eax, edx\n    cmp  al, byte ptr [rsi+rcx]\n    jne  closed\n    inc  rcx\n    cmp  rcx, 33\n    jne  again\n    mov  eax, 1\n    ret\nclosed:\n    xor  eax, eax\n    ret\n.data\nsecret: .byte 0x5c, 0x6d, 0x71, 0x53, 0x48, 0x41, 0x5f, 0x47, 0x43, 0x5b, 0x53, 0x34, 0x30, 0x19, 0x3d, 0x2d, 0x23, 0x39, 0x0a, 0x31, 0x3d, 0x01, 0x18, 0x0b, 0x12, 0x35, 0x01, 0x19, 0x00, 0x02, 0x1c, 0x12, 0x02\n",
           "README.txt": "Found on the old build server. No source, no notes.\nRun a function: x86 f1.s rdi=1234\n"
         }
       },
@@ -240,12 +240,12 @@
           "id": "t2-q3",
           "prompt": "What text opens the door?",
           "kind": "flag",
-          "format": "THM{*********_****_**_***_******}",
+          "format": "COT{*********_****_**_***_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "46eff522cf15da8cb492c5e0ef2c457c7d82cc14b81941cc8c159e19c8fa2f6e"
+              "3331a22640490d93e50bc6cce8cebd7b54b2360570356d6e64bdd67cdff6b5f5"
             ]
           },
           "hints": [

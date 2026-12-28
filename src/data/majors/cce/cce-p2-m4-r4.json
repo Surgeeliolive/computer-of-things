@@ -62,7 +62,7 @@
               "mmx64.efi": "MZ MokManager\nsigned: CoT Linux\n"
             },
             "tools": {
-              "updater.efi": "MZ loader stage\nnot signed\nchainload \\EFI\\cot\\grubx64.efi\nmarker THM{trust_starts_at_power_on}\n"
+              "updater.efi": "MZ loader stage\nnot signed\nchainload \\EFI\\cot\\grubx64.efi\nmarker COT{trust_starts_at_power_on}\n"
             }
           }
         }
@@ -428,12 +428,12 @@
           "id": "t4-q3",
           "prompt": "Which marker is hidden in it? Enter the flag.",
           "kind": "flag",
-          "format": "THM{*****_******_**_*****_**}",
+          "format": "COT{*****_******_**_*****_**}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "c3ecff497c3d34bbc428eefc67e7364a83fe06fc7f6818c3a8a248c7291f7415"
+              "159ca0fb8adbc1b3f711bb89d6a97063dc51e9ef10e7ee611db54c2bbd93081a"
             ]
           },
           "hints": [

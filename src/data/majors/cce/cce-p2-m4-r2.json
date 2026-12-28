@@ -72,7 +72,7 @@
     "tools": {
       "ps": "import os\nrows = [('root', 1, 'S', '/sbin/init'), ('root', 412, 'S', '/usr/sbin/sshd -D'), ('student', 1502, 'S', '-bash'), ('student', 1733, 'S', 'minicom -D /dev/ttyUSB0 -b 115200'), ('student', 1788, 'R', 'python3 plot.py'), ('student', 1810, 'S', 'nano notes.txt')]\ngone = open(\"/tmp/.gone\").read().split() if os.path.exists(\"/tmp/.gone\") else []\nprint(\"USER         PID STAT COMMAND\")\nfor user, pid, stat, cmd in rows:\n    if str(pid) not in gone:\n        print(user.ljust(9) + str(pid).rjust(7) + \" \" + stat.ljust(4) + \" \" + cmd)\n",
       "kill": "import os, sys\nrows = [('root', 1, 'S', '/sbin/init'), ('root', 412, 'S', '/usr/sbin/sshd -D'), ('student', 1502, 'S', '-bash'), ('student', 1733, 'S', 'minicom -D /dev/ttyUSB0 -b 115200'), ('student', 1788, 'R', 'python3 plot.py'), ('student', 1810, 'S', 'nano notes.txt')]\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nif not args:\n    print(\"kill: usage: kill [-9] pid ...\")\n    raise SystemExit(1)\ngone = open(\"/tmp/.gone\").read() if os.path.exists(\"/tmp/.gone\") else \"\"\nfor a in args:\n    hit = [r for r in rows if str(r[1]) == a and a not in gone.split()]\n    if not hit:\n        print(\"bash: kill: (\" + a + \") - No such process\")\n        raise SystemExit(1)\n    if hit[0][0] == \"root\":\n        print(\"bash: kill: (\" + a + \") - Operation not permitted\")\n        raise SystemExit(1)\n    gone += a + \"\\n\"\nwith open(\"/tmp/.gone\", \"w\") as f:\n    f.write(gone)\n",
-      "flashtool": "import os\ngone = open(\"/tmp/.gone\").read().split() if os.path.exists(\"/tmp/.gone\") else []\nif \"1733\" not in gone:\n    print(\"flashtool: cannot open /dev/ttyUSB0: Device or resource busy\")\n    print(\"flashtool: another program is using the port\")\n    raise SystemExit(1)\nprint(\"Connecting to /dev/ttyUSB0 ... ok\")\nprint(\"Writing firmware.bin  [####################] 100 %\")\nprint(\"Board says:\", 'THM{port_free_board_flashed}')\n"
+      "flashtool": "import os\ngone = open(\"/tmp/.gone\").read().split() if os.path.exists(\"/tmp/.gone\") else []\nif \"1733\" not in gone:\n    print(\"flashtool: cannot open /dev/ttyUSB0: Device or resource busy\")\n    print(\"flashtool: another program is using the port\")\n    raise SystemExit(1)\nprint(\"Connecting to /dev/ttyUSB0 ... ok\")\nprint(\"Writing firmware.bin  [####################] 100 %\")\nprint(\"Board says:\", 'COT{port_free_board_flashed}')\n"
     },
     "commands": {
       "ls -l /dev/ttyUSB0": "crw-rw---- 1 root dialout 188, 0 Dec  1 09:14 /dev/ttyUSB0\n"
@@ -430,12 +430,12 @@
           "id": "t4-q3",
           "prompt": "Flash the board. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_****_*****_*******}",
+          "format": "COT{****_****_*****_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "4498762e206d00ad4249cb987c832be9a3cd0360be6db55268aa62f048531190"
+              "e964dc9ed3986d6d26b1920ca59aa1a9b970260111664663ba34338688d3781e"
             ]
           },
           "hints": [

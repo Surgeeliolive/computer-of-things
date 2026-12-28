@@ -111,12 +111,12 @@
       "curl -s -i -X OPTIONS http://notes.lab/notes": "HTTP/1.1 204 No Content\nAllow: GET, HEAD, PUT, DELETE, OPTIONS\n",
       "curl -s -X PUT http://notes.lab/notes -d 'hello'": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nYour note was saved.\n",
       "curl -s -X PUT http://notes.lab/notes -d hello": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nYour note was saved.\n",
-      "curl -s -X PUT http://notes.lab/notes/secret -d 'open sesame'": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: THM{the_verb_nobody_disabled}\n",
-      "curl -s -X PUT http://notes.lab/notes/secret -d hello": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: THM{the_verb_nobody_disabled}\n",
+      "curl -s -X PUT http://notes.lab/notes/secret -d 'open sesame'": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: COT{the_verb_nobody_disabled}\n",
+      "curl -s -X PUT http://notes.lab/notes/secret -d hello": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: COT{the_verb_nobody_disabled}\n",
       "curl -s -X DELETE http://notes.lab/notes": "HTTP/1.1 405 Method Not Allowed\n"
     },
     "tools": {
-      "headers": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Name the security headers':\n    print('Name the security headers')\nfor ask, want in [('Which header tells the browser which sources of script are allowed?', 'Content-Security-Policy'), ('Which header stops the page from being put inside a frame on another site?', 'X-Frame-Options'), ('Which header reveals the web framework and should be removed?', 'X-Powered-By')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{headers_are_the_armour}')\n"
+      "headers": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Name the security headers':\n    print('Name the security headers')\nfor ask, want in [('Which header tells the browser which sources of script are allowed?', 'Content-Security-Policy'), ('Which header stops the page from being put inside a frame on another site?', 'X-Frame-Options'), ('Which header reveals the web framework and should be removed?', 'X-Powered-By')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{headers_are_the_armour}')\n"
     }
   },
   "tasks": [
@@ -253,12 +253,12 @@
           "id": "t2-q1",
           "prompt": "Which flag does the server reveal when you PUT to /notes/secret?",
           "kind": "flag",
-          "format": "THM{***_****_******_********}",
+          "format": "COT{***_****_******_********}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "063308f4a0288edb45a96c857b5df37571ec21a7a45804b36d23fe10a0d2b3d3"
+              "38efde7dad684df8d1910a2a3e67be2a9f86e8872c17602974b4b13bf45e2819"
             ]
           },
           "hints": [
@@ -366,12 +366,12 @@
           "id": "t3-q2",
           "prompt": "Which flag does `headers` print?",
           "kind": "flag",
-          "format": "THM{*******_***_***_******}",
+          "format": "COT{*******_***_***_******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "0a5215061de5f11e28d0cc239e6aed3dca291528d91b1c52f43f65049e774ba6"
+              "6591475d1a04f2ee0a2631262550a19ccfae60d6574bb6f618f33abe599910d9"
             ]
           },
           "hints": [

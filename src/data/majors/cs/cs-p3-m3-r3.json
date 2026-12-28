@@ -70,7 +70,7 @@
       "lsof +L1": "COMMAND   PID USER   FD   TYPE DEVICE    SIZE/OFF NLINK   NODE NAME\njournald  388 root   14u   REG    8,2     4194304     0 262180 /var/log/journal/old.journal (deleted)\nwebshop  1144 www    22w   REG    8,2 39728447488     0 262211 /var/log/webshop/debug.log (deleted)\n"
     },
     "tools": {
-      "sandbox": "import sys\nUSED = ['execve', 'brk', 'mmap', 'openat', 'fstat', 'close', 'openat', 'openat', 'read', 'close', 'openat', 'read', 'read', 'close', 'write', 'write', 'exit_group']\nif len(sys.argv) != 2: print('usage: sandbox POLICY     (runs ./report, only the listed system calls are allowed)'); sys.exit(1)\ntry: allow = open(sys.argv[1]).read().split()\nexcept OSError: print('sandbox: cannot open ' + sys.argv[1]); sys.exit(1)\nfor c in USED:\n    if c not in allow: print(f'report: killed by the kernel, forbidden system call: {c}'); sys.exit(159)\nextra = sorted(set(allow) - set(USED))\nprint('Weekly report'); print('Total: 48210')\nif extra: print(f'It runs. But the policy allows {len(extra)} calls that report never needs, for example {extra[0]}.'); sys.exit(1)\nprint('The policy is as tight as possible.'); print('THM{ask_only_for_what_you_need}')\n"
+      "sandbox": "import sys\nUSED = ['execve', 'brk', 'mmap', 'openat', 'fstat', 'close', 'openat', 'openat', 'read', 'close', 'openat', 'read', 'read', 'close', 'write', 'write', 'exit_group']\nif len(sys.argv) != 2: print('usage: sandbox POLICY     (runs ./report, only the listed system calls are allowed)'); sys.exit(1)\ntry: allow = open(sys.argv[1]).read().split()\nexcept OSError: print('sandbox: cannot open ' + sys.argv[1]); sys.exit(1)\nfor c in USED:\n    if c not in allow: print(f'report: killed by the kernel, forbidden system call: {c}'); sys.exit(159)\nextra = sorted(set(allow) - set(USED))\nprint('Weekly report'); print('Total: 48210')\nif extra: print(f'It runs. But the policy allows {len(extra)} calls that report never needs, for example {extra[0]}.'); sys.exit(1)\nprint('The policy is as tight as possible.'); print('COT{ask_only_for_what_you_need}')\n"
     }
   },
   "tasks": [
@@ -486,12 +486,12 @@
           "id": "t5-q2",
           "prompt": "Which flag do you get for the tight policy?",
           "kind": "flag",
-          "format": "THM{***_****_***_****_***_****}",
+          "format": "COT{***_****_***_****_***_****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "943a5c5939c74487ede2498fca5d9646df1129e2b9aff24ce153188615284ef9"
+              "2aff36381de959f243dad198ecf358b15ed7208ecc10ecedb1448d786d9bc38e"
             ]
           },
           "hints": [

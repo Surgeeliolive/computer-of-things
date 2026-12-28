@@ -97,7 +97,7 @@ function CodeBlock({ code, lang, caption }: { code: string; lang?: string; capti
   return (
     <figure>
       <div className="group relative rounded-md border border-line bg-chrome">
-        <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.65] text-[#d7dce4]">{lang === 'shell' ? code.split('\n').map(shellLine) : code}</pre>
+        <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.65] text-[#ddd8ea]">{lang === 'shell' ? code.split('\n').map(shellLine) : code}</pre>
         <CopyButton text={lang === 'shell' ? typedLines(code) : code} className="absolute right-1.5 top-1.5 bg-chrome opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />
       </div>
       {caption && <figcaption className="mt-2 text-[13px] text-ink-mute">{caption}</figcaption>}

@@ -136,7 +136,7 @@
       }
     },
     "tools": {
-      "close-ticket": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2210':\n    print('Ticket 2210')\nfor ask, want in [('Which address does DNS give for the intranet?', '10.10.30.80'), ('Which address would be right?', '10.10.30.81'), ('What is the cause: cable, server, dns or firewall?', 'dns')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{what_changed_yesterday}')\n"
+      "close-ticket": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2210':\n    print('Ticket 2210')\nfor ask, want in [('Which address does DNS give for the intranet?', '10.10.30.80'), ('Which address would be right?', '10.10.30.81'), ('What is the cause: cable, server, dns or firewall?', 'dns')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{what_changed_yesterday}')\n"
     }
   },
   "tasks": [
@@ -481,12 +481,12 @@
           "id": "t4-q3",
           "prompt": "Finish the ticket. What is the flag?",
           "kind": "flag",
-          "format": "THM{****_*******_*********}",
+          "format": "COT{****_*******_*********}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f5f743c718b3fcc0f00720f2987a925e54bb35af03b0c2fa2dbfc99190283d80"
+              "22ae7c970de15813b014ca041f988d19734fa115843d79e43823bc3d4613d0b1"
             ]
           },
           "hints": [

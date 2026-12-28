@@ -41,14 +41,14 @@
         "student": {
           ".bashrc": "# ~/.bashrc: executed by bash for interactive shells\nexport PS1='\\u@\\h:\\w\\$ '\nalias ll='ls -la'\n# TIP: files that start with a dot are hidden. Use `ls -a` to see them.\n",
           "welcome.txt": "Welcome to your first lab, student!\n\nThis machine is a SIMULATION that runs entirely inside the app.\nNothing you type here can affect your real computer, so explore freely.\n\nUseful commands:  help, whoami, pwd, ls, cd, cat, grep, clear\nYour first flag is waiting in this directory. Good luck!\n",
-          "flag1.txt": "THM{h3ll0_fr0m_th3_sh3ll}\n",
+          "flag1.txt": "COT{h3ll0_fr0m_th3_sh3ll}\n",
           "notes": {
             "todo.txt": "TODO (left by the previous student)\n[x] learn what pwd does\n[ ] find the hidden file in ~/documents   (hint: hidden files start with a dot)\n[ ] grep /var/log/syslog for anything that looks like a flag\n[ ] bonus: our lab target 10.10.13.37 is AUTHORIZED for scanning. Check it out!\n"
           },
           "documents": {
             "report.txt": "Quarterly report\n================\nEverything is fine. Nothing to see here.\n",
             "shopping.txt": "- coffee\n- more coffee\n- a better password manager\n",
-            ".hidden_flag.txt": "THM{d0tf1l3s_ar3_n0t_1nv1s1bl3}\n"
+            ".hidden_flag.txt": "COT{d0tf1l3s_ar3_n0t_1nv1s1bl3}\n"
           },
           "scripts": {
             "hello.py": "print(\"Hello from Python! Now try: python3 binary_to_text.py\")\n",
@@ -62,7 +62,7 @@
       "tmp": {},
       "var": {
         "log": {
-          "syslog": "Dec 21 07:58:12 cot-lab kernel: [    0.000000] Linux version 6.8.0-cot (builder@cot) (gcc 13.2.0) #1 SMP PREEMPT_DYNAMIC\nDec 21 07:58:12 cot-lab kernel: [    0.104227] smpboot: Allowing 4 CPUs, 0 hotplug CPUs\nDec 21 07:58:13 cot-lab kernel: [    1.381920] EXT4-fs (sda1): mounted filesystem with ordered data mode\nDec 21 07:58:14 cot-lab systemd[1]: Starting Journal Service...\nDec 21 07:58:14 cot-lab systemd[1]: Started Journal Service.\nDec 21 07:58:15 cot-lab systemd[1]: Reached target Network.\nDec 21 07:58:15 cot-lab NetworkManager[612]: <info>  device (eth0): state change: activated\nDec 21 07:58:16 cot-lab dhclient[640]: bound to 10.10.13.5 -- renewal in 1728 seconds.\nDec 21 07:58:17 cot-lab sshd[701]: Server listening on 0.0.0.0 port 22.\nDec 21 07:58:18 cot-lab systemd[1]: Started Daily apt download activities.\nDec 21 07:58:20 cot-lab cron[733]: (CRON) INFO (Running @reboot jobs)\nDec 21 08:00:01 cot-lab CRON[1042]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.daily ))\nDec 21 08:05:44 cot-lab kernel: [  452.213301] usb 1-1: new high-speed USB device number 4 using xhci_hcd\nDec 21 08:05:44 cot-lab kernel: [  452.364810] usb 1-1: New USB device found, idVendor=0781, idProduct=5583\nDec 21 08:05:45 cot-lab kernel: [  453.012118] sd 2:0:0:0: [sdb] 60088320 512-byte logical blocks: (30.8 GB/28.7 GiB)\nDec 21 08:05:47 cot-lab kernel: [  454.870233] sd 2:0:0:0: [sdb] I/O error while reading sector 2048, retrying\nDec 21 08:10:01 cot-lab CRON[1311]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 08:15:22 cot-lab systemd[1]: Starting Cleanup of Temporary Directories...\nDec 21 08:15:22 cot-lab systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.\nDec 21 08:20:01 cot-lab CRON[1502]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:31:09 cot-lab backup-agent[2210]: starting nightly backup job #4471\nDec 21 08:31:10 cot-lab backup-agent[2210]: connecting to storage node 10.10.13.37 ...\nDec 21 08:31:11 cot-lab backup-agent[2210]: Error: storage node did not answer, trying again\nDec 21 08:31:12 cot-lab backup-agent[2210]: warning: storage node is serving /backup/ over plain HTTP\nDec 21 08:31:15 cot-lab backup-agent[2210]: debug: temporary upload token = THM{gr3p_f1nds_th3_n33dl3}\nDec 21 08:31:16 cot-lab backup-agent[2210]: backup job #4471 finished in 6.2s\nDec 21 08:40:01 cot-lab CRON[1655]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:44:37 cot-lab kernel: [ 2645.551203] audit: type=1400 apparmor=\"STATUS\" operation=\"profile_load\"\nDec 21 08:52:18 cot-lab systemd[1]: Started Session 3 of User student.\nDec 21 08:52:19 cot-lab systemd-logind[588]: New session 3 of user student.\nDec 21 09:00:01 cot-lab CRON[1801]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\nDec 21 09:03:55 cot-lab packagekitd[1840]: daemon start\nDec 21 09:04:02 cot-lab packagekitd[1840]: 3 security updates available\nDec 21 09:12:40 cot-lab kernel: [ 4328.120044] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex\nDec 21 09:15:01 cot-lab CRON[1923]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 09:20:31 cot-lab systemd[1]: Starting Message of the Day...\nDec 21 09:20:31 cot-lab systemd[1]: motd-news.service: Deactivated successfully.\nDec 21 09:30:01 cot-lab CRON[2077]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:41:13 cot-lab systemd[1]: Starting Rotate log files...\nDec 21 09:41:13 cot-lab logrotate[2101]: Error: skipping /var/log/old.log because it does not exist\nDec 21 09:41:14 cot-lab systemd[1]: logrotate.service: Deactivated successfully.\nDec 21 09:50:01 cot-lab CRON[2240]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:58:47 cot-lab kernel: [ 7175.009311] perf: interrupt took too long (2503 > 2500), lowering kernel.perf_event_max_sample_rate to 79800\nDec 21 10:00:01 cot-lab CRON[2391]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\n",
+          "syslog": "Dec 21 07:58:12 cot-lab kernel: [    0.000000] Linux version 6.8.0-cot (builder@cot) (gcc 13.2.0) #1 SMP PREEMPT_DYNAMIC\nDec 21 07:58:12 cot-lab kernel: [    0.104227] smpboot: Allowing 4 CPUs, 0 hotplug CPUs\nDec 21 07:58:13 cot-lab kernel: [    1.381920] EXT4-fs (sda1): mounted filesystem with ordered data mode\nDec 21 07:58:14 cot-lab systemd[1]: Starting Journal Service...\nDec 21 07:58:14 cot-lab systemd[1]: Started Journal Service.\nDec 21 07:58:15 cot-lab systemd[1]: Reached target Network.\nDec 21 07:58:15 cot-lab NetworkManager[612]: <info>  device (eth0): state change: activated\nDec 21 07:58:16 cot-lab dhclient[640]: bound to 10.10.13.5 -- renewal in 1728 seconds.\nDec 21 07:58:17 cot-lab sshd[701]: Server listening on 0.0.0.0 port 22.\nDec 21 07:58:18 cot-lab systemd[1]: Started Daily apt download activities.\nDec 21 07:58:20 cot-lab cron[733]: (CRON) INFO (Running @reboot jobs)\nDec 21 08:00:01 cot-lab CRON[1042]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.daily ))\nDec 21 08:05:44 cot-lab kernel: [  452.213301] usb 1-1: new high-speed USB device number 4 using xhci_hcd\nDec 21 08:05:44 cot-lab kernel: [  452.364810] usb 1-1: New USB device found, idVendor=0781, idProduct=5583\nDec 21 08:05:45 cot-lab kernel: [  453.012118] sd 2:0:0:0: [sdb] 60088320 512-byte logical blocks: (30.8 GB/28.7 GiB)\nDec 21 08:05:47 cot-lab kernel: [  454.870233] sd 2:0:0:0: [sdb] I/O error while reading sector 2048, retrying\nDec 21 08:10:01 cot-lab CRON[1311]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 08:15:22 cot-lab systemd[1]: Starting Cleanup of Temporary Directories...\nDec 21 08:15:22 cot-lab systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.\nDec 21 08:20:01 cot-lab CRON[1502]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:31:09 cot-lab backup-agent[2210]: starting nightly backup job #4471\nDec 21 08:31:10 cot-lab backup-agent[2210]: connecting to storage node 10.10.13.37 ...\nDec 21 08:31:11 cot-lab backup-agent[2210]: Error: storage node did not answer, trying again\nDec 21 08:31:12 cot-lab backup-agent[2210]: warning: storage node is serving /backup/ over plain HTTP\nDec 21 08:31:15 cot-lab backup-agent[2210]: debug: temporary upload token = COT{gr3p_f1nds_th3_n33dl3}\nDec 21 08:31:16 cot-lab backup-agent[2210]: backup job #4471 finished in 6.2s\nDec 21 08:40:01 cot-lab CRON[1655]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 08:44:37 cot-lab kernel: [ 2645.551203] audit: type=1400 apparmor=\"STATUS\" operation=\"profile_load\"\nDec 21 08:52:18 cot-lab systemd[1]: Started Session 3 of User student.\nDec 21 08:52:19 cot-lab systemd-logind[588]: New session 3 of user student.\nDec 21 09:00:01 cot-lab CRON[1801]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\nDec 21 09:03:55 cot-lab packagekitd[1840]: daemon start\nDec 21 09:04:02 cot-lab packagekitd[1840]: 3 security updates available\nDec 21 09:12:40 cot-lab kernel: [ 4328.120044] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex\nDec 21 09:15:01 cot-lab CRON[1923]: (student) CMD (python3 /home/student/scripts/hello.py > /dev/null)\nDec 21 09:20:31 cot-lab systemd[1]: Starting Message of the Day...\nDec 21 09:20:31 cot-lab systemd[1]: motd-news.service: Deactivated successfully.\nDec 21 09:30:01 cot-lab CRON[2077]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:41:13 cot-lab systemd[1]: Starting Rotate log files...\nDec 21 09:41:13 cot-lab logrotate[2101]: Error: skipping /var/log/old.log because it does not exist\nDec 21 09:41:14 cot-lab systemd[1]: logrotate.service: Deactivated successfully.\nDec 21 09:50:01 cot-lab CRON[2240]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)\nDec 21 09:58:47 cot-lab kernel: [ 7175.009311] perf: interrupt took too long (2503 > 2500), lowering kernel.perf_event_max_sample_rate to 79800\nDec 21 10:00:01 cot-lab CRON[2391]: (root) CMD (test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.hourly ))\n",
           "auth.log": "Dec 21 08:52:11 cot-lab sshd[2481]: Failed password for invalid user admin from 10.10.13.66 port 51122 ssh2\nDec 21 08:52:13 cot-lab sshd[2481]: Failed password for invalid user admin from 10.10.13.66 port 51122 ssh2\nDec 21 08:52:15 cot-lab sshd[2483]: Failed password for root from 10.10.13.66 port 51130 ssh2\nDec 21 08:52:18 cot-lab sshd[2490]: Accepted password for student from 10.10.13.1 port 40022 ssh2\nDec 21 08:52:18 cot-lab sshd[2490]: pam_unix(sshd:session): session opened for user student(uid=1000) by (uid=0)\nDec 21 09:03:01 cot-lab sudo:  student : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow\n"
         }
       }
@@ -140,7 +140,7 @@
                   "notes.txt": "Admin-only notes.\n"
                 },
                 "guest": {
-                  "flag.txt": "THM{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}\n",
+                  "flag.txt": "COT{y0u_ar3_n0w_a_n3tw0rk_trav3l3r}\n",
                   "README.txt": "You got in with credentials someone left in a public backup folder.\nLesson for defenders: never store secrets anywhere a web server can serve them.\nType `exit` to return to your own machine.\n"
                 }
               },
@@ -757,7 +757,7 @@
           "Type `whoami` and press Enter. It prints your username.",
           "Type `pwd` straight away. It prints the full path of your home directory.",
           "Type `ls` to see the files, then `cat flag1.txt`.",
-          "Copy the whole flag, including `THM{` and `}`, into the answer box.",
+          "Copy the whole flag, including `COT{` and `}`, into the answer box.",
           "Run `lscpu` and read the number next to `CPU(s):`."
         ]
       },
@@ -818,17 +818,17 @@
           "id": "t4-q4",
           "prompt": "Read flag1.txt in your home directory. What is the flag?",
           "kind": "flag",
-          "format": "THM{*****_****_***_*****}",
+          "format": "COT{*****_****_***_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "f2988a9838b3ca0f053df033993c90e7d7844a7960e1a2129a58d56df19cabaa"
+              "9763c67ea71d350763fb449694f3b9e911b2483c83c1bfa2ea832899f1e9c8ca"
             ]
           },
           "hints": [
             "Run `ls` to find the file.",
-            "`cat` prints a file's contents. Copy the whole THM{...} string."
+            "`cat` prints a file's contents. Copy the whole COT{...} string."
           ]
         },
         {
@@ -911,7 +911,7 @@
         "steps": [
           "`cd ~/documents`, then `ls -a`. A dot-file appears that plain `ls` didn't show.",
           "`cat` the hidden file and submit its flag.",
-          "Run `grep THM /var/log/syslog`. grep prints only the one matching line out of 40+.",
+          "Run `grep COT /var/log/syslog`. grep prints only the one matching line out of 40+.",
           "Copy the flag from that line and submit it."
         ]
       },
@@ -940,12 +940,12 @@
           "id": "t5-q2",
           "prompt": "Find the hidden file inside ~/documents. What flag does it contain?",
           "kind": "flag",
-          "format": "THM{********_***_***_*********}",
+          "format": "COT{********_***_***_*********}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "a64c6496a31eb238ce0bc2898127d97c62ddb4a5228a8cfec48b31a749030249"
+              "1b557fcabaee1d1bc26b8104d087144446f0b24d7e9bf0e9f4486e93fc54865e"
             ]
           },
           "hints": [
@@ -957,12 +957,12 @@
           "id": "t5-q3",
           "prompt": "Search /var/log/syslog for the flag. What is it?",
           "kind": "flag",
-          "format": "THM{****_*****_***_******}",
+          "format": "COT{****_*****_***_******}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "c860a69474fdd4822afee0d4406abdd258ff8ff369394f9841c2ebf2d924dfb4"
+              "8001df4c04f642a124cf1dd00b2a4a6cabcba893db3bad50ba871459d469a116"
             ]
           },
           "hints": [
@@ -1107,12 +1107,12 @@
           "id": "t6-q3",
           "prompt": "Log in over SSH with the leaked credentials and read the flag in your remote home directory.",
           "kind": "flag",
-          "format": "THM{***_***_***_*_*******_********}",
+          "format": "COT{***_***_***_*_*******_********}",
           "xp": 40,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "2d469e3a643a2a03eead17869874075f667922ab7c41230a7826c77715bf8f40"
+              "ab2a482348521574515859777cd6e33a1b706d659959be6bc1ef760de9c96ac6"
             ]
           },
           "hints": [

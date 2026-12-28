@@ -34,7 +34,7 @@ function play(room: RoomContent, { run, code }: Play): string {
 
 /** Is the answer somewhere in this text, as a word or a word without its punctuation? */
 async function shows(question: Question, text: string): Promise<boolean> {
-  const words = new Set([...(text.match(/THM\{[^}]+\}/g) ?? []), ...text.split(/\n|\s{2,}/).map((l) => l.trim()), ...text.split(/\s+/).flatMap((w) => [w, w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}}]+$/gu, ''), ...w.split(/[^\p{L}\p{N}.-]+/u)])])
+  const words = new Set([...(text.match(/COT\{[^}]+\}/g) ?? []), ...text.split(/\n|\s{2,}/).map((l) => l.trim()), ...text.split(/\s+/).flatMap((w) => [w, w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}}]+$/gu, ''), ...w.split(/[^\p{L}\p{N}.-]+/u)])])
   for (const word of words) if (word && (await checkAnswer(question, word))) return true
   return false
 }
@@ -71,7 +71,7 @@ describe.each(Object.values(ROOMS))('room $id', (room) => {
 
   it('hides only flags that a question asks for', async () => {
     const orphans: string[] = []
-    for (const flag of new Set(JSON.stringify(room.lab).match(/THM\{[^}\\"\s]+\}/g))) {
+    for (const flag of new Set(JSON.stringify(room.lab).match(/COT\{[^}\\"\s]+\}/g))) {
       const asked = await Promise.all(questions.map((q) => checkAnswer(q, flag)))
       if (questions.filter((q, i) => q.kind === 'flag' && asked[i]).length !== 1) orphans.push(flag)
     }

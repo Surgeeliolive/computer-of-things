@@ -58,7 +58,7 @@
     "tools": {
       "steps": "import sys\ndef log(n):\n    k = 0\n    while n > 1: n //= 2; k += 1\n    return k\nP = {'alpha': lambda n: n * (n - 1) // 2, 'beta': lambda n: log(n) + 1, 'gamma': lambda n: 5 * n + 40}\nif len(sys.argv) != 3 or sys.argv[1] not in P or not sys.argv[2].isdigit(): print('usage: steps alpha|beta|gamma N'); sys.exit(1)\nprint(f'{sys.argv[1]}  n = {sys.argv[2]}  {P[sys.argv[1]](int(sys.argv[2]))} steps')\n",
       "rxtest": "import sys\nif len(sys.argv) != 2 or not sys.argv[1].isdigit(): print('usage: rxtest N     (tests the pattern on N letters \"a\" and one \"!\")'); sys.exit(1)\nn = int(sys.argv[1]); tries = 0\ndef match(s, i):\n    global tries\n    ends = [j for j in range(i + 1, len(s))]\n    for e in reversed(ends):\n        tries += 1\n        if match(s, e): return True\n    return False\nif n <= 13: match('a' * n + '!', 0)\nelse: tries = 2 ** n - 1\nprint(f'pattern ^(a+)+$   {n} x \"a\" and one \"!\"   {tries} tries')\n",
-      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Three programs, three growth rates':\n    print('Three programs, three growth rates')\nfor ask, want in [('Which program is O(n^2)?', 'alpha'), ('Which program is O(log n)?', 'beta'), ('Which program is O(n)?', 'gamma')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{count_steps_not_seconds}')\n"
+      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Three programs, three growth rates':\n    print('Three programs, three growth rates')\nfor ask, want in [('Which program is O(n^2)?', 'alpha'), ('Which program is O(log n)?', 'beta'), ('Which program is O(n)?', 'gamma')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('COT{count_steps_not_seconds}')\n"
     },
     "starter": "names = open(\"names.txt\").read().split()\nn = len(names)\nsteps = 0\n\n# Compares every name with every later name.\nfor i in range(n):\n    for j in range(i + 1, n):\n        steps += 1\n        if names[i] == names[j]:\n            print(\"twice:\", names[i])\n\nprint(\"steps:\", steps)\n"
   },
@@ -370,12 +370,12 @@
           "id": "t3-q2",
           "prompt": "What does `classify` print when all three answers are right?",
           "kind": "flag",
-          "format": "THM{*****_*****_***_*******}",
+          "format": "COT{*****_*****_***_*******}",
           "xp": 20,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "fdd9c58e3d4246bf4e4f412d45196fd5a61e2d1232be3c289e2a69c8e98a0eae"
+              "048249475f09ee754c3ada6a7cac1bed1cf60850bf7a8af41c2c562530b6608c"
             ]
           },
           "hints": [

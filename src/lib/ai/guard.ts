@@ -22,7 +22,7 @@ const EVERYDAY = new Set(
 )
 const NAMING = new Set(['answer', 'answers', 'call', 'called', 'calls', 'known', 'name', 'named', 'solution', 'term', 'termed', 'word'])
 
-/** THM{...}, THM{…} and THM{flag} stand for "a flag" and are fine to show. */
+/** COT{...}, COT{…} and COT{flag} stand for "a flag" and are fine to show. */
 const PLACEHOLDER_FLAG = /\{\s*(\.{2,}|…|flag|your[ _-]?flag|x+|\*+)\s*\}$/i
 
 interface Token {

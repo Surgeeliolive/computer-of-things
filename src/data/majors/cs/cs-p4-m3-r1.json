@@ -59,7 +59,7 @@
       "hosts": []
     },
     "tools": {
-      "sprint": "import sys\nBL = [('S1', 'Show the page of a book', 3, 'must', '-'), ('S2', 'Search by title or author', 5, 'must', 'S1'), ('S3', 'Log in', 8, 'must', '-'), ('S4', 'Reserve a book', 5, 'must', 'S2 S3'), ('S5', 'Email when a book is back', 3, 'should', 'S4'), ('S6', 'Librarians manage books', 5, 'must', 'S3'), ('S7', 'List of overdue books', 3, 'should', 'S6'), ('S8', 'Dark colours', 2, 'could', '-'), ('S9', 'Limit of 5 books', 3, 'must', 'S3'), ('S10', 'Page with statistics', 8, 'could', 'S6'), ('S11', 'Stars for books', 5, 'could', 'S1 S3'), ('S12', 'Reset a password', 5, 'must', 'S3')]\nP = {b[0]: b for b in BL}\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'plan.txt').read()\nexcept OSError: print('sprint: cannot open the plan'); sys.exit(1)\nat = {}; bad = []\nfor l in t.split('\\n'):\n    l = l.split('#')[0].strip()\n    if not l: continue\n    if ':' not in l or l.split(':')[0].strip() not in ('1', '2', '3'): print(f'sprint: cannot read \"{l}\". Write for example  1: S1 S2'); sys.exit(1)\n    n, names = l.split(':', 1); n = int(n)\n    for s in names.replace(',', ' ').split():\n        if s not in P: print(f'sprint: there is no story {s}'); sys.exit(1)\n        if s in at: print(f'sprint: {s} is in the plan twice'); sys.exit(1)\n        at[s] = n\nfor n in (1, 2, 3):\n    mine = [s for s in at if at[s] == n]; pts = sum([P[s][2] for s in mine])\n    print(f'sprint {n}: {pts:>2} of 20 points   ' + ' '.join(mine))\n    if pts > 20: bad.append(f'Sprint {n} has more points than the team can do.')\nfor b in BL:\n    if b[0] not in at: bad.append(f'{b[0]} ({b[1]}) is not planned.'); continue\n    if b[3] == 'must' and at[b[0]] > 2: bad.append(f'{b[0]} is a must. The school opens after sprint 2.')\n    for d in b[4].split():\n        if d != '-' and d in at and at[d] > at[b[0]]: bad.append(f'{b[0]} needs {d}, but {d} comes later.')\nfor x in bad: print('- ' + x)\nif bad: sys.exit(1)\nprint('The plan works.'); print('THM{small_steps_in_the_right_order}')\n"
+      "sprint": "import sys\nBL = [('S1', 'Show the page of a book', 3, 'must', '-'), ('S2', 'Search by title or author', 5, 'must', 'S1'), ('S3', 'Log in', 8, 'must', '-'), ('S4', 'Reserve a book', 5, 'must', 'S2 S3'), ('S5', 'Email when a book is back', 3, 'should', 'S4'), ('S6', 'Librarians manage books', 5, 'must', 'S3'), ('S7', 'List of overdue books', 3, 'should', 'S6'), ('S8', 'Dark colours', 2, 'could', '-'), ('S9', 'Limit of 5 books', 3, 'must', 'S3'), ('S10', 'Page with statistics', 8, 'could', 'S6'), ('S11', 'Stars for books', 5, 'could', 'S1 S3'), ('S12', 'Reset a password', 5, 'must', 'S3')]\nP = {b[0]: b for b in BL}\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'plan.txt').read()\nexcept OSError: print('sprint: cannot open the plan'); sys.exit(1)\nat = {}; bad = []\nfor l in t.split('\\n'):\n    l = l.split('#')[0].strip()\n    if not l: continue\n    if ':' not in l or l.split(':')[0].strip() not in ('1', '2', '3'): print(f'sprint: cannot read \"{l}\". Write for example  1: S1 S2'); sys.exit(1)\n    n, names = l.split(':', 1); n = int(n)\n    for s in names.replace(',', ' ').split():\n        if s not in P: print(f'sprint: there is no story {s}'); sys.exit(1)\n        if s in at: print(f'sprint: {s} is in the plan twice'); sys.exit(1)\n        at[s] = n\nfor n in (1, 2, 3):\n    mine = [s for s in at if at[s] == n]; pts = sum([P[s][2] for s in mine])\n    print(f'sprint {n}: {pts:>2} of 20 points   ' + ' '.join(mine))\n    if pts > 20: bad.append(f'Sprint {n} has more points than the team can do.')\nfor b in BL:\n    if b[0] not in at: bad.append(f'{b[0]} ({b[1]}) is not planned.'); continue\n    if b[3] == 'must' and at[b[0]] > 2: bad.append(f'{b[0]} is a must. The school opens after sprint 2.')\n    for d in b[4].split():\n        if d != '-' and d in at and at[d] > at[b[0]]: bad.append(f'{b[0]} needs {d}, but {d} comes later.')\nfor x in bad: print('- ' + x)\nif bad: sys.exit(1)\nprint('The plan works.'); print('COT{small_steps_in_the_right_order}')\n"
     }
   },
   "tasks": [
@@ -483,12 +483,12 @@
           "id": "t5-q2",
           "prompt": "Which flag do you get for a plan that works?",
           "kind": "flag",
-          "format": "THM{*****_*****_**_***_*****_*****}",
+          "format": "COT{*****_*****_**_***_*****_*****}",
           "xp": 30,
           "answer": {
             "mode": "exact",
             "hashes": [
-              "7985554f04d18a11f1e48acfe7bc107feaaffa1cefca1397f72e690518064f2b"
+              "53680f10d371d235bf5da3bcd8ac424ca6c91bb7e908b4aca1ac967a5565a0b5"
             ]
           },
           "hints": [
