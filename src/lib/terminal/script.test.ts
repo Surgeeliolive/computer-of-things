@@ -125,6 +125,13 @@ describe('text tools', () => {
     expect(run("jq -c 'map({(.name): .port}) | add' data.json")).toBe('{"web":80,"ssh":22}\n')
   })
 
+  it('column reads a file named after -t, as well as a pipe', () => {
+    const table = 'fruit  qty\napple  3\npear   10\napple  4\n'
+    expect(run('column -s , -t sales.csv')).toBe(table)
+    expect(run('column -t -s , sales.csv')).toBe(table)
+    expect(run('cat sales.csv | column -s , -t')).toBe(table)
+  })
+
   it('jq reads several values after each other, over many lines or on one', () => {
     expect(run("jq . data.json > a.json; cat a.json a.json | jq -s -c 'map(length)'")).toBe('[2,2]\n')
     expect(run(`printf '{"a":"} ["}{"a":2} 3 "x y"\\n[]' | jq -c .`)).toBe('{"a":"} ["}\n{"a":2}\n3\n"x y"\n[]\n')

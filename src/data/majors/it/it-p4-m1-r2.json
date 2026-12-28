@@ -1,0 +1,511 @@
+{
+  "id": "it-p4-m1-r2",
+  "code": "IT 40",
+  "title": "Group Policy Management",
+  "subtitle": "Set it once, apply it to a thousand PCs",
+  "description": "Group Policy decides how long passwords are, when the screen locks and which programs may start. Find out which rule wins when several contradict each other, and repair a set of policies that has grown for years.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Group Policy",
+    "Active Directory",
+    "Windows"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "gpo-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to gpo-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "gpo-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "policies.txt    all policies of the company, export from the console\ntree.txt        the organisational units\ncomputers.txt   which computer lies where\ngpresult.txt    output of \"gpresult /r\" on a PC\n\nresult PC       calculates what applies to a computer, and why\ncheck           compares with the goals of the company\n",
+          "policies.txt": "# One block per policy. \"link\" is the place in the tree where it hangs.\n# enforced = yes means: nobody below may change it.\n\n[Default Domain Policy]\nlink = firm.example\nenforced = no\npassword-length = 8\nscreen-lock-minutes = 15\n\n[Security Baseline]\nlink = firm.example\nenforced = no\nmacros = blocked\nusb-storage = allowed\nfirewall = on\n\n[Office PCs]\nlink = firm.example/Workstations\nenforced = no\nscreen-lock-minutes = 10\nwallpaper = company\n\n[Sales Comfort]\nlink = firm.example/Workstations/Sales\nenforced = no\nscreen-lock-minutes = 120\npassword-length = 14\n\n[Developer PCs]\nlink = firm.example/Workstations/Developers\nenforced = no\nmacros = allowed\nfirewall = off\n\n[Terminal at the Gate]\nlink = firm.example/Workstations/Kiosk\nenforced = no\nwallpaper = none\n",
+          "tree.txt": "firm.example\nfirm.example/Domain Controllers\nfirm.example/Workstations\nfirm.example/Workstations/Sales\nfirm.example/Workstations/Developers      block-inheritance\nfirm.example/Workstations/Kiosk\nfirm.example/Servers\n",
+          "computers.txt": "PC-SALES-01  firm.example/Workstations/Sales\nPC-SALES-02  firm.example/Workstations/Sales\nPC-DEV-01    firm.example/Workstations/Developers\nPC-KIOSK-01  firm.example/Workstations/Kiosk\nPC-HALL-07   firm.example/Workstations\nSRV-FILE-01  firm.example/Servers\nDC01         firm.example/Domain Controllers\n",
+          "gpresult.txt": "Resultant Set Of Policy for FIRM\\clund on PC-SALES-01\n\nCOMPUTER SETTINGS\n    Last time Group Policy was applied: 12/7/2026 at 7:58:12 AM\n    Group Policy was applied from:      DC01.firm.example\n\n    Applied Group Policy Objects\n        Sales Comfort\n        Office PCs\n        Security Baseline\n        Default Domain Policy\n\n    The following GPOs were not applied because they were filtered out\n        Developer PCs\n            Filtering:  Denied (Security)\n\nUSER SETTINGS\n    Applied Group Policy Objects\n        Network Drives\n\n    The following GPOs were not applied because they were filtered out\n        Local Group Policy\n            Filtering:  Not Applied (Empty)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "result": "import re, sys\nH = '/home/student/'\ndef die(m): print(m); sys.exit(1)\ndef policies():\n    out = []; cur = None\n    for n, l in enumerate(open(H + 'policies.txt').read().split('\\n'), 1):\n        l = l.strip()\n        if not l or l[0] == '#': continue\n        if l[0] == '[' and l[-1] == ']': cur = {'name': l[1:-1], 'link': '', 'enforced': False, 'set': {}}; out.append(cur); continue\n        k, eq, v = l.partition('='); k = k.strip(); v = v.strip()\n        if not eq or cur is None: die(f'policies.txt, line {n}: I expect \"setting = value\"')\n        if k == 'link': cur['link'] = v\n        elif k == 'enforced': cur['enforced'] = v.lower() == 'yes'\n        else: cur['set'][k] = v\n    return out\nTREE = {}\nfor l in open(H + 'tree.txt').read().split('\\n'):\n    if l.strip(): w = re.split(r'  +', l.strip()); TREE[w[0]] = len(w) > 1\nPCS = dict(re.split(r'  +', l.strip(), 1) for l in open(H + 'computers.txt').read().split('\\n') if l.strip())\nG = policies()\nfor g in G:\n    if g['link'] not in TREE: die(f'{g[\"name\"]}: there is no place called \"{g[\"link\"]}\" in the tree')\ndef result(pc):\n    p = PCS[pc]; parts = p.split('/'); path = ['/'.join(parts[:i + 1]) for i in range(len(parts))]\n    start = max([i for i, x in enumerate(path) if TREE[x]] or [0]); val = {}\n    for i, x in enumerate(path):\n        for g in G:\n            if g['link'] == x and (i >= start or g['enforced']):\n                for k, v in g['set'].items():\n                    if not (k in val and val[k][2]): val[k] = (v, g['name'], g['enforced'])\n    return val\n\nif len(sys.argv) != 2 or sys.argv[1].upper() not in PCS: die('usage: result COMPUTER\\ncomputers: ' + ', '.join(PCS))\npc = sys.argv[1].upper(); print(f'Resulting policy for {pc}  ({PCS[pc]})\\n')\nprint(f'  {\"setting\":<22}{\"value\":<12}winning policy')\nfor k, (v, n, e) in sorted(result(pc).items()): print(f'  {k:<22}{v:<12}{n}{\"  (enforced)\" if e else \"\"}')\n",
+      "check": "import re, sys\nH = '/home/student/'\ndef die(m): print(m); sys.exit(1)\ndef policies():\n    out = []; cur = None\n    for n, l in enumerate(open(H + 'policies.txt').read().split('\\n'), 1):\n        l = l.strip()\n        if not l or l[0] == '#': continue\n        if l[0] == '[' and l[-1] == ']': cur = {'name': l[1:-1], 'link': '', 'enforced': False, 'set': {}}; out.append(cur); continue\n        k, eq, v = l.partition('='); k = k.strip(); v = v.strip()\n        if not eq or cur is None: die(f'policies.txt, line {n}: I expect \"setting = value\"')\n        if k == 'link': cur['link'] = v\n        elif k == 'enforced': cur['enforced'] = v.lower() == 'yes'\n        else: cur['set'][k] = v\n    return out\nTREE = {}\nfor l in open(H + 'tree.txt').read().split('\\n'):\n    if l.strip(): w = re.split(r'  +', l.strip()); TREE[w[0]] = len(w) > 1\nPCS = dict(re.split(r'  +', l.strip(), 1) for l in open(H + 'computers.txt').read().split('\\n') if l.strip())\nG = policies()\nfor g in G:\n    if g['link'] not in TREE: die(f'{g[\"name\"]}: there is no place called \"{g[\"link\"]}\" in the tree')\ndef result(pc):\n    p = PCS[pc]; parts = p.split('/'); path = ['/'.join(parts[:i + 1]) for i in range(len(parts))]\n    start = max([i for i, x in enumerate(path) if TREE[x]] or [0]); val = {}\n    for i, x in enumerate(path):\n        for g in G:\n            if g['link'] == x and (i >= start or g['enforced']):\n                for k, v in g['set'].items():\n                    if not (k in val and val[k][2]): val[k] = (v, g['name'], g['enforced'])\n    return val\n\nR = {p: result(p) for p in PCS}; get = lambda p, k: R[p].get(k, ('not set',))[0]\nW = [p for p in PCS if p.startswith('PC-')]; num = lambda p, k: int(get(p, k)) if get(p, k).isdigit() else 999\ndom = {}\nfor g in G:\n    if g['link'] == 'firm.example': dom.update({k: v for k, v in g['set'].items() if k == 'password-length'})\ngoals = [('All PC-... lock the screen after 10 minutes or less', all(num(p, 'screen-lock-minutes') <= 10 for p in W)), ('Macros are blocked and the firewall is on, on all computers', all(get(p, 'macros') == 'blocked' and get(p, 'firewall') == 'on' for p in PCS)),\n ('Passwords in the domain have at least 14 characters', dom.get('password-length', '0').isdigit() and int(dom.get('password-length', '0')) >= 14), ('USB storage is blocked on the terminal at the gate, but allowed in sales', get('PC-KIOSK-01', 'usb-storage') == 'blocked' and get('PC-SALES-01', 'usb-storage') == 'allowed'),\n ('Servers keep the screen lock of the domain (15)', get('SRV-FILE-01', 'screen-lock-minutes') == '15')]\nfor t, ok in goals: print(('[done] ' if ok else '[ -- ] ') + t)\nif all(ok for t, ok in goals): print('THM{closest_wins_unless_enforced}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Rules from the Centre",
+      "gist": "A policy is a bundle of settings that you hang on a place in the directory tree. All computers and people below it follow, without anybody touching them.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a policy object is and where it is linked",
+            "Work out which setting wins",
+            "Use enforcement and blocked inheritance on purpose",
+            "Find out why a policy doesn't arrive"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You want to lock all screens after ten minutes. With 1,000 PCs you won't walk from desk to desk. You create a **Group Policy Object** (GPO), a bundle of settings, and **link** it to a place in the directory: to the domain or to an organisational unit. Everything below follows."
+        },
+        {
+          "type": "p",
+          "text": "A GPO has two halves:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Computer Configuration**: applies to the device, no matter who signs in. It is read at startup.",
+            "**User Configuration**: applies to the person, no matter where they sit. It is read when they sign in."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "After that, each PC looks for changes every 90 minutes or so, with a random extra time. If you don't want to wait:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "gpupdate /force      fetch all policies now\ngpresult /r          show which policies apply here",
+          "caption": "On a Windows PC"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat gpresult.txt",
+          "caption": "The report of a PC"
+        },
+        {
+          "type": "p",
+          "text": "The settings themselves are in the folder **SYSVOL** on the domain controllers, readable for everyone in the domain."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Never a password in a policy",
+          "text": "Everyone can read SYSVOL. In the past, you could store passwords in policies, and the key to decrypt them was published. Search old domains for such leftovers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You change a computer setting. The user logs off and on again. Is it active now?",
+          "answer": "Not necessarily. Computer settings are read at startup or with the regular check, not when somebody signs in."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which command makes a PC fetch its policies immediately?",
+          "kind": "answer",
+          "format": "******** /*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "df4357cf1de469991794ff376fd0faf5cfddcaeecdb995461c20d4cc4daab3cb",
+              "df316bc1fb1c89574b00d86e7c2e3d2e5f78f72e45a8a36821d4b5212ea9da20"
+            ]
+          },
+          "hints": [
+            "The first of the two commands."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which policy was not applied on PC-SALES-01 because of its permissions (\"Denied\")?",
+          "kind": "answer",
+          "format": "********* ***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4d0ace3785b4a67355c2573177565d4c0f69a77f9fe2a0b8b4f282cddb89e23a"
+            ]
+          },
+          "hints": [
+            "It is in the list of the filtered ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Who Wins?",
+      "gist": "The policies are applied from the outside to the inside, and each later one overwrites the earlier. So the one closest to the computer wins.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Often several policies set the same thing. Then the order decides:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**L**ocal: settings on the PC itself",
+            "**S**ite: the location",
+            "**D**omain",
+            "**OU**: from the outer to the inner one"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Remember **LSDOU**. Each step **overwrites** the one before. So the last one wins, the one **closest** to the object. Settings that don't contradict each other simply add up."
+        },
+        {
+          "type": "p",
+          "text": "In this lab, the policies are in a text file, and `result` calculates like Windows:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat tree.txt\n$ cat policies.txt\n$ result PC-SALES-01\n$ result PC-HALL-07",
+          "caption": "What applies to a sales PC?"
+        },
+        {
+          "type": "p",
+          "text": "Three policies want to set the screen lock of PC-SALES-01. You see which one won."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two policies hang on the **same** OU and contradict each other. Who wins?",
+          "answer": "Then the link order counts, a number in the console. The one with the number 1 is applied last and wins."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare several computers with `result`, and explain each winner with the order"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "After how many minutes does the screen of PC-SALES-01 lock at the moment?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2c26ec7424a435d6604b9254879cc593b0465fe19fd69d869a75fb63877a599e"
+            ]
+          },
+          "hints": [
+            "`result PC-SALES-01`"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which policy sets the screen lock on PC-HALL-07?",
+          "kind": "answer",
+          "format": "****** ***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c20cd19d0c51936b52f549b312a652a9f2924bc60600993a4810d3c7c1018705"
+            ]
+          },
+          "hints": [
+            "This PC lies directly in Workstations."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "In LSDOU, what does the S stand for?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d582ea87de2a3c375d6aadc55d1266fea614444a7418f766468d00f12b023eaf"
+            ]
+          },
+          "hints": [
+            "The location of a company."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Block and Enforce",
+      "gist": "A unit can refuse everything that comes from above. A policy can insist and pass anyway. If both meet, the one that insists is stronger.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are two exceptions to the simple order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Block inheritance** is set on an **OU**: \"Nothing from above reaches us.\"",
+            "**Enforced** is set on a **link**: \"This applies, no matter what stands below.\" It breaks the block, and it can't be overwritten."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ result PC-DEV-01",
+          "caption": "The developers have shut themselves off"
+        },
+        {
+          "type": "p",
+          "text": "In the tree, `block-inheritance` stands behind Developers. The result: the screens there **never** lock, the firewall is off, macros are allowed. Nobody decided this. It just happened when somebody wanted to get rid of the wallpaper."
+        },
+        {
+          "type": "p",
+          "text": "Use both sparingly. If ten policies are enforced and five OUs block, nobody can predict any more what happens. Normally, `enforced` belongs only on the security baseline."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Test ring",
+          "text": "Never roll out a new policy to everyone at once. First an OU with five test PCs, then one department, then all. A wrong firewall policy can cut off all PCs, and then the correction doesn't reach them either."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The developers really need macros for a test. What do you do?",
+          "answer": "Not switch it off for all of them. Make an exception for one or two test PCs, with a date when it ends."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check with `result` what the developers' PCs lack compared with PC-HALL-07"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many settings apply to PC-DEV-01 at the moment?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff26e932be654a9eb81c71e37f9216516c7e303d260d9587686c6d356681df27",
+              "9adece8a6b6bd8eae387c8e168fcf0ffd8efc59844d04f6a987801a7556141de"
+            ]
+          },
+          "hints": [
+            "Count the lines under the heading."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "An OU blocks inheritance, and a policy above it is enforced. Does the policy apply? (yes or no)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0a03e9e3bf6abf0ef3f18c42c478cd5b35c0873734ec0584e6bca56776737cde"
+            ]
+          },
+          "hints": [
+            "One of the two is stronger."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Password Trap",
+      "gist": "The password rule for domain accounts counts only when it hangs on the domain itself. On a unit it looks right but does nothing for them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Somebody meant well in the policy \"Sales Comfort\": `password-length = 14`. The sales staff should use long passwords. `result PC-SALES-01` shows the 14 too. Everything's fine?"
+        },
+        {
+          "type": "p",
+          "text": "No. The accounts of the staff aren't on the PC but in the **domain**, and the domain controllers check their passwords. For them, only the password rule linked to the **domain** counts. The setting on the OU only affects **local** accounts on these PCs."
+        },
+        {
+          "type": "p",
+          "text": "If one group needs stricter rules than the others, there is a tool of its own: **fine-grained password policies**. They are bound to groups, not OUs."
+        },
+        {
+          "type": "p",
+          "text": "What makes a good rule today?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Length** beats special characters. 14 or more, whole sentences are allowed.",
+            "No forced change every 60 days. It leads to `Summer2026!`, `Autumn2026!`. Change only when there is a suspicion.",
+            "Compare with lists of known stolen passwords.",
+            "And above all: a **second factor**."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep -A5 'Default Domain' policies.txt",
+          "caption": "The rule that really counts"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Lockout after 3 wrong attempts sounds safe. What could an attacker do with it?",
+          "answer": "Lock out the whole company on purpose, with three wrong passwords per account. A higher limit, such as 10, with an alarm is better."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find out with `result DC01` which password length the domain controllers really demand"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What minimum length really applies to the accounts of the sales staff at the moment?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f7a2a5657f5ec027224e1ac18073fbbf24ab83c6d9546859918bf8f282cb35e2",
+              "77f503523a722ebc13c104249114a194fd338c5c9b1e3256accc72925f7b8c6c"
+            ]
+          },
+          "hints": [
+            "Look at the domain, not at the OU."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What are stricter password rules for single groups called?",
+          "kind": "answer",
+          "format": "****-******* ******** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e1726bfcc9bbda7f57c55d1d1c533c3cd399369dce6c31e8aef2951e2f816d74",
+              "d7f3da2bd91d1651f18a96ec9e1eb40d8c8e9bb080787caae44b3f983a413b94",
+              "bc2b532d5715876ec8fb942143925cc234e1d0bcd6656f957f815c124a9dfae3",
+              "64d89d82c91a308abb39eb48072ff71474c9970d1d0ef9f0e218cd964837fa35",
+              "8d177f01fcfb151d2fccc48e99b70457c90632d70019800046b24409fe1fa9fb"
+            ]
+          },
+          "hints": [
+            "The opposite of coarse-grained."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Clean Up the Policies",
+      "gist": "Change as few places as possible. Put what applies to all at the top, insist on the security part, and put exceptions exactly where they belong.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The company has decided what should apply. `check` knows the list:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ check",
+          "caption": "The goals"
+        },
+        {
+          "type": "p",
+          "text": "Mind the side effect in the second step. That's typical: enforcing a policy always enforces **all** its settings. So keep policies small and give each of them one topic."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not just make everything \"enforced\"?",
+          "answer": "Then no exception is possible any more, not even a justified one. And if two enforced policies contradict each other, the upper one wins, exactly the other way round from usual."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `policies.txt` until `check` is satisfied, and test in between with `result`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Domain: `password-length = 14` in the Default Domain Policy. In \"Sales Comfort\", delete the password line and the screen lock.",
+          "\"Security Baseline\" becomes `enforced = yes`. But then its line `usb-storage = allowed` can't be overwritten either. Take it out and allow USB in \"Office PCs\".",
+          "\"Terminal at the Gate\" gets `usb-storage = blocked`. \"Developer PCs\" gets `screen-lock-minutes = 10`, because nothing arrives there from above."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `check` print at the end?",
+          "kind": "flag",
+          "format": "THM{*******_****_******_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "83c35a94cafdf8b0508aeebacd7954be54155c37f1556ab6142622104fc20022"
+            ]
+          },
+          "hints": [
+            "Six of the blocks in the file change at least one line."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which policy wins the setting \"macros\" on PC-DEV-01 when you are finished?",
+          "kind": "answer",
+          "format": "******** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "552663f8bbeb5ed8cbc4f2a5aa62488fc111f85dfe98111256fb4ea60e15f683"
+            ]
+          },
+          "hints": [
+            "An enforced one can't be overwritten from below."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can predict which rule wins, and you know why an exception in the wrong place opens a hole.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

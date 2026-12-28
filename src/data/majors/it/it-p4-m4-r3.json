@@ -1,0 +1,597 @@
+{
+  "id": "it-p4-m4-r3",
+  "code": "IT 51",
+  "title": "CVSS & Risk-Based Patching",
+  "subtitle": "You can't patch everything today",
+  "description": "Every week brings hundreds of new holes, and your team manages a handful. Calculate how severe one is, find out how likely an attack is, and choose the order in which nothing burns.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "CVSS",
+    "EPSS",
+    "Prioritisation"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "patch-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to patch-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "patch-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "holes.csv     twelve open holes. Your team manages 3 per week\norder.txt     your order, one id per line\n\ncvss VECTOR   calculates the base score (CVSS 3.1)\nvector        three descriptions, write the vector\nsimulate      plays four weeks with your order\n",
+          "holes.csv": "id,cvss,epss,exploited,reachable from,system\nH01,9.8,0.004,no,internal,Lab software on one test PC\nH02,9.1,0.002,no,internal,Backup program, only with cable\nH03,7.5,0.94,yes,internet,VPN gateway\nH04,8.8,0.003,no,internal,Drawing program\nH05,6.5,0.89,yes,internet,Mail server web page\nH06,9.8,0.41,no,internet,Web shop, upload function\nH07,7.8,0.61,yes,internal,Windows on all laptops\nH08,5.3,0.001,no,internet,Website shows its version\nH09,8.1,0.002,no,internal,Printer driver\nH10,7.2,0.12,no,internet,Customer portal, with login\nH11,9.0,0.006,no,internal,Old database, one reader\nH12,4.3,0.02,no,internal,Calendar\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "cvss": "import sys\nW = {'AV': dict(N=.85, A=.62, L=.55, P=.2), 'AC': dict(L=.77, H=.44), 'UI': dict(N=.85, R=.62), 'C': dict(H=.56, L=.22, N=0), 'I': dict(H=.56, L=.22, N=0), 'A': dict(H=.56, L=.22, N=0)}\nPR = {'U': dict(N=.85, L=.62, H=.27), 'C': dict(N=.85, L=.68, H=.5)}\ndef score(v):\n    m = dict(p.split(':') for p in v.strip().upper().replace('CVSS:3.1/', '').split('/'))\n    if sorted(m) != sorted(['AV', 'AC', 'PR', 'UI', 'S', 'C', 'I', 'A']): raise ValueError('all eight parts are needed')\n    s = m['S']; iss = 1 - (1 - W['C'][m['C']]) * (1 - W['I'][m['I']]) * (1 - W['A'][m['A']])\n    imp = 6.42 * iss if s == 'U' else 7.52 * (iss - .029) - 3.25 * (iss - .02) ** 15\n    if imp <= 0: return 0.0\n    x = min(10, (imp + 8.22 * W['AV'][m['AV']] * W['AC'][m['AC']] * PR[s][m['PR']] * W['UI'][m['UI']]) * (1 if s == 'U' else 1.08))\n    n = int(round(x * 100000)); return n / 100000 if n % 10000 == 0 else (n // 10000 + 1) / 10\ndef word(s): return 'None' if s == 0 else 'Low' if s < 4 else 'Medium' if s < 7 else 'High' if s < 9 else 'Critical'\n\nif len(sys.argv) != 2: print('usage: cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'); sys.exit(1)\ntry: s = score(sys.argv[1])\nexcept Exception: print('I cannot read this. Example: AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'); sys.exit(1)\nprint(f'{s:.1f} {word(s)}')\n",
+      "vector": "import sys\nW = {'AV': dict(N=.85, A=.62, L=.55, P=.2), 'AC': dict(L=.77, H=.44), 'UI': dict(N=.85, R=.62), 'C': dict(H=.56, L=.22, N=0), 'I': dict(H=.56, L=.22, N=0), 'A': dict(H=.56, L=.22, N=0)}\nPR = {'U': dict(N=.85, L=.62, H=.27), 'C': dict(N=.85, L=.68, H=.5)}\ndef score(v):\n    m = dict(p.split(':') for p in v.strip().upper().replace('CVSS:3.1/', '').split('/'))\n    if sorted(m) != sorted(['AV', 'AC', 'PR', 'UI', 'S', 'C', 'I', 'A']): raise ValueError('all eight parts are needed')\n    s = m['S']; iss = 1 - (1 - W['C'][m['C']]) * (1 - W['I'][m['I']]) * (1 - W['A'][m['A']])\n    imp = 6.42 * iss if s == 'U' else 7.52 * (iss - .029) - 3.25 * (iss - .02) ** 15\n    if imp <= 0: return 0.0\n    x = min(10, (imp + 8.22 * W['AV'][m['AV']] * W['AC'][m['AC']] * PR[s][m['PR']] * W['UI'][m['UI']]) * (1 if s == 'U' else 1.08))\n    n = int(round(x * 100000)); return n / 100000 if n % 10000 == 0 else (n // 10000 + 1) / 10\ndef word(s): return 'None' if s == 0 else 'Low' if s < 4 else 'Medium' if s < 7 else 'High' if s < 9 else 'Critical'\n\nprint('Write the vector for each description, for example AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H')\nfor t, w in [('1. Over the network, no login, nobody has to click. It is easy. The attacker reads all data, but can change nothing and stop nothing. Only this program is affected.', 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N'), ('2. The attacker already has a normal account on the PC and becomes administrator of it. Easy, no click needed. Everything can be read, changed and stopped.', 'AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H'), ('3. Someone has to open a manipulated link in the browser. No login, easy. A bit of data can be read and a bit changed, in a different area than the one with the hole (scope changed).', 'AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N')]:\n    print('\\n' + t); a = input('vector: ').strip().upper().replace('CVSS:3.1/', '')\n    g = dict(p.split(':') for p in a.split('/') if p.count(':') == 1); r = dict(p.split(':') for p in w.split('/')); bad = [k for k in r if g.get(k) != r[k]]\n    if bad: print('Not right yet: ' + ', '.join(bad)); sys.exit(1)\n    print(f'  correct, that is {score(a):.1f} {word(score(a))}')\nprint('THM{read_the_vector}')\n",
+      "simulate": "import os, sys\nG = [('H01', 'Lab software on one test PC'), ('H02', 'Backup program, only with cable'), ('H03', 'VPN gateway'), ('H04', 'Drawing program'), ('H05', 'Mail server web page'), ('H06', 'Web shop, upload function'), ('H07', 'Windows on all laptops'), ('H08', 'Website shows its version'), ('H09', 'Printer driver'), ('H10', 'Customer portal, with login'), ('H11', 'Old database, one reader'), ('H12', 'Calendar')]; N = dict(G)\nHIT = {'H03': 1, 'H05': 1, 'H07': 1, 'H06': 2, 'H10': 3}\np = '/home/student/order.txt'\no = [w.upper() for l in (open(p).read().split('\\n') if os.path.exists(p) else []) if l.strip() and l[0] != '#' for w in l.replace(',', ' ').split()]\nif not o: print('Write the order into order.txt, one id per line, most urgent first.'); sys.exit(1)\nif any(x not in N for x in o) or len(set(o)) != len(o): print('order.txt: unknown or double id'); sys.exit(1)\nburnt = []\nfor w in range(1, 5):\n    now = o[(w - 1) * 3:w * 3]; print(f'Week {w}: patched {\", \".join(now) or \"nothing\"}')\n    for h in HIT:\n        if HIT[h] == w and h not in o[:w * 3]: burnt.append(h); print(f'   ATTACK over {h} ({N[h]})')\nprint('No attack got through. ' + 'THM{likely_beats_loud}' if not burnt else f'{len(burnt)} attacks got through. Think about what attackers really use.')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Number for \"How Bad\"",
+      "gist": "Eight short answers about the way in and the damage result in a score up to ten. If you can read the answers, you know more than the number tells you.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read a CVSS vector and calculate the score",
+            "Use probability and proof of attacks for the order",
+            "Include your own surroundings",
+            "Set deadlines that can be kept"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "When a hole becomes public, it usually gets a number (**CVE**) and a score (**CVSS**) from 0 to 10:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Score",
+            "Word"
+          ],
+          "rows": [
+            [
+              "0.1 to 3.9",
+              "Low"
+            ],
+            [
+              "4.0 to 6.9",
+              "Medium"
+            ],
+            [
+              "7.0 to 8.9",
+              "High"
+            ],
+            [
+              "9.0 to 10.0",
+              "Critical"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The score comes from a **vector** with eight answers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Question",
+            "Values"
+          ],
+          "rows": [
+            [
+              "`AV`",
+              "From where?",
+              "**N**etwork, **A**djacent, **L**ocal, **P**hysical"
+            ],
+            [
+              "`AC`",
+              "How difficult?",
+              "**L**ow, **H**igh"
+            ],
+            [
+              "`PR`",
+              "Login needed?",
+              "**N**one, **L**ow, **H**igh"
+            ],
+            [
+              "`UI`",
+              "Must somebody click?",
+              "**N**one, **R**equired"
+            ],
+            [
+              "`S`",
+              "Does it affect other areas too?",
+              "**U**nchanged, **C**hanged"
+            ],
+            [
+              "`C` `I` `A`",
+              "Damage to confidentiality, integrity, availability",
+              "**H**igh, **L**ow, **N**one"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\n$ cvss AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "caption": "The worst usual case, and the same with the device in the hand"
+        },
+        {
+          "type": "p",
+          "text": "There is a newer version, CVSS 4.0, with more parts. Version 3.1 is still found in most reports. The idea is the same."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two holes both have 7.5. One reads data, the other stops the service. Are they equally bad for a hospital?",
+          "answer": "No. The number is the same, the damage isn't. That's why you always read the vector too."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change single parts with `cvss` and watch how the score reacts"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What score does the hole have for which somebody must hold the device in their hands (second example)?",
+          "kind": "answer",
+          "format": "*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7289308ee5644f0339ca6ba95c26f269e502f7d3e0cd12605927f3cf07405914"
+            ]
+          },
+          "hints": [
+            "The last output."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which part of the vector says whether somebody has to click? (two letters)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce8168f2a55b6d0b987c5d855f5f71ce4199f2d10df5158fba7b4216a708ed77"
+            ]
+          },
+          "hints": [
+            "User interaction."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Lab: From Text to Vector",
+      "gist": "Go through the description question by question, and don't write down more damage than it says.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In reports you often read only a description. Whoever can turn it into a vector understands it properly."
+        },
+        {
+          "type": "p",
+          "text": "Example: \"An attacker in the same Wi-Fi can crash the device without logging in.\" Same network: `AV:A`. Nothing about difficulty: `AC:L`. No login: `PR:N`. No click: `UI:N`. Only the device itself: `S:U`. It crashes, but nothing is read or changed: `C:N/I:N/A:H`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cvss AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "caption": "The result"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone takes over a PC via the internet, but only if a person opens a file. Is `AV` then N or L?",
+          "answer": "Usually L with `UI:R`: the attack happens on the PC, when the file is opened. The mail is only the way it gets there."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Write the vectors for three descriptions in `vector`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The first one is almost the worst case, but only confidentiality is hurt.",
+          "In the second one, the attacker is already on the PC: `AV:L`, `PR:L`.",
+          "In the third one: `UI:R`, `S:C`, twice `L` and once `N`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What does `vector` print when all three are right?",
+          "kind": "flag",
+          "format": "THM{****_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f49ede5e73a0e929a67afc3bc9ebb20742dbbcf268022fe9b98159bc52a03e62"
+            ]
+          },
+          "hints": [
+            "If something is wrong, the program tells you which part."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What score does the third description get?",
+          "kind": "answer",
+          "format": "*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b35445052ff416449d8127e8f35738ba821de99c3bfc70e9b88837cb293736d1"
+            ]
+          },
+          "hints": [
+            "The program says it after a correct answer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "How Likely Is It?",
+      "gist": "Only a small part of all holes is ever attacked. One source estimates the probability, another lists those that are proven to be in use.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the surprise: only a few percent of all known holes are ever used for attacks. If you work strictly by CVSS, you spend most of your time on holes nobody uses. CVSS says how bad it **would** be, not how **likely** it is."
+        },
+        {
+          "type": "p",
+          "text": "Two free sources help:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**EPSS** estimates for each CVE how likely it is to be attacked within the next 30 days, from 0 to 1. A new value comes every day.",
+            "**KEV**, the \"Known Exploited Vulnerabilities\" catalogue of the US agency CISA, lists holes that are **proven** to be in use. Anyone may use it, not just authorities."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And the third question only you can answer: **where** does the system stand? Reachable from the internet, or in a cupboard without a cable?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sort -t , -k2 -n -r holes.csv | column -s , -t",
+          "caption": "Twelve open holes, by score"
+        },
+        {
+          "type": "p",
+          "text": "Look at the top rows: high scores, but hardly any probability. And far down, with 6.5, there's a mail server that is being attacked right now."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A hole has an EPSS of 0.02 but is in the KEV catalogue. What counts?",
+          "answer": "The catalogue. It's no longer a forecast, it has already happened."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Sort `holes.csv` by the third column with `sort`, and compare it with the order by CVSS"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many of the twelve holes are proven to be in use?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "816e1536311af26ee8ed168d9e25a3e842fcf895d0150e935de7fb8031545634"
+            ]
+          },
+          "hints": [
+            "The fourth column."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "For how many days ahead does EPSS estimate the probability?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a01f7203a866dc73d012c85163dea1811c543ee84d2fcc3dc505891158add12",
+              "109d8942ca387f4f2fe79a30dde69494a0f73e0abbb08152a9509a2a748f7e48"
+            ]
+          },
+          "hints": [
+            "About a month."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which hole has a CVSS of 9.8 but an EPSS under 0.01?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "27897cf12b330ce950ddda1c4b7d12cd3d50943abf7198923eee212f442e1144"
+            ]
+          },
+          "hints": [
+            "There are two with 9.8."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Four Weeks, Three per Week",
+      "gist": "First what is proven to be attacked, then what is likely and reachable from outside. The loud numbers without an attacker can wait.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your team manages three updates per week. There are twelve holes. What comes first?"
+        },
+        {
+          "type": "p",
+          "text": "A simple rule that works well:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Exploited** (KEV)? At once.",
+            "Reachable from the **internet** and EPSS from 0.1? This week or next.",
+            "CVSS from 7? Within the normal monthly cycle.",
+            "The rest: with the next regular update."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Write your order into `order.txt`, one ID per line, and let four weeks go by:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tail -n +2 holes.csv | sort -t , -k2 -n -r | cut -d , -f 1 > order.txt; simulate",
+          "caption": "The usual mistake: strictly by CVSS"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "H01 has 9.8 and waits until week 2 or later. How do you explain that to an auditor?",
+          "answer": "With your written rule: not exploited, probability 0.4 %, not reachable from outside, one test PC. A documented decision is a good answer."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Write a better order into `order.txt` and check it with `simulate`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Week 1: the three with \"yes\". Week 2: the two from the internet with a high EPSS.",
+          "After that, by CVSS."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `simulate` print after the text \"No attack got through.\"?",
+          "kind": "flag",
+          "format": "THM{******_*****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b2cce39ba413dd6be4340afcba9109e1b69b41d81b2643fb283a218bf9573a62"
+            ]
+          },
+          "hints": [
+            "Three rows in week 1 decide."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many attacks get through when you patch strictly by CVSS?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8c1feb861461083766ea07b14d164a46d0669b32addab81d130a7be9480d519c",
+              "7cf9ff8b7423bf1413c35c91220cdd792967a73356e768f15cd6586531abd7ea"
+            ]
+          },
+          "hints": [
+            "Run the example."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Deadlines That Hold",
+      "gist": "Agree beforehand how quickly each class has to be closed, who may allow an exception, and what happens when no update exists yet.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "So that you don't have to argue about every hole, you agree on deadlines **beforehand**. An example:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Class",
+            "Condition",
+            "Deadline"
+          ],
+          "rows": [
+            [
+              "Emergency",
+              "exploited, reachable from the internet",
+              "48 hours"
+            ],
+            [
+              "Urgent",
+              "exploited or EPSS from 0.1",
+              "7 days"
+            ],
+            [
+              "Normal",
+              "CVSS from 7",
+              "30 days"
+            ],
+            [
+              "Low",
+              "everything else",
+              "90 days"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Such an agreement is called an **SLA**. It only works if the emergency path is ready: who may decide at night? Who tests? How do you get back?"
+        },
+        {
+          "type": "p",
+          "text": "Three words that often come up:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Zero-day**: attacked before there's an update. Then you need a **workaround**: switch the function off, block it, watch it.",
+            "**Virtual patch**: a filter in front of the system stops the attack until the real update is installed.",
+            "**Exception**: somebody in charge accepts the risk, in writing and until a certain date."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "A bad update can also stop a company",
+          "text": "Test it on a few machines first, even when you're in a hurry. An hour of testing is almost always there."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't \"patch everything immediately\" a good rule?",
+          "answer": "Every update can break something, and nobody manages it. A rule that nobody can follow isn't followed even where it matters."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Count with `awk` how many holes in `holes.csv` fall into the class \"Emergency\""
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many of the twelve holes are an emergency according to the table?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c43e58fc547d10b8f4f948198f0b4b0dda3ec074940a7d8fb9ede88c650deef1",
+              "0c0a7bc842133cba6d1804f34df66aa76b2a814dc4831ce13f175fedd7e813a6"
+            ]
+          },
+          "hints": [
+            "Both conditions have to be fulfilled."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is a hole called that is attacked before there's an update?",
+          "kind": "answer",
+          "format": "****-***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "346b32a9acbc4557811a1a10d868056da0d8ad62ed795bc2c092d6f66e399ac1",
+              "be4cc4409bd7dd1e644f7dc9b2f8f2208df49ccd33e1a42e69e929855871fa54",
+              "24e00e1cbc7ce1023adbbceb8f72071cafdfc588341cde3724a72fa7dac14f90"
+            ]
+          },
+          "hints": [
+            "The makers had no days to react."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Within how many hours must an emergency be closed?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c3b361b6898ce4f5b0db618ea252c929378174c46ee1fe6c0c70d415f73d3b86",
+              "236559d61d2afc3e7532f4d38fd65cd3da93952ac2a445fbbcd40896e28f788c"
+            ]
+          },
+          "hints": [
+            "Two days."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You no longer patch what shouts loudest, but what is about to burn.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

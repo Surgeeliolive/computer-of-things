@@ -1,0 +1,547 @@
+{
+  "id": "it-p4-m3-r3",
+  "code": "IT 47",
+  "title": "Identity & Access Management",
+  "subtitle": "The right people, the right doors, the right time",
+  "description": "People come, change departments and leave, but their access rights stay. Compare the staff list with the accounts, repair the roles of a company, and see why a second factor alone isn't enough when somebody presses \"Yes\" too quickly.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "IAM",
+    "MFA",
+    "Access review"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "iam-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to iam-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "iam-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "hr.csv        list from the personnel department\nroles.txt     which rights each department needs\naccess.txt    who really has which rights\nmfa.csv       one day of logins with the second factor\n\nreview        compares access.txt with the other two\nmfa-case      asks what happened to the second factor\n",
+          "hr.csv": "name,department,status\nadam,IT,active\nanna,Sales,active\nbert,Production,active\ncara,Sales,active\ndina,Finance,active\nemil,Sales,left 2026-05-31\nfay,Finance,active\ngero,Production,active\nhana,Management,active\nivo,Finance,active\n",
+          "roles.txt": "# department = what the job needs\nIT = mail, vpn, admin-console\nSales = mail, vpn, crm\nProduction = mail, machine-panel\nFinance = mail, vpn, erp-enter\nManagement = mail, vpn, erp-approve\n",
+          "access.txt": "# account = rights     (change this file)\nadam = mail, vpn, admin-console\nanna = mail, vpn, crm\nbert = mail, machine-panel\ncara = mail, vpn, crm, erp-enter\ndina = mail, vpn, erp-enter, erp-approve\nemil = mail, vpn, crm\nfay = mail, vpn, erp-enter\ngero = mail, machine-panel, admin-console\nhana = mail, vpn, erp-approve\nivo = mail, vpn\ntest2 = mail, vpn, admin-console\n",
+          "mfa.csv": "time,account,address,event,answer\n08:00:00,anna,10.70.1.21,password ok, push sent,approved\n08:03:37,cara,10.70.1.24,password ok, push sent,approved\n08:07:14,hana,10.70.1.30,password ok, push sent,approved\n08:10:51,fay,10.70.1.28,password ok, push sent,approved\n08:14:28,dina,10.70.1.26,password ok, push sent,approved\n08:18:05,adam,10.70.1.5,password ok, push sent,approved\n09:00:05,anna,10.70.1.21,wrong password,-\n23:11:00,dina,198.51.100.140,password ok, push sent,no answer\n23:11:47,dina,198.51.100.140,password ok, push sent,denied\n23:12:34,dina,198.51.100.140,password ok, push sent,denied\n23:13:21,dina,198.51.100.140,password ok, push sent,denied\n23:14:08,dina,198.51.100.140,password ok, push sent,denied\n23:14:55,dina,198.51.100.140,password ok, push sent,no answer\n23:15:42,dina,198.51.100.140,password ok, push sent,denied\n23:16:29,dina,198.51.100.140,password ok, push sent,denied\n23:17:16,dina,198.51.100.140,password ok, push sent,denied\n23:18:03,dina,198.51.100.140,password ok, push sent,denied\n23:18:50,dina,198.51.100.140,password ok, push sent,no answer\n23:19:37,dina,198.51.100.140,password ok, push sent,denied\n23:20:24,dina,198.51.100.140,password ok, push sent,denied\n23:21:11,dina,198.51.100.140,password ok, push sent,denied\n23:21:58,dina,198.51.100.140,password ok, push sent,denied\n23:22:45,dina,198.51.100.140,password ok, push sent,no answer\n23:23:32,dina,198.51.100.140,password ok, push sent,approved\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "review": "import re, sys\nH = '/home/student/'\nrd = lambda p: [l for l in open(H + p).read().split('\\n') if l.strip() and l[0] != '#']\nHR = {l.split(',')[0]: (l.split(',')[1], l.split(',')[2]) for l in rd('hr.csv')[1:]}\npairs = lambda p: {l.partition('=')[0].strip(): sorted({x.strip() for x in l.partition('=')[2].split(',') if x.strip()}) for l in rd(p)}\nROLE = pairs('roles.txt'); ACC = pairs('access.txt')\n\nbad = []; kinds = {}\ndef add(k, t): bad.append((k, t)); kinds[k] = kinds.get(k, 0) + 1\nfor a, r in ACC.items():\n    if a not in HR: add('orphan', f'{a}: nobody with this name works here'); continue\n    d, s = HR[a]\n    if s != 'active':\n        if r: add('leaver', f'{a}: {s}, but still has {\", \".join(r)}')\n        continue\n    more = [x for x in r if x not in ROLE[d]]; less = [x for x in ROLE[d] if x not in r]\n    if 'erp-enter' in r and 'erp-approve' in r: add('conflict', f'{a}: may enter AND approve payments')\n    elif more: add('too much', f'{a} ({d}): {\", \".join(more)}')\n    if less: add('missing', f'{a} ({d}): {\", \".join(less)}')\nfor n, (d, s) in HR.items():\n    if s == 'active' and n not in ACC: add('missing', f'{n}: has no account')\nfor k, t in bad: print(f'{k:<10}{t}')\nprint(f'{len(bad)} findings' if bad else 'THM{joiners_movers_leavers}')\n",
+      "mfa-case": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Case: requests on the phone at night':\n    print('Case: requests on the phone at night')\nfor ask, want in [('Which account was attacked?', 'dina'), ('From which address?', '198.51.100.140'), ('How many requests were sent to the phone from there?', '17'), ('Was one approved in the end, yes or no?', 'yes')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{stop_pressing_yes}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Questions at the Door",
+      "gist": "First you say who you are, then you prove it, and then somebody decides what you may do. Afterwards it's written down.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell identification, authentication and authorisation apart",
+            "Judge second factors by how well they resist tricks",
+            "Hand out rights through roles",
+            "Carry out an access review"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Imagine a hotel. You give your name (**identification**), show your passport (**authentication**), and get a card that opens your room and the pool but not the kitchen (**authorisation**). The door notes every opening (**accounting**)."
+        },
+        {
+          "type": "p",
+          "text": "In computers it's the same, and the whole field is called **identity and access management** (IAM). There are three kinds of proof:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Factor",
+            "Example"
+          ],
+          "rows": [
+            [
+              "something you **know**",
+              "password, PIN"
+            ],
+            [
+              "something you **have**",
+              "phone, key, smart card"
+            ],
+            [
+              "something you **are**",
+              "fingerprint, face"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**MFA** means at least two **different** kinds. A password plus a security question is not MFA, because you know both."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A cash card and its PIN: how many factors are these?",
+          "answer": "Two different ones: something you have and something you know. That's why a stolen card alone isn't much use."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "You're logged in, but the system refuses to show the salaries. Which step has said no, authentication or authorisation?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8db359685bb78c145130e162277b0e3b176d6bcffb2d9c7da17e3e0fe8d857b0",
+              "fd39b39fdb8c78502459fc59c69a4f7eca3f26c272557e06d4c30081d8136e56"
+            ]
+          },
+          "hints": [
+            "It knows who you are."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Password plus mother's maiden name: how many different factors are these?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "71092d575f6775517d52d800316647aca5b5e9496b2c5e5b4969aaf78b40b0ff",
+              "a35e5a40d714c69c62464345fc69b3999edae04f482d82f11cf0e7bf9948fa3c"
+            ]
+          },
+          "hints": [
+            "What kind of proof is each?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Come, Move, Leave",
+      "gist": "Rights belong to a job, not to a person. When somebody changes jobs, the old rights must go, and on the last day, all of them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The life of an account has three moments, called **joiner, mover, leaver**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Joiner**: somebody starts. The account is there on the first day, with the rights of the job.",
+            "**Mover**: somebody changes department. New rights come, and the old ones **go**.",
+            "**Leaver**: somebody leaves. All access ends on the last day, not \"sometime next week\"."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "With movers it goes wrong most often. Everyone thinks of the new rights, nobody of the old ones. After ten years and four departments, somebody can do more than the boss. This is called **privilege creep**."
+        },
+        {
+          "type": "p",
+          "text": "So you don't give rights to persons but to **roles** (role-based access control, **RBAC**):"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat roles.txt\n$ cat hr.csv",
+          "caption": "Department and rights"
+        },
+        {
+          "type": "p",
+          "text": "Somebody from sales gets the role \"Sales\", and with it exactly three rights. If they move to finance, they change the role, and everything fits again."
+        },
+        {
+          "type": "p",
+          "text": "There's a finer way as well: **ABAC** decides by attributes, such as \"only from company devices and only during working hours\"."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone is suspended during a conflict. When do you lock the account?",
+          "answer": "At the same moment as the conversation, agreed with the personnel department. Not before, or they'll know it from the computer. Not after, or there's time to do damage."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `roles.txt` with `access.txt`, using `cat`, and look for somebody who has too much"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is it called when somebody collects more and more rights over the years?",
+          "kind": "answer",
+          "format": "********* *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31d310e95ba89bc417a431bce948965b1c1f04e9e42f54887dfe3b5f47342dbb",
+              "303930f5be86220b2fde8864f10ed203b7cecb4dee1dee9d9062f2b7159b0333",
+              "1dbcc4609bc2a91db2b62f10aaf26487750850c877b1f88ee7b3dfbfc1885b84"
+            ]
+          },
+          "hints": [
+            "It creeps up on you."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "According to the list, which person has already left the company?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e3ed2b2fc601e7521218c5690e1924d60833d713e7a3279c570422e9ca1cdc22"
+            ]
+          },
+          "hints": [
+            "The column status."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: The Access Review",
+      "gist": "Compare three lists: who works here, what the job needs, and what the account really has. Remove what is too much, add what's missing, and split what must not be in one hand.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "At least once a year, somebody compares who **should** have which rights and who **has** them. Without this review, all rules are just paper."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ review",
+          "caption": "The comparison"
+        },
+        {
+          "type": "p",
+          "text": "Five kinds of findings are possible:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Finding",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "orphan",
+              "an account without a person: remove it"
+            ],
+            [
+              "leaver",
+              "the person is gone: remove it"
+            ],
+            [
+              "too much",
+              "take away what the job doesn't need"
+            ],
+            [
+              "missing",
+              "add it, or else people lend each other passwords"
+            ],
+            [
+              "conflict",
+              "two rights that must never be in one hand"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The conflict is the most dangerous one. Whoever may **enter and approve** payments can transfer money to themselves, and nobody notices. This is the separation of duties that you know from the first room of this module."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Nobody knows what `test2` was for, but it has admin rights. Delete it?",
+          "answer": "Lock it first, and wait to see whether something stops working. If nobody complains after two weeks, delete it. Admin rights go immediately."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Correct `access.txt` with `nano` until `review` has no more findings"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Remove the lines of `emil` and `test2`. Take away: `erp-enter` from cara, `erp-approve` from dina, `admin-console` from gero.",
+          "Add for ivo: `erp-enter`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many findings does the first review have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "da74a93e49f760fa6b2c6cdc01ce115d3fb12b50e820de777f74c7bf35903864",
+              "5852a6aadadcf27211fdf33a1c5003d910be3674eda1b379c5d7a7196b517bea"
+            ]
+          },
+          "hints": [
+            "The last line counts them."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `review` print when everything is right?",
+          "kind": "flag",
+          "format": "THM{*******_******_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9dced588c423228926fb7bbdcd591b743a0d04d19670e33a732b2aa1ecb3a74d"
+            ]
+          },
+          "hints": [
+            "Two lines go, four people change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Not All Second Factors Are Equal",
+      "gist": "A code can be typed into a fake page, and a request on the phone can be confirmed by mistake. Only a method that checks the address of the page itself can't be fooled.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MFA stops most attacks on accounts, but the methods differ a lot:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Weak point"
+          ],
+          "rows": [
+            [
+              "Code by SMS",
+              "the phone number can be hijacked"
+            ],
+            [
+              "Code from an app (TOTP)",
+              "you can type it into a fake page"
+            ],
+            [
+              "Request on the phone (\"Is that you?\")",
+              "you press Yes by mistake"
+            ],
+            [
+              "Request with a number to type in",
+              "much better"
+            ],
+            [
+              "Passkey, security key (**FIDO2**)",
+              "none of these: the device checks the address of the page"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The last method is called **phishing-resistant**. The key only answers the real address. On `firm-login.example.net` it simply stays silent, no matter how genuine the page looks to you."
+        },
+        {
+          "type": "p",
+          "text": "**Single sign-on** (SSO) goes well with this: one login for all programs. This means only one door that you have to protect well, and only one place where a leaver has to be locked. The other side: if this one door falls, all are open. So the strongest factor belongs exactly here."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Emergency account",
+          "text": "What if the MFA service itself fails? Keep one or two emergency accounts with a very long password in the safe, and an alarm that goes off at every use."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is a code by SMS worse than no second factor?",
+          "answer": "No. It's the weakest of the second factors, but far better than only a password. Use it if nothing else is possible."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which method can't be fooled by a fake page?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bbf840c0b42fcc02ecfc2f2c024e3895bfcc45364f80e6d6476c1ff7ebcd2261",
+              "840031013609b3ba3b74212b3b76a5c9e1c39e6e7627270b88328843badbb838",
+              "cb28fa93099a4f23f230912fc0cf772e242a49f0516da8487c9680c4de119d1e",
+              "61aaa697182eac366d63d8ffdb972bf576e0e4117d662f01dbd24dd24df2bac2",
+              "1e69850abe8c4b936a8dfc39c848133b7477becefedbf0a1316fb8a6be0a4e1d"
+            ]
+          },
+          "hints": [
+            "The last row of the table."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is it called when one login is enough for all programs? (abbreviation)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17502c3c8604d4f888f93f9ef98bfd6c83842ba76984d280a8616bf680b657a3",
+              "ada671080f0292dd32cd3c539bff289bcf59f69db40019125ba6b664934f3c46"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Seventeen Times at Night",
+      "gist": "Somebody already had the password and kept sending requests until the person gave in. Look for many requests in a short time from a strange address, and check how the last one ended.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Fay from finance reports: \"Dina's phone kept buzzing last night.\" Look at the log:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 mfa.csv\n$ cut -d , -f 2,3 mfa.csv | sort | uniq -c | sort -rn | head -3",
+          "caption": "The day on record"
+        },
+        {
+          "type": "p",
+          "text": "Someone has the password. Only the second factor stands in the way. So they send request after request, until the person is half asleep and presses \"Yes\" to have some peace. This is called **MFA fatigue**."
+        },
+        {
+          "type": "p",
+          "text": "What has to happen now, in this order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Close all sessions of the account. An existing login survives a new password.",
+            "Change the password, because it's known.",
+            "Check what was done after the approval, including new devices for the second factor.",
+            "Switch to requests with a number, and block after five refusals."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Don't blame anybody",
+          "text": "Whoever is afraid of trouble reports nothing next time. Thank Dina for the report and change the system that made it so easy."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How could you have noticed it before the last request?",
+          "answer": "Five refusals within five minutes are never normal. A rule for this in the monitoring would have woken somebody."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find account, address, number and result in `mfa.csv` with `grep`, and enter them in `mfa-case`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep 198.51.100 mfa.csv` shows all requests. The last column shows the answer."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `mfa-case` print when your answers are right?",
+          "kind": "flag",
+          "format": "THM{****_********_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e71ca270799bb85875fa3f1ea78c82d4f274a08cbe088fc55b1661a347402f16"
+            ]
+          },
+          "hints": [
+            "The address doesn't belong to the company, and the last answer is different from the others."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the attack called that wears people down with requests?",
+          "kind": "answer",
+          "format": "*** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a5472ac9dd4a538dca8a521e2fc69ee747851df91bb903a36cf89270fee92e98",
+              "688f0272017e580fe9126d0ad5fd67aa5a5e53e4d89e8e478db1d67db93bb319",
+              "fe10feaf8b09d0cb2af878f7222d256b42407878c1dd58d9da9fcfedd0069626",
+              "b236c21d10bc8c02a65c77aac33c5dddfbc9c9590ddfd02af59a7097d1fd41eb",
+              "be445342fa7929c9cc56dc56c75820c6db5307d7b0b969e1bdacdf9d976258ce"
+            ]
+          },
+          "hints": [
+            "The first word is the abbreviation for several factors, the second one means tiredness."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know who may go through which door, and you take the keys back when somebody leaves.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

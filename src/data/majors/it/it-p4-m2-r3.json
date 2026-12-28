@@ -1,0 +1,512 @@
+{
+  "id": "it-p4-m2-r3",
+  "code": "IT 44",
+  "title": "CIS Benchmarks & auditd",
+  "subtitle": "A checklist, and a witness",
+  "description": "How secure is a server? A benchmark gives you a list that experts have agreed on, and an audit log tells you afterwards who did what. Bring a server up to the list, justify one exception, and find out who changed an account at night.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "CIS Benchmark",
+    "auditd",
+    "Compliance"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "cont-03",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to cont-03, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "cont-03\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "sysctl.d": {
+          "60-net.conf": "# network settings of cont-03\nnet.ipv4.ip_forward = 1\nnet.ipv4.conf.all.accept_redirects = 1\nnet.ipv4.conf.all.log_martians = 0\nnet.ipv4.tcp_syncookies = 1\n"
+        },
+        "login.defs": "# rules for new accounts\nPASS_MAX_DAYS 99999\nPASS_MIN_DAYS 0\nPASS_WARN_AGE 7\nUMASK 022\nENCRYPT_METHOD YESCRYPT\n",
+        "fstab": "UUID=41c2 /     ext4  defaults                 0 1\nUUID=77aa /var  ext4  defaults,nosuid,nodev    0 2\ntmpfs     /tmp  tmpfs defaults,nosuid,nodev    0 0\n",
+        "services.list": "ssh.service        enabled\ncontainerd.service enabled\nauditd.service     enabled\nrpcbind.service    enabled\ntelnet.socket      enabled\n",
+        "audit": {
+          "rules.d": {
+            "50-local.rules": "# watch the accounts\n-w /etc/passwd -p wa -k accounts\n-w /etc/shadow -p wa -k accounts\n-w /var/log/lastlog -p wa -k logins\n"
+          }
+        }
+      },
+      "home": {
+        "student": {
+          "README.txt": "cont-03 runs containers for the web team.\n\nsudo bench         compares the server with 11 points from a benchmark\nexceptions.txt     approved exceptions: NUMBER reason\nsudo ausearch      searches the audit log\ncasefile           asks who created the strange account\n\n/etc/services.list stands for \"systemctl list-unit-files\": write disabled instead of enabled.\n",
+          "exceptions.txt": "# NUMBER  reason, who approved it, until when\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "audit": {
+            "audit.log": "type=SYSCALL msg=audit(1796604612:801): arch=c000003e syscall=257 success=yes exit=3 ppid=2101 pid=2181 auid=1002 uid=0 gid=0 euid=0 tty=pts1 ses=11 comm=\"usermod\" exe=\"/usr/sbin/usermod\" key=\"accounts\"\ntype=PATH msg=audit(1796604612:801): item=0 name=\"/etc/passwd\" inode=2621 mode=0100644 ouid=0 ogid=0 nametype=NORMAL\ntype=PROCTITLE msg=audit(1796604612:801): proctitle=757365726D6F64202D614720646F636B6572206D6961\ntype=SYSCALL msg=audit(1796609001:833): arch=c000003e syscall=257 success=no exit=-13 ppid=2101 pid=2123 auid=1003 uid=1003 gid=1003 euid=1003 tty=pts1 ses=12 comm=\"cat\" exe=\"/usr/sbin/cat\" key=\"accounts\"\ntype=PATH msg=audit(1796609001:833): item=0 name=\"/etc/shadow\" inode=2621 mode=0100644 ouid=0 ogid=0 nametype=NORMAL\ntype=PROCTITLE msg=audit(1796609001:833): proctitle=636174202F6574632F736861646F77\ntype=SYSCALL msg=audit(1796609865:847): arch=c000003e syscall=257 success=yes exit=3 ppid=2101 pid=2137 auid=1003 uid=0 gid=0 euid=0 tty=pts1 ses=14 comm=\"useradd\" exe=\"/usr/sbin/useradd\" key=\"accounts\"\ntype=PATH msg=audit(1796609865:847): item=0 name=\"/etc/passwd\" inode=2621 mode=0100644 ouid=0 ogid=0 nametype=NORMAL\ntype=PROCTITLE msg=audit(1796609865:847): proctitle=75736572616464202D6F202D752030202D4D20737973757064617465\ntype=SYSCALL msg=audit(1796609870:849): arch=c000003e syscall=257 success=yes exit=3 ppid=2101 pid=2139 auid=1003 uid=0 gid=0 euid=0 tty=pts1 ses=14 comm=\"passwd\" exe=\"/usr/sbin/passwd\" key=\"accounts\"\ntype=PATH msg=audit(1796609870:849): item=0 name=\"/etc/shadow\" inode=2621 mode=0100644 ouid=0 ogid=0 nametype=NORMAL\ntype=PROCTITLE msg=audit(1796609870:849): proctitle=70617373776420737973757064617465\ntype=SYSCALL msg=audit(1796630411:912): arch=c000003e syscall=257 success=yes exit=3 ppid=2101 pid=2112 auid=1002 uid=0 gid=0 euid=0 tty=pts1 ses=20 comm=\"passwd\" exe=\"/usr/sbin/passwd\" key=\"accounts\"\ntype=PATH msg=audit(1796630411:912): item=0 name=\"/etc/shadow\" inode=2621 mode=0100644 ouid=0 ogid=0 nametype=NORMAL\ntype=PROCTITLE msg=audit(1796630411:912): proctitle=706173737764206D6961\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "bench": "import os, re, sys\nrd = lambda p: open(p).read() if os.path.exists(p) else ''\nsy = dict((a.strip(), b.strip()) for a, e, b in (l.partition('=') for l in rd('/etc/sysctl.d/60-net.conf').split('\\n')) if e)\nlo = dict(l.split()[:2] for l in rd('/etc/login.defs').split('\\n') if len(l.split()) > 1 and l[0] != '#')\ntmp = [l.split()[3].split(',') for l in rd('/etc/fstab').split('\\n') if len(l.split()) > 3 and l.split()[1] == '/tmp']\nsv = dict(l.split()[:2] for l in rd('/etc/services.list').split('\\n') if l.strip())\nau = [l.strip() for l in rd('/etc/audit/rules.d/50-local.rules').split('\\n') if l.strip() and l[0] != '#']\nwa = lambda p: any(re.fullmatch(r'-w ' + re.escape(p) + r'/? -p [rx]*(wa|aw)[rx]* -k \\S+', l) for l in au)\nnum = lambda k, d: int(lo.get(k, d)) if lo.get(k, d).isdigit() else 0\nR = [('1.1.2', '/tmp is mounted with noexec', bool(tmp) and 'noexec' in tmp[0], '/etc/fstab, options of /tmp'), ('2.2.1', 'telnet is off', sv.get('telnet.socket') != 'enabled', '/etc/services.list'), ('2.2.5', 'rpcbind is off', sv.get('rpcbind.service') != 'enabled', '/etc/services.list'),\n ('3.1.1', 'IP forwarding is off', sy.get('net.ipv4.ip_forward') == '0', '/etc/sysctl.d/60-net.conf'), ('3.2.2', 'ICMP redirects are not accepted', sy.get('net.ipv4.conf.all.accept_redirects') == '0', '/etc/sysctl.d/60-net.conf'), ('3.2.4', 'suspicious packets are logged', sy.get('net.ipv4.conf.all.log_martians') == '1', '/etc/sysctl.d/60-net.conf'), ('3.2.8', 'SYN cookies are on', sy.get('net.ipv4.tcp_syncookies') == '1', '/etc/sysctl.d/60-net.conf'),\n ('5.4.1', 'passwords expire after at most 365 days', 0 < num('PASS_MAX_DAYS', '99999') <= 365, '/etc/login.defs'), ('5.4.4', 'umask 027 or stricter', lo.get('UMASK') in ('027', '077'), '/etc/login.defs'), ('6.2.1', 'changes to /etc/passwd are recorded', wa('/etc/passwd'), '/etc/audit/rules.d/50-local.rules'), ('6.2.2', 'changes to /etc/sudoers are recorded', wa('/etc/sudoers'), '/etc/audit/rules.d/50-local.rules')]\nW = {}\nfor l in rd('/home/student/exceptions.txt').split('\\n'):\n    if l.strip() and l[0] != '#': i, _, why = l.strip().partition(' '); W[i] = why.strip()\nbad = 0; n = 0; note = []\nfor i, t, ok, where in R:\n    if ok:\n        n += 1; print(f'PASS       {i}  {t}')\n        if i in W: note.append(f'{i} is fulfilled and needs no exception.')\n    elif i in W:\n        if i == '3.1.1' and len(W[i].split()) >= 3: n += 1; print(f'EXCEPTION  {i}  {t}  ({W[i]})')\n        else: bad += 1; print(f'FAIL       {i}  {t}'); note.append(f'{i}: ' + ('the reason is too short, use at least three words.' if i == '3.1.1' else 'this exception was not approved. The server does not need it.'))\n    else: bad += 1; print(f'FAIL       {i}  {t}   -> {where}')\nif '-q' not in sys.argv:\n    print(f'\\nScore: {n} of {len(R)} ({round(n * 100 / len(R))} %)')\nif sy.get('net.ipv4.ip_forward') == '0': note.append('WARNING: the containers have lost their network! They need IP forwarding.'); bad += 1\nprint('\\n'.join(note)) if note else None\nif not bad and not note: print('THM{one_exception_with_a_reason}')\n",
+      "ausearch": "import os, re, sys, time\nA = sys.argv[1:]\nif os.environ.get('USER') != 'root': print('Error opening config file (Permission denied)'); sys.exit(1)\no = {A[i]: A[i + 1] for i in range(len(A) - 1) if A[i].startswith('-')}; nice = '-i' in A\nif not any(k in o for k in ('-k', '-ua', '-a', '-x', '--success', '-f')): print('usage: ausearch -k KEY | -ua AUID | -a NUMBER | -f FILE  [-i]    (-i makes it readable)'); sys.exit(1)\nev = {}\nfor l in open('/var/log/audit/audit.log').read().split('\\n'):\n    m = re.search(r'audit\\((\\d+):(\\d+)\\)', l)\n    if m: ev.setdefault(m.group(2), []).append(l)\nN = {l.split(':')[2]: l.split(':')[0] for l in open('/etc/passwd').read().split('\\n') if l.count(':') > 2 and l.split(':')[0] != 'sysupdate'}\nNAMES = dict(N, **{'1002': 'adam', '1003': 'tom', '0': 'root'}); BACK = {v: k for k, v in NAMES.items()}; hits = 0\nfor n, ls in ev.items():\n    t = ' '.join(ls)\n    if '-k' in o and f'key=\"{o[\"-k\"]}\"' not in t: continue\n    if '-ua' in o and f' auid={BACK.get(o[\"-ua\"], o[\"-ua\"])} ' not in t: continue\n    if '-a' in o and n != o['-a']: continue\n    if '-f' in o and o['-f'] not in t: continue\n    if '--success' in o and f'success={o[\"--success\"]}' not in t: continue\n    hits += 1; print('----')\n    for l in ls:\n        if nice:\n            l = re.sub(r'audit\\((\\d+):', lambda m: 'audit(' + '%02d:%02d:%02d ' % (int(m.group(1)) // 3600 % 24, int(m.group(1)) // 60 % 60, int(m.group(1)) % 60) + ':', l)\n            l = re.sub(r'\\b(a?uid|euid|gid|ouid|ogid)=(\\d+)', lambda m: m.group(1) + '=' + NAMES.get(m.group(2), m.group(2)), l)\n            l = re.sub(r'proctitle=([0-9A-F]+)$', lambda m: 'proctitle=' + bytes.fromhex(m.group(1)).decode(), l)\n            l = l.replace('syscall=257', 'syscall=openat')\n        print(l)\nif not hits: print('<no matches>'); sys.exit(1)\n",
+      "casefile": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Case: account with too many rights':\n    print('Case: account with too many rights')\nfor ask, want in [('Name of the strange account?', 'sysupdate'), ('Its user number (UID)?', '0'), ('Who was logged in when it was created?', 'tom')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{auid_never_forgets}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Not by Gut Feeling",
+      "gist": "Experts have written down hundreds of settings with reasons and tests. You compare your server with the list, and get a number that you can track over time.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Use a benchmark to measure a server",
+            "Fix findings and justify exceptions",
+            "Record important changes with auditd",
+            "Find out who is behind an action"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Our servers are secure.\" How do you prove it? With a list. The **CIS Benchmarks** are the best known: for every common system there is a document with several hundred recommendations. Each one says what to set, why, and how to check it."
+        },
+        {
+          "type": "p",
+          "text": "There are two levels:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Level 1**: sensible everywhere, hardly any side effects.",
+            "**Level 2**: for high demands. It may cost convenience or functions."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Nobody ticks off 300 points by hand. Tools such as **OpenSCAP** or **Lynis** do that. In this lab, `bench` checks eleven points:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo bench",
+          "caption": "The first measurement"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "A number isn't a goal",
+          "text": "100 % doesn't mean \"secure\". A server with a perfect score and a hole in the web shop is still taken over. The benchmark ensures a good foundation, no more."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is it better to use a public list than your own?",
+          "answer": "Hundreds of people have thought about it and tried it out. And an auditor knows it, so you don't have to explain every point."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many of the eleven points does the server pass at the beginning?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "179fb5dc22d14b1c314840a0b968e290e8bb2dabdada876107c43456bd2f420f",
+              "06617f1e0ed5638b74dce985779e333d6ef01f0a542d97e2e7a7cf4515e0d785"
+            ]
+          },
+          "hints": [
+            "Count the lines with PASS."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which level of the benchmark is sensible everywhere and has hardly any side effects?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "71092d575f6775517d52d800316647aca5b5e9496b2c5e5b4969aaf78b40b0ff",
+              "4527536360afde0d1636bc5ac08b565441299cf6bcff2add0b7367c1a42b79c5",
+              "a35e5a40d714c69c62464345fc69b3999edae04f482d82f11cf0e7bf9948fa3c"
+            ]
+          },
+          "hints": [
+            "There are only two."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Understand First, Then Change",
+      "gist": "Every recommendation has a reason. If you know it, you can judge what the change breaks on this server, and whether it's worth it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before you change anything, you should know what for. Four of the points explained:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Point",
+            "Why"
+          ],
+          "rows": [
+            [
+              "`/tmp` with `noexec`",
+              "everyone may write there. Attackers like to put their programs there and start them"
+            ],
+            [
+              "rpcbind and telnet off",
+              "what doesn't run can't be attacked"
+            ],
+            [
+              "ICMP redirects",
+              "a neighbour could tell your server a wrong route and read along"
+            ],
+            [
+              "`umask 027`",
+              "new files are no longer readable for everybody"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat /etc/sysctl.d/60-net.conf\n$ cat /etc/fstab\n$ cat /etc/services.list",
+          "caption": "The files behind it"
+        },
+        {
+          "type": "p",
+          "text": "Work in small groups and test after each one. If you change 40 settings at once and then something doesn't work, the search takes longer than all changes together."
+        },
+        {
+          "type": "p",
+          "text": "The rule for production: first on a test server, then on one real one, then on the rest. You already know this from network automation."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "With `umask 022`, which permissions does a new file get?",
+          "answer": "644, so everybody may read it. With 027 it's 640: the owner writes, the group reads, the others get nothing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the files with `cat`, and find the matching line for every FAIL"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which mount option prevents programs from being started in /tmp?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "01e2fad92e11807a2351fb3804dfdc7ebfceea9f27e05e284be34a7be1ee2a92"
+            ]
+          },
+          "hints": [
+            "\"No execution\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which permissions does a new file get with umask 027? (three digits)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "33bb49ffebc8ea25510153dcdc6c86becd81982b50d2eb94cebc854de4f58cc5"
+            ]
+          },
+          "hints": [
+            "Start with 666 and take away what the umask forbids."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: A Hundred Percent, with One Exception",
+      "gist": "Fix everything that nobody needs. If a recommendation would break the job of this server, write down the reason, who agreed, and until when.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now bring the server up to the list. But careful: **one** point must not be fixed. This server runs containers, and they get their network through the server. If you switch off IP forwarding, they are cut off."
+        },
+        {
+          "type": "p",
+          "text": "That is what **exceptions** are for. A good one says: what, why, who agreed, and until when."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "3.1.1 containers need forwarding, approved by Adam until 2027-06",
+          "caption": "In exceptions.txt"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Six months later the web team moves to another server. What about the exception?",
+          "answer": "It has lost its reason and must go. That's why it has a date: someone has to look at it again."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fix eight points and enter one exception, until `sudo bench` shows 100 %"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`/etc/fstab`: add `,noexec` to the options of /tmp. `/etc/services.list`: rpcbind and telnet to `disabled`.",
+          "`/etc/sysctl.d/60-net.conf`: `accept_redirects = 0`, `log_martians = 1`. `/etc/login.defs`: `PASS_MAX_DAYS 365`, `UMASK 027`.",
+          "`/etc/audit/rules.d/50-local.rules`: add `-w /etc/sudoers -p wa -k admin-rights`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `sudo bench` print at 100 %?",
+          "kind": "flag",
+          "format": "THM{***_*********_****_*_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3ad48bc44de78469aec67dbd820375455054b3db01e8a2b0a1bfd72588d6752e"
+            ]
+          },
+          "hints": [
+            "The exception counts as fulfilled if its reason has at least three words."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which number does the point have that needs an exception here?",
+          "kind": "answer",
+          "format": "*.*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "908c657084fca44e8d76575194ba37799edbe23cbf74dd195171a9dc9893cc50"
+            ]
+          },
+          "hints": [
+            "It's about passing on packets."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Witness",
+      "gist": "The audit log notes every access to files you name, together with the person who originally logged in. Changing to the administrator account doesn't hide them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A benchmark prevents. But what if something happens anyway? Then you need a witness. **auditd** records what programs do with the kernel, exactly where you tell it to:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "-w /etc/passwd  -p wa               -k accounts\n   which file   write, attributes   name for searching",
+          "caption": "One rule: watch a file"
+        },
+        {
+          "type": "p",
+          "text": "In the log, each event consists of several lines with the same number:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo tail -3 /var/log/audit/audit.log\n$ sudo ausearch -a 801 -i",
+          "caption": "Raw, and readable"
+        },
+        {
+          "type": "p",
+          "text": "`-i` translates numbers into names, and the command line, stored in hexadecimal, into text. Two fields are the most important:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**uid**: under which account the program ran. After `sudo` it's always root.",
+            "**auid**: who **logged in** originally. This number is set at login and never changes again, no matter how often somebody switches accounts."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "So `auid=adam uid=root` means: Adam did it with sudo."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Off the machine",
+          "text": "An intruder with root rights deletes the log. So send it to another server immediately."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Five people share the account \"admin\". What is the audit log worth then?",
+          "answer": "Almost nothing. It names \"admin\", and nobody knows who it was. Personal accounts are the basis for everything."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the event 801 with `sudo ausearch -a 801 -i`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which field shows who originally logged in, even after sudo?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a56a6ec493b1a76523538e5c417cca08c9cf8827f5987a4ed2426f5915692f38"
+            ]
+          },
+          "hints": [
+            "The a stands for \"audit\"."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which command did adam run in event 801?",
+          "kind": "answer",
+          "format": "******* -** ****** ***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "845a25bc28535821c0d64f4ba0116a40d8ee9f12cf017f2bd50ad91521cf908b"
+            ]
+          },
+          "hints": [
+            "The line PROCTITLE."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Who Was It?",
+      "gist": "Search by the name of the rule, look for accounts being created at unusual times, and compare who logged in with who it ran as.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Someone noticed a strange account in the list. Its name sounds harmless, as if it belonged to the system."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo ausearch -k accounts -i",
+          "caption": "Everything about accounts"
+        },
+        {
+          "type": "p",
+          "text": "Look for `useradd`. The options are unusual: `-o -u 0` gives the new account the **user number 0**. And number 0 is root, whatever the name says. So it's a second main key with an inconspicuous label."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "The account isn't the person",
+          "text": "The log says that somebody was logged in as tom. It doesn't say that Tom was sitting there. The password may have been stolen. So don't accuse anybody. Ask, and secure the evidence."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Shortly before, the same account tried `cat /etc/shadow` and failed. What does the order tell you?",
+          "answer": "First without rights, then with. In between, somebody got root rights. So you also look at how tom was able to do this, for example in the sudo rules."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find name, number and creator of the account, and enter them in `casefile`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sudo ausearch -k accounts -i | grep -A2 useradd` and look at auid in the SYSCALL line."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `casefile` print when your answers are right?",
+          "kind": "flag",
+          "format": "THM{****_*****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f3ad51f75ec0c367da8b4ed107a1565880266dde66f4474d47cffa2f97dbb573"
+            ]
+          },
+          "hints": [
+            "Name after `-M`, number after `-u`, and the field auid."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "At what time was the account created? (hh:mm:ss)",
+          "kind": "answer",
+          "format": "**:**:**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "19b28f06ebfa4e0c13880049d44b55f19e88797c9638fbabe3d0f6f80c8c9ad7"
+            ]
+          },
+          "hints": [
+            "It stands in the brackets after `audit`, with `-i`."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "The list says how it should be, the witness says what really happened.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

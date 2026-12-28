@@ -1571,9 +1571,9 @@ const seq: CommandFn = (ctx) => {
 }
 
 const lineTool =
-  (f: (lines: string[], ctx: CmdContext) => string[]): CommandFn =>
+  (f: (lines: string[], ctx: CmdContext) => string[], valued = /^-[wsdvt]$/): CommandFn =>
   (ctx) => {
-    const files = ctx.args.filter((a, i) => !a.startsWith('-') && !/^-[wsdvt]$/.test(ctx.args[i - 1] ?? ''))
+    const files = ctx.args.filter((a, i) => !a.startsWith('-') && !valued.test(ctx.args[i - 1] ?? ''))
     const src = inputs(ctx, files)
     if (src === READ_ERROR) return 1
     ctx.out(f(src.flatMap((s) => splitLines(s.text)), ctx).map((l) => l + '\n').join(''))
@@ -1600,7 +1600,7 @@ const column = lineTool((lines, ctx) => {
   const rows = lines.map((l) => (sep ? l.split(sep) : l.trim().split(/\s+/)))
   const widths = rows.reduce<number[]>((w, r) => r.map((c, i) => Math.max(w[i] ?? 0, c.length)).concat(w.slice(r.length)), [])
   return rows.map((r) => r.map((c, i) => (i === r.length - 1 ? c : c.padEnd(widths[i] + 2))).join(''))
-})
+}, /^-s$/)
 
 const hexdump: CommandFn = (ctx) => {
   const files = ctx.args.filter((a) => !a.startsWith('-'))

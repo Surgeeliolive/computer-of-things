@@ -1,0 +1,679 @@
+{
+  "id": "it-p4-m4-r1",
+  "code": "IT 49",
+  "title": "Nmap for Defenders",
+  "subtitle": "Scan yourself before others do",
+  "description": "Attackers look for open doors with a port scanner. Use the same tool on your own network, compare what you find with what should be there, and notice every new door on the day it opens.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Nmap",
+    "Inventory",
+    "Baseline"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "admin-pc",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to admin-pc, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "admin-pc\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "Network of the office: 10.80.0.0/24. The management has allowed you in writing to scan it.\n\nexpected.csv   which devices and ports should be there\nmonday.txt     open ports on Monday (address port)\ntuesday.txt    open ports on Tuesday\n\ncompare FILE   compares a saved scan with expected.csv\nreport         asks for your findings\nalarm          asks what changed between Monday and Tuesday\n",
+          "expected.csv": "ip,name,owner,allowed ports\n10.80.0.1,gw,IT,53\n10.80.0.10,web-1,IT,22 443\n10.80.0.20,files-1,IT,22 445\n10.80.0.30,printer-2,Office,631 9100\n10.80.0.41,desk-lea,Sales,445\n10.80.0.42,desk-omar,Sales,445\n10.80.0.50,admin-pc,IT,\n",
+          "monday.txt": "10.80.0.1 53/tcp\n10.80.0.10 22/tcp\n10.80.0.10 443/tcp\n10.80.0.20 22/tcp\n10.80.0.20 445/tcp\n10.80.0.30 23/tcp\n10.80.0.30 631/tcp\n10.80.0.30 9100/tcp\n10.80.0.41 445/tcp\n10.80.0.42 445/tcp\n",
+          "tuesday.txt": "10.80.0.1 53/tcp\n10.80.0.10 22/tcp\n10.80.0.10 443/tcp\n10.80.0.20 22/tcp\n10.80.0.20 445/tcp\n10.80.0.20 48022/tcp\n10.80.0.30 23/tcp\n10.80.0.30 631/tcp\n10.80.0.30 9100/tcp\n10.80.0.42 3389/tcp\n10.80.0.42 445/tcp\n10.80.0.66 80/tcp\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.80.0.50",
+      "gateway": "10.80.0.1",
+      "hosts": [
+        {
+          "ip": "10.80.0.1",
+          "hostname": "gw",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 53,
+              "proto": "tcp",
+              "service": "domain",
+              "version": "dnsmasq 2.90"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.10",
+          "hostname": "web-1",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.2p1 Debian"
+            },
+            {
+              "port": 443,
+              "proto": "tcp",
+              "service": "https",
+              "version": "nginx 1.22.1"
+            },
+            {
+              "port": 3306,
+              "proto": "tcp",
+              "service": "mysql",
+              "version": "MariaDB 10.11.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.20",
+          "hostname": "files-1",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.2p1 Debian"
+            },
+            {
+              "port": 445,
+              "proto": "tcp",
+              "service": "microsoft-ds",
+              "version": "Samba smbd 4"
+            },
+            {
+              "port": 48022,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "Dropbear sshd 2016.74"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.30",
+          "hostname": "printer-2",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 23,
+              "proto": "tcp",
+              "service": "telnet"
+            },
+            {
+              "port": 631,
+              "proto": "tcp",
+              "service": "ipp",
+              "version": "CUPS 2.4"
+            },
+            {
+              "port": 9100,
+              "proto": "tcp",
+              "service": "jetdirect"
+            },
+            {
+              "port": 161,
+              "proto": "udp",
+              "service": "snmp",
+              "version": "SNMPv1 server (public)"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.41",
+          "hostname": "desk-lea",
+          "os": "Windows",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 445,
+              "proto": "tcp",
+              "service": "microsoft-ds"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.42",
+          "hostname": "desk-omar",
+          "os": "Windows",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 445,
+              "proto": "tcp",
+              "service": "microsoft-ds"
+            },
+            {
+              "port": 3389,
+              "proto": "tcp",
+              "service": "ms-wbt-server"
+            }
+          ]
+        },
+        {
+          "ip": "10.80.0.66",
+          "hostname": "travel-router",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "lighttpd 1.4.35"
+            }
+          ]
+        }
+      ]
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "compare": "import os, re, sys\nf = sys.argv[1] if len(sys.argv) > 1 else ''\nif not f or not os.path.exists(f): print('usage: compare FILE     (FILE holds the saved output of nmap)'); sys.exit(1)\nok = {}\nfor l in open('/home/student/expected.csv').read().split('\\n')[1:]:\n    if l.strip(): c = l.split(','); ok[c[0]] = (c[1], c[3].split())\nnow = {}; ip = ''; t = open(f).read()\nfor l in t.split('\\n'):\n    m = re.match(r'Nmap scan report for (?:(\\S+) \\()?([\\d.]+)', l)\n    if m: ip = m.group(2); now[ip] = [m.group(1) or '?', []]\n    m = re.match(r'(\\d+)/tcp +open', l)\n    if m and ip: now[ip][1].append(m.group(1))\nif not now: print('There is no scan report in this file.'); sys.exit(1)\nn = 0\nfor ip in now:\n    if ip not in ok: n += 1; print(f'UNKNOWN DEVICE  {ip}  {now[ip][0]}  open: {\" \".join(now[ip][1]) or \"-\"}'); continue\n    for p in now[ip][1]:\n        if p not in ok[ip][1]: n += 1; print(f'NOT ALLOWED     {ip}  {ok[ip][0]}  port {p}')\nfor ip in ok:\n    if ip not in now: print(f'not seen        {ip}  {ok[ip][0]}')\nprint(f'{n} differences')\n",
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report of the first scan':\n    print('Report of the first scan')\nfor ask, want in [('Address of the unknown device?', '10.80.0.66'), ('Which port of web-1 should not be reachable?', '3306'), ('Hidden port on files-1?', '48022'), ('Port of the printer that sends passwords unencrypted?', '23')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{no_surprises_in_my_network}')\n",
+      "alarm": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Monday compared with Tuesday':\n    print('Monday compared with Tuesday')\nfor ask, want in [('How many ports are new on Tuesday?', '3'), ('How many are gone?', '1'), ('On which PC was remote desktop switched on? (address)', '10.80.0.42')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{diff_is_a_silent_alarm}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The View from Outside",
+      "gist": "A scanner shows what is really reachable, not what the documents say. Defenders have an advantage: they know what should be there.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find all devices in your own network",
+            "See which services are open, and in which version",
+            "Compare a scan with the target state",
+            "Use the differences as a daily alarm"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You already know Nmap from the network rooms. There you used it to look around. Now you use it for a question that every company should be able to answer: **what of ours is reachable?**"
+        },
+        {
+          "type": "p",
+          "text": "Lists get old. Someone tries something out and forgets it, a printer gets an update and suddenly has a new service, somebody brings a router from home. The scan shows the truth."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ nmap -sn 10.80.0.0/24\n$ cut -d , -f 1,2 expected.csv",
+          "caption": "First: who is there?"
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Your own network, and with permission",
+          "text": "A scan can disturb old devices and sets off alarms. Get it allowed in writing, announce the time, and leave out machines that can't cope with it, such as medical devices or controllers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is it better to scan from different places?",
+          "answer": "From your PC you see the inside, from the internet the outside, from the guest Wi-Fi hopefully nothing. Each view answers another question."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the devices from `nmap -sn` with `expected.csv`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many devices answer in the network, including your own PC?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d5620cc87751a058b90cdb44e50d1c12e7f438959eade9be3fd250d8e69bb58",
+              "812ee95bfffd75cdb9d65215aef5c2aebfee6ffdeed24fdbaa27e97a3d1073a8"
+            ]
+          },
+          "hints": [
+            "The last line of the scan says it."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the name of the device that isn't in the list?",
+          "kind": "answer",
+          "format": "******-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6be3233189a1b21ce224d66132c9ef12072a6ab0079373d81623989a764a056d"
+            ]
+          },
+          "hints": [
+            "Compare the addresses."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Look at Every Door",
+      "gist": "By default only the most common thousand doors are checked. Anyone who hides a service puts it higher up, so check them all once in a while.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An ordinary scan checks 1000 common ports. There are 65,535 of them. Compare:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ nmap 10.80.0.20\n$ nmap -p- 10.80.0.20\n$ nmap -sV -p 22,48022 10.80.0.20",
+          "caption": "The usual ones, then all of them"
+        },
+        {
+          "type": "p",
+          "text": "`-sV` asks the service for its name and version. The second SSH service on `files-1` is another program than the normal one, and very old. A service on a strange high port that nobody knows is a serious sign: this is what a **back door** often looks like. Or a colleague wanted to make things easier. In both cases, you want to know today."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Option",
+            "Checks"
+          ],
+          "rows": [
+            [
+              "(none)",
+              "the 1000 most common TCP ports"
+            ],
+            [
+              "`-F`",
+              "the 100 most common"
+            ],
+            [
+              "`-p-`",
+              "all 65,535"
+            ],
+            [
+              "`-sU`",
+              "UDP, slow, needs root rights"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "UDP is often forgotten. Printers and switches answer there to **SNMP**, often with the default word `public`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo nmap -sU -sV 10.80.0.30",
+          "caption": "The other protocol"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"closed\" and \"filtered\": what's the difference?",
+          "answer": "With \"closed\", the device answers \"nobody here\". With \"filtered\", nothing comes back at all, usually because of a firewall."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the printer with `nmap -sV 10.80.0.30` as well"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which option checks all 65,535 ports?",
+          "kind": "answer",
+          "format": "-*-",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d8a806d21648db08541a25a1079c1b89ba50be9f57c961bdd026350a78efc53c"
+            ]
+          },
+          "hints": [
+            "A p with a dash on each side."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which program answers on the hidden port of files-1? (first word of the version)",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3441e6e152f9c727f461ad5fa60648a44b87b959167c1a05cd422f57cda1cdea"
+            ]
+          },
+          "hints": [
+            "Use `-sV` with exactly this port."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which service of printer-2 answers over UDP?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4852e691faa14eb75503029d8a0ca24c63ffb0fbd6fe989f10bd759ef3ad0eb2"
+            ]
+          },
+          "hints": [
+            "Port 161."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Target and Reality",
+      "gist": "Save the scan in a file and let a program compare it with the list of what is allowed. Each difference gets an owner, a reason or an end.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody reads 200 pages of scan results every week. So let the computer compare. The file `expected.csv` contains for each device which ports are allowed:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ column -s , -t expected.csv",
+          "caption": "What should be open"
+        },
+        {
+          "type": "p",
+          "text": "Save the scan and compare it:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "nmap -p- 10.80.0.0/24 > scan.txt\ncompare scan.txt",
+          "caption": "Two steps"
+        },
+        {
+          "type": "p",
+          "text": "For each difference there are three possible outcomes:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Close it**, because nobody needs it.",
+            "**Restrict it**, so that only certain machines can reach it.",
+            "**Allow it** and put it on the list, with a reason and a name."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "A database port like 3306 belongs in the second group: the shop needs it, but only on the machine itself. In the settings, `bind-address = 127.0.0.1` is enough."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Without `-p-`, you'd have had one finding less. Which one?",
+          "answer": "The hidden SSH on files-1, because its port isn't among the common ones."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Scan all ports of the network, save the result, use `compare` on it and enter the findings in `report`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`nmap -p- 10.80.0.0/24 > scan.txt` and `compare scan.txt`",
+          "Port 23 is Telnet. It sends everything readable, including passwords."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many differences does the comparison of all ports show?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a620bbe7bfba34e7ad7097086e7277df4ca14145f979b125aa52aadfdfe30611",
+              "04e3df5fed4cc2b19f5ca6517e8af52442c8aca8d0937a404f1bc257c834f04c"
+            ]
+          },
+          "hints": [
+            "The last line."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `report` print when your findings are right?",
+          "kind": "flag",
+          "format": "THM{**_*********_**_**_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e5fdbc0400ec3f40626f14c4516ebba3eb55a6041402ac44666f046c01d827fd"
+            ]
+          },
+          "hints": [
+            "Unknown device, database, hidden SSH, Telnet."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Yesterday and Today",
+      "gist": "Scan at the same time every day and only look at what has changed. A new open port is news, and you don't have to know every device by heart for it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Even simpler than a target list is a **baseline**: the state of yesterday. If you compare two days, only the news is left:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ diff monday.txt tuesday.txt",
+          "caption": "What has changed?"
+        },
+        {
+          "type": "p",
+          "text": "`>` means new, `<` means gone. Nmap has its own program for this, called `ndiff`, which compares two saved XML files (`-oX`)."
+        },
+        {
+          "type": "p",
+          "text": "You let such a comparison run at night and only get a mail if something is different. This is called **continuous monitoring**. Attackers scan the internet all the time. If a door opens by mistake, you should know before they do."
+        },
+        {
+          "type": "p",
+          "text": "Also watch for things that **disappear**. The PC of Lea doesn't answer any more. Maybe it's switched off. Maybe it was stolen."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A new port appears, and the colleague says \"That was me, just for testing\". What now?",
+          "answer": "Agree on an end date, and restrict access until then. \"Just for testing\" is the most common origin of forgotten doors."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Evaluate the differences with `diff` and answer in `alarm`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Count the lines with `>` and those with `<`. Remote desktop is port 3389."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `alarm` print when your answers are right?",
+          "kind": "flag",
+          "format": "THM{****_**_*_******_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "aa871521fe2ebe29202652ea55857645af62076a913dec982d5bb628dc6705c8"
+            ]
+          },
+          "hints": [
+            "Three new ones, one gone."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which Nmap helper program compares two saved scans?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0daa28edb10dee20be05662b5e9badaeb84b8982b93bf6ce276be45570e2c440"
+            ]
+          },
+          "hints": [
+            "An n and a well-known command."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which port belongs to remote desktop?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f489a14e4ac01af65ee997c630822aaaf9ba4b9a78e398aa3701a4330381b64a"
+            ]
+          },
+          "hints": [
+            "It's new on desk-omar."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What a Scan Doesn't Say",
+      "gist": "An open port isn't a weakness yet, and a closed one isn't proof of safety. The scan gives you questions, and the answers come from the owner and from the next tool.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A few misunderstandings that cost time:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Open doesn't mean dangerous.** A web server must be open. The question is whether it's up to date and set up well.",
+            "**The version may deceive.** Linux distributions fix holes without raising the visible version number. More about this in the next room.",
+            "**Nothing found doesn't mean nothing there.** A firewall may block your scan, or the device was asleep.",
+            "**IPv6 is a second network.** If you only scan IPv4, you miss half of it."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "How often should you scan? The outside of your network daily, the inside weekly, and always after changes. And give each finding a name and a date. A finding without a name stays forever."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Start from outside",
+          "text": "If you only have time for one thing, scan your public addresses from the internet. Those are the doors that everybody can try."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone wants to block all scans by firewall instead of closing the ports. Good idea?",
+          "answer": "No. Real attackers are slower and come from many addresses. Closed is better than hidden."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look up the owner of printer-2 in `expected.csv` with `grep`, because they have to agree before you switch off Telnet"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Who is the owner of printer-2?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d107971879f699bba689c186fea7d669b96078897542743bed091922d58d63be"
+            ]
+          },
+          "hints": [
+            "The third column."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How often should you at least scan the outside of your network?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a25b7216679fdd629673e53da1e088bb64dab135329ef445078bb829ec4d5aa8",
+              "a87a3163f6517b4b97fdeb7cf79ff2337b37bd88f4e797023c5b1e249544031b"
+            ]
+          },
+          "hints": [
+            "Attackers do it all the time."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know your doors better than any attacker, and you hear it when a new one opens.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

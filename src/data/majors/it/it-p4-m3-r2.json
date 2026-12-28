@@ -1,0 +1,593 @@
+{
+  "id": "it-p4-m3-r2",
+  "code": "IT 46",
+  "title": "Risk Management & Compliance Frameworks",
+  "subtitle": "Which danger first?",
+  "description": "There are more risks than money. Turn vague worries into numbers, decide what is worth doing, and find out what the big rulebooks such as ISO 27001 and the NIST framework really want from you.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Risk",
+    "Compliance",
+    "NIST CSF",
+    "ISO 27001"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "risk-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to risk-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "risk-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "risks.csv      seven risks: damage per event (SLE) and events per year (ARO)\nmeasures.csv   what we could do, cost per year, and how often it would happen then\npractices.txt  ten things our company does\n\nboard          the management asks for your numbers\nsorter         asks for the CSF function of each practice\n",
+          "risks.csv": "id,risk,sle,aro\nR1,Ransomware encrypts the file server,180000,0.2\nR2,Laptop is stolen,2500,4\nR3,Fire in the server room,600000,0.01\nR4,Web shop down for a day,12000,1.5\nR5,Wrong transfer after a fake mail from the boss,45000,0.5\nR6,Coffee over a keyboard,60,25\nR7,Supplier of the pay software is hacked,90000,0.1\n",
+          "measures.csv": "id,risk,measure,cost per year,new aro\nM1,R1,Offline backups and restore test,9000,0.05\nM2,R2,GPS tracker for each laptop,11000,3.5\nM3,R5,Call back before every new account number,1500,0.1\nM4,R4,Second provider for the shop,14000,0.4\nM5,R3,Gas extinguishing system,25000,0.002\nM6,R7,Second supplier,20000,0.05\n",
+          "practices.txt": "01  The management names a person responsible for security.\n02  List of all devices and programs, updated every month.\n03  Second factor for all logins.\n04  Alarm when an account logs in from two countries.\n05  During an incident, one person leads and calls the others.\n06  Restore from the backup is tested every quarter.\n07  Rule: how much risk does the company accept?\n08  All laptops are encrypted.\n09  Logs are searched automatically for known patterns.\n10  People affected by an incident are informed quickly.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "board": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Meeting of the management':\n    print('Meeting of the management')\nfor ask, want in [('Which risk costs the most per year?', 'R1'), ('How much per year (euros)?', '36000'), ('Which measure brings the greatest benefit?', 'M1'), ('How many of the six measures pay off at all?', '2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{numbers_calm_the_nerves}')\n",
+      "sorter": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Govern, Identify, Protect, Detect, Respond or Recover?':\n    print('Govern, Identify, Protect, Detect, Respond or Recover?')\nfor ask, want in [('01  The management names a person responsible for security.', 'Govern'), ('02  List of all devices and programs, updated every month.', 'Identify'), ('03  Second factor for all logins.', 'Protect'), ('04  Alarm when an account logs in from two countries.', 'Detect'), ('05  During an incident, one person leads and calls the others.', 'Respond'), ('06  Restore from the backup is tested every quarter.', 'Recover'), ('07  Rule: how much risk does the company accept?', 'Govern'), ('08  All laptops are encrypted.', 'Protect'), ('09  Logs are searched automatically for known patterns.', 'Detect'), ('10  People affected by an incident are informed quickly.', 'Respond')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{govern_comes_first}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From Worry to Risk",
+      "gist": "A danger alone isn't a risk yet. It needs something valuable and a weak point as well. How bad it is follows from the damage and how often it happens.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell threat, weakness and risk apart",
+            "Calculate the yearly damage of a risk",
+            "Choose one of four ways to deal with it",
+            "Find your way around the big frameworks"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"What if we are hacked?\" is a worry, not a risk. You can't plan with it. Take it apart:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Word",
+            "Question",
+            "Example"
+          ],
+          "rows": [
+            [
+              "**Asset**",
+              "What is valuable?",
+              "the file server"
+            ],
+            [
+              "**Threat**",
+              "What could happen?",
+              "ransomware"
+            ],
+            [
+              "**Vulnerability**",
+              "What makes it possible?",
+              "no updates for a year"
+            ],
+            [
+              "**Risk**",
+              "How likely, and how bad?",
+              "probably every 5 years, 180,000 euros"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If one of them is missing, there's no risk. A threat without a weak point runs into a wall. A weak point nobody can reach can wait."
+        },
+        {
+          "type": "p",
+          "text": "Usually you start with a rough matrix: likelihood low/medium/high, damage low/medium/high. This is called **qualitative**. It's quick and good for a first talk. But three risks in the box \"high\" don't tell you which one comes first. Then you need numbers, **quantitative** assessment."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A server has a serious hole, but it's switched off in a cupboard. How big is the risk?",
+          "answer": "Close to zero at the moment. But it must not go back on the network without updates. Write it down."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "An outdated program with a known hole: is that an asset, a threat or a vulnerability?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b5cb6b8a16ed1bd52be122a23bd6e1c636db5b30f0ce617b471685dc0107f854",
+              "a28a93b5ceacea1019ce7de2787739b7a273abb386de1437407651ca41082e00"
+            ]
+          },
+          "hints": [
+            "It makes an attack possible."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the assessment with \"low, medium, high\" called, in contrast to the one with numbers?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9ff121c8cb2cf4a9fbb4e30da5cc14db8e06983c1f1b2c1eb9b00503cbdfe99c"
+            ]
+          },
+          "hints": [
+            "It has to do with quality, not quantity."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Calculate the Damage",
+      "gist": "Multiply the damage of one event by the number of events per year. Rare catastrophes and frequent trifles become comparable.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two estimates are enough for a number:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**SLE** (single loss expectancy): What does it cost if it happens **once**?",
+            "**ARO** (annual rate of occurrence): How often per **year**? Once in five years is 0.2.",
+            "**ALE** (annualised loss expectancy) = SLE × ARO: the average damage per year."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ column -s , -t risks.csv\n$ awk -F, 'NR > 1 {printf \"%-3s %8.0f  %s\\n\", $1, $3 * $4, $2}' risks.csv | sort -k2 -n -r",
+          "caption": "Seven risks"
+        },
+        {
+          "type": "p",
+          "text": "The list surprises most people. The fire is the worst single event, but it isn't at the top. And 25 keyboards per year cost less than one meeting about them."
+        },
+        {
+          "type": "p",
+          "text": "How do you get to the numbers? From your own tickets, from the insurance company, from reports of the industry. They are estimates. An honest \"between 100,000 and 250,000\" is better than an invented 183,412."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The average deceives",
+          "text": "A fire has an ALE of 6,000 euros. But if it happens, 600,000 are missing **at once**, and the company is bankrupt. So always look at the largest single damage as well."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is an estimate with a wide range better than an exact number?",
+          "answer": "It shows how unsure you are. The management can then decide whether it's worth looking more closely."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the ALE of all risks with `awk`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How large is the yearly damage (ALE) from stolen laptops, in euros?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bf220395e051f48908f5e91b7803f658f0f7ff612dfa5ba972fbea5af91f0fa9"
+            ]
+          },
+          "hints": [
+            "2,500 euros, four times a year."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Something happens once every 20 years. What is the ARO?",
+          "kind": "answer",
+          "format": "*.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ec3a67bdd7ed96fc44434e0ab27470ab9a1df10b36201adba074e61cf69a310e",
+              "3cba6d4c57f161794e7e4fb797a75eb2e14b36a4ce73b4edc8d945fb19e3961d"
+            ]
+          },
+          "hints": [
+            "1 divided by 20."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: What Is Worth It?",
+      "gist": "A measure is worthwhile if it saves more per year than it costs. Compare the damage before with the damage afterwards, and subtract the price.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "For every risk there are four answers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Answer",
+            "Meaning",
+            "Example"
+          ],
+          "rows": [
+            [
+              "**Mitigate**",
+              "make it smaller",
+              "updates, backups"
+            ],
+            [
+              "**Transfer**",
+              "somebody else pays",
+              "insurance"
+            ],
+            [
+              "**Avoid**",
+              "don't do it any more",
+              "switch the old shop off"
+            ],
+            [
+              "**Accept**",
+              "live with it, consciously and in writing",
+              "coffee over the keyboard"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "What is left after the measures is the **residual risk**. It never becomes zero, and somebody in the management has to sign for it."
+        },
+        {
+          "type": "p",
+          "text": "Does a measure pay off? Calculate:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "benefit = ALE before - ALE after - cost of the measure",
+          "caption": "Benefit per year"
+        },
+        {
+          "type": "p",
+          "text": "Example M2: a laptop is stolen 4 times a year. With trackers 3.5 times. 10,000 minus 8,750 minus 11,000 is **minus** 9,750 euros. The trackers cost more than they bring."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ column -s , -t measures.csv",
+          "caption": "The suggestions"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "M4 costs a bit more than it brings. Would you still do it?",
+          "answer": "Possibly. The numbers don't show the annoyed customers who never come back. The calculation helps with the decision, but doesn't replace it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the benefit of all six measures and answer the management in `board`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "For M1: R1 has SLE 180000 and ARO 0.2, so 36000. Afterwards 180000 × 0.05 = 9000. Benefit: 36000 - 9000 - 9000 = 18000.",
+          "In the same way: M3 = 16500, M4 = -800, M5 = -20200, M6 = -15500."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `board` print when your numbers are right?",
+          "kind": "flag",
+          "format": "THM{*******_****_***_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b4d7709ce88497d57500fa70c1c64dff982e030e3d83d4b9ed9f102743487bef"
+            ]
+          },
+          "hints": [
+            "The yearly damage of R1, the best measure for it, and how many have a benefit above zero."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "The company takes out insurance against fire. Which of the four answers is this?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "128d9b02bbf93905559db7977228e86c368c548bcebd4b665f3cc963b3bd164b",
+              "1e5f05580216b2fa3b93774bf0e4416e81398597fa619f5f13a47d505fb9f1cf",
+              "c7c03d185cee2b3cad8dd733ce90a15df96323bda9f51a183f0ee90b08d71918"
+            ]
+          },
+          "hints": [
+            "Somebody else pays."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What do you call the risk that remains after all measures?",
+          "kind": "answer",
+          "format": "******** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9ac0941699133e37225ebc5c67ca1bf436f9b50d7c10c56fdde183b6b322a1c0",
+              "eda187d567ab133d2a616dd95c13ecac8775bcac0034d22bba1cf66b1ba47847",
+              "effcec77cfcb54406879080a08c0050734c6c27f0e7cfddd949934bd76c2e3c1"
+            ]
+          },
+          "hints": [
+            "It's the rest."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Map with Six Fields",
+      "gist": "One of the most widely used frameworks sorts everything a company does for its security into six areas, from responsibility at the top to getting back to work.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You don't have to invent a security programme yourself. The **NIST Cybersecurity Framework** (CSF) sorts all tasks into six functions:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Function",
+            "Question"
+          ],
+          "rows": [
+            [
+              "**Govern**",
+              "Who is responsible, which rules and limits apply?"
+            ],
+            [
+              "**Identify**",
+              "What do we have, and what threatens it?"
+            ],
+            [
+              "**Protect**",
+              "How do we keep trouble away?"
+            ],
+            [
+              "**Detect**",
+              "How do we notice it?"
+            ],
+            [
+              "**Respond**",
+              "What do we do when it happens?"
+            ],
+            [
+              "**Recover**",
+              "How do we get back to normal?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Govern\" was added in 2024 with version 2.0 and stands above the other five: without responsibility, everything else is a matter of luck."
+        },
+        {
+          "type": "p",
+          "text": "The framework isn't a law and there's no certificate for it. You use it to find gaps: many companies have twenty entries under Protect and none under Recover."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat practices.txt",
+          "caption": "Ten practices"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your company has 20 measures for \"Protect\" and only one for \"Detect\". What would you buy next?",
+          "answer": "Something for detecting. Something always gets through at some point, and then every day counts on which nobody notices."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Sort the ten practices with `sorter` into the six functions"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Rules and responsibility: Govern. Lists of what you have: Identify. Alarms and searching: Detect. Leading and informing during an incident: Respond. Restoring: Recover."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `sorter` print when all ten are right?",
+          "kind": "flag",
+          "format": "THM{******_*****_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "0a4b08f30746f9926527ab9ce54b360b7000aed98d4b3bdf413274089016c501"
+            ]
+          },
+          "hints": [
+            "Govern, Protect, Detect and Respond occur twice."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which function was added last, in version 2.0?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e9cca86065a0d6bfe413107642cb438816e73f67eb90b8df8acf0965529859ea"
+            ]
+          },
+          "hints": [
+            "It stands at the top of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Rules You Must Follow",
+      "gist": "Some rules are law, some are in contracts, and some you choose voluntarily. An audit looks for evidence, and what isn't written down counts as not done.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Compliance** means that you follow rules and can prove it. They come from different sides:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Rule",
+            "For whom",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "GDPR",
+              "everyone who processes data about people in the EU",
+              "law"
+            ],
+            [
+              "NIS2",
+              "important sectors in the EU, such as energy, transport, health",
+              "law"
+            ],
+            [
+              "PCI DSS",
+              "whoever processes card payments",
+              "contract"
+            ],
+            [
+              "ISO/IEC 27001",
+              "whoever wants to prove their security",
+              "voluntary, with a certificate"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**ISO 27001** describes a management system, an **ISMS**. It doesn't say \"buy a firewall\", but: know your risks, decide, act, check, improve, over and over again. Appendix A lists 93 possible controls. In the **Statement of Applicability** you say for each one whether you use it, and if not, why."
+        },
+        {
+          "type": "p",
+          "text": "An auditor doesn't ask \"Are you secure?\" They ask \"Show me.\" So you need **evidence**: the log of the restore test, the list of participants in the training, the signed exception."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Compliant isn't the same as secure",
+          "text": "You can tick every box and still be hacked. And you can be very secure and fail the audit because nothing is written down. You need both."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The auditor asks for the access review. You did it, but there's no record. What happens?",
+          "answer": "It counts as not done. Next time, a dated list with a signature takes two minutes."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which standard applies to those who process card payments?",
+          "kind": "answer",
+          "format": "*** ***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5fda8e3ece62e6d46b813dba67faac56ebefee3fe1b1ddc5b1a77c891609a1d5",
+              "863bae5d29b6acace43f4f906d4e51bc4cfa617465325855793e3eba31b4196d"
+            ]
+          },
+          "hints": [
+            "It comes from the card companies."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the management system for security called in ISO 27001? (abbreviation)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8843c0148311072f3e47c0a25f587dada623576cf864350a800a7dc734f4f79b",
+              "af98a4194a1a8425f45da6b1fc50644c3b1a9d66e55d69c9dff8ae0952f2c28b"
+            ]
+          },
+          "hints": [
+            "Four letters."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can say how expensive a danger is, whether a measure is worth it, and what an auditor wants to see.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

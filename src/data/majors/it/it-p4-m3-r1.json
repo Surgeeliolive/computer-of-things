@@ -1,0 +1,519 @@
+{
+  "id": "it-p4-m3-r1",
+  "code": "IT 45",
+  "title": "Security Controls & the CIA Triad",
+  "subtitle": "What are we protecting, and with what?",
+  "description": "Security is more than firewalls. Learn the three goals behind every measure, sort measures by what they do, and spend a small budget so that one mistake doesn't bring the company down.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "CIA triad",
+    "Controls",
+    "Defence in depth"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "sec-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to sec-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "sec-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "cases.txt      nine incidents\ncontrols.csv   measures you could buy, with their cost\n\nclassify       asks for the goal that was hurt, C, I or A\ndefend C01 ..  checks your choice of controls\n",
+          "cases.txt": "1. A thief copies the customer list from an unlocked laptop.\n2. A flood of requests brings the web shop down for four hours.\n3. Somebody changes the account number on 30 invoices.\n4. A backup disk breaks, and there is no second one.\n5. An e-mail with salaries goes to the wrong person.\n6. A bug rounds every price down to whole euros.\n7. A cleaner pulls out the plug of the server.\n8. A colleague reads the medical file of a neighbour.\n9. A download was replaced by a manipulated version.\n",
+          "controls.csv": "id,control,cost,what it does,kind\nC01,Second factor for all logins,3,prevent,technical\nC02,Expensive firewall with 40 functions,9,prevent,technical\nC03,Backups on a separate system and a monthly restore test,3,correct,technical\nC04,Central log with alarms,3,detect,technical\nC05,Training twice a year with test mails,2,prevent,administrative\nC06,Lock on the server room,1,prevent,physical\nC07,Camera sign at the entrance,1,deter,physical\nC08,Emergency plan with phone numbers and an exercise,1,correct,administrative\nC09,Encryption of all laptops,1,prevent,technical\nC10,Automatic updates within 14 days,2,prevent,technical\nC11,Guard at night,8,detect,physical\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which goal is hurt most? C = confidentiality, I = integrity, A = availability':\n    print('Which goal is hurt most? C = confidentiality, I = integrity, A = availability')\nfor ask, want in [('1. A thief copies the customer list from an unlocked laptop.', 'C'), ('2. A flood of requests brings the web shop down for four hours.', 'A'), ('3. Somebody changes the account number on 30 invoices.', 'I'), ('4. A backup disk breaks, and there is no second one.', 'A'), ('5. An e-mail with salaries goes to the wrong person.', 'C'), ('6. A bug rounds every price down to whole euros.', 'I'), ('7. A cleaner pulls out the plug of the server.', 'A'), ('8. A colleague reads the medical file of a neighbour.', 'C'), ('9. A download was replaced by a manipulated version.', 'I')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_goals_one_company}')\n",
+      "defend": "import sys\nCOST = {'C01': 3, 'C02': 9, 'C03': 3, 'C04': 3, 'C05': 2, 'C06': 1, 'C07': 1, 'C08': 1, 'C09': 1, 'C10': 2, 'C11': 8}\nS = [('stolen password', ('C01',), ('C04',), ('C08',)), ('ransomware by mail', ('C05', 'C10'), ('C04',), ('C03',)), ('stolen laptop', ('C09',), (), ()), ('break-in into the server room', ('C06',), ('C04', 'C11'), ('C03',)), ('known hole in a program', ('C10',), ('C04',), ('C03', 'C08'))]\na = [x.upper().strip(',') for x in sys.argv[1:]]\nif not a or any(x not in COST for x in a): print('usage: defend C01 C02 ...    (the controls you want to buy, see controls.csv)'); sys.exit(1)\na = sorted(set(a)); cost = sum(COST[x] for x in a); print('Cost:', cost, 'of 16'); good = cost <= 16\nif cost > 16: print('Too expensive.')\nfor name, p, d, c in S:\n    r = [('prevent', p), ('detect', d), ('correct', c)]; out = []\n    for label, need in r:\n        if need: hit = any(x in a for x in need); good = good and hit; out.append(f'{label} {\"yes\" if hit else \"NO\"}')\n    print(f'  {name:<32}' + ', '.join(out))\nprint('THM{layers_beat_one_big_wall}' if good else 'Not every scenario is covered in all three ways.')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Goals",
+      "gist": "Nobody unauthorised may read it, nobody may change it unnoticed, and it must be there when it's needed. Every incident hurts at least one of the three.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the three goals of information security",
+            "Say which goal an incident hurts",
+            "Tell measures apart by effect and by kind",
+            "Combine measures so that a single mistake isn't enough"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "What does \"secure\" actually mean? For information, it means three things:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Question",
+            "Example of a violation"
+          ],
+          "rows": [
+            [
+              "**Confidentiality**",
+              "Do only the right people see it?",
+              "a customer list leaks"
+            ],
+            [
+              "**Integrity**",
+              "Is it correct and unchanged?",
+              "an account number was altered"
+            ],
+            [
+              "**Availability**",
+              "Is it there when we need it?",
+              "the shop is down"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "From the first letters comes the name **CIA triad**. It has nothing to do with the secret service."
+        },
+        {
+          "type": "p",
+          "text": "The three pull in different directions. If you lock everything three times, it's confidential, but nobody can work. If you give everyone a copy, it's always available, but no longer confidential. Which goal is most important depends on the thing itself:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "medical records: confidentiality",
+            "bank transfers: integrity",
+            "the emergency call centre: availability"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A hospital encrypts all patient files, and then loses the key. Which goal was hurt?",
+          "answer": "Availability. For the patients it's the same as if the files were destroyed. Protection that locks out the owner is no protection."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which goal is hurt when someone secretly changes a price in the database?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "edad896a0dfa31a0de32710d83d141d9231009f7914e2c1e31e798bb83daa62c"
+            ]
+          },
+          "hints": [
+            "It's about being correct and unchanged."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which goal comes first for a train timetable at the station: confidentiality, integrity or availability? It isn't secret, and small errors are annoying, but without it nobody finds their train.",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6c10c3de5c2ec553d95c2c3cc97c5c254205d354063847178aade00b92d88d0f"
+            ]
+          },
+          "hints": [
+            "The sentence describes what happens when it's missing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Lab: Nine Incidents",
+      "gist": "Ask for each case what the damage is: somebody knows too much, something is wrong, or something is missing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In practice, an incident often hurts several goals at once. Ransomware takes away the availability, and today it usually steals the data first, so also the confidentiality. For the report, you name the goal that is hurt **most**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat cases.txt",
+          "caption": "Nine reports"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A stolen laptop has an encrypted disk, and there's a backup. Which goal was hurt?",
+          "answer": "Almost none. Nobody can read the data, and it still exists elsewhere. Only the device is gone. That's what good preparation looks like."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decide for each case in `cases.txt` which goal was hurt most, and enter C, I or A in `classify`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Copied, read, sent to the wrong person: C. Changed or wrong: I. Gone or unreachable: A."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What does `classify` print when all nine are right?",
+          "kind": "flag",
+          "format": "THM{*****_*****_***_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "2ddf1eb7e5a6f43a5c229529cc59fa36b2325c37ecf608add2d1d2c0d8f59564"
+            ]
+          },
+          "hints": [
+            "Three of each."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "What a Measure Does",
+      "gist": "Some measures keep trouble away, some notice it, some repair the damage. Good protection has something of each.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Protective measures are called **controls**. You sort them in two ways. First by **effect**, in the order of an attack:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Effect",
+            "When",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Deterrent",
+              "before: puts people off",
+              "sign \"video surveillance\""
+            ],
+            [
+              "Preventive",
+              "before: stops it",
+              "lock, second factor"
+            ],
+            [
+              "Detective",
+              "during: notices it",
+              "alarm, log"
+            ],
+            [
+              "Corrective",
+              "after: repairs",
+              "backup, emergency plan"
+            ],
+            [
+              "Compensating",
+              "instead: when the best isn't possible",
+              "an old machine without updates gets its own network"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Second by **kind**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**technical**: a device or program does it, such as encryption",
+            "**administrative**: rules, training, contracts",
+            "**physical**: door, lock, fence"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat controls.csv | column -s , -t",
+          "caption": "Eleven suggestions"
+        },
+        {
+          "type": "p",
+          "text": "Most companies spend almost everything on **preventive technology**. Then something gets through anyway, and nobody notices for half a year."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A checklist demands updates, but the milling machine from 2009 only runs with its old Windows. What do you do?",
+          "answer": "A compensating control: into its own network zone, without internet, only one PC may reach it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look through `controls.csv` with `column` and count how many controls detect something"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call a measure that replaces the best one because that isn't possible?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bfeb25656d0ab84c417b12214f6927628a8305c97dbccb507d9cd2a6d21c227e",
+              "142b4b0e030af53771cc9c3242f04de7c66f3d34ff22fa7d75a360547034ab04",
+              "511c6da00ae847f24ed5fa33a7be1a77cba77a27931e74b8d0b9001a1ce2a574"
+            ]
+          },
+          "hints": [
+            "It makes up for something."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Training is a control. Of which kind: technical, administrative or physical?",
+          "kind": "answer",
+          "format": "**************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e97492cc8ffa5f6c21e836fc01ad25f86b82be47fe5fb536b0c4996397b09912"
+            ]
+          },
+          "hints": [
+            "Rules and people belong together here."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "How many of the eleven suggestions have the effect \"detect\"?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a370acb88376fe07c551c656a0e58252e8ff7629e6533a75704a7de887776762",
+              "91cb0c4a5ae7da0dd20ef9ba1de45970bfb12d8385d94b30a5ef8d9d38902bc4"
+            ]
+          },
+          "hints": [
+            "Column 4."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Spend It Wisely",
+      "gist": "Buy several cheap things that support each other instead of one expensive one. For every danger you want to stop it, notice it, and get over it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A medieval castle has a moat, a wall, a gate, guards and a keep. If the attacker crosses the moat, the wall is still there. This is called **defence in depth**: no single layer has to be perfect."
+        },
+        {
+          "type": "p",
+          "text": "You have a budget of **16**. Five things may happen. For each of them you want, where it is possible, something that **prevents**, something that **detects** and something that **corrects**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ defend C02 C05",
+          "caption": "A first try: one big wall"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Think like the opponent",
+          "text": "Don't ask \"Is this control good?\", but \"How would I get past it?\" If the answer is \"with one e-mail\", you need another layer."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The sign with the camera costs only 1. Why isn't it needed here?",
+          "answer": "It puts people off, but it doesn't stop anybody, notices nothing and repairs nothing. As an extra it's nice."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find a choice with `defend` that covers all five dangers and costs no more than 16"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The expensive firewall and the guard eat up the money. Leave both out.",
+          "Start with what is needed in several places: C04 (log), C03 (backup), C08 (plan), C10 (updates).",
+          "Then add what stops the remaining dangers: passwords, laptops, server room."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `defend` print for a good choice?",
+          "kind": "flag",
+          "format": "THM{******_****_***_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "43cfb1ff31c3018ceb4323039aedb28c53146f61a7479005c1847870698d5dcf"
+            ]
+          },
+          "hints": [
+            "Seven cheap controls are enough."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does the cheapest complete choice cost?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6094a0c258ab47eed0f65311ab2cae35b67aeb496bbc5b8a4c65f7ee492eab3f"
+            ]
+          },
+          "hints": [
+            "Add up only what you really need. For the mail danger, one of two is enough."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What is the principle called of putting several layers behind each other?",
+          "kind": "answer",
+          "format": "******* ** *****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3f0e50087ef003bdfb5ba1d818b028789ffad69805d4af845aed50b222887035",
+              "93065f9162db9616e5bb5ae170ee17a5f898e437a35dfb48cf5677370a32ac58"
+            ]
+          },
+          "hints": [
+            "It comes from the castle."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Only What Is Needed",
+      "gist": "Give people and programs no more rights than their task needs, split dangerous tasks between two people, and plan for the day when something fails.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Besides the layers, there are a few principles that you'll meet everywhere:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Least privilege**: everyone gets only the rights they need for their work, and only as long as they need them.",
+            "**Separation of duties**: whoever orders something doesn't approve the payment. Two people would have to cheat together.",
+            "**Secure by default**: a new device is closed at first, and you open what is needed.",
+            "**Fail safe**: if the lock fails, what should happen? A vault stays **closed**. An emergency exit goes **open**, because people are more important than things.",
+            "**Don't rely on secrecy**: a door isn't safe because nobody knows it. Assume that the attacker knows your plans."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And one more thing: security has to fit the people. If a password has to be changed every month, it ends up on a note under the keyboard. The best control is one that nobody wants to get round."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Watching has limits",
+          "text": "Cameras, logs and test mails concern people. Tell the staff openly what is recorded and why, and involve the works council."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The trainee needs access to the accounts for one week. How do you do it?",
+          "answer": "Rights only for this area, with an end date that is entered right away. Otherwise they'll still have them in three years."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What's the principle called by which one person orders and another one approves?",
+          "kind": "answer",
+          "format": "********** ** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a454a17b30972ff27a4b0a1026a2e19da59267df13d807e02e195008901c90d5",
+              "2165ab5cb8925bfa78303b4dd5bc24a9afb9c1df1462a783c7dcd23552e49d89"
+            ]
+          },
+          "hints": [
+            "The tasks are kept apart."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What's the principle called by which nobody gets more rights than their work needs?",
+          "kind": "answer",
+          "format": "***** *********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aaf154732e89c7bcf234cdb32572e45b82e47978a5b18ca83cef62825c486ff6",
+              "d2c39954fc8c92ff5e4f09d986d318ab1ac05c6ee33c4166399057afab0fd6e9"
+            ]
+          },
+          "hints": [
+            "The first point of the list."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Three goals, five effects, several layers: now you can explain why a company needs which measure.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

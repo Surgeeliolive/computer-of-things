@@ -1,0 +1,631 @@
+{
+  "id": "it-p4-m1-r1",
+  "code": "IT 39",
+  "title": "Active Directory Fundamentals",
+  "subtitle": "One directory that knows everybody",
+  "description": "One password for every PC in the company, one place to lock an account: that is Active Directory. Walk through a real structure, follow the groups inside groups, and find an account that says far too much about itself.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Active Directory",
+    "Windows Server",
+    "Identity"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "DC01",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to DC01, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "DC01\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {}
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.40.0.11",
+      "gateway": "10.40.0.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "Get-ADDomain": "\nDNSRoot     : firm.example\nNetBIOSName : FIRM\nDomainMode  : Windows2016Domain\nForest      : firm.example\nPDCEmulator : DC01.firm.example\nDomainSID   : S-1-5-21-901-774-3312\n",
+      "Get-ADForest": "\nName         : firm.example\nDomains      : {firm.example}\nForestMode   : Windows2016Forest\nSchemaMaster : DC01.firm.example\n",
+      "Get-ADDomainController -Filter *": "\nName IPv4Address IsGlobalCatalog OperatingSystem\n---- ----------- --------------- ---------------\nDC01 10.40.0.11  True            Windows Server 2022\nDC02 10.40.0.12  True            Windows Server 2022\n",
+      "Get-ADOrganizationalUnit -Filter *": "\nName               DistinguishedName\n----               -----------------\nDomain Controllers OU=Domain Controllers,DC=firm,DC=example\nStaff              OU=Staff,DC=firm,DC=example\nSales              OU=Sales,OU=Staff,DC=firm,DC=example\nProduction         OU=Production,OU=Staff,DC=firm,DC=example\nIT                 OU=IT,OU=Staff,DC=firm,DC=example\nServers            OU=Servers,DC=firm,DC=example\nService Accounts   OU=Service Accounts,DC=firm,DC=example\nWorkstations       OU=Workstations,DC=firm,DC=example\n",
+      "Get-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName": "\nName               DistinguishedName\n----               -----------------\nDomain Controllers OU=Domain Controllers,DC=firm,DC=example\nStaff              OU=Staff,DC=firm,DC=example\nSales              OU=Sales,OU=Staff,DC=firm,DC=example\nProduction         OU=Production,OU=Staff,DC=firm,DC=example\nIT                 OU=IT,OU=Staff,DC=firm,DC=example\nServers            OU=Servers,DC=firm,DC=example\nService Accounts   OU=Service Accounts,DC=firm,DC=example\nWorkstations       OU=Workstations,DC=firm,DC=example\n",
+      "Get-ADUser -Filter *": "\nName        SamAccountName Enabled LastLogonDays\n----        -------------- ------- -------------\nAdam Winter awinter        True                2\nAnna Berg   aberg          True                1\nBert Klein  bklein         True                3\nCara Lund   clund          True                1\nDina Roth   droth          True                2\nEmil Stein  estein         False             212\nFay Moss    fmoss          True                5\nGero Falk   gfalk          True              187\nHana Voss   hvoss          True                1\nIvo Brandt  ibrandt        True              143\nsvc-backup  svc-backup     True                0\nsvc-label   svc-label      True                0\nsvc-web     svc-web        True                0\n",
+      "(Get-ADUser -Filter *).Count": "13\n",
+      "Get-ADUser -Filter \"Enabled -eq 'False'\"": "\nName       SamAccountName Enabled LastLogonDays\n----       -------------- ------- -------------\nEmil Stein estein         False             212\n",
+      "Get-ADUser -Filter * -Properties Description": "\nName        Description\n----        -----------\nAdam Winter\nAnna Berg   Head of sales\nBert Klein\nCara Lund\nDina Roth   Trainee since September\nEmil Stein  left in May\nFay Moss\nGero Falk\nHana Voss   Head of IT\nIvo Brandt\nsvc-backup  nightly backup\nsvc-label   label printer, password: THM{never_write_it_in_the_description}\nsvc-web     intranet\n",
+      "Get-ADUser -Filter * -Properties Description | Select-Object Name, Description": "\nName        Description\n----        -----------\nAdam Winter\nAnna Berg   Head of sales\nBert Klein\nCara Lund\nDina Roth   Trainee since September\nEmil Stein  left in May\nFay Moss\nGero Falk\nHana Voss   Head of IT\nIvo Brandt\nsvc-backup  nightly backup\nsvc-label   label printer, password: THM{never_write_it_in_the_description}\nsvc-web     intranet\n",
+      "Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly": "\nName       SamAccountName Enabled LastLogonDays\n----       -------------- ------- -------------\nEmil Stein estein         False             212\nGero Falk  gfalk          True              187\nIvo Brandt ibrandt        True              143\n",
+      "Get-ADGroup -Filter *": "\nName              GroupScope  GroupCategory\n----              ----------  -------------\nDomain Admins     Global      Security\nIT-Leads          Global      Security\nIT-Team           Global      Security\nSales-Files-Write DomainLocal Security\nBackup Operators  DomainLocal Security\n",
+      "nslookup -type=SRV _ldap._tcp.dc._msdcs.firm.example": "Server:  DC01.firm.example\nAddress:  10.40.0.11\n\n_ldap._tcp.dc._msdcs.firm.example   SRV service location:\n          priority       = 0\n          weight         = 100\n          port           = 389\n          svr hostname   = dc01.firm.example\n_ldap._tcp.dc._msdcs.firm.example   SRV service location:\n          priority       = 0\n          weight         = 100\n          port           = 389\n          svr hostname   = dc02.firm.example\n",
+      "Get-Content C:\\Tickets\\join-error.txt": "PC-031, new, can't join the domain\n\n  The following error occurred:\n  An Active Directory Domain Controller (AD DC) for the domain\n  \"firm.example\" could not be contacted.\n\n  IPv4 Address . . . : 10.40.5.31\n  Default Gateway  . : 10.40.5.1\n  DNS Servers  . . . : 8.8.8.8\n  ping 10.40.0.11    : works, 1 ms\n",
+      "Get-ADUser awinter": "\nDistinguishedName : CN=Adam Winter,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Adam Winter\nSamAccountName    : awinter\nUserPrincipalName : awinter@firm.example\nSID               : S-1-5-21-901-774-3312-1104\n",
+      "Get-ADUser -Identity awinter": "\nDistinguishedName : CN=Adam Winter,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Adam Winter\nSamAccountName    : awinter\nUserPrincipalName : awinter@firm.example\nSID               : S-1-5-21-901-774-3312-1104\n",
+      "Get-ADUser awinter -Properties Description": "\nDistinguishedName : CN=Adam Winter,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Adam Winter\nSamAccountName    : awinter\nUserPrincipalName : awinter@firm.example\nSID               : S-1-5-21-901-774-3312-1104\nDescription       : \n",
+      "Get-ADUser aberg": "\nDistinguishedName : CN=Anna Berg,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Anna Berg\nSamAccountName    : aberg\nUserPrincipalName : aberg@firm.example\nSID               : S-1-5-21-901-774-3312-1105\n",
+      "Get-ADUser -Identity aberg": "\nDistinguishedName : CN=Anna Berg,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Anna Berg\nSamAccountName    : aberg\nUserPrincipalName : aberg@firm.example\nSID               : S-1-5-21-901-774-3312-1105\n",
+      "Get-ADUser aberg -Properties Description": "\nDistinguishedName : CN=Anna Berg,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Anna Berg\nSamAccountName    : aberg\nUserPrincipalName : aberg@firm.example\nSID               : S-1-5-21-901-774-3312-1105\nDescription       : Head of sales\n",
+      "Get-ADUser bklein": "\nDistinguishedName : CN=Bert Klein,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Bert Klein\nSamAccountName    : bklein\nUserPrincipalName : bklein@firm.example\nSID               : S-1-5-21-901-774-3312-1106\n",
+      "Get-ADUser -Identity bklein": "\nDistinguishedName : CN=Bert Klein,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Bert Klein\nSamAccountName    : bklein\nUserPrincipalName : bklein@firm.example\nSID               : S-1-5-21-901-774-3312-1106\n",
+      "Get-ADUser bklein -Properties Description": "\nDistinguishedName : CN=Bert Klein,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Bert Klein\nSamAccountName    : bklein\nUserPrincipalName : bklein@firm.example\nSID               : S-1-5-21-901-774-3312-1106\nDescription       : \n",
+      "Get-ADUser clund": "\nDistinguishedName : CN=Cara Lund,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Cara Lund\nSamAccountName    : clund\nUserPrincipalName : clund@firm.example\nSID               : S-1-5-21-901-774-3312-1107\n",
+      "Get-ADUser -Identity clund": "\nDistinguishedName : CN=Cara Lund,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Cara Lund\nSamAccountName    : clund\nUserPrincipalName : clund@firm.example\nSID               : S-1-5-21-901-774-3312-1107\n",
+      "Get-ADUser clund -Properties Description": "\nDistinguishedName : CN=Cara Lund,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Cara Lund\nSamAccountName    : clund\nUserPrincipalName : clund@firm.example\nSID               : S-1-5-21-901-774-3312-1107\nDescription       : \n",
+      "Get-ADUser droth": "\nDistinguishedName : CN=Dina Roth,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Dina Roth\nSamAccountName    : droth\nUserPrincipalName : droth@firm.example\nSID               : S-1-5-21-901-774-3312-1108\n",
+      "Get-ADUser -Identity droth": "\nDistinguishedName : CN=Dina Roth,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Dina Roth\nSamAccountName    : droth\nUserPrincipalName : droth@firm.example\nSID               : S-1-5-21-901-774-3312-1108\n",
+      "Get-ADUser droth -Properties Description": "\nDistinguishedName : CN=Dina Roth,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Dina Roth\nSamAccountName    : droth\nUserPrincipalName : droth@firm.example\nSID               : S-1-5-21-901-774-3312-1108\nDescription       : Trainee since September\n",
+      "Get-ADUser estein": "\nDistinguishedName : CN=Emil Stein,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : False\nName              : Emil Stein\nSamAccountName    : estein\nUserPrincipalName : estein@firm.example\nSID               : S-1-5-21-901-774-3312-1109\n",
+      "Get-ADUser -Identity estein": "\nDistinguishedName : CN=Emil Stein,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : False\nName              : Emil Stein\nSamAccountName    : estein\nUserPrincipalName : estein@firm.example\nSID               : S-1-5-21-901-774-3312-1109\n",
+      "Get-ADUser estein -Properties Description": "\nDistinguishedName : CN=Emil Stein,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : False\nName              : Emil Stein\nSamAccountName    : estein\nUserPrincipalName : estein@firm.example\nSID               : S-1-5-21-901-774-3312-1109\nDescription       : left in May\n",
+      "Get-ADUser fmoss": "\nDistinguishedName : CN=Fay Moss,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Fay Moss\nSamAccountName    : fmoss\nUserPrincipalName : fmoss@firm.example\nSID               : S-1-5-21-901-774-3312-1110\n",
+      "Get-ADUser -Identity fmoss": "\nDistinguishedName : CN=Fay Moss,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Fay Moss\nSamAccountName    : fmoss\nUserPrincipalName : fmoss@firm.example\nSID               : S-1-5-21-901-774-3312-1110\n",
+      "Get-ADUser fmoss -Properties Description": "\nDistinguishedName : CN=Fay Moss,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Fay Moss\nSamAccountName    : fmoss\nUserPrincipalName : fmoss@firm.example\nSID               : S-1-5-21-901-774-3312-1110\nDescription       : \n",
+      "Get-ADUser gfalk": "\nDistinguishedName : CN=Gero Falk,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Gero Falk\nSamAccountName    : gfalk\nUserPrincipalName : gfalk@firm.example\nSID               : S-1-5-21-901-774-3312-1111\n",
+      "Get-ADUser -Identity gfalk": "\nDistinguishedName : CN=Gero Falk,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Gero Falk\nSamAccountName    : gfalk\nUserPrincipalName : gfalk@firm.example\nSID               : S-1-5-21-901-774-3312-1111\n",
+      "Get-ADUser gfalk -Properties Description": "\nDistinguishedName : CN=Gero Falk,OU=Production,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Gero Falk\nSamAccountName    : gfalk\nUserPrincipalName : gfalk@firm.example\nSID               : S-1-5-21-901-774-3312-1111\nDescription       : \n",
+      "Get-ADUser hvoss": "\nDistinguishedName : CN=Hana Voss,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Hana Voss\nSamAccountName    : hvoss\nUserPrincipalName : hvoss@firm.example\nSID               : S-1-5-21-901-774-3312-1112\n",
+      "Get-ADUser -Identity hvoss": "\nDistinguishedName : CN=Hana Voss,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Hana Voss\nSamAccountName    : hvoss\nUserPrincipalName : hvoss@firm.example\nSID               : S-1-5-21-901-774-3312-1112\n",
+      "Get-ADUser hvoss -Properties Description": "\nDistinguishedName : CN=Hana Voss,OU=IT,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Hana Voss\nSamAccountName    : hvoss\nUserPrincipalName : hvoss@firm.example\nSID               : S-1-5-21-901-774-3312-1112\nDescription       : Head of IT\n",
+      "Get-ADUser ibrandt": "\nDistinguishedName : CN=Ivo Brandt,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Ivo Brandt\nSamAccountName    : ibrandt\nUserPrincipalName : ibrandt@firm.example\nSID               : S-1-5-21-901-774-3312-1113\n",
+      "Get-ADUser -Identity ibrandt": "\nDistinguishedName : CN=Ivo Brandt,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Ivo Brandt\nSamAccountName    : ibrandt\nUserPrincipalName : ibrandt@firm.example\nSID               : S-1-5-21-901-774-3312-1113\n",
+      "Get-ADUser ibrandt -Properties Description": "\nDistinguishedName : CN=Ivo Brandt,OU=Sales,OU=Staff,DC=firm,DC=example\nEnabled           : True\nName              : Ivo Brandt\nSamAccountName    : ibrandt\nUserPrincipalName : ibrandt@firm.example\nSID               : S-1-5-21-901-774-3312-1113\nDescription       : \n",
+      "Get-ADUser svc-backup": "\nDistinguishedName : CN=svc-backup,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-backup\nSamAccountName    : svc-backup\nUserPrincipalName : svc-backup@firm.example\nSID               : S-1-5-21-901-774-3312-1114\n",
+      "Get-ADUser -Identity svc-backup": "\nDistinguishedName : CN=svc-backup,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-backup\nSamAccountName    : svc-backup\nUserPrincipalName : svc-backup@firm.example\nSID               : S-1-5-21-901-774-3312-1114\n",
+      "Get-ADUser svc-backup -Properties Description": "\nDistinguishedName : CN=svc-backup,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-backup\nSamAccountName    : svc-backup\nUserPrincipalName : svc-backup@firm.example\nSID               : S-1-5-21-901-774-3312-1114\nDescription       : nightly backup\n",
+      "Get-ADUser svc-label": "\nDistinguishedName : CN=svc-label,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-label\nSamAccountName    : svc-label\nUserPrincipalName : svc-label@firm.example\nSID               : S-1-5-21-901-774-3312-1115\n",
+      "Get-ADUser -Identity svc-label": "\nDistinguishedName : CN=svc-label,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-label\nSamAccountName    : svc-label\nUserPrincipalName : svc-label@firm.example\nSID               : S-1-5-21-901-774-3312-1115\n",
+      "Get-ADUser svc-label -Properties Description": "\nDistinguishedName : CN=svc-label,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-label\nSamAccountName    : svc-label\nUserPrincipalName : svc-label@firm.example\nSID               : S-1-5-21-901-774-3312-1115\nDescription       : label printer, password: THM{never_write_it_in_the_description}\n",
+      "Get-ADUser svc-web": "\nDistinguishedName : CN=svc-web,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-web\nSamAccountName    : svc-web\nUserPrincipalName : svc-web@firm.example\nSID               : S-1-5-21-901-774-3312-1116\n",
+      "Get-ADUser -Identity svc-web": "\nDistinguishedName : CN=svc-web,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-web\nSamAccountName    : svc-web\nUserPrincipalName : svc-web@firm.example\nSID               : S-1-5-21-901-774-3312-1116\n",
+      "Get-ADUser svc-web -Properties Description": "\nDistinguishedName : CN=svc-web,OU=Service Accounts,DC=firm,DC=example\nEnabled           : True\nName              : svc-web\nSamAccountName    : svc-web\nUserPrincipalName : svc-web@firm.example\nSID               : S-1-5-21-901-774-3312-1116\nDescription       : intranet\n",
+      "Get-ADGroupMember Domain Admins": "\nname          objectClass\n----          -----------\nAdministrator user\nIT-Leads      group\n",
+      "Get-ADGroupMember Domain Admins -Recursive": "\nname          objectClass\n----          -----------\nAdministrator user\nHana Voss     user\nAdam Winter   user\nDina Roth     user\n",
+      "Get-ADGroupMember \"Domain Admins\"": "\nname          objectClass\n----          -----------\nAdministrator user\nIT-Leads      group\n",
+      "Get-ADGroupMember \"Domain Admins\" -Recursive": "\nname          objectClass\n----          -----------\nAdministrator user\nHana Voss     user\nAdam Winter   user\nDina Roth     user\n",
+      "Get-ADGroupMember 'Domain Admins'": "\nname          objectClass\n----          -----------\nAdministrator user\nIT-Leads      group\n",
+      "Get-ADGroupMember 'Domain Admins' -Recursive": "\nname          objectClass\n----          -----------\nAdministrator user\nHana Voss     user\nAdam Winter   user\nDina Roth     user\n",
+      "Get-ADGroupMember IT-Leads": "\nname      objectClass\n----      -----------\nHana Voss user\nIT-Team   group\n",
+      "Get-ADGroupMember IT-Leads -Recursive": "\nname        objectClass\n----        -----------\nHana Voss   user\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember \"IT-Leads\"": "\nname      objectClass\n----      -----------\nHana Voss user\nIT-Team   group\n",
+      "Get-ADGroupMember \"IT-Leads\" -Recursive": "\nname        objectClass\n----        -----------\nHana Voss   user\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember 'IT-Leads'": "\nname      objectClass\n----      -----------\nHana Voss user\nIT-Team   group\n",
+      "Get-ADGroupMember 'IT-Leads' -Recursive": "\nname        objectClass\n----        -----------\nHana Voss   user\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember IT-Team": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember IT-Team -Recursive": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember \"IT-Team\"": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember \"IT-Team\" -Recursive": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember 'IT-Team'": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember 'IT-Team' -Recursive": "\nname        objectClass\n----        -----------\nAdam Winter user\nDina Roth   user\n",
+      "Get-ADGroupMember Sales-Files-Write": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember Sales-Files-Write -Recursive": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember \"Sales-Files-Write\"": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember \"Sales-Files-Write\" -Recursive": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember 'Sales-Files-Write'": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember 'Sales-Files-Write' -Recursive": "\nname      objectClass\n----      -----------\nAnna Berg user\nCara Lund user\n",
+      "Get-ADGroupMember Backup Operators": "\nname       objectClass\n----       -----------\nsvc-backup user\n",
+      "Get-ADGroupMember Backup Operators -Recursive": "\nname       objectClass\n----       -----------\nsvc-backup user\n",
+      "Get-ADGroupMember \"Backup Operators\"": "\nname       objectClass\n----       -----------\nsvc-backup user\n",
+      "Get-ADGroupMember \"Backup Operators\" -Recursive": "\nname       objectClass\n----       -----------\nsvc-backup user\n",
+      "Get-ADGroupMember 'Backup Operators'": "\nname       objectClass\n----       -----------\nsvc-backup user\n",
+      "Get-ADGroupMember 'Backup Operators' -Recursive": "\nname       objectClass\n----       -----------\nsvc-backup user\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "One Place for All Accounts",
+      "gist": "Instead of an account on each PC, there is one central directory. The PCs trust it, so a person can sign in anywhere and be locked out everywhere at once.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain domains, forests and domain controllers",
+            "Tell organisational units and groups apart",
+            "Follow groups that sit inside other groups",
+            "Check an existing directory for typical weaknesses"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In a small office, each PC has its own accounts. With 5 PCs that works. With 500 it's a nightmare: if somebody leaves, you'd have to visit every single one."
+        },
+        {
+          "type": "p",
+          "text": "**Active Directory** (AD) solves this. It is a central directory of all people, computers and groups. The PCs **join** the **domain**, and from then on they trust the directory. One password for everything, and one switch to lock somebody out."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Word",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Domain",
+              "the area with one common directory, here `firm.example`"
+            ],
+            [
+              "Domain controller (DC)",
+              "the server that stores the directory and checks logins"
+            ],
+            [
+              "Forest",
+              "one or more domains that share a common base. It is the real security border"
+            ],
+            [
+              "Object",
+              "everything in it: a user, a computer, a group"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ADDomain\nPS C:\\Users\\student> Get-ADDomainController -Filter *",
+          "caption": "Look around"
+        },
+        {
+          "type": "p",
+          "text": "There should always be **at least two** domain controllers. They copy each change to each other. If the only one breaks, nobody can sign in any more."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The crown jewels",
+          "text": "The file `NTDS.dit` on every domain controller contains the password hashes of **all** people. Whoever has a DC, or just a backup of one, has the company."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A DC is broken, the second one is running. What do the staff notice?",
+          "answer": "Nothing, if the PCs know both. That's the idea."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the short name (NetBIOS name) of this domain?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4ae822049438634ca1b9d26a2f7a282e4397f31b8eed369f0451ce792cfbe2dd"
+            ]
+          },
+          "hints": [
+            "It's in the output of `Get-ADDomain`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many domain controllers are there?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d18d6c1ba450c30ede9214e885955a0cfa24b8dcd261091fccfc9fddd29d352f",
+              "058d831901ca0f979e84bb6bb2bc023142352d9d7f2f24c77c7570c195273f43"
+            ]
+          },
+          "hints": [
+            "Count the rows."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Units and Groups",
+      "gist": "Units are drawers that decide which rules apply to an object and who looks after it. Groups are keys that open files and programs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In the directory, the objects lie in **organisational units** (OUs), like files in drawers. And there are **groups**. The two are constantly mixed up:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "OU",
+            "Group"
+          ],
+          "rows": [
+            [
+              "Purpose",
+              "**rules** and responsibility",
+              "**permissions**"
+            ],
+            [
+              "An object can be in",
+              "exactly one",
+              "many"
+            ],
+            [
+              "Example",
+              "all PCs in \"Workstations\" get the same settings",
+              "whoever is in \"Sales-Files-Write\" may change the sales folder"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You can't give a folder permission to an OU, and you can't hang rules directly on a group."
+        },
+        {
+          "type": "p",
+          "text": "Every object has an address, the **distinguished name**. You read it from right to left, from big to small:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "CN=Cara Lund,OU=Sales,OU=Staff,DC=firm,DC=example",
+          "caption": "Read it backwards"
+        },
+        {
+          "type": "p",
+          "text": "So: in the domain `firm.example`, in the drawer Staff, in there the drawer Sales, the object \"Cara Lund\"."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ADOrganizationalUnit -Filter *\nPS C:\\Users\\student> Get-ADUser clund",
+          "caption": "All drawers, one person"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Cara moves from sales to production. What do you have to change?",
+          "answer": "Two things: move the object to the other OU, so the right rules apply. And change the groups, or else Cara keeps the keys to the sales files."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look up where the account `bklein` lies with `Get-ADUser bklein`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In how many OUs can one and the same user account lie at the same time?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504c57969a0b05034d3f144451af870a7794ab5d372cde729e298014b0204060",
+              "53a6988b1017e5ba6f60c52c89146b2ffcb2993fcb1799b08fd1983f1cd3eaad",
+              "7925f5eab07c467d2e3537e8e69f76b1c2a819443be3b631a3e1a6f722def256"
+            ]
+          },
+          "hints": [
+            "An object is in one drawer, but can have many keys."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "In which OU lies the account bklein? (only the name of the innermost one)",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c24db054daa3541295727406d0621273ec72018a5012e8e505e70fc9bbe598ca"
+            ]
+          },
+          "hints": [
+            "The first OU in the distinguished name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Groups Inside Groups",
+      "gist": "A group can contain other groups, and all their members inherit the rights. The short list looks harmless, the complete one shows the truth.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody should get rights as a person. The proven way goes through groups: a **global** group collects people with the same job, a **domain local** group stands for one permission, and the first is put into the second. When somebody new comes, you put them into **one** group, and everything fits."
+        },
+        {
+          "type": "p",
+          "text": "But nesting has a dark side. Look at the most powerful group of the domain:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ADGroupMember \"Domain Admins\"\nPS C:\\Users\\student> Get-ADGroupMember \"Domain Admins\" -Recursive",
+          "caption": "Who is in there?"
+        },
+        {
+          "type": "p",
+          "text": "**Domain Admins** may do everything: on every PC, on every server, in the directory. The first command shows two entries. The second one follows all groups inside and shows people."
+        },
+        {
+          "type": "p",
+          "text": "Why is this bad? Whoever has these rights and reads an e-mail with a virus gives the whole company to the virus. Good practice: very few of them, with a **second** account only for this work, never for everyday life."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"IT-Team\" was put into \"IT-Leads\" because the team needed access to a calendar. What went wrong?",
+          "answer": "The person only looked at this one permission. They didn't check what else hangs on \"IT-Leads\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `Get-ADGroupMember \"Domain Admins\"` with and without `-Recursive`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many people are really Domain Admins, counting the built-in Administrator?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68bacab3958a6a2bc79f926d698a343a5549f089bf24eb906f86729c0d356525",
+              "bb034f7eec523b24a610e1a4f0e7725abb144f8bce38ad848eec9ad7ec5952ba"
+            ]
+          },
+          "hints": [
+            "Use `-Recursive`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which account name does the trainee have who got full rights by accident? (SamAccountName)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6d5f23f539ac3661387c744838a2cba79d5faa633639bd33738aeec7aee619c4"
+            ]
+          },
+          "hints": [
+            "The descriptions show who is a trainee."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Without DNS, Nothing",
+      "gist": "PCs find their domain controllers by asking the name service for special entries. A PC that asks a public name server gets no answer about the inner network.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How does a PC know where the domain controllers are? It asks the **DNS**, for a service entry (SRV):"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> nslookup -type=SRV _ldap._tcp.dc._msdcs.firm.example",
+          "caption": "Where is the directory service?"
+        },
+        {
+          "type": "p",
+          "text": "The answer names both DCs and the port of **LDAP**, the language in which you ask a directory. That's why the DCs are usually DNS servers for the network as well."
+        },
+        {
+          "type": "p",
+          "text": "Out of this comes the most frequent error when joining a domain:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Content C:\\Tickets\\join-error.txt",
+          "caption": "The ticket"
+        },
+        {
+          "type": "p",
+          "text": "The network works, and the ping too. But the PC asks the wrong server for directions."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Port",
+            "For"
+          ],
+          "rows": [
+            [
+              "53",
+              "DNS"
+            ],
+            [
+              "88",
+              "Kerberos, the login"
+            ],
+            [
+              "389 / 636",
+              "LDAP, without and with encryption"
+            ],
+            [
+              "445",
+              "SMB, for rules and login scripts"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not enter 8.8.8.8 as the second DNS server, \"just in case\"?",
+          "answer": "Windows then sometimes asks this one. It doesn't know the domain, and logins fail now and then. Faults that come and go are the worst."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the ticket with `Get-Content C:\\Tickets\\join-error.txt` and find the wrong setting"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "On which port does LDAP run without encryption?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ea172a5057fd7f5dcfa231867aaaa58830883a3e4a81441b1d3b3cbeabf81c92"
+            ]
+          },
+          "hints": [
+            "It's in the answer of nslookup as well."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which wrong DNS server does the new PC use?",
+          "kind": "answer",
+          "format": "*.*.*.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ddb7b8a73d02d3efe4edc18bf606232fba9039b97daf6e207f91b6858903dd67"
+            ]
+          },
+          "hints": [
+            "It belongs to a large company outside."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Yearly Check",
+      "gist": "Look for accounts nobody uses, accounts that should be gone, and texts that everybody can read although they contain a secret.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A directory grows old like a cellar: nobody throws anything away. Check it once a year, at least:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ADUser -Filter \"Enabled -eq 'False'\"\nPS C:\\Users\\student> Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly\nPS C:\\Users\\student> Get-ADUser -Filter * -Properties Description",
+          "caption": "Three questions"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Locked, but never deleted?** Delete after a fixed period.",
+            "**Not used for 90 days, but still active?** Such accounts are popular with attackers, because nobody notices when they are suddenly used.",
+            "**What is in the descriptions?** Every account in the domain may read them, even that of a trainee or a hacked PC."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Service accounts deserve special attention. They run day and night, often have many rights, and nobody ever changes their password. Better are **group managed service accounts** (gMSA): Windows invents a long password itself and changes it every 30 days."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You have found an active account that hasn't been used for 143 days. Delete it at once?",
+          "answer": "Lock it first and ask the department. The person may be on parental leave. A lock can be undone, a deletion hardly."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Carry out the check with `Search-ADAccount` and `Get-ADUser`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many accounts are unused for more than 90 days but **still active**?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c43e58fc547d10b8f4f948198f0b4b0dda3ec074940a7d8fb9ede88c650deef1",
+              "0c0a7bc842133cba6d1804f34df66aa76b2a814dc4831ce13f175fedd7e813a6"
+            ]
+          },
+          "hints": [
+            "Look at the column Enabled."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Somebody has written a password into a description. What is it?",
+          "kind": "flag",
+          "format": "THM{*****_*****_**_**_***_***********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8bbcb742681503d6501f687a9e637e1a2c5781afac21b13d1d7a03b5d9a65c78"
+            ]
+          },
+          "hints": [
+            "Look at the service accounts."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What do you call service accounts whose password Windows changes itself? (abbreviation)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1fb23060f22ced2034b5f83ae2f9bf743d0e780918e5b2cb52e653cd1e90bd09",
+              "606050baf4ee1a15d7f10855358122370c0ce060ca078ab9d67db70e86c8421a",
+              "5a9baf491239fa95ab11bba1178e58dcfd4b8125df4ee694a4f178d7b2794681"
+            ]
+          },
+          "hints": [
+            "Four letters, the first one stands for group."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can read a directory, and you know where things go wrong in it: in old accounts, deep groups and talkative texts.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

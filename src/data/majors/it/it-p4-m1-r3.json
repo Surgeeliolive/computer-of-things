@@ -1,0 +1,569 @@
+{
+  "id": "it-p4-m1-r3",
+  "code": "IT 41",
+  "title": "Kerberos & NTLM Explained",
+  "subtitle": "Tickets instead of passwords",
+  "description": "You sign in once in the morning and open files on ten servers without typing your password again. See how Windows does this with tickets, why the clock matters, and how to recognise somebody who collects tickets to crack them.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Kerberos",
+    "NTLM",
+    "Active Directory"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "soc-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to soc-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "soc-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "klist.txt        the tickets of Anna Berg\nticket-1..3.txt  three faults from the help desk\nevents.csv       one day from the security log of both domain controllers\n\nclinic           asks for the cause of the three faults\nhunt             asks what you found in events.csv\n",
+          "klist.txt": "Current LogonId is 0:0x3e7a1\nCached Tickets: (3)\n\n#0>  Client: aberg @ FIRM.EXAMPLE\n     Server: krbtgt/FIRM.EXAMPLE @ FIRM.EXAMPLE\n     KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96\n     Start Time: 12/7/2026 7:58:03 (local)\n     End Time:   12/7/2026 17:58:03 (local)\n     Renew Time: 12/14/2026 7:58:03 (local)\n     Kdc Called: DC01\n\n#1>  Client: aberg @ FIRM.EXAMPLE\n     Server: cifs/files01.firm.example @ FIRM.EXAMPLE\n     KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96\n     Start Time: 12/7/2026 7:58:41 (local)\n     End Time:   12/7/2026 17:58:03 (local)\n     Kdc Called: DC01\n\n#2>  Client: aberg @ FIRM.EXAMPLE\n     Server: HTTP/intranet.firm.example @ FIRM.EXAMPLE\n     KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96\n     Start Time: 12/7/2026 8:03:19 (local)\n     End Time:   12/7/2026 17:58:03 (local)\n     Kdc Called: DC02\n",
+          "events.csv": "time,event,account,service,encryption,address,result\n07:38:24,4768,awinter,krbtgt,0x12,10.40.5.38,0x0\n07:58:27,4768,droth,krbtgt,0x12,10.40.5.29,0x0\n07:58:44,4768,fmoss,krbtgt,0x12,10.40.5.32,0x0\n07:59:04,4768,bklein,krbtgt,0x12,10.40.5.23,0x0\n08:04:25,4768,hvoss,krbtgt,0x12,10.40.5.35,0x0\n08:11:06,4768,aberg,krbtgt,0x12,10.40.5.20,0x0\n08:12:03,4769,awinter,svc-web,0x12,10.40.5.38,0x0\n08:14:00,4771,bklein,krbtgt,-,10.40.5.23,0x18\n08:14:20,4771,bklein,krbtgt,-,10.40.5.23,0x18\n08:14:40,4771,bklein,krbtgt,-,10.40.5.23,0x18\n08:18:38,4768,clund,krbtgt,0x12,10.40.5.26,0x0\n08:20:04,4769,fmoss,files01$,0x12,10.40.5.32,0x0\n08:20:37,4769,clund,files01$,0x12,10.40.5.26,0x0\n08:24:34,4769,droth,mail01$,0x12,10.40.5.29,0x0\n08:25:50,4769,fmoss,svc-web,0x12,10.40.5.32,0x0\n08:28:34,4769,bklein,print01$,0x12,10.40.5.23,0x0\n08:33:07,4769,aberg,files01$,0x12,10.40.5.20,0x0\n08:33:18,4769,hvoss,mail01$,0x12,10.40.5.35,0x0\n08:40:47,4769,awinter,svc-web,0x12,10.40.5.38,0x0\n08:46:57,4769,clund,files01$,0x12,10.40.5.26,0x0\n08:51:54,4769,bklein,svc-web,0x12,10.40.5.23,0x0\n08:55:09,4769,awinter,print01$,0x12,10.40.5.38,0x0\n08:56:49,4769,clund,print01$,0x12,10.40.5.26,0x0\n08:58:11,4769,fmoss,files01$,0x12,10.40.5.32,0x0\n08:59:12,4769,bklein,files01$,0x12,10.40.5.23,0x0\n09:00:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n09:01:45,4769,droth,svc-web,0x12,10.40.5.29,0x0\n09:05:42,4769,hvoss,svc-web,0x12,10.40.5.35,0x0\n09:06:11,4769,fmoss,svc-web,0x12,10.40.5.32,0x0\n09:06:45,4769,aberg,files01$,0x12,10.40.5.20,0x0\n09:20:01,4769,hvoss,svc-fax,0x17,10.40.5.35,0x0\n09:25:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n09:26:35,4769,fmoss,files01$,0x12,10.40.5.32,0x0\n09:28:21,4769,hvoss,svc-web,0x12,10.40.5.35,0x0\n09:32:34,4769,droth,files01$,0x12,10.40.5.29,0x0\n09:32:41,4769,awinter,files01$,0x12,10.40.5.38,0x0\n09:35:24,4769,clund,files01$,0x12,10.40.5.26,0x0\n09:38:11,4769,aberg,files01$,0x12,10.40.5.20,0x0\n09:38:43,4769,bklein,print01$,0x12,10.40.5.23,0x0\n09:38:44,4769,clund,files01$,0x12,10.40.5.26,0x0\n09:40:10,4769,clund,print01$,0x12,10.40.5.26,0x0\n09:43:26,4769,droth,files01$,0x12,10.40.5.29,0x0\n09:49:23,4769,aberg,files01$,0x12,10.40.5.20,0x0\n09:50:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n09:51:52,4769,awinter,files01$,0x12,10.40.5.38,0x0\n09:54:03,4769,fmoss,mail01$,0x12,10.40.5.32,0x0\n09:58:35,4769,bklein,print01$,0x12,10.40.5.23,0x0\n10:02:24,4769,fmoss,svc-web,0x12,10.40.5.32,0x0\n10:04:09,4769,hvoss,files01$,0x12,10.40.5.35,0x0\n10:09:40,4769,aberg,svc-web,0x12,10.40.5.20,0x0\n10:10:27,4769,awinter,mail01$,0x12,10.40.5.38,0x0\n10:11:52,4769,droth,mail01$,0x12,10.40.5.29,0x0\n10:13:08,4769,awinter,mail01$,0x12,10.40.5.38,0x0\n10:13:11,4769,clund,print01$,0x12,10.40.5.26,0x0\n10:15:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n10:15:44,4769,aberg,print01$,0x12,10.40.5.20,0x0\n10:20:34,4769,hvoss,svc-web,0x12,10.40.5.35,0x0\n10:21:26,4769,bklein,files01$,0x12,10.40.5.23,0x0\n10:24:29,4769,droth,svc-web,0x12,10.40.5.29,0x0\n10:29:08,4769,bklein,files01$,0x12,10.40.5.23,0x0\n10:29:27,4769,hvoss,files01$,0x12,10.40.5.35,0x0\n10:29:36,4769,fmoss,files01$,0x12,10.40.5.32,0x0\n10:35:55,4769,hvoss,svc-web,0x12,10.40.5.35,0x0\n10:36:06,4769,awinter,print01$,0x12,10.40.5.38,0x0\n10:40:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n10:40:51,4769,aberg,print01$,0x12,10.40.5.20,0x0\n10:45:40,4769,aberg,files01$,0x12,10.40.5.20,0x0\n10:58:54,4769,fmoss,files01$,0x12,10.40.5.32,0x0\n11:00:36,4769,droth,print01$,0x12,10.40.5.29,0x0\n11:01:17,4769,awinter,svc-fax,0x17,10.40.5.38,0x0\n11:01:42,4769,hvoss,files01$,0x12,10.40.5.35,0x0\n11:02:41,4769,bklein,files01$,0x12,10.40.5.23,0x0\n11:05:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n11:15:40,4769,droth,mail01$,0x12,10.40.5.29,0x0\n11:22:12,4769,droth,print01$,0x12,10.40.5.29,0x0\n11:24:12,4769,aberg,print01$,0x12,10.40.5.20,0x0\n11:30:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n11:30:11,4769,hvoss,mail01$,0x12,10.40.5.35,0x0\n11:36:20,4769,droth,files01$,0x12,10.40.5.29,0x0\n11:55:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n11:55:54,4769,hvoss,mail01$,0x12,10.40.5.35,0x0\n12:16:33,4769,hvoss,print01$,0x12,10.40.5.35,0x0\n12:20:00,4776,svc-label,-,NTLM,10.40.0.77,0x0\n12:51:23,4769,hvoss,mail01$,0x12,10.40.5.35,0x0\n13:22:05,4769,fmoss,svc-backup,0x17,10.40.5.32,0x0\n13:22:05,4769,fmoss,svc-label,0x17,10.40.5.32,0x0\n13:22:06,4769,fmoss,svc-sql,0x17,10.40.5.32,0x0\n13:22:06,4769,fmoss,svc-web,0x17,10.40.5.32,0x0\n13:22:07,4769,fmoss,svc-crm,0x17,10.40.5.32,0x0\n13:22:07,4769,fmoss,svc-scan,0x17,10.40.5.32,0x0\n13:22:08,4769,fmoss,svc-mon,0x17,10.40.5.32,0x0\n13:22:08,4769,fmoss,svc-print,0x17,10.40.5.32,0x0\n13:22:09,4769,fmoss,svc-erp,0x17,10.40.5.32,0x0\n13:22:09,4769,fmoss,svc-time,0x17,10.40.5.32,0x0\n13:22:10,4769,fmoss,svc-build,0x17,10.40.5.32,0x0\n13:22:10,4769,fmoss,svc-fax,0x17,10.40.5.32,0x0\n",
+          "ticket-1.txt": "PC-HALL-07: login fails since this morning, for all users\n\n  Error on DC01:  KRB_AP_ERR_SKEW\n  Clock on DC01:        08:14:20\n  Clock on PC-HALL-07:  08:21:35\n  The battery on the mainboard was replaced yesterday.\n",
+          "ticket-2.txt": "Intranet asks for a password since the move to the new server\n\n  Error:  KRB_AP_ERR_MODIFIED\n  > setspn -X\n  HTTP/intranet.firm.example is registered on these accounts:\n      CN=svc-web,OU=Service Accounts,DC=firm,DC=example\n      CN=OLDWEB01,OU=Servers,DC=firm,DC=example\n  found 1 group of duplicate SPNs.\n  The intranet runs under the account svc-web. OLDWEB01 was switched off.\n",
+          "ticket-3.txt": "File server: works by name, but with the address the log shows NTLM\n\n  \\\\files01.firm.example\\sales   Kerberos\n  \\\\10.40.0.21\\sales             NTLM\n  There is no error message. The security team wants to know why.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "clinic": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The Kerberos clinic':\n    print('The Kerberos clinic')\nfor ask, want in [('ticket 1: By how many seconds do the clocks differ?', '435'), ('ticket 2: Which account must lose the SPN?', 'OLDWEB01'), ('ticket 3: What is missing to use Kerberos, a name or a password?', 'name')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{five_minutes_make_the_difference}')\n",
+      "hunt": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on events.csv':\n    print('Report on events.csv')\nfor ask, want in [('Which account collected tickets?', 'fmoss'), ('From which address?', '10.40.5.32'), ('How many service accounts are affected?', '12'), ('Which encryption type did the tickets have (as in the file)?', '0x17')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_user_many_tickets}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Prove It Without Saying It",
+      "gist": "The older method lets the server ask a riddle that only somebody with the right password can solve. The password itself never crosses the network.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain both login methods of Windows",
+            "Read the ticket list of a PC",
+            "Repair three typical faults",
+            "Recognise the theft of tickets in the log"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Anna opens a folder on the file server. How does the server know that it's really Anna? She could send her password, but then every server would know it. Windows has two better ways."
+        },
+        {
+          "type": "p",
+          "text": "The older one is **NTLM**, a game of question and answer:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The PC says: \"I am Anna.\"",
+            "The server sends a random number, the **challenge**.",
+            "The PC calculates an answer from the number and the **hash** of the password.",
+            "The server passes both on to a domain controller, which calculates the same and compares."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The password never crosses the network. That was progress in 1993. But it has weaknesses:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The PC needs only the **hash** for the calculation. Whoever steals the hash doesn't need the password at all.",
+            "The PC can't check **who** is asking. An attacker in between can pass the question and answer on.",
+            "The domain controller is asked every single time."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "So Microsoft is phasing NTLM out. First you have to find out who still uses it. In the event log it has its own number, 4776."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -1 events.csv\n$ grep ',4776,' events.csv",
+          "caption": "Who still uses NTLM?"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "If the hash is enough to log in, what does that mean for its protection?",
+          "answer": "It has to be protected like the password itself. That's why administrators should never sign in on ordinary PCs: their hash would stay there in memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the random number called that the server sends in NTLM?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c65fdc115a5d78bbac0e736a7de40a62365819317b73ae6e3875eb263c9fce20",
+              "28fc2a9e1d3e209aa595f6cccb4b18d7bee8213b204bbe3c722a564aa56a60af"
+            ]
+          },
+          "hints": [
+            "It's a kind of riddle."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which account still uses NTLM, according to `events.csv`?",
+          "kind": "answer",
+          "format": "***-*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dde1122d262c0a96b86185b564ed9557d3ba11e75ee0272227582d726ce4c386"
+            ]
+          },
+          "hints": [
+            "Look for the event 4776."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Ticket Office",
+      "gist": "You show your password only once, at the ticket office. After that you hold a day pass, and with it you get a single ticket for each server.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Kerberos** works like an amusement park. In the morning you show your ID at the **ticket office** once and get a day pass. For each ride you show the pass and get a single ticket. The people at the rides only look at the ticket."
+        },
+        {
+          "type": "p",
+          "text": "The ticket office is the **KDC** (key distribution center). It runs on every domain controller."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "You say",
+            "You get"
+          ],
+          "rows": [
+            [
+              "1. AS",
+              "\"I'm Anna\", proven with the password",
+              "the day pass, called **TGT**"
+            ],
+            [
+              "2. TGS",
+              "\"Here's my day pass, I want to go to the file server\"",
+              "a ticket for exactly this service"
+            ],
+            [
+              "3. AP",
+              "show the ticket to the file server",
+              "access"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat klist.txt",
+          "caption": "Anna's pocket"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`krbtgt/...` is the day pass. It is encrypted with the key of the account **krbtgt**, which only domain controllers know.",
+            "`cifs/files01...` is a ticket for shared folders. This form, `service/computer`, is called an **SPN** (service principal name).",
+            "A ticket for the file server is encrypted with **the key of the file server**. Only it can open it. The file server doesn't have to ask anybody."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The key to everything",
+          "text": "Whoever has the key of `krbtgt` can print any day pass, for anyone, for years. After a break-in into the domain, this password has to be changed **twice**, because the last one still counts as well."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Anna has been locked out at 10:00. Can she still open files at 10:05?",
+          "answer": "Yes, with tickets that she already has, in the worst case until the evening. In an emergency you also have to close her sessions on the servers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the day pass called? (three letters)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "da3b8b7205ef60b0435f719bef95d3eda7f4509e181d7081e5b9529ecae8b04b",
+              "a1244736286d4a8126d78e6c505130dbeae4067c1ed1a6e0a145b7b2b93a7f58"
+            ]
+          },
+          "hints": [
+            "It \"grants\" you further tickets."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "For how many hours is Anna's day pass valid?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "180144b2f32a66a25663854b676112217bdb8eb431d3af1db293e1e3d6abdf9b",
+              "1029a9b0b3f83b02e3ab141c2b248a44528ff442484a5b7585d3a6d6a6acee78",
+              "2ddec368d3cf1a5c1b9f3d1e847e71096f7bacf0904e9df289a177d3269172b3"
+            ]
+          },
+          "hints": [
+            "Start and end time of ticket 0."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which domain controller issued the ticket for the intranet?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f4f52481fb45e27b9b893233b325ab833f23bbaf31b27fd3df1dbac276f3681b"
+            ]
+          },
+          "hints": [
+            "The line \"Kdc Called\" of the last ticket."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: The Kerberos Clinic",
+      "gist": "Three conditions must be met: the clocks agree, the service is known under exactly one account, and you use its name. If one is missing, it fails or falls back to the old method.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kerberos is strict. Almost all faults have one of three causes:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Cause",
+            "Sign"
+          ],
+          "rows": [
+            [
+              "The clocks differ by more than **5 minutes**",
+              "`KRB_AP_ERR_SKEW`"
+            ],
+            [
+              "The service name (SPN) is missing or exists **twice**",
+              "`KRB_AP_ERR_MODIFIED`, or a password prompt"
+            ],
+            [
+              "Access by **address** instead of name",
+              "no error, but NTLM"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Why the clock? Each request carries the time. If an attacker records it and sends it again later, it is out of date. That only works if everybody has the same time."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat ticket-1.txt\n$ cat ticket-2.txt\n$ cat ticket-3.txt",
+          "caption": "Three tickets are waiting"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The PC clock is 3 minutes slow. Does login work?",
+          "answer": "Yes, up to 5 minutes are tolerated. But the difference will probably grow. Set up the time synchronisation."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the three causes and enter them in `clinic`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Ticket 1: subtract 08:14:20 from 08:21:35, in seconds. Ticket 2: which of the two accounts doesn't run the intranet any more?",
+          "Ticket 3: Kerberos needs an SPN, and that contains the name of the computer."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `clinic` print when all three are right?",
+          "kind": "flag",
+          "format": "THM{****_*******_****_***_**********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "83db076fa676ab4eea854358894e85f4d3fea0461c6375d8b9cc8b4b68ce10b5"
+            ]
+          },
+          "hints": [
+            "Seven minutes and fifteen seconds, the switched off server, and what an address isn't."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many minutes may the clocks differ at most with the standard setting?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc90a1000bb2c4340bd34e5d70901ad6b4e8730e6bc1a186e6396cf0765b3ad9",
+              "f812f8b0a6b637977a38b879dff6eb6a66da4c7ccd5a74cd2e97d9d003b8534c",
+              "499e46895072cfca432f8c70be051f64f968242bedfb9b27319576394504e2ee"
+            ]
+          },
+          "hints": [
+            "It's in the table."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "With which command does the ticket show duplicate service names?",
+          "kind": "answer",
+          "format": "****** -*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a47c361a71b1bded74ffda11fb666698bdf4bc9761f8156cf91918590a71b82",
+              "f14d4d1f423e9deab98b01f6ce528d7fcb77a7492157f1d8812d2b834e857a47"
+            ]
+          },
+          "hints": [
+            "It stands behind the `>` in the second ticket."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Tickets as Loot",
+      "gist": "Everyone in the domain may ask for a ticket for any service. Part of it is locked with the password of that service, and a thief can try to guess it at home.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There is a weak point in the design. **Every** user may request a ticket for **every** service, whether they are allowed in or not. Only the service itself decides on access."
+        },
+        {
+          "type": "p",
+          "text": "But this ticket is encrypted with a key made from the **password of the service account**. An attacker with any small account collects such tickets, takes them home, and tries out billions of passwords there. No lockout helps, because nobody notices the attempts. This is called **Kerberoasting**."
+        },
+        {
+          "type": "p",
+          "text": "Computer accounts are safe: their passwords are random and 120 characters long. Service accounts, whose password a person made up in 2015, are the prey."
+        },
+        {
+          "type": "p",
+          "text": "How do you recognise it? Each ticket request leaves event 4769 on the domain controller. Conspicuous are:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**one account** asks for **many different** services within seconds,",
+            "with the old encryption **RC4** (`0x17`) instead of AES (`0x12` or `0x11`), because RC4 is much quicker to crack."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep ',4769,' events.csv | cut -d , -f 5 | sort | uniq -c\n$ grep ',0x17,' events.csv | head -4",
+          "caption": "Which encryption, how often?"
+        },
+        {
+          "type": "p",
+          "text": "Not every RC4 ticket is an attack. Old devices only know this method."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How do you make service accounts worthless as prey?",
+          "answer": "With passwords that nobody can guess: gMSA with 240 characters. In addition: allow only AES, and give the accounts as few rights as possible."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at all lines with `0x17` in `events.csv` using `grep`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which event number does a request for a service ticket have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1701ff7d6a2beebaa64ced7bb041b6740ac13a719ecadb4bd87b8c4bcd46c158"
+            ]
+          },
+          "hints": [
+            "It's in the example."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many tickets with the old encryption were issued on this day?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6094a0c258ab47eed0f65311ab2cae35b67aeb496bbc5b8a4c65f7ee492eab3f"
+            ]
+          },
+          "hints": [
+            "Count the lines with 0x17."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Who Is Collecting?",
+      "gist": "Group the suspicious requests by account and look at the time. One person who needs a dozen services in the same few seconds isn't working by hand.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now find the thief. Most lines are harmless: staff open files and print. Two administrators use an old fax server."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep ',0x17,' events.csv | cut -d , -f 3 | sort | uniq -c",
+          "caption": "Group by account"
+        },
+        {
+          "type": "p",
+          "text": "And then? The person behind the account probably has nothing to do with it. Their PC was taken over."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Disconnect the PC from the network, but don't switch it off.",
+            "Lock the account and close its sessions.",
+            "Change the password of **all** affected service accounts, because the tickets are already at the attacker's home.",
+            "Check whether one of these accounts has been used in an unusual place since then."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Handle with care",
+          "text": "The log shows when someone works and what they open. Look only at what you need for the case, and talk about it only with those responsible."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is it not enough to change the password of the user?",
+          "answer": "The attacker already has the loot. As long as the service accounts keep their passwords, they can go on cracking in peace."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find account, address, number of services and encryption, and enter them in `hunt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep ',0x17,' events.csv | grep ACCOUNT` shows the time, the services and the address."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `hunt` print when your report is right?",
+          "kind": "flag",
+          "format": "THM{***_****_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "fa821dd41acbe6e3996f13d568ec3ca81d4eea13401d212defbe6df43d54279d"
+            ]
+          },
+          "hints": [
+            "A dozen services within a few seconds, all from one address."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Within how many seconds, from the first to the last ticket, did this happen?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8980e3f00b09b6d485e3a581600c1a77378e4dec87af21334842e708e5004007"
+            ]
+          },
+          "hints": [
+            "Compare the first and the last time."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Day pass, single ticket, clock and name: you know how Windows trusts, and how this trust is abused.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

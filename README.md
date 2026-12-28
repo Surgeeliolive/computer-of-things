@@ -13,7 +13,7 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 | Part | State |
 | --- | --- |
 | Phase 0, "What is a Computer?" | Room 01, shared by every major: 7 tasks, 22 questions, 6 videos, a terminal lab and a code sandbox |
-| Rooms | 145 of 290 are written: 51 of 95 for CCE, 56 of 103 for CS and 38 of 92 for IT. The others are listed in the app as "In development" and are being added |
+| Rooms | 159 of 290 are written: 51 of 95 for CCE, 56 of 103 for CS and 52 of 92 for IT. The others are listed in the app as "In development" and are being added |
 | Roadmaps | A full syllabus for each major: 7 phases in 3 stages, over 1 to 3 years |
 | Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |

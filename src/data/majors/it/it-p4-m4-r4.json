@@ -1,0 +1,370 @@
+{
+  "id": "it-p4-m4-r4",
+  "code": "IT 52",
+  "title": "Challenge: Patch Tuesday Triage",
+  "subtitle": "The second Tuesday of the month",
+  "description": "It's Tuesday evening, and a dozen updates have just come out. You have the list, the servers, the rules of the house and four days. Decide what matters, plan the rollout, and find the one that failed.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Challenge",
+    "Patching",
+    "Triage"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "patch-hq",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to patch-hq, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "patch-hq\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "Tuesday, 8 December 2026, 19:30\n\nupdates.csv    the updates of this month\nsoftware.csv   what runs on which machine\nrules.txt      rules for the rollout\nplan.txt       your plan, one slot per group\nrollout.csv    Friday morning: result on the 84 clients\n\nschedule       checks plan.txt against the rules\nclose          final report\n",
+          "updates.csv": "id,product,cvss,exploited,vector\nU01,Windows Server 2022,8.1,no,AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\nU02,Windows 11,7.8,yes,AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H\nU03,Exchange Server,9.8,yes,AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\nU04,IIS web server,7.5,yes,AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N\nU05,Office,7.8,no,AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H\nU06,SQL Server 2019,8.8,no,AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H\nU07,Hyper-V,9.0,no,AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H\nU08,Active Directory,8.8,no,AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H\nU09,Paint 3D,7.8,no,AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H\nU10,.NET Framework,7.5,no,AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\n",
+          "software.csv": "machine,group,product\npilot-01,pilot,Windows 11\npilot-01,pilot,Office\npilot-01,pilot,.NET Framework\nclients (84),clients,Windows 11\nclients (84),clients,Office\nclients (84),clients,.NET Framework\ndc-1,dc1,Windows Server 2022\ndc-1,dc1,Active Directory\ndc-2,dc2,Windows Server 2022\ndc-2,dc2,Active Directory\nfile-1,file,Windows Server 2022\nweb-1,web,Windows Server 2022\nweb-1,web,IIS web server\nweb-1,web,.NET Framework\n",
+          "rules.txt": "RULES OF THE HOUSE\n\nSlots:  wed-12  wed-20  thu-20  fri-20  sat-08  sun-08\n\n1. The pilot group comes first. All others wait at least until the next day.\n2. Exception: a machine that is reachable from the internet and has a hole\n   that is already being used is patched by Wednesday evening at the latest.\n   (Only web-1 is reachable from the internet. Take a snapshot first.)\n3. The two domain controllers are never patched in the same slot.\n4. Nothing on Friday evening: nobody would notice a fault until Monday.\n5. The file server only at the weekend. On Saturday its backup is running.\n6. Clients with a hole that is already being used: by Thursday evening.\n7. At most two groups in one slot. Everything is finished on Sunday.\n",
+          "plan.txt": "# group = slot\npilot = \nweb = \nclients = \ndc1 = \ndc2 = \nfile = \n",
+          "rollout.csv": "pc,status,code,free disk space in GB\npc-001,installed,0,145\npc-002,installed,0,46\npc-003,installed,0,145\npc-004,installed,0,136\npc-005,installed,0,99\npc-006,installed,0,141\npc-007,installed,0,160\npc-008,installed,0,128\npc-009,installed,0,70\npc-010,installed,0,120\npc-011,installed,0,18\npc-012,restart pending,0,68\npc-013,installed,0,40\npc-014,installed,0,41\npc-015,installed,0,120\npc-016,installed,0,85\npc-017,installed,0,122\npc-018,installed,0,19\npc-019,installed,0,120\npc-020,installed,0,180\npc-021,installed,0,129\npc-022,installed,0,170\npc-023,installed,0,184\npc-024,not reachable,-,130\npc-025,installed,0,73\npc-026,installed,0,187\npc-027,installed,0,21\npc-028,installed,0,186\npc-029,installed,0,97\npc-030,installed,0,155\npc-031,installed,0,30\npc-032,installed,0,66\npc-033,restart pending,0,123\npc-034,installed,0,165\npc-035,installed,0,73\npc-036,installed,0,153\npc-037,installed,0,89\npc-038,installed,0,150\npc-039,installed,0,106\npc-040,installed,0,103\npc-041,installed,0,169\npc-042,installed,0,47\npc-043,installed,0,51\npc-044,installed,0,148\npc-045,installed,0,189\npc-046,installed,0,155\npc-047,installed,0,44\npc-048,installed,0,87\npc-049,installed,0,154\npc-050,installed,0,35\npc-051,installed,0,189\npc-052,installed,0,124\npc-053,installed,0,139\npc-054,installed,0,43\npc-055,installed,0,84\npc-056,installed,0,113\npc-057,failed,0x80070070,2\npc-058,installed,0,33\npc-059,installed,0,86\npc-060,installed,0,44\npc-061,installed,0,49\npc-062,installed,0,166\npc-063,installed,0,117\npc-064,installed,0,174\npc-065,installed,0,27\npc-066,not reachable,-,36\npc-067,installed,0,166\npc-068,installed,0,64\npc-069,installed,0,71\npc-070,installed,0,18\npc-071,restart pending,0,135\npc-072,installed,0,157\npc-073,installed,0,132\npc-074,installed,0,123\npc-075,installed,0,165\npc-076,installed,0,135\npc-077,installed,0,23\npc-078,installed,0,109\npc-079,installed,0,31\npc-080,installed,0,103\npc-081,installed,0,32\npc-082,installed,0,134\npc-083,installed,0,151\npc-084,installed,0,167\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "schedule": "import os, sys\nS = ['wed-12', 'wed-20', 'thu-20', 'fri-20', 'sat-08', 'sun-08']; D = ['wed', 'wed', 'thu', 'fri', 'sat', 'sun']; G = ['pilot', 'web', 'clients', 'dc1', 'dc2', 'file']\nP = {}\nfor l in open('/home/student/plan.txt').read().split('\\n'):\n    if '=' in l and l[0] != '#': k, _, v = l.partition('='); P[k.strip()] = v.strip().lower()\nbad = [f'{g}: no valid slot' for g in G if P.get(g) not in S]\nif bad: print('\\n'.join(bad)); sys.exit(1)\nI = {g: S.index(P[g]) for g in G}; day = lambda g: ['wed', 'thu', 'fri', 'sat', 'sun'].index(D[I[g]])\nE = []\nif any(day(g) <= day('pilot') for g in ('clients', 'dc1', 'dc2', 'file')): E.append('Rule 1: somebody does not wait until the day after the pilot group.')\nif I['web'] > 1: E.append('Rule 2: web-1 is open to the internet for too long.')\nif I['dc1'] == I['dc2']: E.append('Rule 3: nobody could log in while both domain controllers restart.')\nif 'fri-20' in P.values(): E.append('Rule 4: nothing on Friday evening.')\nif P['file'] != 'sun-08': E.append('Rule 5: wrong time for the file server.')\nif I['clients'] > 2: E.append('Rule 6: the clients come too late.')\nif any(list(I.values()).count(n) > 2 for n in range(6)): E.append('Rule 7: more than two groups in one slot.')\nprint('\\n'.join(E) if E else 'The plan follows all rules. ' + 'THM{calm_plan_quiet_weekend}')\n",
+      "close": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Report on Friday morning':\n    print('Report on Friday morning')\nfor ask, want in [('How many clients have the update completely installed?', '78'), ('How many still need a restart?', '3'), ('On which PC did it fail?', 'pc-057'), ('What is it lacking? (two words)', 'disk space')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_disk_was_full}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "What Concerns Us?",
+      "gist": "Not every alarming headline is about you. First remove everything you don't even have installed.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Filter updates by your own inventory",
+            "Recognise the ones that can't wait",
+            "Plan a rollout under real rules",
+            "Read the result and follow up"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "On the second Tuesday of every month, Microsoft publishes its updates. On the same evening, the news is full of \"critical holes\". Your phone rings: \"Are we affected?\""
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ column -s , -t updates.csv\n$ cut -d , -f 3 software.csv | sort -u",
+          "caption": "The list of the evening"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why should you still read the entries for products you don't have?",
+          "answer": "Because your list may be wrong. Ask once whether really nobody runs such a server, for example in a forgotten corner."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `updates.csv` with `software.csv` and find out what is left"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "A loop helps: for each product in the second list, `grep` it in the first one."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many of the ten updates concern software that you have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d4207e305d427dcb95180f295f68e554e27ac531bfccb504bee9fe5e0ee45c54",
+              "9a41eee4585e690186bb6b9a9a4203229456c1501cdbfe480c5ed95899ae6382"
+            ]
+          },
+          "hints": [
+            "Compare the products."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which update has the highest score of all, but doesn't concern you?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "513c234f6db07dadea28a44921a748a6ecf73ec2b8d933b15077ff7fbd43f5e1"
+            ]
+          },
+          "hints": [
+            "The product is a mail server."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What Can't Wait?",
+      "gist": "Among the updates that concern you, look for holes that are already being used, and ask who can reach the machine.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Six updates remain. They don't all have the same hurry. You know the questions: Is it already being used? Can it be reached from the internet? How bad is it?"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Reading the vector",
+          "text": "U02 has `AV:L/PR:L`. Alone, it doesn't let anybody in. But it turns a small break-in, for example through a mail, into a big one. That's why it's used so often."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Filter `updates.csv` with `awk` by the column \"exploited\", and then remove what doesn't concern you"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Two updates remain. One affects the clients, the other the machine with the web server."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which update concerns the only machine that is reachable from the internet, and is already being used?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c21322b9276a78b621897fe37f40781833f271713ba03a519f634d3b896ebadc"
+            ]
+          },
+          "hints": [
+            "The product is a web server."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which of the three goals of security does U04 hurt?",
+          "kind": "answer",
+          "format": "***************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bcbfad1422b21dc840e2d30e26b795bfc619c9b018b96eeb36a9495d2c3c6d2"
+            ]
+          },
+          "hints": [
+            "Look at C, I and A in the vector. Only one of them is H."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which update that is already being used affects the 84 clients?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8efbc06991d5f7faa8113b116300dee8cdb3d361d16844a65a083acce17508ec"
+            ]
+          },
+          "hints": [
+            "It needs an account on the PC."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Plan",
+      "gist": "Enter a time for each of the six groups so that all seven rules are fulfilled. Begin with those that leave only one possibility.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the updates have to be distributed without stopping the company. The rules come from bad experiences:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat rules.txt",
+          "caption": "The rules of the house"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why may web-1 be patched without waiting for the pilot group?",
+          "answer": "Because the hole is already being used. The risk of an attack is greater than the risk of a bad update. And the snapshot lets you go back in minutes."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fill in `plan.txt` with `nano` and check it with `schedule`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The file server has only one possible slot. The pilot group must come before everything else.",
+          "web-1: Wednesday evening. Clients: Thursday evening. Then spread out the domain controllers."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `schedule` print at the end of the line when the plan follows all rules?",
+          "kind": "flag",
+          "format": "THM{****_****_*****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b96e586a08551c668f36e4c216a1c1adbbfed1ef712141b6f24ea92d8c053846"
+            ]
+          },
+          "hints": [
+            "Six groups, six slots, one of them forbidden."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In which slot must the file server be patched?",
+          "kind": "answer",
+          "format": "***-**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "25f4e84f861afdec4b8918cb3a4da86f9bf8f4f344fea7f8c910c32507989d1b"
+            ]
+          },
+          "hints": [
+            "Rule 5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Friday Morning",
+      "gist": "Count by status, look at the one that failed, and don't forget those that only seem finished.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The clients were patched on Thursday evening. On your screen is the result:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cut -d , -f 2 rollout.csv | tail -n +2 | sort | uniq -c",
+          "caption": "The result"
+        },
+        {
+          "type": "p",
+          "text": "\"Restart pending\" sounds harmless. But until the restart, the **old** version with the hole is running. For the statistics, these PCs aren't finished."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Report the gaps too",
+          "text": "\"81 of 84 done\" sounds better than \"78 done, 6 open\". Only one of the two is true, and somebody makes decisions on the basis of it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two PCs aren't reachable. What do you do?",
+          "answer": "Find out whose they are. If they're on holiday, they get the update at the next start, before they're allowed into the network. Until then they stay on your list."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Evaluate `rollout.csv` and write the final report with `close`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep failed rollout.csv` shows the PC, the error code and its free space."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `close` print when your report is right?",
+          "kind": "flag",
+          "format": "THM{***_****_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e525cc869053d1ae31b4dbc84a203f8fcc7a12ecf9354fd3d2c2a22e26471b8d"
+            ]
+          },
+          "hints": [
+            "84 PCs: installed, restart, failed, not reachable."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the error code on the PC where it failed?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "83a6d24b6b68967c50ad908ff04d05316caac3ed2f613fbc0e6ae65eb753b31b"
+            ]
+          },
+          "hints": [
+            "The third column."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "A dozen headlines became six updates, two emergencies, one plan and a list of six PCs to follow up. That's what a calm Patch Tuesday looks like.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

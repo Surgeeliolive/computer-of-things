@@ -1,0 +1,539 @@
+{
+  "id": "it-p4-m2-r1",
+  "code": "IT 42",
+  "title": "SSH & sudo Hardening",
+  "subtitle": "The front door of every Linux server",
+  "description": "Every server on the internet is tried around the clock. Read who knocks, turn off passwords, let only the right people in, and give your colleagues exactly the administrator rights they need.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "SSH",
+    "sudo",
+    "Hardening"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "web-07",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to web-07, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "web-07\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "ssh": {
+          "sshd_config": "# /etc/ssh/sshd_config of web-07\nInclude /etc/ssh/sshd_config.d/*.conf\n\nPort 22\nPermitRootLogin yes\nPasswordAuthentication yes\nPubkeyAuthentication yes\nX11Forwarding yes\n#MaxAuthTries 6\nUsePAM yes\nSubsystem sftp /usr/lib/openssh/sftp-server\n",
+          "sshd_config.d": {
+            "50-cloud-init.conf": "# written by the installer\nPasswordAuthentication yes\n"
+          }
+        },
+        "sudoers.d": {
+          "10-support": "# the support team may read the logs of the shop\n%support ALL=(root) NOPASSWD: /usr/bin/less /var/log/shop/*\n",
+          "20-deploy": "# account of the automatic deployment\ndeploy ALL=(ALL) NOPASSWD: ALL\n"
+        },
+        "group": "root:x:0:\nsudo:x:27:adam\nssh-admins:x:1201:adam,student\nsupport:x:1202:mia,tom\ndeploy:x:1203:\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "Files:  /etc/ssh/sshd_config, /etc/ssh/sshd_config.d/, /etc/sudoers.d/, /var/log/auth.log\n\nsudo sshd -t      are the SSH files correct?\nsudo sshd -T      what really applies?\nsudo visudo -c    are the sudo files correct?\nsudo check        compares with the goals\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "auth.log": "Dec  7 02:02:56 web-07 sshd[3000]: Failed password for invalid user test from 203.0.113.200 port 42370 ssh2\nDec  7 02:03:36 web-07 sshd[3001]: Failed password for invalid user oracle from 203.0.113.200 port 43749 ssh2\nDec  7 02:03:56 web-07 sshd[3002]: Failed password for root from 198.51.100.23 port 46580 ssh2\nDec  7 02:05:34 web-07 sshd[3003]: Failed password for git from 198.51.100.23 port 57280 ssh2\nDec  7 02:08:38 web-07 sshd[3004]: Failed password for invalid user ubuntu from 203.0.113.200 port 22147 ssh2\nDec  7 02:10:33 web-07 sshd[3005]: Failed password for root from 192.0.2.14 port 20624 ssh2\nDec  7 02:11:31 web-07 sshd[3006]: Failed password for root from 192.0.2.14 port 42500 ssh2\nDec  7 02:12:16 web-07 sshd[3007]: Failed password for root from 192.0.2.14 port 26628 ssh2\nDec  7 02:12:46 web-07 sshd[3008]: Failed password for root from 203.0.113.200 port 48667 ssh2\nDec  7 02:13:29 web-07 sshd[3009]: Failed password for root from 198.51.100.23 port 40248 ssh2\nDec  7 02:14:28 web-07 sshd[3010]: Failed password for root from 192.0.2.14 port 54021 ssh2\nDec  7 02:17:43 web-07 sshd[3011]: Failed password for root from 192.0.2.14 port 37747 ssh2\nDec  7 02:20:04 web-07 sshd[3012]: Failed password for root from 192.0.2.14 port 44814 ssh2\nDec  7 02:20:53 web-07 sshd[3013]: Failed password for git from 198.51.100.23 port 32712 ssh2\nDec  7 02:23:14 web-07 sshd[3014]: Failed password for root from 203.0.113.200 port 22977 ssh2\nDec  7 02:26:06 web-07 sshd[3015]: Failed password for root from 203.0.113.200 port 53501 ssh2\nDec  7 02:29:09 web-07 sshd[3016]: Failed password for root from 203.0.113.200 port 39980 ssh2\nDec  7 02:30:51 web-07 sshd[3017]: Failed password for invalid user pi from 203.0.113.200 port 31400 ssh2\nDec  7 02:32:56 web-07 sshd[3018]: Failed password for root from 192.0.2.14 port 32251 ssh2\nDec  7 02:35:25 web-07 sshd[3019]: Failed password for git from 192.0.2.14 port 41097 ssh2\nDec  7 02:37:47 web-07 sshd[3020]: Failed password for root from 192.0.2.14 port 28544 ssh2\nDec  7 02:39:40 web-07 sshd[3021]: Failed password for root from 198.51.100.23 port 42463 ssh2\nDec  7 02:41:31 web-07 sshd[3022]: Failed password for git from 198.51.100.23 port 24320 ssh2\nDec  7 02:42:53 web-07 sshd[3023]: Failed password for invalid user ubuntu from 198.51.100.23 port 56228 ssh2\nDec  7 02:45:52 web-07 sshd[3024]: Failed password for git from 192.0.2.14 port 54581 ssh2\nDec  7 02:48:55 web-07 sshd[3025]: Failed password for root from 198.51.100.23 port 57510 ssh2\nDec  7 02:49:15 web-07 sshd[3026]: Failed password for root from 192.0.2.14 port 28470 ssh2\nDec  7 02:49:50 web-07 sshd[3027]: Failed password for root from 192.0.2.14 port 34495 ssh2\nDec  7 02:51:38 web-07 sshd[3028]: Failed password for invalid user test from 198.51.100.23 port 54478 ssh2\nDec  7 02:54:02 web-07 sshd[3029]: Failed password for root from 192.0.2.14 port 56693 ssh2\nDec  7 02:55:29 web-07 sshd[3030]: Failed password for git from 192.0.2.14 port 46041 ssh2\nDec  7 02:57:39 web-07 sshd[3031]: Failed password for invalid user pi from 192.0.2.14 port 39208 ssh2\nDec  7 02:58:06 web-07 sshd[3032]: Failed password for root from 192.0.2.14 port 21765 ssh2\nDec  7 02:58:35 web-07 sshd[3033]: Failed password for postgres from 198.51.100.23 port 21507 ssh2\nDec  7 03:00:49 web-07 sshd[3034]: Failed password for invalid user test from 192.0.2.14 port 39859 ssh2\nDec  7 03:04:05 web-07 sshd[3035]: Failed password for root from 198.51.100.23 port 28382 ssh2\nDec  7 03:06:10 web-07 sshd[3036]: Failed password for root from 203.0.113.200 port 20934 ssh2\nDec  7 03:08:27 web-07 sshd[3037]: Failed password for invalid user ubuntu from 203.0.113.200 port 50355 ssh2\nDec  7 03:09:40 web-07 sshd[3038]: Failed password for invalid user pi from 198.51.100.23 port 29421 ssh2\nDec  7 03:12:44 web-07 sshd[3039]: Failed password for postgres from 192.0.2.14 port 40128 ssh2\nDec  7 03:14:08 web-07 sshd[3040]: Failed password for invalid user test from 203.0.113.200 port 36393 ssh2\nDec  7 03:15:24 web-07 sshd[3041]: Failed password for root from 192.0.2.14 port 45768 ssh2\nDec  7 03:16:13 web-07 sshd[3042]: Failed password for invalid user ubuntu from 192.0.2.14 port 45076 ssh2\nDec  7 03:18:13 web-07 sshd[3043]: Failed password for root from 192.0.2.14 port 35261 ssh2\nDec  7 03:21:17 web-07 sshd[3044]: Failed password for root from 192.0.2.14 port 26232 ssh2\nDec  7 03:22:48 web-07 sshd[3045]: Failed password for root from 203.0.113.200 port 41798 ssh2\nDec  7 03:25:43 web-07 sshd[3046]: Failed password for root from 192.0.2.14 port 20712 ssh2\nDec  7 03:27:45 web-07 sshd[3047]: Failed password for invalid user admin from 192.0.2.14 port 21746 ssh2\nDec  7 03:29:11 web-07 sshd[3048]: Failed password for root from 192.0.2.14 port 59411 ssh2\nDec  7 03:32:22 web-07 sshd[3049]: Failed password for invalid user admin from 203.0.113.200 port 49563 ssh2\nDec  7 03:33:34 web-07 sshd[3050]: Failed password for git from 192.0.2.14 port 45928 ssh2\nDec  7 03:36:24 web-07 sshd[3051]: Failed password for postgres from 203.0.113.200 port 23907 ssh2\nDec  7 03:38:07 web-07 sshd[3052]: Failed password for root from 192.0.2.14 port 23387 ssh2\nDec  7 03:40:33 web-07 sshd[3053]: Failed password for invalid user pi from 203.0.113.200 port 34886 ssh2\nDec  7 03:41:53 web-07 sshd[3054]: Failed password for invalid user pi from 203.0.113.200 port 31455 ssh2\nDec  7 03:43:55 web-07 sshd[3055]: Failed password for git from 198.51.100.23 port 39157 ssh2\nDec  7 03:46:30 web-07 sshd[3056]: Failed password for invalid user test from 192.0.2.14 port 44327 ssh2\nDec  7 03:49:08 web-07 sshd[3057]: Failed password for git from 192.0.2.14 port 36621 ssh2\nDec  7 03:50:36 web-07 sshd[3058]: Failed password for invalid user test from 192.0.2.14 port 40348 ssh2\nDec  7 03:50:57 web-07 sshd[3059]: Failed password for root from 192.0.2.14 port 26041 ssh2\nDec  7 03:53:31 web-07 sshd[3060]: Failed password for invalid user admin from 198.51.100.23 port 30812 ssh2\nDec  7 03:54:27 web-07 sshd[3061]: Failed password for invalid user pi from 192.0.2.14 port 40299 ssh2\nDec  7 03:55:43 web-07 sshd[3062]: Failed password for invalid user pi from 203.0.113.200 port 50885 ssh2\nDec  7 03:57:44 web-07 sshd[3063]: Failed password for invalid user oracle from 192.0.2.14 port 28083 ssh2\nDec  7 03:58:32 web-07 sshd[3064]: Failed password for postgres from 198.51.100.23 port 52816 ssh2\nDec  7 03:59:16 web-07 sshd[3065]: Failed password for root from 198.51.100.23 port 52274 ssh2\nDec  7 04:00:12 web-07 sshd[3066]: Failed password for root from 192.0.2.14 port 52630 ssh2\nDec  7 04:01:22 web-07 sshd[3067]: Failed password for root from 192.0.2.14 port 37161 ssh2\nDec  7 04:03:17 web-07 sshd[3068]: Failed password for invalid user oracle from 198.51.100.23 port 57136 ssh2\nDec  7 04:05:21 web-07 sshd[3069]: Failed password for invalid user ubuntu from 192.0.2.14 port 23868 ssh2\nDec  7 04:07:36 web-07 sshd[3070]: Failed password for root from 192.0.2.14 port 49172 ssh2\nDec  7 04:10:25 web-07 sshd[3071]: Failed password for postgres from 192.0.2.14 port 30486 ssh2\nDec  7 04:13:30 web-07 sshd[3072]: Failed password for root from 192.0.2.14 port 58366 ssh2\nDec  7 04:13:59 web-07 sshd[3073]: Failed password for root from 192.0.2.14 port 42194 ssh2\nDec  7 04:16:16 web-07 sshd[3074]: Failed password for root from 192.0.2.14 port 23286 ssh2\nDec  7 04:18:40 web-07 sshd[3075]: Failed password for root from 203.0.113.200 port 45430 ssh2\nDec  7 04:21:25 web-07 sshd[3076]: Failed password for invalid user test from 192.0.2.14 port 30696 ssh2\nDec  7 04:22:20 web-07 sshd[3077]: Failed password for root from 192.0.2.14 port 30989 ssh2\nDec  7 04:25:26 web-07 sshd[3078]: Failed password for root from 192.0.2.14 port 55965 ssh2\nDec  7 04:26:06 web-07 sshd[3079]: Failed password for invalid user test from 198.51.100.23 port 52864 ssh2\nDec  7 04:28:36 web-07 sshd[3080]: Failed password for root from 203.0.113.200 port 35182 ssh2\nDec  7 04:29:14 web-07 sshd[3081]: Failed password for invalid user admin from 198.51.100.23 port 51548 ssh2\nDec  7 04:30:34 web-07 sshd[3082]: Failed password for git from 203.0.113.200 port 37935 ssh2\nDec  7 04:31:27 web-07 sshd[3083]: Failed password for invalid user admin from 192.0.2.14 port 46352 ssh2\nDec  7 04:33:01 web-07 sshd[3084]: Failed password for root from 198.51.100.23 port 54152 ssh2\nDec  7 04:36:03 web-07 sshd[3085]: Failed password for root from 192.0.2.14 port 57686 ssh2\nDec  7 04:38:44 web-07 sshd[3086]: Failed password for root from 192.0.2.14 port 24937 ssh2\nDec  7 04:39:18 web-07 sshd[3087]: Failed password for postgres from 198.51.100.23 port 55614 ssh2\nDec  7 04:41:53 web-07 sshd[3088]: Failed password for root from 192.0.2.14 port 49891 ssh2\nDec  7 04:43:10 web-07 sshd[3089]: Failed password for invalid user ubuntu from 198.51.100.23 port 36006 ssh2\nDec  7 04:45:40 web-07 sshd[3090]: Failed password for root from 203.0.113.200 port 49810 ssh2\nDec  7 04:47:34 web-07 sshd[3091]: Failed password for invalid user test from 192.0.2.14 port 23499 ssh2\nDec  7 04:48:28 web-07 sshd[3092]: Failed password for git from 192.0.2.14 port 27974 ssh2\nDec  7 04:51:44 web-07 sshd[3093]: Failed password for invalid user pi from 192.0.2.14 port 50057 ssh2\nDec  7 04:53:48 web-07 sshd[3094]: Failed password for root from 203.0.113.200 port 34666 ssh2\nDec  7 04:56:42 web-07 sshd[3095]: Failed password for root from 192.0.2.14 port 49627 ssh2\nDec  7 04:57:29 web-07 sshd[3096]: Failed password for root from 198.51.100.23 port 38558 ssh2\nDec  7 05:00:47 web-07 sshd[3097]: Failed password for root from 192.0.2.14 port 20395 ssh2\nDec  7 05:01:32 web-07 sshd[3098]: Failed password for invalid user admin from 192.0.2.14 port 45265 ssh2\nDec  7 05:03:44 web-07 sshd[3099]: Failed password for root from 192.0.2.14 port 53169 ssh2\nDec  7 05:06:01 web-07 sshd[3100]: Failed password for root from 192.0.2.14 port 32685 ssh2\nDec  7 05:07:22 web-07 sshd[3101]: Failed password for invalid user test from 203.0.113.200 port 31242 ssh2\nDec  7 05:08:57 web-07 sshd[3102]: Failed password for invalid user test from 192.0.2.14 port 40806 ssh2\nDec  7 05:11:21 web-07 sshd[3103]: Failed password for postgres from 203.0.113.200 port 35247 ssh2\nDec  7 05:14:17 web-07 sshd[3104]: Failed password for root from 192.0.2.14 port 37777 ssh2\nDec  7 05:16:40 web-07 sshd[3105]: Failed password for root from 203.0.113.200 port 44920 ssh2\nDec  7 05:19:51 web-07 sshd[3106]: Failed password for root from 192.0.2.14 port 45157 ssh2\nDec  7 05:22:47 web-07 sshd[3107]: Failed password for root from 192.0.2.14 port 55342 ssh2\nDec  7 05:25:11 web-07 sshd[4055]: Accepted password for deploy from 198.51.100.23 port 40122 ssh2\nDec  7 05:25:12 web-07 sshd[3108]: Failed password for root from 203.0.113.200 port 58285 ssh2\nDec  7 05:25:30 web-07 sudo:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -G sudo backup2\nDec  7 05:25:39 web-07 sshd[3109]: Failed password for root from 192.0.2.14 port 45487 ssh2\nDec  7 05:26:36 web-07 sshd[3110]: Failed password for invalid user admin from 192.0.2.14 port 33151 ssh2\nDec  7 05:28:07 web-07 sshd[3111]: Failed password for git from 203.0.113.200 port 22241 ssh2\nDec  7 05:29:10 web-07 sshd[3112]: Failed password for root from 198.51.100.23 port 55010 ssh2\nDec  7 05:30:31 web-07 sshd[3113]: Failed password for invalid user test from 198.51.100.23 port 28735 ssh2\nDec  7 05:32:56 web-07 sshd[3114]: Failed password for root from 203.0.113.200 port 53687 ssh2\nDec  7 05:33:39 web-07 sshd[3115]: Failed password for root from 192.0.2.14 port 39820 ssh2\nDec  7 05:36:13 web-07 sshd[3116]: Failed password for invalid user ubuntu from 192.0.2.14 port 44982 ssh2\nDec  7 05:38:53 web-07 sshd[3117]: Failed password for invalid user oracle from 203.0.113.200 port 24774 ssh2\nDec  7 05:40:57 web-07 sshd[3118]: Failed password for root from 198.51.100.23 port 44546 ssh2\nDec  7 05:41:22 web-07 sshd[3119]: Failed password for root from 192.0.2.14 port 39395 ssh2\nDec  7 05:44:38 web-07 sshd[3120]: Failed password for invalid user pi from 198.51.100.23 port 57835 ssh2\nDec  7 05:46:42 web-07 sshd[3121]: Failed password for postgres from 192.0.2.14 port 24872 ssh2\nDec  7 05:49:03 web-07 sshd[3122]: Failed password for root from 192.0.2.14 port 32985 ssh2\nDec  7 05:49:43 web-07 sshd[3123]: Failed password for git from 198.51.100.23 port 20070 ssh2\nDec  7 05:52:48 web-07 sshd[3124]: Failed password for root from 198.51.100.23 port 37208 ssh2\nDec  7 05:53:41 web-07 sshd[3125]: Failed password for git from 192.0.2.14 port 52217 ssh2\nDec  7 05:56:07 web-07 sshd[3126]: Failed password for invalid user test from 192.0.2.14 port 33211 ssh2\nDec  7 05:58:54 web-07 sshd[3127]: Failed password for root from 192.0.2.14 port 47423 ssh2\nDec  7 06:01:23 web-07 sshd[3128]: Failed password for root from 192.0.2.14 port 24199 ssh2\nDec  7 06:02:10 web-07 sshd[3129]: Failed password for invalid user oracle from 192.0.2.14 port 47197 ssh2\nDec  7 06:03:27 web-07 sshd[3130]: Failed password for invalid user pi from 192.0.2.14 port 40845 ssh2\nDec  7 06:05:41 web-07 sshd[3131]: Failed password for root from 192.0.2.14 port 55183 ssh2\nDec  7 06:07:01 web-07 sshd[3132]: Failed password for root from 203.0.113.200 port 42919 ssh2\nDec  7 06:08:05 web-07 sshd[3133]: Failed password for root from 198.51.100.23 port 54722 ssh2\nDec  7 06:08:55 web-07 sshd[3134]: Failed password for root from 203.0.113.200 port 58754 ssh2\nDec  7 06:09:21 web-07 sshd[3135]: Failed password for root from 198.51.100.23 port 57622 ssh2\nDec  7 06:10:30 web-07 sshd[3136]: Failed password for root from 192.0.2.14 port 43714 ssh2\nDec  7 06:11:52 web-07 sshd[3137]: Failed password for invalid user pi from 198.51.100.23 port 43873 ssh2\nDec  7 06:15:07 web-07 sshd[3138]: Failed password for root from 192.0.2.14 port 32543 ssh2\nDec  7 06:15:27 web-07 sshd[3139]: Failed password for root from 203.0.113.200 port 34556 ssh2\nDec  7 08:02:00 web-07 sshd[4100]: Accepted publickey for adam from 10.60.1.5 port 51022 ssh2: ED25519 SHA256:7c1kQ\nDec  7 08:11:40 web-07 sudo:     adam : TTY=pts/0 ; PWD=/home/adam ; USER=root ; COMMAND=/usr/bin/systemctl reload nginx\n",
+          "shop": {
+            "shop.log": "start\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "sshd": "TOOL = 'sshd'\nimport os, re, sys\nA = sys.argv[1:]\nif os.environ.get('USER') != 'root': print(f'{TOOL}: only root may do this. Use sudo.'); sys.exit(1)\nKNOWN = dict(port='22', permitrootlogin='prohibit-password', passwordauthentication='yes', pubkeyauthentication='yes', x11forwarding='no', maxauthtries='6', usepam='no', subsystem='', allowgroups='', allowusers='', denyusers='', denygroups='', logingracetime='120', clientaliveinterval='0', clientalivecountmax='3', allowtcpforwarding='yes', allowagentforwarding='yes', kbdinteractiveauthentication='yes', banner='none', loglevel='INFO', permitemptypasswords='no', maxsessions='10')\nYN = ('passwordauthentication', 'pubkeyauthentication', 'x11forwarding', 'usepam', 'permitemptypasswords', 'kbdinteractiveauthentication')\nval = {}; err = []\ndef read(p):\n    for n, l in enumerate(open(p).read().split('\\n'), 1):\n        w = l.split('#')[0].replace('=', ' ', 1).split()\n        if not w: continue\n        k = w[0].lower(); v = ' '.join(w[1:])\n        if k == 'include':\n            d = '/etc/ssh/sshd_config.d'\n            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:\n                if f.endswith('.conf'): read(d + '/' + f)\n        elif k not in KNOWN: err.append(f'{p}: line {n}: Bad configuration option: {w[0]}')\n        elif not v: err.append(f'{p} line {n}: Missing argument.')\n        elif (k in YN and v not in ('yes', 'no')) or (k == 'permitrootlogin' and v not in ('yes', 'no', 'prohibit-password', 'forced-commands-only')) or (k in ('maxauthtries', 'port') and not v.isdigit()): err.append(f'{p} line {n}: unsupported option \"{v}\".')\n        else: val.setdefault(k, v)\nread('/etc/ssh/sshd_config')\ndef eff(k): return val.get(k, KNOWN[k])\nRULES = []; serr = []\nfor f in sorted(os.listdir('/etc/sudoers.d')):\n    for n, l in enumerate(open('/etc/sudoers.d/' + f).read().split('\\n'), 1):\n        l = l.split('#')[0].strip()\n        if not l or l.startswith('Defaults'): continue\n        m = re.fullmatch(r'(%?[\\w-]+)\\s+(\\w+)\\s*=\\s*\\(([\\w:]+)\\)\\s*(?:(NOPASSWD|PASSWD):\\s*)?(.+)', l)\n        cmds = [c.strip() for c in m.group(5).split(',')] if m else []\n        if not m or any(c != 'ALL' and not c.startswith('/') and not c.startswith('sudoedit') for c in cmds): serr.append(f'/etc/sudoers.d/{f}:{n}: syntax error (commands need the full path)'); continue\n        RULES.append((m.group(1), cmds))\n\nif err: print('\\n'.join(err)); print(f'/etc/ssh/sshd_config: terminating, {len(err)} bad configuration options'); sys.exit(255)\nif A == ['-t']: sys.exit(0)\nif A == ['-T']:\n    for k in KNOWN:\n        if eff(k): print(k, eff(k))\nelse: print('usage: sshd -t    only check the files\\n       sshd -T    show what really applies')\n",
+      "visudo": "TOOL = 'visudo'\nimport os, re, sys\nA = sys.argv[1:]\nif os.environ.get('USER') != 'root': print(f'{TOOL}: only root may do this. Use sudo.'); sys.exit(1)\nKNOWN = dict(port='22', permitrootlogin='prohibit-password', passwordauthentication='yes', pubkeyauthentication='yes', x11forwarding='no', maxauthtries='6', usepam='no', subsystem='', allowgroups='', allowusers='', denyusers='', denygroups='', logingracetime='120', clientaliveinterval='0', clientalivecountmax='3', allowtcpforwarding='yes', allowagentforwarding='yes', kbdinteractiveauthentication='yes', banner='none', loglevel='INFO', permitemptypasswords='no', maxsessions='10')\nYN = ('passwordauthentication', 'pubkeyauthentication', 'x11forwarding', 'usepam', 'permitemptypasswords', 'kbdinteractiveauthentication')\nval = {}; err = []\ndef read(p):\n    for n, l in enumerate(open(p).read().split('\\n'), 1):\n        w = l.split('#')[0].replace('=', ' ', 1).split()\n        if not w: continue\n        k = w[0].lower(); v = ' '.join(w[1:])\n        if k == 'include':\n            d = '/etc/ssh/sshd_config.d'\n            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:\n                if f.endswith('.conf'): read(d + '/' + f)\n        elif k not in KNOWN: err.append(f'{p}: line {n}: Bad configuration option: {w[0]}')\n        elif not v: err.append(f'{p} line {n}: Missing argument.')\n        elif (k in YN and v not in ('yes', 'no')) or (k == 'permitrootlogin' and v not in ('yes', 'no', 'prohibit-password', 'forced-commands-only')) or (k in ('maxauthtries', 'port') and not v.isdigit()): err.append(f'{p} line {n}: unsupported option \"{v}\".')\n        else: val.setdefault(k, v)\nread('/etc/ssh/sshd_config')\ndef eff(k): return val.get(k, KNOWN[k])\nRULES = []; serr = []\nfor f in sorted(os.listdir('/etc/sudoers.d')):\n    for n, l in enumerate(open('/etc/sudoers.d/' + f).read().split('\\n'), 1):\n        l = l.split('#')[0].strip()\n        if not l or l.startswith('Defaults'): continue\n        m = re.fullmatch(r'(%?[\\w-]+)\\s+(\\w+)\\s*=\\s*\\(([\\w:]+)\\)\\s*(?:(NOPASSWD|PASSWD):\\s*)?(.+)', l)\n        cmds = [c.strip() for c in m.group(5).split(',')] if m else []\n        if not m or any(c != 'ALL' and not c.startswith('/') and not c.startswith('sudoedit') for c in cmds): serr.append(f'/etc/sudoers.d/{f}:{n}: syntax error (commands need the full path)'); continue\n        RULES.append((m.group(1), cmds))\n\nif A[:1] != ['-c']: print('usage: visudo -c      check all files'); sys.exit(1)\nif serr: print('\\n'.join(serr)); sys.exit(1)\nprint('/etc/sudoers: parsed OK'); [print(f'/etc/sudoers.d/{f}: parsed OK') for f in sorted(os.listdir('/etc/sudoers.d'))]\n",
+      "check": "TOOL = 'check'\nimport os, re, sys\nA = sys.argv[1:]\nif os.environ.get('USER') != 'root': print(f'{TOOL}: only root may do this. Use sudo.'); sys.exit(1)\nKNOWN = dict(port='22', permitrootlogin='prohibit-password', passwordauthentication='yes', pubkeyauthentication='yes', x11forwarding='no', maxauthtries='6', usepam='no', subsystem='', allowgroups='', allowusers='', denyusers='', denygroups='', logingracetime='120', clientaliveinterval='0', clientalivecountmax='3', allowtcpforwarding='yes', allowagentforwarding='yes', kbdinteractiveauthentication='yes', banner='none', loglevel='INFO', permitemptypasswords='no', maxsessions='10')\nYN = ('passwordauthentication', 'pubkeyauthentication', 'x11forwarding', 'usepam', 'permitemptypasswords', 'kbdinteractiveauthentication')\nval = {}; err = []\ndef read(p):\n    for n, l in enumerate(open(p).read().split('\\n'), 1):\n        w = l.split('#')[0].replace('=', ' ', 1).split()\n        if not w: continue\n        k = w[0].lower(); v = ' '.join(w[1:])\n        if k == 'include':\n            d = '/etc/ssh/sshd_config.d'\n            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:\n                if f.endswith('.conf'): read(d + '/' + f)\n        elif k not in KNOWN: err.append(f'{p}: line {n}: Bad configuration option: {w[0]}')\n        elif not v: err.append(f'{p} line {n}: Missing argument.')\n        elif (k in YN and v not in ('yes', 'no')) or (k == 'permitrootlogin' and v not in ('yes', 'no', 'prohibit-password', 'forced-commands-only')) or (k in ('maxauthtries', 'port') and not v.isdigit()): err.append(f'{p} line {n}: unsupported option \"{v}\".')\n        else: val.setdefault(k, v)\nread('/etc/ssh/sshd_config')\ndef eff(k): return val.get(k, KNOWN[k])\nRULES = []; serr = []\nfor f in sorted(os.listdir('/etc/sudoers.d')):\n    for n, l in enumerate(open('/etc/sudoers.d/' + f).read().split('\\n'), 1):\n        l = l.split('#')[0].strip()\n        if not l or l.startswith('Defaults'): continue\n        m = re.fullmatch(r'(%?[\\w-]+)\\s+(\\w+)\\s*=\\s*\\(([\\w:]+)\\)\\s*(?:(NOPASSWD|PASSWD):\\s*)?(.+)', l)\n        cmds = [c.strip() for c in m.group(5).split(',')] if m else []\n        if not m or any(c != 'ALL' and not c.startswith('/') and not c.startswith('sudoedit') for c in cmds): serr.append(f'/etc/sudoers.d/{f}:{n}: syntax error (commands need the full path)'); continue\n        RULES.append((m.group(1), cmds))\n\nif err or serr: print('\\n'.join(err + serr)); print('First repair the errors.'); sys.exit(1)\nwho = lambda n: [c for a, cs in RULES if a == n for c in cs]; wide = lambda c: c == 'ALL' or '*' in c or c.split()[0].split('/')[-1] in ('less', 'more', 'vi', 'vim', 'nano', 'man', 'find', 'awk', 'bash', 'sh', 'python3', 'tar', 'cp', 'tee')\ngoals = [('root cannot log in directly', eff('permitrootlogin') == 'no'), ('No login with a password', eff('passwordauthentication') == 'no'), ('Login with a key still works', eff('pubkeyauthentication') == 'yes'), ('Only the group ssh-admins may come in', eff('allowgroups') == 'ssh-admins'), ('At most 4 attempts per connection', int(eff('maxauthtries')) <= 4), ('No graphical forwarding', eff('x11forwarding') == 'no'),\n ('deploy may only restart the shop', [c.replace('/usr/bin', '/bin').replace('.service', '') for c in who('deploy')] == ['/bin/systemctl restart shop']), ('Support may read the log, without a program that can do more', bool(who('%support')) and all('/var/log/shop/' in c for c in who('%support')) and not any(wide(c) for c in who('%support')))]\nfor t, ok in goals: print(('[done] ' if ok else '[ -- ] ') + t)\nif all(ok for t, ok in goals): print('THM{keys_not_passwords}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Who Is Knocking?",
+      "gist": "Programs try the same common names and passwords on every address in the world. It's normal noise, as long as none of them gets in.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read login attempts in the log",
+            "Switch SSH over to keys only",
+            "Change the configuration without locking yourself out",
+            "Give administrator rights in small portions"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "With **SSH** you administer Linux servers over the network. That's why everyone tries this door. A new server on the internet is found within minutes."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo grep -c 'Failed password' /var/log/auth.log\n$ sudo grep 'Failed password' /var/log/auth.log | tail -3\n$ sudo grep 'Failed password' /var/log/auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c",
+          "caption": "One night on web-07"
+        },
+        {
+          "type": "p",
+          "text": "`invalid user` means that the name doesn't even exist here. The attackers simply try a list: root, admin, test, oracle."
+        },
+        {
+          "type": "p",
+          "text": "The failed attempts are noise. Much more important is the other question: **did anybody get in?**"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Look at the second hit too",
+          "text": "One login came at night, with a password, from an address that had failed many times before. And shortly afterwards something else happened."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "140 failed attempts came in one night. Do you have to do something?",
+          "answer": "Against the noise, no. But the attempts show that a weak password would be found sooner or later. The right answer is: no passwords at all."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Search `/var/log/auth.log` for `Accepted` using `sudo grep`, and look closely at each hit"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which account was taken over that night?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7d05ed6c584cebf2c1f1870db642cd5cdb82e1893854eddfd607dcd1a88df979"
+            ]
+          },
+          "hints": [
+            "`Accepted password`, not `publickey`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which new account did the intruder create right afterwards?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d6e21da64bf5e38d8573a2e21f6d31c0a5eae8bbf42095a2d98fdb77186c5cc1"
+            ]
+          },
+          "hints": [
+            "Look for `useradd`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Keys, and Only for the Right People",
+      "gist": "A key can't be guessed. Turn off passwords and the direct way in for the most powerful account, and name the group that is allowed in.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A password can be guessed. A **key** practically can't. You create a pair on your own PC: the private part stays there, protected by a passphrase, the public part goes to the server."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ssh-keygen -t ed25519\nssh-copy-id adam@web-07",
+          "caption": "On your own PC"
+        },
+        {
+          "type": "p",
+          "text": "After that, the server can do without passwords. The most important settings in `/etc/ssh/sshd_config`:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Setting",
+            "Good value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "`PermitRootLogin`",
+              "`no`",
+              "everyone logs in under their own name. The log shows who it was"
+            ],
+            [
+              "`PasswordAuthentication`",
+              "`no`",
+              "nothing left to guess"
+            ],
+            [
+              "`AllowGroups`",
+              "`ssh-admins`",
+              "forgotten accounts don't get in"
+            ],
+            [
+              "`MaxAuthTries`",
+              "`3`",
+              "fewer attempts per connection"
+            ],
+            [
+              "`X11Forwarding`",
+              "`no`",
+              "nobody needs it on a server"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A line with `#` in front is a comment. It shows the default value but changes nothing."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Some people move SSH from port 22 to 2222. Does this make the server safer?",
+          "answer": "Only the log gets quieter. Whoever searches properly finds the port in seconds. It doesn't replace any of the settings above."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the settings with `cat /etc/ssh/sshd_config`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which type of key does the example create?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c2b4c17ca03b1e89f9f35a040c44e6ff4d1b69e8c14d2fb8361a2b96b1b438ab"
+            ]
+          },
+          "hints": [
+            "It stands behind `-t`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which setting forbids the direct login of the administrator account \"root\"?",
+          "kind": "answer",
+          "format": "***************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "26a66a859cf01862fbb71c44313a0648e7d14725a4a71c95f1130764ff42a962",
+              "2439a77774938c980bdb56243fe0a17a1ca494c4cd834d2d050c0224ae396afe"
+            ]
+          },
+          "hints": [
+            "First row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "What Really Applies",
+      "gist": "The settings may be spread over several files, and the first one that is read wins. Ask the program itself which value it uses, instead of believing one file.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You set `PasswordAuthentication no`, restart, and **passwords still work**. How can that be? Look at the first line of the file:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -3 /etc/ssh/sshd_config\n$ cat /etc/ssh/sshd_config.d/50-cloud-init.conf",
+          "caption": "An extra folder"
+        },
+        {
+          "type": "p",
+          "text": "The `Include` line loads further files, right at the top. And for SSH, the rule is: **the first value wins**. The installer wrote its own setting there, and yours further down is ignored."
+        },
+        {
+          "type": "p",
+          "text": "So never trust a single file. Ask the program for the effective values:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo sshd -T | grep -iE 'passwordauth|permitroot|maxauth'",
+          "caption": "What applies?"
+        },
+        {
+          "type": "p",
+          "text": "And how do you change this on a server that's 500 km away, without locking yourself out?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Keep the existing connection **open**.",
+            "Change the file and check it with `sshd -t`. No output means: correct.",
+            "Reload the service: `systemctl reload ssh`.",
+            "Try to log in in a **second** window. Only when this works do you close the first."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the first connection stay open although the service was reloaded?",
+          "answer": "Each connection has its own process, and it keeps running with the old settings. That's your lifeline."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the file with the output of `sudo sshd -T`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which file contains the value that wins for PasswordAuthentication? (only the file name)",
+          "kind": "answer",
+          "format": "**-*****-****.****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e431c02f7513b44eafc2cf10d1a9686ae5faf14605a0c92aa9be01df2fe5e42f"
+            ]
+          },
+          "hints": [
+            "It is loaded before the rest."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the effective value of MaxAuthTries at the moment?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "221756d7ec87b366aa25467225d721f6e7a45d6c531eed6ebb7d44233e699173"
+            ]
+          },
+          "hints": [
+            "The line in the file is only a comment, so the default applies."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Administrator Rights in Portions",
+      "gist": "Allow exact commands with their full path. Programs that can start others or open any file give away everything, even if they look harmless.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`sudo` lets somebody run commands as root. The rules are in `/etc/sudoers` and in the folder `/etc/sudoers.d/`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo cat /etc/sudoers.d/10-support /etc/sudoers.d/20-deploy",
+          "caption": "Two rules"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "%support  ALL=   (root)  NOPASSWD:         /usr/bin/less /var/log/shop/*\nwho       where  as whom without password  exactly this command",
+          "caption": "How to read them"
+        },
+        {
+          "type": "p",
+          "text": "Both rules are bad:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`deploy` may do **everything** without a password. That's why the intruder could create an account right away. The deployment only needs one thing: to restart the shop.",
+            "`less` looks harmless. But like many viewers and editors, it can open **other** files and start programs, and here it runs as root. That's the same as full rights. The asterisk is dangerous as well."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Better:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Instead of",
+            "Use"
+          ],
+          "rows": [
+            [
+              "a viewer or editor",
+              "`/usr/bin/cat` with one exact file, or give the group read permission"
+            ],
+            [
+              "editing files as root",
+              "`sudoedit FILE`"
+            ],
+            [
+              "`ALL`",
+              "the exact command with all its arguments"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Never edit these files directly. `visudo` checks them first. With a typing error in there, `sudo` doesn't work any more for anybody."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Would it be even better to do without sudo for the support team?",
+          "answer": "Yes. Put the group on the log folder with read permission, and nobody needs root to read a log."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read both files in `/etc/sudoers.d/` with `sudo cat`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which command checks all sudo files for errors? (with its option)",
+          "kind": "answer",
+          "format": "****** -*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e0da8b16552f896266efa0a6714ae4e54370e1b6ebd30d2c75d9cff58a683bd7",
+              "55b2977450230ea2541509b2109ef65cab43f605778ad5294ea409be94114957"
+            ]
+          },
+          "hints": [
+            "It's an editor for sudo files, with the option for \"check\"."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which program in the rule of the support team gives them more than just reading the logs?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "20590b0ff5537bd5404261ca127b1660f8518f1eef43397ea8724f362ac7ebe0",
+              "1c7a2d73c95b5bdf2e255a7fcc8df5234218baf77fa2e5c8fb4dc19ae3bcb0ca"
+            ]
+          },
+          "hints": [
+            "It's the opposite of \"more\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Harden web-07",
+      "gist": "Change both files for SSH and both for administrator rights, check the syntax after each change, and compare the result with the goals.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now bring it all together:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo check",
+          "caption": "The list"
+        },
+        {
+          "type": "p",
+          "text": "On a real server, that wouldn't be enough after this night. An intruder with root rights may have changed anything. You'd set up the server anew from a clean source and use new keys and passwords."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Two more helpers",
+          "text": "`fail2ban` blocks addresses after several failed attempts. And an SSH port that is only reachable through the VPN isn't even seen by the attackers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your private key is stolen along with the laptop. What now?",
+          "answer": "The passphrase wins you time. Remove the matching public line from `authorized_keys` on all servers immediately."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Work through the list until `sudo check` is satisfied. Edit with `sudo nano FILE`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In `/etc/ssh/sshd_config`: `PermitRootLogin no`, `X11Forwarding no`, `MaxAuthTries 3` (without #), and a new line `AllowGroups ssh-admins`.",
+          "In `/etc/ssh/sshd_config.d/50-cloud-init.conf`: `PasswordAuthentication no`.",
+          "`20-deploy`: `deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart shop`",
+          "`10-support`: `%support ALL=(root) NOPASSWD: /usr/bin/cat /var/log/shop/shop.log`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `sudo check` print when everything is right?",
+          "kind": "flag",
+          "format": "THM{****_***_*********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "1ea43e05814a2ecbf39fcbcd0dc02db2577549cab5a39bb2836374437fd5dea4"
+            ]
+          },
+          "hints": [
+            "Eight points, in four files."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Nothing left to guess, nobody too powerful, and the log says who it was.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

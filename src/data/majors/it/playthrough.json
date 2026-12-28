@@ -1376,5 +1376,497 @@
         "curl -i -X PATCH http://nms.lab/api/v1/devices/7 -H \"Authorization: Bearer reader-token\" -d '{\"ntp\":\"10.99.0.1\"}' | head -1 | cut -d ' ' -f 2"
       ]
     }
+  },
+  "it-p4-m1-r1": {
+    "t1-q1": {
+      "run": [
+        "Get-ADDomain"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "Get-ADUser bklein"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "Get-ADUser -Filter * -Properties Description",
+        "Get-ADUser droth"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "nslookup -type=SRV _ldap._tcp.dc._msdcs.firm.example"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "Get-Content C:\\Tickets\\join-error.txt"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "Get-ADUser -Filter * -Properties Description"
+      ]
+    }
+  },
+  "it-p4-m1-r2": {
+    "t1-q2": {
+      "run": [
+        "grep -B1 'Denied' gpresult.txt | head -1"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "result PC-SALES-01 | grep screen-lock | awk '{print $2}'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "result PC-HALL-07 | grep screen-lock | sed 's/.*10  *//'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "result PC-DEV-01 | tail -n +4 | grep -c ."
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "result DC01 | grep password-length | awk '{print $2}'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sed -i '/^.Sales Comfort/,/^$/{/screen-lock/d;/password-length/d}' policies.txt",
+        "sed -i '/^.Default Domain/,/^$/s/password-length = 8/password-length = 14/' policies.txt",
+        "sed -i '/^.Security Baseline/,/^$/s/enforced = no/enforced = yes/' policies.txt",
+        "sed -i '/^.Security Baseline/,/^$/{/usb-storage/d}' policies.txt",
+        "sed -i 's/^wallpaper = none/wallpaper = none\\nusb-storage = blocked/' policies.txt",
+        "sed -i 's/^firewall = off/firewall = off\\nscreen-lock-minutes = 10/' policies.txt",
+        "sed -i 's/^wallpaper = company/wallpaper = company\\nusb-storage = allowed/' policies.txt",
+        "check"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "sed -i '/^.Sales Comfort/,/^$/{/screen-lock/d;/password-length/d}' policies.txt",
+        "sed -i '/^.Default Domain/,/^$/s/password-length = 8/password-length = 14/' policies.txt",
+        "sed -i '/^.Security Baseline/,/^$/s/enforced = no/enforced = yes/' policies.txt",
+        "sed -i '/^.Security Baseline/,/^$/{/usb-storage/d}' policies.txt",
+        "sed -i 's/^wallpaper = none/wallpaper = none\\nusb-storage = blocked/' policies.txt",
+        "sed -i 's/^firewall = off/firewall = off\\nscreen-lock-minutes = 10/' policies.txt",
+        "sed -i 's/^wallpaper = company/wallpaper = company\\nusb-storage = allowed/' policies.txt",
+        "result PC-DEV-01 | grep macros | sed 's/.*blocked  *//; s/  (enforced)//'"
+      ]
+    }
+  },
+  "it-p4-m1-r3": {
+    "t1-q2": {
+      "run": [
+        "grep ',4776,' events.csv | cut -d , -f 3 | sort -u"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "grep -m2 -E 'Start Time|End Time' klist.txt | awk '{split($4, t, \":\"); h[NR] = t[1]} END {print h[2] - h[1]}'"
+      ]
+    },
+    "t2-q3": {
+      "run": [
+        "grep -A6 'HTTP/intranet' klist.txt | grep Kdc | awk '{print $3}'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "printf '435\\nOLDWEB01\\nname\\n' | clinic"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep -c ',0x17,' events.csv"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "printf 'fmoss\\n10.40.5.32\\n12\\n0x17\\n' | hunt"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "grep ',0x17,' events.csv | grep fmoss | awk -F '[:,]' '{t = $2 * 60 + $3} NR == 1 {a = t} END {print t - a}'"
+      ]
+    }
+  },
+  "it-p4-m2-r1": {
+    "t1-q1": {
+      "run": [
+        "sudo grep 'Accepted password' /var/log/auth.log | grep -oE 'for [a-z]+' | cut -d ' ' -f 2"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "sudo grep useradd /var/log/auth.log | awk '{print $NF}'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "grep -l PasswordAuthentication /etc/ssh/sshd_config.d/*.conf | xargs basename"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sudo sshd -T | grep maxauthtries | cut -d ' ' -f 2"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sudo sed -i -e 's/^PermitRootLogin yes/PermitRootLogin no/' -e 's/^X11Forwarding yes/X11Forwarding no/' -e 's/^#MaxAuthTries 6/MaxAuthTries 3/' -e 's/^UsePAM yes/UsePAM yes\\nAllowGroups ssh-admins/' /etc/ssh/sshd_config",
+        "sudo sed -i 's/yes/no/' /etc/ssh/sshd_config.d/50-cloud-init.conf",
+        "sudo sed -i 's/(ALL) NOPASSWD: ALL/(root) NOPASSWD: \\/usr\\/bin\\/systemctl restart shop/' /etc/sudoers.d/20-deploy",
+        "sudo sed -i 's/bin.less .*/bin\\/cat \\/var\\/log\\/shop\\/shop.log/' /etc/sudoers.d/10-support",
+        "sudo check"
+      ]
+    }
+  },
+  "it-p4-m2-r2": {
+    "t1-q2": {
+      "run": [
+        "secon -f /srv/shop/index.html | grep type | cut -d ' ' -f 2"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "sudo ausearch -m AVC -ts recent | grep -c denied"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "sudo ausearch -m AVC -ts recent | grep tcp_socket | head -1 | grep -oE '\\{ [a-z_]+' | cut -d ' ' -f 2"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/shop(/.*)?\"",
+        "sudo semanage fcontext -a -t httpd_sys_rw_content_t \"/srv/shop/uploads(/.*)?\"",
+        "sudo restorecon -Rv /srv/shop | grep -c Relabeled"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/shop(/.*)?\"",
+        "sudo semanage fcontext -a -t httpd_sys_rw_content_t \"/srv/shop/uploads(/.*)?\"",
+        "sudo restorecon -Rv /srv/shop",
+        "sudo setsebool -P httpd_can_network_connect_db on",
+        "sudo semanage port -a -t http_port_t -p tcp 8088",
+        "check"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sudo aa-status | grep -B1 labelprint | head -1 | grep -oE 'complain'"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "grep ' ix,' usr.bin.labelprint | awk '{print $1}'"
+      ]
+    }
+  },
+  "it-p4-m2-r3": {
+    "t1-q1": {
+      "run": [
+        "sudo bench | grep -c PASS"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "sudo sed -i '/ .tmp /s/nodev/nodev,noexec/' /etc/fstab",
+        "sudo sed -i -e '/rpcbind/s/enabled/disabled/' -e '/telnet/s/enabled/disabled/' /etc/services.list",
+        "sudo sed -i -e '/redirects/s/1/0/' -e '/martians/s/0/1/' /etc/sysctl.d/60-net.conf",
+        "sudo sed -i -e 's/99999/365/' -e 's/022/027/' /etc/login.defs",
+        "echo '-w /etc/sudoers -p wa -k admin-rights' | sudo tee -a /etc/audit/rules.d/50-local.rules",
+        "echo '3.1.1 containers need forwarding, approved by Adam until 2027-06' >> exceptions.txt",
+        "sudo bench"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sudo bench | grep 'IP forwarding' | awk '{print $2}'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sudo ausearch -a 801 -i | grep -o 'proctitle=.*' | cut -d = -f 2"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "printf 'sysupdate\\n0\\ntom\\n' | casefile"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "sudo ausearch -a 847 -i | grep SYSCALL | grep -oE '[0-9]{2}:[0-9]{2}:[0-9]{2}'"
+      ]
+    }
+  },
+  "it-p4-m3-r1": {
+    "t2-q1": {
+      "run": [
+        "printf 'C\\nA\\nI\\nA\\nC\\nI\\nA\\nC\\nI\\n' | classify"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep Training controls.csv | cut -d , -f 5"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "awk -F, '$4 == \"detect\"' controls.csv | wc -l"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "defend C01 C03 C04 C06 C08 C09 C10"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "defend C01 C03 C04 C06 C08 C09 C10 | head -1 | awk '{print $2}'"
+      ]
+    }
+  },
+  "it-p4-m3-r2": {
+    "t2-q1": {
+      "run": [
+        "awk -F, '$1 == \"R2\" {print $3 * $4}' risks.csv"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "printf 'R1\\n36000\\nM1\\n2\\n' | board"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "printf 'Govern\\nIdentify\\nProtect\\nDetect\\nRespond\\nRecover\\nGovern\\nProtect\\nDetect\\nRespond\\n' | sorter"
+      ]
+    }
+  },
+  "it-p4-m3-r3": {
+    "t2-q2": {
+      "run": [
+        "grep left hr.csv | cut -d , -f 1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "review | tail -1 | cut -d ' ' -f 1"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sed -i -e 's/^cara = .*/cara = mail, vpn, crm/' -e 's/^dina = .*/dina = mail, vpn, erp-enter/' -e '/^emil/d' -e '/^test2/d' -e 's/^gero = .*/gero = mail, machine-panel/' -e 's/^ivo = .*/ivo = mail, vpn, erp-enter/' access.txt",
+        "review"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "printf 'dina\\n198.51.100.140\\n17\\nyes\\n' | mfa-case"
+      ]
+    }
+  },
+  "it-p4-m3-r4": {
+    "t2-q2": {
+      "run": [
+        "grep Emergency order.txt | awk '{print $3}' | tr -d ,"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "printf 'yes\\nno\\nno\\nyes\\nno\\nno\\nyes\\nno\\nno\\n' | allowed"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "printf 'c\\nb\\na\\nc\\n' | choose"
+      ]
+    },
+    "t5-q3": {
+      "run": [
+        "head -1 incident.txt | grep -oE '[0-9],[0-9]+'"
+      ]
+    }
+  },
+  "it-p4-m4-r1": {
+    "t1-q1": {
+      "run": [
+        "nmap -sn 10.80.0.0/24 | tail -1 | grep -oE '[0-9]+ hosts up' | cut -d ' ' -f 1"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "nmap -sn 10.80.0.0/24 | grep 10.80.0.66 | cut -d ' ' -f 5"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "nmap -sV -p 48022 10.80.0.20 | grep 48022 | awk '{print $4}'"
+      ]
+    },
+    "t2-q3": {
+      "run": [
+        "sudo nmap -sU 10.80.0.30 | grep 161 | awk '{print $3}'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "nmap -p- 10.80.0.0/24 > scan.txt",
+        "compare scan.txt | tail -1 | cut -d ' ' -f 1"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "printf '10.80.0.66\\n3306\\n48022\\n23\\n' | report"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "printf '3\\n1\\n10.80.0.42\\n' | alarm"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "diff monday.txt tuesday.txt | grep 10.80.0.42 | grep -oE '[0-9]+/' | tr -d /"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "grep printer-2 expected.csv | cut -d , -f 3"
+      ]
+    }
+  },
+  "it-p4-m4-r2": {
+    "t1-q2": {
+      "run": [
+        "tail -n +2 scan-outside.csv | wc -l"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "grep Log4j scan-login.csv | cut -d , -f 7"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "awk -F, 'NR > 1 && $4 >= 7' scan-login.csv | wc -l"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "printf 'CVE-2024-6387\\n1:9.2p1-2+deb12u3\\nno\\n' | verdict"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep OpenSSH scan-outside.csv | cut -d , -f 5"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "sed -i -e 's/TLSv1.0,//' -e 's/1.9.4/1.9.5p2/' -e 's/2.14.1/2.17.1/' -e '/telnet/s/on$/off/' -e 's/public/r7Kq-printer-93Lw/' -e '/old-1/s/office/isolated/' servers.txt",
+        "rescan"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "awk -F, 'NR > 1 && $4 >= 8 {print $2}' scan-login.csv | sort | uniq -d"
+      ]
+    }
+  },
+  "it-p4-m4-r3": {
+    "t1-q1": {
+      "run": [
+        "cvss AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H | cut -d ' ' -f 1"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "printf 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N\\nAV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H\\nAV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N\\n' | vector"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cvss AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N | cut -d ' ' -f 1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "awk -F, '$4 == \"yes\"' holes.csv | wc -l"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "awk -F, '$2 == 9.8 && $3 < 0.01 {print $1}' holes.csv"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "printf 'H03\\nH05\\nH07\\nH06\\nH10\\nH01\\nH02\\nH11\\nH04\\nH09\\nH08\\nH12\\n' > order.txt",
+        "simulate"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "tail -n +2 holes.csv | sort -t , -k2 -n -r | cut -d , -f 1 > order.txt",
+        "simulate | grep -c ATTACK"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "awk -F, '$4 == \"yes\" && $5 == \"internet\"' holes.csv | wc -l"
+      ]
+    }
+  },
+  "it-p4-m4-r4": {
+    "t1-q1": {
+      "run": [
+        "cut -d , -f 3 software.csv | tail -n +2 | sort -u > have.txt",
+        "tail -n +2 updates.csv | grep -c -F -f have.txt"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "sort -t , -k3 -n -r updates.csv | head -1 | cut -d , -f 1"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "awk -F, '$4 == \"yes\"' updates.csv | grep IIS | cut -d , -f 1"
+      ]
+    },
+    "t2-q3": {
+      "run": [
+        "awk -F, '$4 == \"yes\"' updates.csv | grep 'Windows 11' | cut -d , -f 1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "printf 'pilot = wed-12\\nweb = wed-20\\nclients = thu-20\\ndc1 = sat-08\\ndc2 = sun-08\\nfile = sun-08\\n' > plan.txt",
+        "schedule"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "printf '78\\n3\\npc-057\\ndisk space\\n' | close"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep failed rollout.csv | cut -d , -f 3"
+      ]
+    }
   }
 }

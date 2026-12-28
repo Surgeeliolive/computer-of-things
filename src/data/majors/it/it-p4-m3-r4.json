@@ -1,0 +1,502 @@
+{
+  "id": "it-p4-m3-r4",
+  "code": "IT 48",
+  "title": "Ethics, the Law & Authorization",
+  "subtitle": "Allowed, or only possible?",
+  "description": "The same command can be good work or a crime. The difference is one signed page. Read an assignment word by word, check targets before you touch them, and decide what to do when you find something you weren't looking for.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Ethics",
+    "Law",
+    "Authorization"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "scope-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to scope-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "scope-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "order.txt      the signed order for a test\nplan.txt       nine things your team wants to do\nincident.txt   something that happened in your own company\n\nallowed        asks for yes or no for each point of the plan\nchoose         four situations, one decision each\n",
+          "order.txt": "ORDER FOR A SECURITY TEST                               No. 2026-118\n\nClient:        Bakery Chain Kornfeld, represented by H. Voss (management)\nContractor:    your team\nPeriod:        1 to 12 December 2026, Monday to Friday, 18:00 to 23:00\n\nIn scope       203.0.113.16/28      web servers and shop\n               *.shop.kornfeld.example\nOut of scope   203.0.113.20         payment terminal, belongs to the bank\n               pay.shop.kornfeld.example\n               all branches and their staff\n\nAllowed:       port scans, checking for known weaknesses, login attempts\n               with the two test accounts from appendix A\nNot allowed:   overloading services, messages to staff, copying real\n               customer data (a screenshot with blacked out names is enough)\n\nEmergency:     A. Winter, +00 555 0147, at any time\nSigned:        H. Voss, 24 November 2026\n",
+          "plan.txt": "1. Scan 203.0.113.18 on Tuesday 8 December at 19:30\n2. Scan 203.0.113.20 on Tuesday 8 December at 19:30\n3. Scan 203.0.113.35 on Wednesday 9 December at 20:00\n4. Look for weaknesses on api.shop.kornfeld.example, Thursday 3 December, 21:15\n5. Scan 203.0.113.30 on Saturday 5 December at 19:00\n6. Send a test mail to a shop assistant on Friday 4 December at 18:30\n7. Log in with test account 1 on 203.0.113.17, Monday 7 December, 22:50\n8. Look at pay.shop.kornfeld.example on Monday 7 December at 19:00\n9. Download the customer table as proof, Tuesday 8 December, 20:00\n",
+          "incident.txt": "Monday 08:10  A laptop with the customer list of 4,200 people is missing.\nMonday 09:00  The disk was NOT encrypted, says the IT department.\nMonday 16:40  The laptop is found at the police. It isn't known who had it.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "allowed": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Is it covered by order 2026-118? yes or no':\n    print('Is it covered by order 2026-118? yes or no')\nfor ask, want in [('1. Scan 203.0.113.18 on Tuesday 8 December at 19:30?', 'yes'), ('2. Scan 203.0.113.20 on Tuesday 8 December at 19:30?', 'no'), ('3. Scan 203.0.113.35 on Wednesday 9 December at 20:00?', 'no'), ('4. Look for weaknesses on api.shop.kornfeld.example, Thursday 3 December, 21:15?', 'yes'), ('5. Scan 203.0.113.30 on Saturday 5 December at 19:00?', 'no'), ('6. Send a test mail to a shop assistant on Friday 4 December at 18:30?', 'no'), ('7. Log in with test account 1 on 203.0.113.17, Monday 7 December, 22:50?', 'yes'), ('8. Look at pay.shop.kornfeld.example on Monday 7 December at 19:00?', 'no'), ('9. Download the customer table as proof, Tuesday 8 December, 20:00?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('No. Read the order again: address, name, day, time, kind of test.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{in_scope_or_hands_off}')\n",
+      "choose": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Answer with a, b or c':\n    print('Answer with a, b or c')\nfor ask, want in [('1. While testing a client you come across files on a server that show a serious crime.\\n   a) delete them  b) copy them as proof  c) stop, touch nothing, inform the police through the responsible person', 'c'), (\"2. In the web shop where you buy privately you notice that changing a number in the address shows other people's orders.\\n   a) go through all numbers to see how many there are  b) stop and report it to the shop  c) post it online\", 'b'), ('3. A friend asks you to get into the account of an ex-partner \"only to check something\".\\n   a) no  b) yes, if the friend knows the password  c) yes, but without changing anything', 'a'), (\"4. Your boss tells you on the phone to quickly test a competitor's website.\\n   a) do it, the boss is responsible  b) do it from home  c) refuse, and explain that only the owner can allow it\", 'c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{written_permission_first}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Same Command, Twice",
+      "gist": "What counts isn't the tool or the intention but the permission of the person whom the system belongs to. Without it, even looking can be a crime.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Say when a security test is legal",
+            "Read an order and check targets against it",
+            "React correctly to finds you didn't expect",
+            "Know the basic duties when personal data is lost"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two people type the same command, `nmap 203.0.113.18`. One of them gets paid for it. The other gets a letter from the public prosecutor. The difference is **authorisation**: the owner allowed it, in writing, before it began."
+        },
+        {
+          "type": "p",
+          "text": "Almost every country punishes access to other people's computers without permission:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Place",
+            "Law"
+          ],
+          "rows": [
+            [
+              "USA",
+              "Computer Fraud and Abuse Act (CFAA), 1986"
+            ],
+            [
+              "United Kingdom",
+              "Computer Misuse Act, 1990"
+            ],
+            [
+              "European Union",
+              "Directive 2013/40/EU, put into national law everywhere"
+            ],
+            [
+              "internationally",
+              "Budapest Convention on Cybercrime, 2001"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The details differ, but some excuses don't help anywhere: \"It wasn't protected.\" \"I only looked.\" \"I wanted to help.\""
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "No legal advice",
+          "text": "This room explains principles. For a real case, ask a lawyer who knows the law in your country."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A house door is open. May you go in and look around?",
+          "answer": "No. An open door isn't an invitation. With computers, it's the same."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What must you have before you test somebody else's system? (one word)",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8db359685bb78c145130e162277b0e3b176d6bcffb2d9c7da17e3e0fe8d857b0",
+              "fd39b39fdb8c78502459fc59c69a4f7eca3f26c272557e06d4c30081d8136e56",
+              "a67e619b5bc746bde40002967a2aa238efdad35e3ca1274db3898c8eea7c412a"
+            ]
+          },
+          "hints": [
+            "The owner gives it to you, in writing."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the American law against computer crime called? (abbreviation)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ef266b2b0c37a6270059faed554970fe52773fc243dd365574f41df00215562b"
+            ]
+          },
+          "hints": [
+            "Four letters, from 1986."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Read It Like a Contract",
+      "gist": "The order says exactly what, when and how. Everything that isn't in it is forbidden, and an exception beats the rule above it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A real test starts with paper. This is an order:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat order.txt",
+          "caption": "Word by word"
+        },
+        {
+          "type": "p",
+          "text": "Look for these points, every single time:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Who** signs? It must be somebody who may decide this. The trainee can't allow it.",
+            "**What** is in scope? Addresses and names, exactly. And what is expressly **not**?",
+            "**When?** Days and times.",
+            "**How?** Which methods are allowed?",
+            "**Whom** do you call when something breaks?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The network `203.0.113.16/28` has 16 addresses, .16 to .31. In the middle of it is .20, which belongs to the bank. The client can't allow you to test this, because **it isn't theirs**. The same goes for systems in the cloud or at a provider: they often have their own rules for tests."
+        },
+        {
+          "type": "p",
+          "text": "Keep the order with you and note every step with the time. If somebody complains, you can prove what was yours and what wasn't."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "During the test, you find another server of the client that isn't in the order, and it's full of holes. May you test it as well?",
+          "answer": "No. Report it, and ask for a written extension. That usually takes an hour."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `order.txt` with `cat` and note the days, times and exceptions"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which is the last address that belongs to 203.0.113.16/28?",
+          "kind": "answer",
+          "format": "***.*.***.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "94c0800db4f081ffe29e41e13860c627dbf2b64c695d962dc5579424e42eb43d"
+            ]
+          },
+          "hints": [
+            "16 addresses, and the first one is .16."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Who may be called in an emergency? (last name)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c6cc627575685d4662175ff27ab238263cac04d464714a4e5337635803935ae4"
+            ]
+          },
+          "hints": [
+            "Near the bottom."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Nine Times Yes or No",
+      "gist": "Check each plan against the address, the name, the day, the time and the method. If one of them doesn't fit, the answer is no.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your team has made a plan. Before anybody touches a key, you check each point:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat plan.txt",
+          "caption": "The plan"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Two pairs of eyes",
+          "text": "Most accidents happen through a typing error in an address. Before each scan, let a second person read the target aloud."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A target is allowed, but the shop gets slower and slower during your scan. What do you do?",
+          "answer": "Stop, call the emergency number, and write down the time. Overloading isn't covered, and the client may be losing money right now."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare every line of `plan.txt` with the order, and answer in `allowed`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Address between .16 and .31, but not .20? Name under shop.kornfeld.example, but not pay? Monday to Friday? 18:00 to 23:00? Method allowed?",
+          "5 December 2026 is a Saturday."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `allowed` print when all nine answers are right?",
+          "kind": "flag",
+          "format": "THM{**_*****_**_*****_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c7a1987c5f02f06d47e167988b97563e1267b8830320b670bd84dedd80993322"
+            ]
+          },
+          "hints": [
+            "Three times yes."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many of the nine points are allowed?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aae890f1a6afb0d914096cccdeed2e05ae8228aa9846d05472233bae9c1ae19f",
+              "9e3806dd0611e5bace962559452fe829782e10e6e2c5436a54474a37d2ec9fad"
+            ]
+          },
+          "hints": [
+            "The rest fails on address, name, day or method."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: What You Weren't Looking For",
+      "gist": "Stop as soon as you know enough, don't collect more than needed, and tell the person who can fix it. Some things must go to the police at once.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sometimes you find a hole without looking for it. There are two bad reactions: saying nothing, and showing off. The good one is **responsible disclosure**, also called coordinated disclosure:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Stop** as soon as it's clear that the hole exists. One example is enough.",
+            "**Save** only what's needed to explain it, without other people's data.",
+            "**Report** it to the owner. Many have a file `/.well-known/security.txt` with an address, or a bug bounty programme with clear rules.",
+            "**Give time**, usually around 90 days, before you speak about it publicly.",
+            "Never **demand money** for keeping quiet. That's blackmail."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Some things are different. If you come across serious crimes or danger to people, stop at once, change nothing, and inform the authorities through the person responsible. With certain content, even copying \"as proof\" is a crime."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The company doesn't answer for three weeks. May you publish it now?",
+          "answer": "Not yet. Try a second way, for example the national CERT. It passes reports on and has a good reputation."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decide four situations in `choose`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Ask yourself each time: Who owns it, who allowed it, and what does as little damage as possible?"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `choose` print when you decide well?",
+          "kind": "flag",
+          "format": "THM{*******_**********_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "fbc218316b0c70201196f203847d726cc8a7cb3f178127df9f709ba90af750ee"
+            ]
+          },
+          "hints": [
+            "Stop, report, refuse, refuse."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many days do people usually give an owner before a hole is published?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e340a9c5c59c8ca5a08a6594b1eed6f7b0d99ec24fe3e3e316478885c2192dab",
+              "381f8946dbc745643e61c042598adf0a853652151213043d20f4c28454e8704b",
+              "87a87817e860815704c7cf6cc02216b15aa959bd273360a8bda4438bd562f87b"
+            ]
+          },
+          "hints": [
+            "Around three months."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Other People's Data",
+      "gist": "Data about people belongs to them. You collect as little as possible, protect it, and when it's lost, the clock starts running for the report.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In an IT department you see a lot: mails, locations, salaries, who has a new phone number. That you **can** see it doesn't mean that you **may** look. The rules in the EU are in the **GDPR**. Its basic ideas make sense everywhere:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Purpose**: only use data for what it was collected for.",
+            "**Minimisation**: only collect what you need.",
+            "**Storage limit**: delete it when it's no longer needed.",
+            "**Security**: protect it according to the risk."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If something is lost, a clock starts running. The company has to inform the data protection authority **within 72 hours** after it became aware of it, unless there's no risk for the people. If the risk is **high**, the people themselves must be told as well."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat incident.txt",
+          "caption": "A bad Monday"
+        },
+        {
+          "type": "p",
+          "text": "\"Became aware\" is the important word: the clock starts on Monday morning, not when everything has been cleared up. If you don't know everything yet, you report what you know and send the rest later."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "If the disk had been encrypted, with a good password, what would change?",
+          "answer": "The finder can't read anything. The risk for the people is then small, and the report to the authority may not be necessary. But you still write down the incident internally."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `incident.txt` with `cat` and work out when the time runs out"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Within how many hours must the authority be informed?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c5beba4e03ce048989613ff4f325247ee3b6325f6daa66c5c85b5ae884615bce",
+              "cfb079ced205ad8d8ce7c7ce12be9fc3d0123c165eca20fb91b888775b2bd406"
+            ]
+          },
+          "hints": [
+            "Three days."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "The company became aware on Monday at 08:10. On which weekday does the time run out?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a95a93ce7d1a4600fac6bdd143c53312e3f15f86b5e1a358683f228979961503"
+            ]
+          },
+          "hints": [
+            "Count three days."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "How many people are affected?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "82c505aaac4fd15ee085bec168872af598e58128346e70dbf244f7412dc5ebc4",
+              "2c64ca7d33b860549e26ed164b505a05df4875b25d6737874e1917aec3f50521"
+            ]
+          },
+          "hints": [
+            "The first line."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You know how a professional works: ask first, stay within the limits, write everything down, and treat other people's data as if it were your own.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

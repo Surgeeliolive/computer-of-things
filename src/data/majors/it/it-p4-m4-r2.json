@@ -1,0 +1,584 @@
+{
+  "id": "it-p4-m4-r2",
+  "code": "IT 50",
+  "title": "Vulnerability Scanning with OpenVAS",
+  "subtitle": "Two hundred findings, five of them matter",
+  "description": "A vulnerability scanner checks tens of thousands of known holes in one night. Read its report properly, find out why it sees more when it may log in, sort out false alarms, and prove with a second scan that the holes are closed.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "OpenVAS",
+    "Vulnerability scan",
+    "False positives"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "scan-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to scan-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "scan-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "scan-outside.csv   report of the scan without login\nscan-login.csv     the same machines, but the scanner was allowed to log in\nweb-1/             files from web-1 for checking\nservers.txt        settings of the machines, change them here\n\nverdict            asks whether a finding is genuine\nrescan             scans again after your changes\n",
+          "scan-outside.csv": "ip,host,port,cvss,qod,name,cve\n10.90.0.10,web-1,22/tcp,8.1,30,OpenSSH: signal handler race (version check),CVE-2024-6387\n10.90.0.10,web-1,443/tcp,4.3,98,Deprecated TLSv1.0 is offered,\n10.90.0.20,files-1,22/tcp,2.6,80,SSH: weak MAC algorithms,\n10.90.0.30,print-1,161/udp,7.5,99,SNMP: default community \"public\",\n10.90.0.30,print-1,23/tcp,4.8,70,Telnet: login without encryption,\n10.90.0.40,old-1,general,10.0,80,Operating system no longer gets updates,\n10.90.0.40,old-1,445/tcp,8.8,95,Windows SMB server: remote code execution (MS17-010),CVE-2017-0144\n",
+          "scan-login.csv": "ip,host,port,cvss,qod,name,cve\n10.90.0.10,web-1,general,7.8,97,sudo: heap overflow makes any user root,CVE-2021-3156\n10.90.0.10,web-1,443/tcp,4.3,98,Deprecated TLSv1.0 is offered,\n10.90.0.20,files-1,general,10.0,97,Apache Log4j 2.14.1: remote code execution (/opt/search/lib),CVE-2021-44228\n10.90.0.20,files-1,general,5.5,97,tar: crash with manipulated archives,\n10.90.0.20,files-1,22/tcp,2.6,80,SSH: weak MAC algorithms,\n10.90.0.30,print-1,161/udp,7.5,99,SNMP: default community \"public\",\n10.90.0.30,print-1,23/tcp,4.8,70,Telnet: login without encryption,\n10.90.0.40,old-1,general,10.0,80,Operating system no longer gets updates,\n10.90.0.40,old-1,445/tcp,8.8,95,Windows SMB server: remote code execution (MS17-010),CVE-2017-0144\n",
+          "servers.txt": "# server   setting   value        (stands for the real configuration of the machines)\nweb-1      tls       TLSv1.0,TLSv1.2,TLSv1.3\nweb-1      sudo      1.9.4\nfiles-1    log4j     2.14.1\nprint-1    telnet    on\nprint-1    snmp      public\nold-1      network   office\n",
+          "web-1": {
+            "packages.txt": "ii  nginx           1.22.1-9+deb12u1        amd64\nii  openssh-server  1:9.2p1-2+deb12u3       amd64\nii  sudo            1.9.4-1                 amd64\n",
+            "openssh-changelog.txt": "openssh (1:9.2p1-2+deb12u3) bookworm-security; urgency=high\n\n  * Security fix for CVE-2024-6387: signal handler race in sshd.\n\n -- Debian Security Team  Sat, 22 Jun 2024\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check a finding':\n    print('Check a finding')\nfor ask, want in [('Which CVE did the scan from outside report for OpenSSH?', 'CVE-2024-6387'), ('Installed version of openssh-server? (complete)', '1:9.2p1-2+deb12u3'), ('Is this version vulnerable, yes or no?', 'no')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{trust_but_check_the_package}')\n",
+      "rescan": "import re, sys\nV = {}\nfor l in open('/home/student/servers.txt').read().split('\\n'):\n    w = l.split()\n    if len(w) >= 3 and w[0][0] != '#': V[(w[0], w[1])] = ' '.join(w[2:])\ng = lambda a, b: V.get((a, b), '')\nnum = lambda s: [int(x) for x in re.findall(r'\\d+', s)]\ntls = [x.strip() for x in g('web-1', 'tls').split(',')]\nR = [(10.0, 'files-1', 'Log4j ' + g('files-1', 'log4j') + ': remote code execution', num(g('files-1', 'log4j')) >= [2, 17, 1]), (10.0, 'old-1', 'No more updates, and reachable from the office', g('old-1', 'network') in ('isolated', 'quarantine', 'off')), (7.8, 'web-1', 'sudo ' + g('web-1', 'sudo') + ': any user becomes root', num(g('web-1', 'sudo')) >= [1, 9, 5, 2]),\n (7.5, 'print-1', 'SNMP community is easy to guess', len(g('print-1', 'snmp')) >= 12 and 'public' not in g('print-1', 'snmp') or g('print-1', 'snmp') == 'off'), (4.8, 'print-1', 'Telnet: login without encryption', g('print-1', 'telnet') == 'off'), (4.3, 'web-1', 'Old TLS versions are offered', 'TLSv1.0' not in tls and 'TLSv1.1' not in tls and ('TLSv1.2' in tls or 'TLSv1.3' in tls))]\nleft = [r for r in R if not r[3]]\nfor s, h, t, ok in left: print(f'{s:>5}  {h:<8} {t}')\nprint(f'{len(left)} findings of the first list are still open')\nif not left: print('THM{rescan_is_the_proof}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Port Scan with Knowledge",
+      "gist": "This kind of program first looks for services and then tries tens of thousands of tests for known holes. It finds what others have already found, nothing new.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how a vulnerability scanner works",
+            "Read a report by severity and certainty",
+            "Tell false alarms from real findings",
+            "Check with a second scan whether the repair worked"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A port scan says: \"A web server is running there.\" A **vulnerability scanner** says: \"It is version 1.14, and there are six known holes in it.\""
+        },
+        {
+          "type": "p",
+          "text": "It works in three steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Which devices and ports are there? (like Nmap)",
+            "Which program and which version is behind it?",
+            "Which **tests** fit? Then it runs them one after another."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The best-known free scanner is **OpenVAS** from the company Greenbone. Its tests come as a daily **feed**. A well-known commercial one is Nessus. They all work in a similar way."
+        },
+        {
+          "type": "p",
+          "text": "What scanners do **not** find: errors in your own programs that nobody has described yet, weak processes, and people who fall for a mail."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cut -d , -f 2,4,5,6 scan-outside.csv | column -s , -t",
+          "caption": "A report as a table"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Scans can hurt",
+          "text": "Some tests push old devices to their limits. Begin with careful settings, outside working hours, and tell the people responsible."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The scanner hasn't updated its feed for six weeks. What is its green result worth?",
+          "answer": "Little. All holes of the last six weeks are missing. Check the date of the feed before each scan."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the daily delivery of new tests called?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e2fb987540592c4b5b563ae1bcff0520f94f16069792a6f2e72be93f578dbd47",
+              "67a59cf6047fd14374f2346de6f5ea0a0fef858326d19f1324a6ad45c0b50441"
+            ]
+          },
+          "hints": [
+            "Like the news in a reader."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many findings does the scan from outside have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "05b9ef1d1693bc2436e836805d1a6b08ff54e7966649e9382e90c096b8034731",
+              "49177de3dd90382c502cd1749f4a3eee29f065b366307ca6165373d62883485f"
+            ]
+          },
+          "hints": [
+            "Without the heading."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Let It In",
+      "gist": "From outside, a scanner sees only the front of the house. With a login it sees the installed programs, and usually finds far more, with fewer mistakes.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The first scan was done **without login**, from outside, like a stranger. For the second one, the scanner got an account and could look at the list of installed programs:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cut -d , -f 2,6 scan-outside.csv | sort > a.txt; cut -d , -f 2,6 scan-login.csv | sort > b.txt; diff a.txt b.txt",
+          "caption": "The same machines, two views"
+        },
+        {
+          "type": "p",
+          "text": "With the login, the most dangerous finding appears for the first time: an old **Log4j** in the search program of `files-1`. From outside, there was nothing to see of it."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Without login",
+            "With login"
+          ],
+          "rows": [
+            [
+              "Shows",
+              "what a stranger sees",
+              "what is really installed"
+            ],
+            [
+              "False alarms",
+              "more",
+              "fewer"
+            ],
+            [
+              "Missing",
+              "everything behind the front",
+              "hardly anything"
+            ],
+            [
+              "Effort",
+              "small",
+              "needs an account on each machine"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The account for the scanner is powerful and is on all machines. So it's worth a lot to attackers. Give it only the rights it needs, use a key instead of a password, and allow the login only from the address of the scanner."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The scan with login finds three times as much as before. Has security got worse?",
+          "answer": "No, only your view has got better. Explain this to the management **before** the first scan with login."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look for all findings with a CVSS of 9 or more in both reports, using `awk`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the CVE number of the Log4j finding?",
+          "kind": "answer",
+          "format": "***-****-*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d1c6fb3787d326fe97a458879ed62ab09544ce46dde1a884f22408d351953c16"
+            ]
+          },
+          "hints": [
+            "It's only in the second report."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many findings of the scan with login have a CVSS of 7 or more?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bdf94cba9e56f2633a6a5fe32f12b202d735270b10b1737fede33f5e21d9119",
+              "f397b607bc22a22e0c861a8cbcf7a344f8d3dbdf2b8698fee6ac57e781ad5a2f"
+            ]
+          },
+          "hints": [
+            "`awk -F,` with column 4."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: A False Alarm?",
+      "gist": "Some tests only read the version number. Distributions repair old versions without changing that number, so look at the exact package and its list of changes.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The scan from outside reports something bad for `web-1`: OpenSSH with **CVE-2024-6387**, CVSS 8.1. Look at the column `qod`, the **quality of detection**. It says how sure the test is, in percent:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "QoD",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "95 to 100",
+              "tried out or read precisely"
+            ],
+            [
+              "80",
+              "version found reliably"
+            ],
+            [
+              "70",
+              "default limit: below this, OpenVAS hides findings"
+            ],
+            [
+              "30",
+              "only guessed from the version in the greeting"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "30 means: the scanner has read \"OpenSSH 9.2\" and knows that 9.2 has a hole. More it doesn't know."
+        },
+        {
+          "type": "p",
+          "text": "Debian and other distributions work differently, though. They keep the old version and build in only the repair. This is called **backporting**. The number at the front stays, only the end changes:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep openssh web-1/packages.txt\n$ cat web-1/openssh-changelog.txt",
+          "caption": "What is really installed?"
+        },
+        {
+          "type": "p",
+          "text": "If it is a **false positive**, you don't delete the finding. You mark it, with the reason and a date. Otherwise the next person checks the same thing again in three months."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is worse: a false alarm or an overlooked hole?",
+          "answer": "The overlooked one, called a false negative. But too many false alarms lead to nobody reading the report any more, and then everything is overlooked."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the installed version with the list of changes, and give your judgement in `verdict`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In the list of changes stands which version contains the repair. Is it exactly the installed one?"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `verdict` print when your judgement is right?",
+          "kind": "flag",
+          "format": "THM{*****_***_*****_***_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "bf5d75b8299f578508f5c34d5fc5d0cc51faa10bcef9b389e4482ec0fd7cc838"
+            ]
+          },
+          "hints": [
+            "The version is the one with the security fix."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which QoD does the finding for OpenSSH have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a01f7203a866dc73d012c85163dea1811c543ee84d2fcc3dc505891158add12"
+            ]
+          },
+          "hints": [
+            "The fifth column."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What is it called when a distribution builds only the repair into the old version?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9c997134a4318b253c4f1e79e9b7d9c6ecc452a009c5abde721a0bddf7efa9f1",
+              "233f13fe7211732791c3b615e3d544722cc58cb24376c617f2f90351959968db",
+              "5f541da799bc1afac3e76133a1e6cee5aeee2a580bd857475cb154233eefc06d"
+            ]
+          },
+          "hints": [
+            "The new is carried back to the old."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Close Them, and Prove It",
+      "gist": "Update, switch off, change defaults, and lock away what can't be repaired. Then let the scanner look a second time, because only its silence is proof.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the holes get closed. There are different ways:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Finding",
+            "Solution"
+          ],
+          "rows": [
+            [
+              "Log4j 2.14.1",
+              "update, at least 2.17.1"
+            ],
+            [
+              "sudo 1.9.4",
+              "update, at least 1.9.5p2"
+            ],
+            [
+              "old TLS",
+              "switch off versions 1.0 and 1.1"
+            ],
+            [
+              "Telnet",
+              "switch off, use an encrypted way"
+            ],
+            [
+              "SNMP `public`",
+              "a long word of its own, or off"
+            ],
+            [
+              "system without updates",
+              "replace it. Until then: a network zone of its own"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The last one is the most honest: `old-1` controls a machine and can't be updated. You can't repair it, but you can make sure that nobody gets to it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ rescan",
+          "caption": "The state before"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Closed only when it's measured",
+          "text": "\"I installed the update\" isn't the end. Sometimes a restart is missing, and the old program keeps running in memory. A finding is closed when the next scan no longer shows it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The update for a program is only coming in two weeks. What do you do until then?",
+          "answer": "Limit the damage: switch the function off, only allow it from the internal network, watch the logs more closely. And write down the date."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `servers.txt` with `nano` until `rescan` finds nothing any more"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "tls: `TLSv1.2,TLSv1.3`. sudo: `1.9.5p2`. log4j: `2.17.1`. telnet: `off`. snmp: at least 12 characters. network: `isolated`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `rescan` print when all findings are closed?",
+          "kind": "flag",
+          "format": "THM{******_**_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4fe4ccf4aa61d594f49358fc054520a90eb805b8faa45cfcfdf238609885749c"
+            ]
+          },
+          "hints": [
+            "Six lines in the file have to change."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "To which minimum version must Log4j be updated?",
+          "kind": "answer",
+          "format": "*.**.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9789a4e8c2251a6dd472db13313470568ccca015597d16d73dc674eccfeb2ca6"
+            ]
+          },
+          "hints": [
+            "The first row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Circle Never Ends",
+      "gist": "Finding, rating, repairing and checking repeat every month. What counts is how quickly dangerous holes disappear, not how many you find.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "One scan is a photo. **Vulnerability management** is a film, the same steps over and over:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Find**: scan everything, including the new machines.",
+            "**Rate**: what is dangerous **for us**? This is the next room.",
+            "**Assign**: every finding gets a name and a date.",
+            "**Repair** or accept, in writing.",
+            "**Check**: scan again."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "What do you report to the management? Not \"8,214 findings\". That says nothing. Better are:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "How many machines do we scan at all? What isn't scanned doesn't appear in any number.",
+            "How many days does it take on average until a critical hole is closed?",
+            "How many are open longer than agreed?"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Treat the report like a key",
+          "text": "It lists all your open doors. It belongs in few hands, encrypted, and not in an e-mail to the whole department."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The number of findings doubles, but critical ones are closed in 5 instead of 40 days. Better or worse?",
+          "answer": "Much better. You see more and act faster."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find out with `grep` which machine appears in the reports most often with 8 or more points"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which machine has two findings with a CVSS of 8 or more in the scan with login?",
+          "kind": "answer",
+          "format": "***-*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2d1d556c668ca70cac544a83292bd5959af13bc121c4080979680d432b91b8a9"
+            ]
+          },
+          "hints": [
+            "Count by the second column."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the last step of the circle: after the repair you scan ...?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "46828b6c088972271fbdc8a92ca357b027b9e38cc8b1c085a699dbb29ca17a4d"
+            ]
+          },
+          "hints": [
+            "Without this step, you only believe it."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You don't believe the scanner blindly, and you don't believe the repair blindly either. You check both.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}
