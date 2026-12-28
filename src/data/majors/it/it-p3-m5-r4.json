@@ -1,0 +1,687 @@
+{
+  "id": "it-p3-m5-r4",
+  "code": "IT 38",
+  "title": "Network Automation with REST APIs",
+  "subtitle": "One script instead of two hundred logins",
+  "description": "Nobody types the same command into two hundred devices without a mistake. Ask a network controller for data, find the devices that have drifted away, and roll out a correction so carefully that even a mistake does little harm.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Automation",
+    "REST API",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "auto-pc",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to auto-pc, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "auto-pc\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The network controller:  http://nms.lab/api/v1/devices\nwant.json     the values every device should have\nplan.py       compares and writes plan.json (not finished)\nrollout       checks a plan (--check) or carries it out\n",
+          "want.json": "{\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n",
+          "plan.py": "import json\n\nwant = json.load(open(\"want.json\"))          # how it should be\ndevices = json.load(open(\"devices.json\"))    # how it is\n\nplan = []\nfor d in devices:\n    change = {}\n    for key in want:\n        change[key] = want[key]\n    plan.append({\"id\": d[\"id\"], \"name\": d[\"name\"], \"batch\": 1, \"set\": change})\n\njson.dump(plan, open(\"plan.json\", \"w\"), indent=1)\nprint(len(plan), \"devices in the plan\")\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.99.0.10",
+          "hostname": "nms.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.26.2"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>Network controller</h1>\n<p>API: /api/v1/devices</p>\n"
+              },
+              "/api/v1/devices?page=1": {
+                "contentType": "application/json",
+                "body": "{\n \"page\": 1,\n \"pages\": 2,\n \"total\": 24,\n \"items\": [\n  {\n   \"id\": 1,\n   \"name\": \"r-ham-01\",\n   \"site\": \"hamburg\",\n   \"role\": \"router\",\n   \"address\": \"10.99.1.1\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"r-ber-01\",\n   \"site\": \"berlin\",\n   \"role\": \"router\",\n   \"address\": \"10.99.2.2\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"r-mun-01\",\n   \"site\": \"munich\",\n   \"role\": \"router\",\n   \"address\": \"10.99.3.3\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"r-col-01\",\n   \"site\": \"cologne\",\n   \"role\": \"router\",\n   \"address\": \"10.99.4.4\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"sw-ham-02\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.5\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"sw-ber-02\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.6\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"sw-mun-02\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.7\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.1.1.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"sw-col-02\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.8\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"sw-ham-03\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.9\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"sw-ber-03\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.10\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 11,\n   \"name\": \"sw-mun-03\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.11\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 12,\n   \"name\": \"sw-col-03\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.12\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.1.1.1\",\n   \"syslog\": \"10.99.0.2\"\n  }\n ]\n}\n"
+              },
+              "/api/v1/devices?page=2": {
+                "contentType": "application/json",
+                "body": "{\n \"page\": 2,\n \"pages\": 2,\n \"total\": 24,\n \"items\": [\n  {\n   \"id\": 13,\n   \"name\": \"sw-ham-04\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.13\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 14,\n   \"name\": \"sw-ber-04\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.14\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 15,\n   \"name\": \"sw-mun-04\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.15\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 16,\n   \"name\": \"sw-col-04\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.16\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 17,\n   \"name\": \"sw-ham-05\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.17\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 18,\n   \"name\": \"sw-ber-05\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.18\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"192.0.2.200\"\n  },\n  {\n   \"id\": 19,\n   \"name\": \"sw-mun-05\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.19\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 20,\n   \"name\": \"sw-col-05\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.20\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 21,\n   \"name\": \"sw-ham-06\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.21\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"0.0.0.0\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 22,\n   \"name\": \"sw-ber-06\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.22\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 23,\n   \"name\": \"sw-mun-06\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.23\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 24,\n   \"name\": \"sw-col-06\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.24\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  }\n ]\n}\n"
+              },
+              "/api/v1/devices": {
+                "contentType": "application/json",
+                "body": "{\n \"page\": 1,\n \"pages\": 2,\n \"total\": 24,\n \"items\": [\n  {\n   \"id\": 1,\n   \"name\": \"r-ham-01\",\n   \"site\": \"hamburg\",\n   \"role\": \"router\",\n   \"address\": \"10.99.1.1\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"r-ber-01\",\n   \"site\": \"berlin\",\n   \"role\": \"router\",\n   \"address\": \"10.99.2.2\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"r-mun-01\",\n   \"site\": \"munich\",\n   \"role\": \"router\",\n   \"address\": \"10.99.3.3\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"r-col-01\",\n   \"site\": \"cologne\",\n   \"role\": \"router\",\n   \"address\": \"10.99.4.4\",\n   \"firmware\": \"17.9.4\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"sw-ham-02\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.5\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"sw-ber-02\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.6\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"sw-mun-02\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.7\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.1.1.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"sw-col-02\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.8\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"sw-ham-03\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.9\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"sw-ber-03\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.10\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 11,\n   \"name\": \"sw-mun-03\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.11\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 12,\n   \"name\": \"sw-col-03\",\n   \"site\": \"cologne\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.4.12\",\n   \"firmware\": \"9.4.2\",\n   \"ntp\": \"10.1.1.1\",\n   \"syslog\": \"10.99.0.2\"\n  }\n ]\n}\n"
+              },
+              "/api/v1/devices/1": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 1,\n \"name\": \"r-ham-01\",\n \"site\": \"hamburg\",\n \"role\": \"router\",\n \"address\": \"10.99.1.1\",\n \"firmware\": \"17.9.4\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/2": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 2,\n \"name\": \"r-ber-01\",\n \"site\": \"berlin\",\n \"role\": \"router\",\n \"address\": \"10.99.2.2\",\n \"firmware\": \"17.9.4\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/3": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 3,\n \"name\": \"r-mun-01\",\n \"site\": \"munich\",\n \"role\": \"router\",\n \"address\": \"10.99.3.3\",\n \"firmware\": \"17.9.4\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/4": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 4,\n \"name\": \"r-col-01\",\n \"site\": \"cologne\",\n \"role\": \"router\",\n \"address\": \"10.99.4.4\",\n \"firmware\": \"17.9.4\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/5": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 5,\n \"name\": \"sw-ham-02\",\n \"site\": \"hamburg\",\n \"role\": \"switch\",\n \"address\": \"10.99.1.5\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/6": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 6,\n \"name\": \"sw-ber-02\",\n \"site\": \"berlin\",\n \"role\": \"switch\",\n \"address\": \"10.99.2.6\",\n \"firmware\": \"9.1.0\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/7": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 7,\n \"name\": \"sw-mun-02\",\n \"site\": \"munich\",\n \"role\": \"switch\",\n \"address\": \"10.99.3.7\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.1.1.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/8": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 8,\n \"name\": \"sw-col-02\",\n \"site\": \"cologne\",\n \"role\": \"switch\",\n \"address\": \"10.99.4.8\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/9": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 9,\n \"name\": \"sw-ham-03\",\n \"site\": \"hamburg\",\n \"role\": \"switch\",\n \"address\": \"10.99.1.9\",\n \"firmware\": \"9.1.0\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/10": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 10,\n \"name\": \"sw-ber-03\",\n \"site\": \"berlin\",\n \"role\": \"switch\",\n \"address\": \"10.99.2.10\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/11": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 11,\n \"name\": \"sw-mun-03\",\n \"site\": \"munich\",\n \"role\": \"switch\",\n \"address\": \"10.99.3.11\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/12": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 12,\n \"name\": \"sw-col-03\",\n \"site\": \"cologne\",\n \"role\": \"switch\",\n \"address\": \"10.99.4.12\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.1.1.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/13": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 13,\n \"name\": \"sw-ham-04\",\n \"site\": \"hamburg\",\n \"role\": \"switch\",\n \"address\": \"10.99.1.13\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/14": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 14,\n \"name\": \"sw-ber-04\",\n \"site\": \"berlin\",\n \"role\": \"switch\",\n \"address\": \"10.99.2.14\",\n \"firmware\": \"9.1.0\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/15": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 15,\n \"name\": \"sw-mun-04\",\n \"site\": \"munich\",\n \"role\": \"switch\",\n \"address\": \"10.99.3.15\",\n \"firmware\": \"9.1.0\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/16": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 16,\n \"name\": \"sw-col-04\",\n \"site\": \"cologne\",\n \"role\": \"switch\",\n \"address\": \"10.99.4.16\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/17": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 17,\n \"name\": \"sw-ham-05\",\n \"site\": \"hamburg\",\n \"role\": \"switch\",\n \"address\": \"10.99.1.17\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/18": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 18,\n \"name\": \"sw-ber-05\",\n \"site\": \"berlin\",\n \"role\": \"switch\",\n \"address\": \"10.99.2.18\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"192.0.2.200\"\n}\n"
+              },
+              "/api/v1/devices/19": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 19,\n \"name\": \"sw-mun-05\",\n \"site\": \"munich\",\n \"role\": \"switch\",\n \"address\": \"10.99.3.19\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/20": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 20,\n \"name\": \"sw-col-05\",\n \"site\": \"cologne\",\n \"role\": \"switch\",\n \"address\": \"10.99.4.20\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/21": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 21,\n \"name\": \"sw-ham-06\",\n \"site\": \"hamburg\",\n \"role\": \"switch\",\n \"address\": \"10.99.1.21\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"0.0.0.0\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/22": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 22,\n \"name\": \"sw-ber-06\",\n \"site\": \"berlin\",\n \"role\": \"switch\",\n \"address\": \"10.99.2.22\",\n \"firmware\": \"9.1.0\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/23": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 23,\n \"name\": \"sw-mun-06\",\n \"site\": \"munich\",\n \"role\": \"switch\",\n \"address\": \"10.99.3.23\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices/24": {
+                "contentType": "application/json",
+                "body": "{\n \"id\": 24,\n \"name\": \"sw-col-06\",\n \"site\": \"cologne\",\n \"role\": \"switch\",\n \"address\": \"10.99.4.24\",\n \"firmware\": \"9.4.2\",\n \"ntp\": \"10.99.0.1\",\n \"syslog\": \"10.99.0.2\"\n}\n"
+              },
+              "/api/v1/devices?firmware=9.1.0": {
+                "contentType": "application/json",
+                "body": "{\n \"page\": 1,\n \"pages\": 1,\n \"total\": 5,\n \"items\": [\n  {\n   \"id\": 6,\n   \"name\": \"sw-ber-02\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.6\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"sw-ham-03\",\n   \"site\": \"hamburg\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.1.9\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 14,\n   \"name\": \"sw-ber-04\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.14\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 15,\n   \"name\": \"sw-mun-04\",\n   \"site\": \"munich\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.3.15\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  },\n  {\n   \"id\": 22,\n   \"name\": \"sw-ber-06\",\n   \"site\": \"berlin\",\n   \"role\": \"switch\",\n   \"address\": \"10.99.2.22\",\n   \"firmware\": \"9.1.0\",\n   \"ntp\": \"10.99.0.1\",\n   \"syslog\": \"10.99.0.2\"\n  }\n ]\n}\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "commands": {
+      "curl -i -X PATCH http://nms.lab/api/v1/devices/7 -d '{\"ntp\":\"10.99.0.1\"}'": "HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\nContent-Type: application/json\n\n{\"error\":\"no_token\"}\n",
+      "curl -i -X PATCH http://nms.lab/api/v1/devices/7 -H \"Authorization: Bearer $NMS_TOKEN\" -d '{\"ntp\":\"10.99.0.1\"}'": "HTTP/1.1 403 Forbidden\nContent-Type: application/json\n\n{\"error\":\"read_only\",\"message\":\"This token may only read. Changes go through rollout.\"}\n",
+      "curl -i -X PATCH http://nms.lab/api/v1/devices/7 -H \"Authorization: Bearer reader-token\" -d '{\"ntp\":\"10.99.0.1\"}'": "HTTP/1.1 403 Forbidden\nContent-Type: application/json\n\n{\"error\":\"read_only\",\"message\":\"This token may only read. Changes go through rollout.\"}\n"
+    },
+    "tools": {
+      "rollout": "import json, sys\nD = {d['id']: d for d in [{'id': 1, 'name': 'r-ham-01', 'site': 'hamburg', 'role': 'router', 'address': '10.99.1.1', 'firmware': '17.9.4', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 2, 'name': 'r-ber-01', 'site': 'berlin', 'role': 'router', 'address': '10.99.2.2', 'firmware': '17.9.4', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 3, 'name': 'r-mun-01', 'site': 'munich', 'role': 'router', 'address': '10.99.3.3', 'firmware': '17.9.4', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 4, 'name': 'r-col-01', 'site': 'cologne', 'role': 'router', 'address': '10.99.4.4', 'firmware': '17.9.4', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 5, 'name': 'sw-ham-02', 'site': 'hamburg', 'role': 'switch', 'address': '10.99.1.5', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 6, 'name': 'sw-ber-02', 'site': 'berlin', 'role': 'switch', 'address': '10.99.2.6', 'firmware': '9.1.0', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 7, 'name': 'sw-mun-02', 'site': 'munich', 'role': 'switch', 'address': '10.99.3.7', 'firmware': '9.4.2', 'ntp': '10.1.1.1', 'syslog': '10.99.0.2'}, {'id': 8, 'name': 'sw-col-02', 'site': 'cologne', 'role': 'switch', 'address': '10.99.4.8', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 9, 'name': 'sw-ham-03', 'site': 'hamburg', 'role': 'switch', 'address': '10.99.1.9', 'firmware': '9.1.0', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 10, 'name': 'sw-ber-03', 'site': 'berlin', 'role': 'switch', 'address': '10.99.2.10', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 11, 'name': 'sw-mun-03', 'site': 'munich', 'role': 'switch', 'address': '10.99.3.11', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 12, 'name': 'sw-col-03', 'site': 'cologne', 'role': 'switch', 'address': '10.99.4.12', 'firmware': '9.4.2', 'ntp': '10.1.1.1', 'syslog': '10.99.0.2'}, {'id': 13, 'name': 'sw-ham-04', 'site': 'hamburg', 'role': 'switch', 'address': '10.99.1.13', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 14, 'name': 'sw-ber-04', 'site': 'berlin', 'role': 'switch', 'address': '10.99.2.14', 'firmware': '9.1.0', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 15, 'name': 'sw-mun-04', 'site': 'munich', 'role': 'switch', 'address': '10.99.3.15', 'firmware': '9.1.0', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 16, 'name': 'sw-col-04', 'site': 'cologne', 'role': 'switch', 'address': '10.99.4.16', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 17, 'name': 'sw-ham-05', 'site': 'hamburg', 'role': 'switch', 'address': '10.99.1.17', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 18, 'name': 'sw-ber-05', 'site': 'berlin', 'role': 'switch', 'address': '10.99.2.18', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '192.0.2.200'}, {'id': 19, 'name': 'sw-mun-05', 'site': 'munich', 'role': 'switch', 'address': '10.99.3.19', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 20, 'name': 'sw-col-05', 'site': 'cologne', 'role': 'switch', 'address': '10.99.4.20', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 21, 'name': 'sw-ham-06', 'site': 'hamburg', 'role': 'switch', 'address': '10.99.1.21', 'firmware': '9.4.2', 'ntp': '0.0.0.0', 'syslog': '10.99.0.2'}, {'id': 22, 'name': 'sw-ber-06', 'site': 'berlin', 'role': 'switch', 'address': '10.99.2.22', 'firmware': '9.1.0', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 23, 'name': 'sw-mun-06', 'site': 'munich', 'role': 'switch', 'address': '10.99.3.23', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}, {'id': 24, 'name': 'sw-col-06', 'site': 'cologne', 'role': 'switch', 'address': '10.99.4.24', 'firmware': '9.4.2', 'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}]}\nWANT = {'ntp': '10.99.0.1', 'syslog': '10.99.0.2'}\na = sys.argv[1:]; dry = '--check' in a; a = [x for x in a if x != '--check']\nif len(a) != 1: print('usage: rollout --check plan.json   only show what would change\\n       rollout plan.json           do it, batch by batch'); sys.exit(1)\ntry: plan = json.loads(open(a[0]).read())\nexcept OSError: print(f'rollout: {a[0]} not found'); sys.exit(1)\nexcept ValueError as e: print(f'rollout: {a[0]} is not valid JSON: {e}'); sys.exit(1)\nbad = []; same = 0; first = [p for p in plan if p.get('batch') == 1]\nfor p in plan:\n    d = D.get(p.get('id'))\n    if not d: bad.append(f'device {p.get(\"id\")} does not exist'); continue\n    todo = {k: v for k, v in p.get('set', {}).items() if d.get(k) != v}\n    if not todo: same += 1\n    for k, v in p.get('set', {}).items():\n        if k not in WANT: bad.append(f'{d[\"name\"]}: the field {k} may not be changed')\n        elif v != WANT[k]: bad.append(f'{d[\"name\"]}: {k} = {v} is not the value from want.json')\n        elif d[k] != v and dry: print(f'  {d[\"name\"]:<12} batch {p.get(\"batch\")}  {k}: {d[k]} -> {v}')\nif same: bad.append(f'{same} devices already have the right values. Leave them out.')\nif len(first) != 1: bad.append(f'{len(first)} devices in batch 1. It should be exactly one, for the trial.')\nmiss = [d['name'] for d in D.values() if any(d[k] != WANT[k] for k in WANT) and not any(p.get('id') == d['id'] and all(p.get('set', {}).get(k, d[k]) == WANT[k] for k in WANT) for p in plan)]\nif miss: bad.append(f'{len(miss)} devices with wrong values are missing in the plan')\nif bad: print('\\n'.join('refused: ' + b for b in bad)); sys.exit(1)\nif dry: print(f'{len(plan)} devices would change. Nothing has been changed yet.'); sys.exit(0)\nfor b in sorted({p['batch'] for p in plan}):\n    for p in plan:\n        if p['batch'] == b: print(f'batch {b}  {p[\"name\"]:<12} changed, answers, clock and log are right')\n    print(f'batch {b}  health check passed')\nprint('THM{check_first_then_one_then_all}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Ask the Network",
+      "gist": "Instead of logging in to every device, you ask one central place that knows them all. It answers in a form that programs can read.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read the state of a network through an API",
+            "Find devices that differ from the plan",
+            "Write a script that only changes what is wrong",
+            "Roll out changes in small steps"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two hundred devices, one new time server. By hand, that takes two days, and with the best will in the world you'll make typing errors in three places. That's why larger networks have a **controller**: a program that knows all devices and can configure them. You talk to it through a **REST API**, that is, with ordinary web requests:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Meaning",
+            "Example"
+          ],
+          "rows": [
+            [
+              "GET",
+              "read",
+              "`GET /devices/7`"
+            ],
+            [
+              "POST",
+              "create something new",
+              "`POST /devices`"
+            ],
+            [
+              "PATCH",
+              "change single fields",
+              "`PATCH /devices/7`"
+            ],
+            [
+              "DELETE",
+              "remove",
+              "`DELETE /devices/7`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The answer comes as **JSON**, and `jq` picks out what you need:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://nms.lab/api/v1/devices/7\n$ curl -s http://nms.lab/api/v1/devices | jq '.total, .pages'\n$ curl -s http://nms.lab/api/v1/devices | jq -r '.items[] | .name + \"  \" + .firmware'",
+          "caption": "One device, then a list"
+        },
+        {
+          "type": "p",
+          "text": "Mind the field `pages`: long lists come in portions. If you only read the first page, you believe that half of your network doesn't exist."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is this better than a spreadsheet with all devices?",
+          "answer": "The spreadsheet is out of date from the second day on. The controller asks the devices themselves."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Ask the controller with `curl` how many devices still have the old firmware 9.1.0"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many devices does the controller know in total?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "575b01423274d50c032525e4e9e9883ac1b2ed37ef715f6f7cc936a996892bdb"
+            ]
+          },
+          "hints": [
+            "The field `total`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many devices have the firmware 9.1.0? The API can filter: `?firmware=9.1.0`",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9d5246bd81627a685e20475a61af7b00476e7dd43a19025258ca706db01a950b"
+            ]
+          },
+          "hints": [
+            "Put the address in quotation marks and look at `total`."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "Which HTTP method changes single fields of an existing device?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "14691badef6bacf0aba47ab19867e8cf10a382c75f6daa2e6aca86c0b407afad"
+            ]
+          },
+          "hints": [
+            "Like a piece of cloth on a pair of trousers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Who Has Drifted Away?",
+      "gist": "Fetch all pages into one file, then print every device whose value differs from the plan. Look closely at each one, because a difference may be more than carelessness.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Every device should have the same time server and the same log server. That was the plan. Over the years, somebody changed something here and there. This is called **configuration drift**."
+        },
+        {
+          "type": "p",
+          "text": "First fetch all pages and put them together in one file:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat want.json\n$ for p in 1 2; do curl -s \"http://nms.lab/api/v1/devices?page=$p\"; done | jq -s '[.[].items[]]' > devices.json\n$ jq length devices.json\n$ jq -r '.[] | select(.ntp != \"10.99.0.1\") | .name + \"  \" + .ntp' devices.json",
+          "caption": "All pages into one list"
+        },
+        {
+          "type": "p",
+          "text": "`jq -s` collects several answers into one list. The last command searches for differences: every device whose time server isn't the planned one."
+        },
+        {
+          "type": "p",
+          "text": "Clocks that are wrong sound harmless. But logs with wrong times can't be compared, and certificates are suddenly \"not valid yet\"."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Look closely",
+          "text": "One device sends its log to an address that **doesn't belong to you**. Logs contain names, addresses and login attempts. Correcting it isn't enough. Someone has to find out who changed this, and when."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "0.0.0.0 as time server: what does this device do?",
+          "answer": "It asks nobody. Its clock has been running freely since the last restart, and is a bit more wrong every day."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fetch `devices.json` with `curl` and find the devices with a wrong time server and a wrong log server"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many devices have a wrong time server?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "42efc68785b17f444a84799d4c711298b796c3133e72cbf02ac10cb979b9d095"
+            ]
+          },
+          "hints": [
+            "Count the lines of the command above."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "To which address outside does one device send its log?",
+          "kind": "answer",
+          "format": "***.*.*.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cf28da7ee3207ad56ffc8ebafe1b05a2b1a62529db19ce8b7535c15ed28711da"
+            ]
+          },
+          "hints": [
+            "The same command with `.syslog` and `10.99.0.2`."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What is it called when devices move away from the planned state over time?",
+          "kind": "answer",
+          "format": "************* *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ec85822c9df360d53d4c246acbe54687e8352ff285a6bbdab585ebaf8f991479",
+              "180a16c76936373283640843ebe9dc2f11787c2d44f7c917eff829d231d1e5a3",
+              "0ab1316d7d9651bd5835cda4e2307bc5de1d3e61d33686239542fa1d52ec774f"
+            ]
+          },
+          "hints": [
+            "Like a boat without an anchor."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "State, Not Steps",
+      "gist": "Describe how it should be, compare it with how it is, and derive the changes from the difference. Then you can run the script as often as you like.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are two ways to think about automation:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Steps**: \"Log in, enter this line, save.\" If you run it twice, the line is there twice.",
+            "**State**: \"The time server **is** 10.99.0.1.\" The program compares and only acts if something is different."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The second way is called **declarative**. If you run such a script twice, nothing happens the second time. The word for this is **idempotent**. Tools such as Ansible or Terraform work like this."
+        },
+        {
+          "type": "p",
+          "text": "There is a script that isn't finished yet:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat plan.py",
+          "caption": "Look at it"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "python3 plan.py\nrollout --check plan.json",
+          "caption": "Run it, and check the result"
+        },
+        {
+          "type": "p",
+          "text": "It reads both states, but doesn't compare them. It wants to change **all** devices, and all of them at once. The tool `rollout` refuses."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not simply overwrite all 24? The result would be the same.",
+          "answer": "Each change is a risk and creates a log entry. If 4 are changed instead of 24, you know afterwards exactly what happened."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fix `plan.py`: only include values that are different, and only devices that have at least one of them"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Before `change[key] = ...` comes `if d[key] != want[key]:`, and the assignment moves four spaces to the right.",
+          "Before `plan.append(...)` comes `if change:`, and here, too, the line moves to the right.",
+          "You need `devices.json` from the last task for this."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many devices belong in the correct plan?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68bacab3958a6a2bc79f926d698a343a5549f089bf24eb906f86729c0d356525"
+            ]
+          },
+          "hints": [
+            "One has a wrong log server, the others a wrong time server."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How do you call a script that changes nothing more when it runs a second time?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "87a20d76c22a3b42b763f03d58abf893989912b2141d38cc5cd568a4c3b3958c"
+            ]
+          },
+          "hints": [
+            "It is in the text above, printed in bold."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: One, Then All",
+      "gist": "Look at the result on paper, change a single device, check it, and only then do the rest. So a mistake hits one device and not the whole company.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A script does everything quickly, **including the wrong thing**. One wrong line, and 200 devices are offline within a minute, including the ones over which you could have repaired it. So there are three safety belts:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Dry run**: `--check` shows what would happen, without doing it.",
+            "**Canary**: first a single, unimportant device. Miners once took a bird with them that noticed bad air before they did.",
+            "**Batches with a health check**: after each group, check whether everything still answers. If not, stop."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "`rollout` reads the field `batch` in your plan. Exactly **one** device may be in batch 1, all others in batch 2."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "if change:\n    batch = 2 if plan else 1\n    plan.append({\"id\": d[\"id\"], \"name\": d[\"name\"], \"batch\": batch, \"set\": change})",
+          "caption": "An idea for the batch"
+        },
+        {
+          "type": "p",
+          "text": "`if plan` is false as long as the list is empty, that is, for the first device."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "After batch 1, the device doesn't answer any more. What should the program do?",
+          "answer": "Stop at once and touch nothing else. Then restore the old values on this one device. That's exactly why it was only one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete `plan.py`, check with `rollout --check plan.json`, then roll out for real"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`python3 plan.py`, `rollout --check plan.json`, read every line, then `rollout plan.json`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `rollout` print at the end?",
+          "kind": "flag",
+          "format": "THM{*****_*****_****_***_****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "83c4216ddda83ee750b2af28c8b019713ca3fd9b384de705faacde17678bc728"
+            ]
+          },
+          "hints": [
+            "The plan must hold only the devices that are wrong, and exactly one in the first batch."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call the single device that is changed first as a trial?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b29060541b5dfa5157cf9ef6f52d82ac476b61cef8f49bd5283e0eb556ce2684",
+              "812023101023380397e6e653b69fd79a0a8d51188348190dbff3b54a1f980ece",
+              "6c810d74ed74d4392deefba24357d7c86a38e4dbe7bf31eacbd991e725bcbd01"
+            ]
+          },
+          "hints": [
+            "A small yellow bird."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Keys and Rules",
+      "gist": "A program with the right to change everything is the most valuable target in the network. Give it as few rights as possible and hide its key well.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "So far you have only read. Whoever wants to change something has to identify themselves with a **token**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -i -X PATCH http://nms.lab/api/v1/devices/7 -d '{\"ntp\":\"10.99.0.1\"}'\n$ curl -i -X PATCH http://nms.lab/api/v1/devices/7 -H \"Authorization: Bearer reader-token\" -d '{\"ntp\":\"10.99.0.1\"}'",
+          "caption": "Without a token, and with one that may only read"
+        },
+        {
+          "type": "p",
+          "text": "The first answer means \"Who are you?\", the second one \"I know you, but you may not do that.\""
+        },
+        {
+          "type": "p",
+          "text": "Whoever holds the token of the controller holds the whole network. So:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Never in the script**, never in Git. It belongs in a vault or in an environment variable.",
+            "**As few rights as possible**: a report needs only a reading token.",
+            "**Four eyes**: the plan is in Git, a second person looks at it, and only then does the rollout run.",
+            "**Always keep a second way**: if the controller is down, you need another way to the devices."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "What next?",
+          "text": "Try it at home on a small scale: a script that reads the state of your router every morning and tells you what's different from yesterday."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The script worked in the test network. Can it now run in the real one?",
+          "answer": "First as a dry run there. The real network has old devices and exceptions that nobody thought of in the test."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which status code comes back without a token?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9b813c33dae24001ab2cf225ad6da96babc83842ebe6b8b01a93e30752ac2c62"
+            ]
+          },
+          "hints": [
+            "The first line of the first answer."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "And which one with a token that may only read?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a6d2f88924c5984dd5484eb188f8872a0fe12606cdbaaec0da3f278f1af48f6c"
+            ]
+          },
+          "hints": [
+            "\"Forbidden\"."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You described the goal, checked the difference, and changed four devices instead of two hundred.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

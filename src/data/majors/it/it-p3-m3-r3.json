@@ -1,0 +1,611 @@
+{
+  "id": "it-p3-m3-r3",
+  "code": "IT 29",
+  "title": "Email Infrastructure & Security (SPF, DKIM, DMARC)",
+  "subtitle": "Can you trust the name of the sender?",
+  "description": "Anyone can write any sender on an envelope, and email works the same way. Read the headers of four real-looking mails, then publish the records that let the real ones through and stop the forged ones.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Email",
+    "SPF",
+    "DKIM",
+    "DMARC"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "mail-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to mail-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "mail-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "mails/          four mails that a partner company received \"from us\"\ncot.zone        our own DNS records (you may change them)\ninternet.zone   records of other companies\nreport.csv      what receivers told us about mail in our name, last week\n\nmailcheck FILE  checks a mail the way a receiving server does\ncheck           tells you what is still missing\n",
+          "mails": {
+            "1-invoice.eml": "Return-Path: <anna@cot.example>\nReceived: from mail.cot.example (203.0.113.25) by mx.partner.example; Wed, 02 Dec 2026 09:12:04 +0100\nReceived: from desk-anna (10.60.0.121) by mail.cot.example; Wed, 02 Dec 2026 09:12:03 +0100\nDKIM-Signature: v=1; a=rsa-sha256; d=cot.example; s=mail2026; h=from:subject:date; bh=UvEvtxjlNFNYFhFOd9TnwLwSfvPvuuj2J74befFHYa8=; b=/VI2VdWr2ix6OLWOluuuIh+AHblYZkn6N1IAri2JraA=\nFrom: Anna <anna@cot.example>\nTo: accounting@partner.example\nSubject: Invoice 2026-118\nDate: Wed, 02 Dec 2026 09:12:04 +0100\n\nHello,\n\nplease find our invoice 2026-118 over 1,240.00 EUR below.\nPlease transfer the amount to DE12 5001 0517 5407 3249 31.\n\nKind regards\nAnna, Cot Lab\n",
+            "2-newsletter.eml": "Return-Path: <news@cot.example>\nReceived: from out7.mailer.example (198.51.100.44) by mx.partner.example; Wed, 02 Dec 2026 10:00:00 +0100\nDKIM-Signature: v=1; a=rsa-sha256; d=mailer.example; s=m1; h=from:subject:date; bh=GbLWh05AAibQDFILUKN8qadr7762GXth/3baJsE2Ys0=; b=8+GCaKrqblzypB8LeThwGCfs7xQAkXFHaR0w9HDjwM8=\nFrom: Cot Lab News <news@cot.example>\nTo: accounting@partner.example\nSubject: Our news in December\nDate: Wed, 02 Dec 2026 10:00:00 +0100\n\nHello,\n\nour new courses start in January. Early birds pay less.\n",
+            "3-boss.eml": "Return-Path: <x81@evil-post.example>\nReceived: from vps-19.evil-post.example (192.0.2.66) by mx.partner.example; Wed, 02 Dec 2026 11:47:31 +0100\nReceived: from mail.cot.example (203.0.113.25) by vps-19.evil-post.example; Wed, 02 Dec 2026 11:47:29 +0100\nFrom: The Boss <boss@cot.example>\nTo: accounting@partner.example\nSubject: URGENT payment today\nDate: Wed, 02 Dec 2026 11:47:31 +0100\n\nHi,\n\nI am in a meeting and can not talk. Please pay 18,400 EUR to the attached account NOW.\nDo not tell anyone, it is a surprise.\n",
+            "4-bank.eml": "Return-Path: <relay@forward-it.example>\nReceived: from box.forward-it.example (192.0.2.140) by mx.partner.example; Wed, 02 Dec 2026 09:12:04 +0100\nDKIM-Signature: v=1; a=rsa-sha256; d=cot.example; s=mail2026; h=from:subject:date; bh=UvEvtxjlNFNYFhFOd9TnwLwSfvPvuuj2J74befFHYa8=; b=/VI2VdWr2ix6OLWOluuuIh+AHblYZkn6N1IAri2JraA=\nFrom: Anna <anna@cot.example>\nTo: accounting@partner.example\nSubject: Invoice 2026-118\nDate: Wed, 02 Dec 2026 09:12:04 +0100\n\nHello,\n\nplease find our invoice 2026-118 over 1,240.00 EUR below.\nPlease transfer the amount to DE77 1001 0010 0660 9281 05.\n\nKind regards\nAnna, Cot Lab\n"
+          },
+          "cot.zone": "; the DNS records of cot.example. You may change this file.\ncot.example                     MX   10 mail.cot.example\nmail.cot.example                A    203.0.113.25\ncot.example                     TXT  \"v=spf1 ip4:203.0.113.25 ~all\"\nmail2026._domainkey.cot.example TXT  \"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCb65e9f510cc19424bc9e15e433ad\"\n_dmarc.cot.example              TXT  \"v=DMARC1; p=none; rua=mailto:dmarc@cot.example\"\n",
+          "internet.zone": "; records of other companies. You can read them, but not change them.\n_spf.mailer.example             TXT  \"v=spf1 ip4:198.51.100.32/27 -all\"\nmailer.example                  TXT  \"v=spf1 include:_spf.mailer.example -all\"\nm1._domainkey.mailer.example    TXT  \"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD2e4330b80641225bd3e1be739edf\"\nevil-post.example               TXT  \"v=spf1 ip4:192.0.2.66 -all\"\nforward-it.example              TXT  \"v=spf1 ip4:192.0.2.140 -all\"\n",
+          "report.csv": "source_ip,count,spf,dkim,sender\n203.0.113.25,1840,pass,pass,our mail server\n198.51.100.44,655,softfail,fail,mailer.example\n198.51.100.45,645,softfail,fail,mailer.example\n192.0.2.66,212,fail,fail,evil-post.example\n192.0.2.140,9,fail,fail,forward-it.example\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "mailcheck": "import base64, hashlib, re, sys\ndef zone():\n    out = []\n    for path in ('/home/student/cot.zone', '/home/student/internet.zone'):\n        for l in open(path).read().split('\\n'):\n            m = re.match(r'(\\S+)\\s+(A|MX|TXT)\\s+(.+?)\\s*$', l)\n            if m and not l.startswith(';'): out.append((m.group(1).lower().rstrip('.'), m.group(2), m.group(3).strip('\"')))\n    return out\nZ = zone()\ndef txt(name, start): return [v for n, t, v in Z if n == name and t == 'TXT' and v.lower().startswith(start)]\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef h64(s): return base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()\ndef spf(ip, dom, depth=0):\n    recs = txt(dom, 'v=spf1')\n    if not recs: return 'none', f'{dom} has no SPF record'\n    if len(recs) > 1: return 'permerror', f'{dom} has {len(recs)} SPF records, only one is allowed'\n    for w in recs[0].split()[1:]:\n        q = w[0] if w[0] in '+-~?' else '+'; w = w.lstrip('+-~?'); hit = False\n        if w == 'all': hit = True\n        elif w.startswith('ip4:'):\n            if not re.fullmatch(r'ip4:\\d+(\\.\\d+){3}(/\\d+)?', w): return 'permerror', f'I do not understand \"{w}\"'\n            hit = inside(ip, w[4:])\n        elif w.startswith('include:'): hit = depth < 10 and spf(ip, w[8:], depth + 1)[0] == 'pass'\n        elif w in ('mx', 'a'):\n            names = [v.split()[-1] for n, t, v in Z if n == dom and t == 'MX'] if w == 'mx' else [dom]\n            hit = any(t == 'A' and n in names and v == ip for n, t, v in Z)\n        else: return 'permerror', f'I do not understand \"{w}\"'\n        if hit:\n            res = {'+': 'pass', '-': 'fail', '~': 'softfail', '?': 'neutral'}[q]\n            return res, f'{ip} may send for {dom}' if res == 'pass' else f'{ip} is not on the list of {dom}'\n    return 'neutral', f'{dom} says nothing about {ip}'\ndef org(d): return '.'.join(d.split('.')[-2:])\ndef judge(path):\n    head, _, body = open(path).read().partition('\\n\\n'); H = {}\n    for l in head.split('\\n'):\n        k, _, v = l.partition(': '); H.setdefault(k.lower(), v)\n    frm = re.search(r'<(.+?)>', H['from']).group(1); dom = frm.split('@')[1]; env = re.search(r'<(.+?)>', H['return-path']).group(1).split('@')[1]\n    ip = re.search(r'\\((.+?)\\)', H['received']).group(1); s = spf(ip, env); sig = H.get('dkim-signature'); dd = ''\n    if not sig: d = ('none', 'no signature')\n    else:\n        g = {}\n        for part in sig.split(';'):\n            k, _, v = part.strip().partition('='); g[k] = v\n        dd = g['d']; name = g['s'] + '._domainkey.' + dd; rec = txt(name, 'v=dkim1'); key = re.search(r'p=(\\S+)', rec[0]).group(1).rstrip(';') if rec and 'p=' in rec[0] else ''\n        if not key: d = ('fail', f'no public key at {name}')\n        elif h64(body.strip('\\n') + '\\n') != g['bh']: d = ('fail', 'body hash did not verify: the text was changed after signing')\n        elif h64(key + dd + frm + H['subject'] + H['date'] + g['bh']) != g['b']: d = ('fail', 'the signature does not fit')\n        else: d = ('pass', f'signed by {dd}, unchanged')\n    okS, okD = s[0] == 'pass' and org(env) == org(dom), d[0] == 'pass' and org(dd) == org(dom)\n    rec = txt('_dmarc.' + dom, 'v=dmarc1'); pol = 'missing'\n    if rec:\n        m = re.search(r';\\s*p=(\\w+)', rec[0]); pol = m.group(1) if m and m.group(1) in ('none', 'quarantine', 'reject') else 'invalid'\n    if okS or okD: dm = ('pass', f'{\"SPF\" if okS else \"DKIM\"} passed for {dom}')\n    else:\n        other = [n + ' passed only for ' + x for n, r, x in (('SPF', s[0], env), ('DKIM', d[0], dd)) if r == 'pass']\n        dm = ('fail', f'{\" and \".join(other)}, not for {dom}' if other else 'neither SPF nor DKIM passed')\n    res = 'delivered' if dm[0] == 'pass' or pol not in ('quarantine', 'reject') else 'spam folder' if pol == 'quarantine' else 'rejected'\n    return dict(frm=frm, env=env, ip=ip, spf=s, dkim=d, dmarc=dm, pol=pol, res=res)\n\nif len(sys.argv) < 2: print('usage: mailcheck FILE.eml ...'); sys.exit(1)\nfor p in sys.argv[1:]:\n    try: r = judge(p)\n    except OSError: print(f'mailcheck: {p}: No such file or directory'); sys.exit(1)\n    print(p); print(f'  From:    {r[\"frm\"]}'); print(f'  Sent by: {r[\"ip\"]} for {r[\"env\"]}')\n    for k in ('spf', 'dkim', 'dmarc'): print(f'  {k.upper():<6}   {r[k][0]:<9} {r[k][1]}')\n    print(f'  Result:  {r[\"res\"]} (policy: {r[\"pol\"]})')\n",
+      "check": "import base64, hashlib, re, sys\ndef zone():\n    out = []\n    for path in ('/home/student/cot.zone', '/home/student/internet.zone'):\n        for l in open(path).read().split('\\n'):\n            m = re.match(r'(\\S+)\\s+(A|MX|TXT)\\s+(.+?)\\s*$', l)\n            if m and not l.startswith(';'): out.append((m.group(1).lower().rstrip('.'), m.group(2), m.group(3).strip('\"')))\n    return out\nZ = zone()\ndef txt(name, start): return [v for n, t, v in Z if n == name and t == 'TXT' and v.lower().startswith(start)]\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef h64(s): return base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()\ndef spf(ip, dom, depth=0):\n    recs = txt(dom, 'v=spf1')\n    if not recs: return 'none', f'{dom} has no SPF record'\n    if len(recs) > 1: return 'permerror', f'{dom} has {len(recs)} SPF records, only one is allowed'\n    for w in recs[0].split()[1:]:\n        q = w[0] if w[0] in '+-~?' else '+'; w = w.lstrip('+-~?'); hit = False\n        if w == 'all': hit = True\n        elif w.startswith('ip4:'):\n            if not re.fullmatch(r'ip4:\\d+(\\.\\d+){3}(/\\d+)?', w): return 'permerror', f'I do not understand \"{w}\"'\n            hit = inside(ip, w[4:])\n        elif w.startswith('include:'): hit = depth < 10 and spf(ip, w[8:], depth + 1)[0] == 'pass'\n        elif w in ('mx', 'a'):\n            names = [v.split()[-1] for n, t, v in Z if n == dom and t == 'MX'] if w == 'mx' else [dom]\n            hit = any(t == 'A' and n in names and v == ip for n, t, v in Z)\n        else: return 'permerror', f'I do not understand \"{w}\"'\n        if hit:\n            res = {'+': 'pass', '-': 'fail', '~': 'softfail', '?': 'neutral'}[q]\n            return res, f'{ip} may send for {dom}' if res == 'pass' else f'{ip} is not on the list of {dom}'\n    return 'neutral', f'{dom} says nothing about {ip}'\ndef org(d): return '.'.join(d.split('.')[-2:])\ndef judge(path):\n    head, _, body = open(path).read().partition('\\n\\n'); H = {}\n    for l in head.split('\\n'):\n        k, _, v = l.partition(': '); H.setdefault(k.lower(), v)\n    frm = re.search(r'<(.+?)>', H['from']).group(1); dom = frm.split('@')[1]; env = re.search(r'<(.+?)>', H['return-path']).group(1).split('@')[1]\n    ip = re.search(r'\\((.+?)\\)', H['received']).group(1); s = spf(ip, env); sig = H.get('dkim-signature'); dd = ''\n    if not sig: d = ('none', 'no signature')\n    else:\n        g = {}\n        for part in sig.split(';'):\n            k, _, v = part.strip().partition('='); g[k] = v\n        dd = g['d']; name = g['s'] + '._domainkey.' + dd; rec = txt(name, 'v=dkim1'); key = re.search(r'p=(\\S+)', rec[0]).group(1).rstrip(';') if rec and 'p=' in rec[0] else ''\n        if not key: d = ('fail', f'no public key at {name}')\n        elif h64(body.strip('\\n') + '\\n') != g['bh']: d = ('fail', 'body hash did not verify: the text was changed after signing')\n        elif h64(key + dd + frm + H['subject'] + H['date'] + g['bh']) != g['b']: d = ('fail', 'the signature does not fit')\n        else: d = ('pass', f'signed by {dd}, unchanged')\n    okS, okD = s[0] == 'pass' and org(env) == org(dom), d[0] == 'pass' and org(dd) == org(dom)\n    rec = txt('_dmarc.' + dom, 'v=dmarc1'); pol = 'missing'\n    if rec:\n        m = re.search(r';\\s*p=(\\w+)', rec[0]); pol = m.group(1) if m and m.group(1) in ('none', 'quarantine', 'reject') else 'invalid'\n    if okS or okD: dm = ('pass', f'{\"SPF\" if okS else \"DKIM\"} passed for {dom}')\n    else:\n        other = [n + ' passed only for ' + x for n, r, x in (('SPF', s[0], env), ('DKIM', d[0], dd)) if r == 'pass']\n        dm = ('fail', f'{\" and \".join(other)}, not for {dom}' if other else 'neither SPF nor DKIM passed')\n    res = 'delivered' if dm[0] == 'pass' or pol not in ('quarantine', 'reject') else 'spam folder' if pol == 'quarantine' else 'rejected'\n    return dict(frm=frm, env=env, ip=ip, spf=s, dkim=d, dmarc=dm, pol=pol, res=res)\n\nwant = [('1-invoice.eml', 'delivered'), ('2-newsletter.eml', 'delivered'), ('3-boss.eml', 'rejected'), ('4-bank.eml', 'rejected')]; bad = 0\nfor f, w in want:\n    r = judge('/home/student/mails/' + f); ok = r['res'] == w and (w == 'rejected' or r['dmarc'][0] == 'pass'); bad += not ok\n    print(f\"{'ok  ' if ok else 'open'}  {f:<18} {r['res']}, DMARC {r['dmarc'][0]}\")\ns = txt('cot.example', 'v=spf1'); strict = len(s) == 1 and s[0].split()[-1] == '-all'; bad += not strict\nprint(f\"{'ok  ' if strict else 'open'}  the SPF record ends with a hard -all\")\nprint('All five goals are done. THM{only_we_send_as_us}' if not bad else f'{bad} still open')\n"
+    },
+    "modes": {
+      "/home/student/internet.zone": "-r--r--r--"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Way of a Mail",
+      "gist": "Servers pass a message on from hand to hand, and each writes a line on top. Only the lines of servers you trust are worth anything, the rest may be made up.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow the way of a mail through its headers",
+            "Say who may send for a domain",
+            "Explain what a signature proves",
+            "Publish a policy that stops forged mail"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Anna writes to a partner company. Her mail travels like this:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "Protocol",
+            "Port"
+          ],
+          "rows": [
+            [
+              "Anna's program → her mail server",
+              "SMTP submission, with login",
+              "587 or 465"
+            ],
+            [
+              "her server → server of the partner",
+              "SMTP, without login",
+              "25"
+            ],
+            [
+              "the partner reads the mail",
+              "IMAP (or a web page)",
+              "993"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The sending server finds the receiving one through the **MX** record. In the second step nobody logs in: every server in the world may deliver mail. And the sender is only a line of text."
+        },
+        {
+          "type": "p",
+          "text": "There are even **two** senders, as with a letter:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **envelope**: this address goes to the server and gets error messages. You see it as `Return-Path`.",
+            "The **letterhead**: the line `From`, and people see only this one."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each server adds a `Received` line **at the top**. So you read them from bottom to top."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -8 mails/3-boss.eml",
+          "caption": "The head of the third mail"
+        },
+        {
+          "type": "p",
+          "text": "The lower `Received` line claims that the mail came from our own server. But it was written by a machine that belongs to the sender, who can write anything there. Only the **top** line, from the server of the partner, is certain."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the mail server of the partner accept mail without a login?",
+          "answer": "Otherwise nobody from outside could write to them. A login is needed only by those who want to send **through** the server."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the headers of `mails/3-boss.eml` with `head`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "From which address did the partner's server really receive the \"boss\" mail?",
+          "kind": "answer",
+          "format": "***.*.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e247948686a94593560d53047398553c7dce65b7e902bbca933117661f95f25a"
+            ]
+          },
+          "hints": [
+            "It stands in brackets in the uppermost Received line."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which protocol keeps the mails on the server, so that phone and laptop show the same?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0932e48956879f3ad9796b19f6b279d9db10e43ddb7774852f761b1177d592ad"
+            ]
+          },
+          "hints": [
+            "The third row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Who May Send for Us?",
+      "gist": "The owner of a domain publishes a list of machines that may send in its name. The receiver compares the list with the machine that is knocking.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**SPF** (Sender Policy Framework) is a list in DNS, a `TXT` record at the domain:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "v=spf1 ip4:203.0.113.25 include:_spf.mailer.example -all",
+          "caption": "An SPF record"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`ip4:...`",
+              "this address or network may send"
+            ],
+            [
+              "`mx`",
+              "our own incoming servers may send"
+            ],
+            [
+              "`include:...`",
+              "whoever is allowed by that list is allowed by ours, too"
+            ],
+            [
+              "`-all`",
+              "everybody else: **fail**"
+            ],
+            [
+              "`~all`",
+              "everybody else: suspicious, but let it through"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The receiver takes the domain of the **envelope**, reads its record, and looks for the address of the sending server."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep spf cot.zone\n$ mailcheck mails/1-invoice.eml\n$ mailcheck mails/2-newsletter.eml",
+          "caption": "Our list, and two checks"
+        },
+        {
+          "type": "p",
+          "text": "The newsletter is genuine. The marketing team sends it through a provider, and nobody told the person who looks after DNS. That is the most common SPF problem."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "One record only",
+          "text": "A domain may have **one** SPF record. If you add a second one, both become invalid."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A colleague solves the newsletter problem with `+all`. What did they just allow?",
+          "answer": "Everybody. Each machine in the world may now send in the name of the company, and the check even says \"pass\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find out with `mailcheck` why the newsletter isn't recognised, and look for the provider's list in `internet.zone`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which SPF result does the newsletter get at the moment?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4629fe70a1f55a394a8927f82a0300bfe47360cc6d8477c5166c2e018647ea76"
+            ]
+          },
+          "hints": [
+            "The result comes from the `~all` at the end."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many addresses may send according to the provider's list, `198.51.100.32/27`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "09546bafb4722a1a360cd7767f26b152ff002ede71d7ebff65a70b62b1738d73"
+            ]
+          },
+          "hints": [
+            "An address has thirty-two bits, and the network part takes 27 of them. Double for each bit that is left."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Sealed Letters",
+      "gist": "The sending server seals each message with a secret key. Everyone can check the seal with the public key from DNS. One changed character, and it breaks.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "SPF looks at the machine. If a mail is **forwarded**, the machine is a different one and SPF fails. That is why there is a second method that belongs to the mail itself."
+        },
+        {
+          "type": "p",
+          "text": "With **DKIM** (DomainKeys Identified Mail) the server calculates a hash of the text and signs it, together with some header lines:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep DKIM mails/1-invoice.eml\n$ grep _domainkey cot.zone",
+          "caption": "The seal, and the key that fits"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`d=` is the domain that signs.",
+            "`s=` is the **selector**. It says under which name the public key is found: `SELECTOR._domainkey.DOMAIN`. So a company can have several keys and change them one by one.",
+            "`bh=` is the hash of the text, `b=` the signature."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Now compare the first mail with the fourth. Both say they are Anna's invoice:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ mailcheck mails/4-bank.eml\n$ diff mails/1-invoice.eml mails/4-bank.eml",
+          "caption": "Same mail, or not?"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "The most expensive fraud by mail",
+          "text": "Criminals read along in a hacked mailbox, wait for an invoice, and send it again with **another account number**. If bank details change, call, and use a number that you already had."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The boss mail has no DKIM signature at all. Is this proof of a forgery?",
+          "answer": "Not by itself, many small companies don't sign. It becomes suspicious when the domain normally always signs, and saying that is the job of the next record."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the two invoices with `diff` and check both with `mailcheck`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which selector does Anna's mail server use?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8f405df6f2ffd625ba6c55e3f7b3f18aad30879a95822e1bb313e882bf9b6e8c"
+            ]
+          },
+          "hints": [
+            "The value behind `s=`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "With which four characters does the false account number in `4-bank.eml` begin?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9b2614bc901f22995c67f4d0e8094c67458ce0d92ca2925c5bf6e6ca98772359"
+            ]
+          },
+          "hints": [
+            "`diff` shows the line that differs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "What Happens to the Forged Ones?",
+      "gist": "The third record connects both checks with the name people see, and tells receivers what to do when nothing fits. Reports show you who sends in your name.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Look at the boss mail again. SPF says **pass**!"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ mailcheck mails/3-boss.eml",
+          "caption": "A forged mail with a good result"
+        },
+        {
+          "type": "p",
+          "text": "The attacker owns `evil-post.example` and has published a perfect SPF record for it. SPF checks the envelope, but people see the letterhead."
+        },
+        {
+          "type": "p",
+          "text": "**DMARC** closes this gap. It asks: \"Did SPF or DKIM pass, **and** was it for the same domain as in `From`?\" This comparison is called **alignment**. If neither fits, the receiver follows your policy:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Policy",
+            "What receivers do"
+          ],
+          "rows": [
+            [
+              "`p=none`",
+              "deliver, but send you reports"
+            ],
+            [
+              "`p=quarantine`",
+              "into the spam folder"
+            ],
+            [
+              "`p=reject`",
+              "refuse the mail"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You don't start with `reject`. First you switch on reports with `rua=`, wait some weeks, and learn who sends mail in your name, including the forgotten newsletter. Then you tighten it step by step."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat report.csv",
+          "caption": "One week of reports"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In the report you see 1300 newsletter mails that fail. What do you do before `p=reject`?",
+          "answer": "Allow the provider in SPF, or better, let it sign with our own domain. Otherwise your own newsletter is refused from tomorrow on."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `report.csv` and find out who sends in our name"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many mails did `evil-post.example` send in our name last week?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "743c72442735d581e81652d5311738b922f603f3322312a15ee7a8eb0727ebb8"
+            ]
+          },
+          "hints": [
+            "The column \"count\"."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the comparison between the checked domain and the domain in `From` called?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "abfa3cddd68cc9772b4efb6bc3714c04680aebc90fcd2637e7496ee77730e97d",
+              "fb9c35928ac3a7307bc5d9c14a10ff8c73f9216bd546721e74684eb9b564f2eb",
+              "39e6ae86640a4b8deead0c0df42535994f51bc55b529d295cfd6aadb5e81d307"
+            ]
+          },
+          "hints": [
+            "Like wheels on a car that point in the same direction."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "How many mails in the report came from the newsletter provider altogether?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "22577e284162a16a20177696a9c2422beb2797673d1c0a63084e2934a532e379"
+            ]
+          },
+          "hints": [
+            "It uses two addresses. Add them."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Close the Gap",
+      "gist": "Let the provider send, refuse everyone else, and switch the policy to strict. Then the real messages arrive and the forged ones don't.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now it's your turn. The four mails should end like this:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Mail",
+            "Result"
+          ],
+          "rows": [
+            [
+              "invoice, newsletter",
+              "delivered"
+            ],
+            [
+              "boss, changed invoice",
+              "rejected"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Change `cot.zone`: allow the provider with `include:`, end the list with `-all`, and set the policy."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ check",
+          "caption": "Your compass"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "What is left",
+          "text": "These three records protect **your** name. They don't help against `c0t.example` with a zero, or against a hacked mailbox. People still have to look closely, and a second factor protects the login."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A domain never sends mail at all, for example `cot-shop.example`. Which records should it have anyway?",
+          "answer": "`v=spf1 -all` and a DMARC record with `p=reject`. Then nobody can misuse it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `cot.zone` until `check` shows no open goal"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Two changes in the SPF line: `sed -i 's/~all/include:_spf.mailer.example -all/' cot.zone`",
+          "And the policy: `sed -i 's/p=none/p=reject/' cot.zone`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `check` print when all goals are done?",
+          "kind": "flag",
+          "format": "THM{****_**_****_**_**}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "75ecbba0779df60ae5f0ce5843300f8068451d23cf23ea7ec3d300ef61db55f8"
+            ]
+          },
+          "hints": [
+            "The order in the SPF record matters: `-all` always comes last."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "With your new records: which result does `mailcheck` show for the boss mail?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "afd2bae7a1e0144e57f1abee271cbc6f384a1701ef6030ca99a36b5b100414b5"
+            ]
+          },
+          "hints": [
+            "Look at the last line."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "SPF names the machines, DKIM seals the text, DMARC decides. You have published all three.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

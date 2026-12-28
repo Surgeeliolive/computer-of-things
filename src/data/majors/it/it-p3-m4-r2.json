@@ -1,0 +1,532 @@
+{
+  "id": "it-p3-m4-r2",
+  "code": "IT 32",
+  "title": "Network Segmentation Design",
+  "subtitle": "Ships have walls inside, too",
+  "description": "One infected PC should not mean the end of the company. Measure how far an attacker gets in a flat network, divide it into zones, and write a policy that lets the work go on and stops the spread.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Segmentation",
+    "Zones",
+    "DMZ"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "design-pc",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to design-pc, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "design-pc\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "hosts.csv      all devices of the company\nflows.csv      who really needs what (measured for two weeks)\nzones.txt      which device is in which zone (today: one single zone)\npolicy.txt     what is allowed between zones (today: nothing to decide)\ndraft/         the design of a colleague, with mistakes\n\nblast HOST     how far does an attacker get from this machine?\ncheck          compares your design with flows.csv\n",
+          "hosts.csv": "host,address,what\nweb-01,10.0.0.10,the shop (public)\napp-01,10.0.0.11,program behind the shop\ndb-01,10.0.0.12,database with orders and customers\nfile-01,10.0.0.20,shared folders\ndc-01,10.0.0.21,login server for all PCs\nbackup-01,10.0.0.30,fetches the backups every night\ndesk-anna,10.0.0.101,office PC\ndesk-ben,10.0.0.102,office PC\ndesk-cara,10.0.0.103,office PC\nprinter-1,10.0.0.110,printer\nadmin-pc,10.0.0.120,PC of the administrator\ncam-1,10.0.0.201,camera at the entrance\ncam-2,10.0.0.202,camera in the yard\nnvr-01,10.0.0.203,records the cameras\nguest-1,10.0.0.230,phone of a visitor\n",
+          "flows.csv": "from,to,service,why\ninternet,web-01,tcp/443,customers\nweb-01,app-01,tcp/8080,the shop asks its program\napp-01,db-01,tcp/5432,the program asks the database\ndesk-anna,web-01,tcp/443,staff use the shop as well\ndesk-ben,file-01,tcp/445,shared folders\ndesk-cara,dc-01,tcp/88,login\ndesk-anna,printer-1,tcp/9100,printing\ndesk-ben,internet,tcp/443,web pages\nnvr-01,cam-1,tcp/554,video\nnvr-01,cam-2,tcp/554,video\nbackup-01,file-01,tcp/22,nightly backup\nbackup-01,db-01,tcp/22,nightly backup\nadmin-pc,web-01,tcp/22,maintenance\nadmin-pc,db-01,tcp/22,maintenance\nadmin-pc,dc-01,tcp/22,maintenance\nguest-1,internet,tcp/443,guests surf\n",
+          "zones.txt": "# host = zone\nweb-01 = lan\napp-01 = lan\ndb-01 = lan\nfile-01 = lan\ndc-01 = lan\nbackup-01 = lan\ndesk-anna = lan\ndesk-ben = lan\ndesk-cara = lan\nprinter-1 = lan\nadmin-pc = lan\ncam-1 = lan\ncam-2 = lan\nnvr-01 = lan\nguest-1 = lan\n",
+          "policy.txt": "# from    to              service     reason\n",
+          "draft": {
+            "zones.txt": "# host = zone\nweb-01 = dmz\napp-01 = app\ndb-01 = dmz\nfile-01 = servers\ndc-01 = servers\nbackup-01 = backup\ndesk-anna = office\ndesk-ben = office\ndesk-cara = office\nprinter-1 = office\nadmin-pc = admin\ncam-1 = iot\ncam-2 = iot\nnvr-01 = office\nguest-1 = guest\n",
+            "policy.txt": "# from    to              service     reason\ninternet  dmz             tcp/443     customers\ndmz       any             any         shop needs its program, somehow\noffice    servers         tcp/445     shared folders\noffice    servers         tcp/88      login\noffice    dmz             tcp/443     staff use the shop\noffice    internet        tcp/443     web pages\noffice    data            tcp/5432    report by Ben, 2021\nbackup    servers         tcp/22      nightly backup\nservers   backup          tcp/445     copy files to the backup by hand\nadmin     dmz,data,servers  tcp/22    maintenance\nguest     internet        tcp/443     guests surf\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "blast": "import os, re, sys\nH = '/home/student/'\ndef rows(p): return [l for l in open(H + p).read().split('\\n') if l.strip() and not l.startswith('#')]\ndef zones():\n    z = {'internet': 'internet'}\n    for l in rows('zones.txt'):\n        k, _, v = l.partition('='); z[k.strip()] = v.strip()\n    return z\ndef policy():\n    out = []\n    for l in rows('policy.txt'):\n        w = l.split()\n        if len(w) < 3 or not re.fullmatch(r'any|(tcp|udp)/\\d+', w[2]): print('policy.txt: I do not understand this line: ' + l); sys.exit(1)\n        out.append((w[0].split(','), w[1].split(','), w[2], l))\n    return out\nZ = zones(); P = policy()\nALL = [l.split(',')[0] for l in rows('hosts.csv')[1:]]\nFLOWS = [l.split(',')[:3] for l in rows('flows.csv')[1:]]\nSERVICES = {}\nfor a, b, s in FLOWS: SERVICES.setdefault(b, []).append(s)\nfor h in ('file-01', 'dc-01', 'web-01', 'app-01', 'db-01', 'backup-01'): SERVICES.setdefault(h, []); SERVICES[h] += [x for x in ('tcp/22', 'tcp/445') if x not in SERVICES[h] and (x == 'tcp/22' or h in ('file-01', 'backup-01'))]\ndef fits(r, a, b, s): return any(x in ('any', a) for x in r[0]) and any(x in ('any', b) for x in r[1]) and r[2] in ('any', s)\ndef by(a, b, s):\n    if Z.get(a) == Z.get(b): return 'same zone'\n    for r in P:\n        if fits(r, Z.get(a), Z.get(b), s): return r[3]\n    return ''\ndef reach(a):\n    out = []\n    for b in ALL:\n        if b == a: continue\n        if Z.get(a) == Z.get(b): out.append((b, 'everything (same zone)'))\n        else:\n            ports = [s for s in dict.fromkeys(SERVICES.get(b, ['tcp/80'])) if by(a, b, s)]\n            if ports: out.append((b, ', '.join(ports)))\n    return out\n\nif len(sys.argv) != 2 or sys.argv[1] not in ALL: print('usage: blast HOST      (what can an attacker on this machine reach?)'); sys.exit(1)\na = sys.argv[1]; r = reach(a)\nprint(f'An attacker on {a} (zone {Z.get(a)}) reaches {len(r)} of {len(ALL) - 1} other devices directly:')\nfor b, how in r: print(f'  {b:<11} {how}')\nway = {a: [a]}; todo = [a]\nwhile todo:\n    x = todo.pop(0)\n    for b, _ in reach(x):\n        if b not in way: way[b] = way[x] + [b]; todo.append(b)\nif a != 'db-01': print('Shortest way to the database: ' + (' > '.join(way['db-01']) if 'db-01' in way else 'none'))\n",
+      "check": "import os, re, sys\nH = '/home/student/'\ndef rows(p): return [l for l in open(H + p).read().split('\\n') if l.strip() and not l.startswith('#')]\ndef zones():\n    z = {'internet': 'internet'}\n    for l in rows('zones.txt'):\n        k, _, v = l.partition('='); z[k.strip()] = v.strip()\n    return z\ndef policy():\n    out = []\n    for l in rows('policy.txt'):\n        w = l.split()\n        if len(w) < 3 or not re.fullmatch(r'any|(tcp|udp)/\\d+', w[2]): print('policy.txt: I do not understand this line: ' + l); sys.exit(1)\n        out.append((w[0].split(','), w[1].split(','), w[2], l))\n    return out\nZ = zones(); P = policy()\nALL = [l.split(',')[0] for l in rows('hosts.csv')[1:]]\nFLOWS = [l.split(',')[:3] for l in rows('flows.csv')[1:]]\nSERVICES = {}\nfor a, b, s in FLOWS: SERVICES.setdefault(b, []).append(s)\nfor h in ('file-01', 'dc-01', 'web-01', 'app-01', 'db-01', 'backup-01'): SERVICES.setdefault(h, []); SERVICES[h] += [x for x in ('tcp/22', 'tcp/445') if x not in SERVICES[h] and (x == 'tcp/22' or h in ('file-01', 'backup-01'))]\ndef fits(r, a, b, s): return any(x in ('any', a) for x in r[0]) and any(x in ('any', b) for x in r[1]) and r[2] in ('any', s)\ndef by(a, b, s):\n    if Z.get(a) == Z.get(b): return 'same zone'\n    for r in P:\n        if fits(r, Z.get(a), Z.get(b), s): return r[3]\n    return ''\ndef reach(a):\n    out = []\n    for b in ALL:\n        if b == a: continue\n        if Z.get(a) == Z.get(b): out.append((b, 'everything (same zone)'))\n        else:\n            ports = [s for s in dict.fromkeys(SERVICES.get(b, ['tcp/80'])) if by(a, b, s)]\n            if ports: out.append((b, ', '.join(ports)))\n    return out\n\nbad = 0\nfor a, b, s in FLOWS:\n    if not by(a, b, s): bad += 1; print(f'blocked   {a} > {b} {s}: this is needed (flows.csv)')\nfor r in P:\n    if 'any' in r[0] + r[1] + [r[2]]: bad += 1; print('too wide  ' + r[3]); continue\n    for x in r[0]:\n        for y in r[1]:\n            if not any(Z.get(a) == x and Z.get(b) == y and s == r[2] for a, b, s in FLOWS): bad += 1; print(f'unused    {x} > {y} {r[2]}: no entry in flows.csv needs this')\ncrowd = [h for h in ALL if Z.get(h) == Z.get('db-01') and h != 'db-01']\nif crowd: bad += 1; print('zone      db-01 shares its zone with ' + ', '.join(crowd))\nif Z.get('nvr-01') != Z.get('cam-1') or any(Z.get(h) == Z.get('cam-1') for h in ALL if h[:4] not in ('cam-', 'nvr-')): bad += 1; print('zone      cameras and recorder belong together, and nothing else into their zone')\nprint(f'{bad} points are open' if bad else 'Everything that is needed works, and nothing else. THM{small_rooms_strong_doors}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "One Big Room",
+      "gist": "In a network without inner borders, one infected device can talk to all others. Count how many that are, and you know how bad a single careless click may become.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Measure how far an attacker gets from one machine",
+            "Sort devices into zones",
+            "Turn real needs into a short policy",
+            "Explain what a DMZ and a jump host are for"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A ship has walls inside. If water gets in at one place, one chamber fills up, not the whole ship. Many company networks have no such walls: PCs, servers, cameras and phones are all in **one** network. That is called a **flat** network."
+        },
+        {
+          "type": "p",
+          "text": "Attackers rarely land where they want to go. They get in through the weakest device, and then move sideways, from machine to machine. This is **lateral movement**. How far they can get is the **blast radius**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat hosts.csv\n$ blast guest-1",
+          "caption": "The company today"
+        },
+        {
+          "type": "p",
+          "text": "The phone of a visitor can talk to the database with all customers. And not because somebody made a mistake. Nobody ever drew a line."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do attackers like cameras and printers so much?",
+          "answer": "They are rarely updated, often still have the default password, and nobody looks at them. But they are in the same network as everything else."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Measure the damage with `blast` for the visitor's phone and for a camera"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many other devices does the phone of the visitor reach today?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "931233d64d1ac406be13bbd0730ff1bd500b1f7fe67a1fce449047aede6fdde8"
+            ]
+          },
+          "hints": [
+            "The first line of the output."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call it when an attacker moves sideways from machine to machine?",
+          "kind": "answer",
+          "format": "******* ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9f2b7ddc4df6014fa9348ab851101ff662920d80e9232da69bf09cc3a613dfc2",
+              "e66b86d3ea52d8df4027a1a6355929a07ed562dad2b22e3cdb29e2498e4700e9"
+            ]
+          },
+          "hints": [
+            "The first word is the opposite of upwards or downwards."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Sort Them into Rooms",
+      "gist": "Put devices together that do the same job, are equally valuable and equally trustworthy. Precious ones sit alone, and risky ones too.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **zone** is a group of devices that may talk to each other freely. At its border stands a firewall. Technically each zone is a VLAN with its own subnet. For the division, ask three questions:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**What is it for?** Same job, same zone.",
+            "**How bad is it if it is stolen or broken?** Precious things sit alone.",
+            "**How much do you trust it?** Devices of strangers and devices without updates stay away from the rest."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Zone",
+            "Belongs in it"
+          ],
+          "rows": [
+            [
+              "`dmz`",
+              "what can be reached from the internet"
+            ],
+            [
+              "`app`, `data`",
+              "the program, and separately the database"
+            ],
+            [
+              "`servers`",
+              "internal servers"
+            ],
+            [
+              "`backup`",
+              "the last resort, alone"
+            ],
+            [
+              "`office`, `admin`",
+              "PCs of the staff, and separately those with special rights"
+            ],
+            [
+              "`iot`",
+              "cameras, door openers, sensors"
+            ],
+            [
+              "`guest`",
+              "foreign devices, only internet"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**DMZ** means \"demilitarised zone\": the area between outside and inside. If the web server is taken over, the attacker is in the DMZ, but not yet in the company."
+        },
+        {
+          "type": "p",
+          "text": "A colleague has already made a draft. Take it over and look for what doesn't fit:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cp draft/zones.txt draft/policy.txt .\n$ cat zones.txt",
+          "caption": "The draft"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the PC of the administrator get its own zone?",
+          "answer": "It may go almost everywhere. If it stood among the office PCs, each of them would be one step away from all servers."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Copy the draft, find the two devices in the wrong zone in `zones.txt`, and correct them"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The database is in the DMZ, although no customer talks to it directly: it belongs in `data`. And the recorder of the cameras belongs to the cameras, in `iot`.",
+          "`sed -i 's/^db-01 = dmz/db-01 = data/' zones.txt` and `sed -i 's/^nvr-01 = office/nvr-01 = iot/' zones.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which zone does the draft put the database, although no customer talks to it directly?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "24fc738faeffca66e8748d10985ce48e972f9059fc49ceffe50bc5b68733f651",
+              "4100258cf1cf11bd16112e58280c7f4c8addec711d9c6dc5b712bd422dd91dd7"
+            ]
+          },
+          "hints": [
+            "Look at the line `db-01`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which device belongs to the cameras but stands in the office zone?",
+          "kind": "answer",
+          "format": "***-**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e133071ca55b7c9b68eafd76f186e4885b57622aef5f4fdf99a26253f912aed3"
+            ]
+          },
+          "hints": [
+            "`hosts.csv` says what each device does."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "From Needs to Rules",
+      "gist": "Measure first who really talks to whom. Each true need becomes one narrow permission. What nobody can justify is removed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the borders have doors. Which ones? Don't guess, **measure**: for two weeks the firewall logged what is used. The result is in `flows.csv`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat flows.csv\n$ cat policy.txt\n$ check",
+          "caption": "Need and draft"
+        },
+        {
+          "type": "p",
+          "text": "`check` compares both. It knows four kinds of complaints:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**blocked**: the work needs it, and your policy doesn't allow it.",
+            "**too wide**: the word `any` in a permission.",
+            "**unused**: nobody needs this permission.",
+            "**zone**: a device is in the wrong place."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Read the line `servers > backup tcp/445` again. Somebody wanted to copy files into the backup by hand. That's exactly the way **ransomware** takes: it encrypts the servers, and then the backups that it can reach. The backup should **fetch** the data. Nobody may write to it from outside."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The marketing team wants \"access to the servers\". How do you turn this into a rule?",
+          "answer": "Ask which program, which server and which port. Usually it ends in one line, such as office to servers, tcp/445."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Go through the complaints of `check` one by one"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many different services in `flows.csv` does the database (db-01) offer to others?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff26e932be654a9eb81c71e37f9216516c7e303d260d9587686c6d356681df27"
+            ]
+          },
+          "hints": [
+            "Look at the column \"to\", and count the different values of \"service\"."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Who should start the connection for a backup, the file server or the backup server?",
+          "kind": "answer",
+          "format": "*** ****** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8682108a2b09cb7a6e4110ff0aace6a5886f3099e4ede5d55627757013d17c84",
+              "5819872d83e40c67d33c83ab01e7b8da24a383efc0904eadc55ab89f53cb9210",
+              "02ba6d5db85078cf906fea0a8a221e94998c40a094b7bfeab83eba66f113359e",
+              "bbdac6ae255e8c8ff0c1effcf33f08aea8965352623ebbe237830fa2195c5cfc"
+            ]
+          },
+          "hints": [
+            "Nobody else may write there."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Close All Gaps",
+      "gist": "Correct the plan until every need works and nothing more is open. Then measure again how far an intruder gets.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Put it all together. Correct `policy.txt` until `check` is satisfied. A line has this form:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "app       data            tcp/5432    the program asks the database",
+          "caption": "from, to, service, reason"
+        },
+        {
+          "type": "p",
+          "text": "Then compare with the beginning:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ blast guest-1\n$ blast web-01",
+          "caption": "How far does an attacker get now?"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The way web-01 > app-01 > db-01 still exists. Was the work in vain?",
+          "answer": "No. The attacker has to break into another machine with only one open port, and each step makes noise and costs time. Those are your chances to notice."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Correct `zones.txt` and `policy.txt` until `check` finds nothing more"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Replace the `dmz any any` line by `dmz app tcp/8080`. Delete the report of Ben and the copying by hand.",
+          "Two permissions are missing: `app data tcp/5432` and `backup data tcp/22`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `check` print at the end?",
+          "kind": "flag",
+          "format": "THM{*****_*****_******_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "34a39720e80a76364466baab3ad693271bcfe89e9b581c970d22be2d668cb311"
+            ]
+          },
+          "hints": [
+            "Two zones, one permission that is too wide, two that nobody needs, and two missing ones."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many devices does an attacker on `web-01` reach directly in your finished design?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "82c92c914498e378b0f4ff0d41a99d0f65ae9f74666b38dbc9d1227e013abce6"
+            ]
+          },
+          "hints": [
+            "`blast web-01`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Doors for the Few",
+      "gist": "Administrators need to get everywhere, and that makes their path precious. Lead it through one well-guarded machine, and in the end, guard every single server.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three more ideas complete a good design:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Jump host** (or bastion): administrators don't connect to the servers directly. They log in to **one** hardened machine with a second factor, and only from there they go on. All sessions are recorded there.",
+            "**Microsegmentation**: the smallest zone is a single machine. The firewall runs on each server itself, so that even neighbours can't talk to each other without permission. In the cloud this is normal.",
+            "**Zero trust**: being \"inside\" proves nothing any more. Every access is checked, wherever it comes from."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And don't forget the maintenance. A design is only as good as the exceptions of the last three years."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question for the yearly check",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Which rule has caught nothing for 90 days?",
+              "probably nobody needs it"
+            ],
+            [
+              "Which rule contains `any`?",
+              "someone was in a hurry"
+            ],
+            [
+              "Is there still a person responsible for each rule?",
+              "otherwise nobody dares to delete it"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Not against the people",
+          "text": "Segmentation can be a nuisance. If you explain why, and react quickly when something is missing, nobody builds a secret bypass."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two office PCs hardly ever need to talk to each other directly. What do you gain if you forbid it?",
+          "answer": "A virus on one PC can't jump to the next. Many worms spread exactly like that."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the hardened machine called through which all administrators have to go?",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "b28324889ff05db6b777cde63479e2a82ba3727df10cefe66eac8f42cc89f63d",
+              "ae3b703e1d9f979714a182e81d9411f2b7c193bd8dcef5941bf09b400f22986c",
+              "d438ac82f83b72503cce857f4bc20b92ea5a2f80a75dca473ef0a2c0be4f70f0",
+              "47d31ebc81bab6526ba9f804d8d8943bd8413609dd86c5c5114f651879890983",
+              "d185bcf69f762ce464edc7cdfba29fbf6cf12d1d377d39388c1656887a02fe95",
+              "37ac0a4546b2ca7675f19678a8a8f70b343b07f129dee44fd9923407c63169c7"
+            ]
+          },
+          "hints": [
+            "You leap from there to the next server."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is it called when even single machines are separated from each other?",
+          "kind": "answer",
+          "format": "*****************",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "3b8d4137f85bc114fa9c91d0b3683a2580b99b41398647e98f3d779c655cb2e0",
+              "2542be291ea9ad63edfbf7b1554beab47f9dfde3f2eb5df50669df3e4dd3fe33",
+              "daaaa7906d9ee35155a065a589123e93b766541448f4da36124a4af3fe56a24d"
+            ]
+          },
+          "hints": [
+            "A very small form of the title of this room."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can say how far an intruder would get, and you know how to make this number small.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

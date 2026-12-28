@@ -125,6 +125,12 @@ describe('text tools', () => {
     expect(run("jq -c 'map({(.name): .port}) | add' data.json")).toBe('{"web":80,"ssh":22}\n')
   })
 
+  it('jq reads several values after each other, over many lines or on one', () => {
+    expect(run("jq . data.json > a.json; cat a.json a.json | jq -s -c 'map(length)'")).toBe('[2,2]\n')
+    expect(run(`printf '{"a":"} ["}{"a":2} 3 "x y"\\n[]' | jq -c .`)).toBe('{"a":"} ["}\n{"a":2}\n3\n"x y"\n[]\n')
+    expect(run(`printf '{"a":1}\\n{"a":\\n' | jq -c .`)).toContain('parse error: Invalid literal at line 2')
+  })
+
   it('find -exec, -perm and -size', () => {
     expect(run("find . -name '*.txt' -exec wc -l {} \\;")).toBe('3 ./names.txt\n')
     expect(run('chmod 600 names.txt; find . -perm 600; chmod 4755 args.sh; find . -perm -4000 -type f; ls -l args.sh | cut -c1-10')).toBe('./names.txt\n./args.sh\n-rwsr-xr-x\n')

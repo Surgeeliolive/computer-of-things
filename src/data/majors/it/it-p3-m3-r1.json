@@ -1,0 +1,875 @@
+{
+  "id": "it-p3-m3-r1",
+  "code": "IT 27",
+  "title": "DNS in Depth",
+  "subtitle": "Who answers when you type a name",
+  "description": "Follow a question from the top of the internet down to the right server, repair a broken zone, compare two servers that should agree, and find data that leaves a company inside harmless-looking questions.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "DNS",
+    "DNSSEC",
+    "Zone files"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "dns-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to dns-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "dns-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "db.cot.example   the new zone file, written by a colleague. It doesn't work yet.\nnamed-checkzone  checks a zone file\npublish FILE     gives it to ns1 and ns2\nqueries.pcap     ninety seconds of DNS traffic in the office\n",
+          "db.cot.example": "$TTL 3600\n$ORIGIN cot.example.\n@        IN SOA   ns1.cot.example. hostmaster.cot.example. (\n                  2026120301  ; serial\n                  3600        ; refresh: how often ns2 asks for news\n                  900         ; retry\n                  604800      ; expire\n                  300 )       ; how long \"doesn't exist\" is remembered\n@        IN NS    ns1.cot.example.\n@        IN NS    ns2.cot.example.\n@        IN MX    10 mail.cot.example\nns1      IN A     10.50.0.53\nns2      IN A     10.50.0.54\nmail     IN A     10.50.0.25\nweb      IN A     10.50.0.80\nwww      IN CNAME web\nwww      IN A     10.50.0.80\nshop     IN CNAME web\n",
+          "queries.pcap": "{\"pcap\": 1, \"macs\": {\"10.50.3.44\": \"02:00:5e:32:03:2c\", \"10.50.3.17\": \"02:00:5e:32:03:11\", \"10.50.0.2\": \"02:00:5e:32:00:02\"}}\n[0.504279,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49152,53,null,null,\"Standard query 0x03d1 A maps.example\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x03d1\"}]\n[0.522279,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49152,null,null,\"Standard query response 0x03d1 A maps.example A 203.0.113.92\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x03d1\",\"dns.a\":[\"203.0.113.92\"]}]\n[0.832279,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49166,53,null,null,\"Standard query 0x403f TXT 637573746f6d6572206c6973.00.cdn-sync.example\",{\"dns.qry.name\":\"637573746f6d6572206c6973.00.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x403f\"}]\n[0.850279,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49166,null,null,\"Standard query response 0x403f TXT 637573746f6d6572206c6973.00.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"637573746f6d6572206c6973.00.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x403f\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[1.545662,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49180,53,null,null,\"Standard query 0x7cad A time.example\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x7cad\"}]\n[1.563662,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49180,null,null,\"Standard query response 0x7cad A time.example A 203.0.113.24\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x7cad\",\"dns.a\":[\"203.0.113.24\"]}]\n[1.772472,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49194,53,null,null,\"Standard query 0xb91b A shop.example\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xb91b\"}]\n[1.790472,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49194,null,null,\"Standard query response 0xb91b A shop.example A 203.0.113.47\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xb91b\",\"dns.a\":[\"203.0.113.47\"]}]\n[2.100472,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49208,53,null,null,\"Standard query 0xf589 TXT 74207061727420313b207072.01.cdn-sync.example\",{\"dns.qry.name\":\"74207061727420313b207072.01.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0xf589\"}]\n[2.118472,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49208,null,null,\"Standard query response 0xf589 TXT 74207061727420313b207072.01.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"74207061727420313b207072.01.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xf589\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[3.100638,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49222,53,null,null,\"Standard query 0x31f7 A news.example\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x31f7\"}]\n[3.118638,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49222,null,null,\"Standard query response 0x31f7 A news.example A 203.0.113.73\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x31f7\",\"dns.a\":[\"203.0.113.73\"]}]\n[3.428638,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49236,53,null,null,\"Standard query 0x6e65 TXT 696365206c6973742051333a.02.cdn-sync.example\",{\"dns.qry.name\":\"696365206c6973742051333a.02.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x6e65\"}]\n[3.446638,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49236,null,null,\"Standard query response 0x6e65 TXT 696365206c6973742051333a.02.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"696365206c6973742051333a.02.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x6e65\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[4.362509,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49250,53,null,null,\"Standard query 0xaad3 A maps.example\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xaad3\"}]\n[4.380509,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49250,null,null,\"Standard query response 0xaad3 A maps.example A 203.0.113.59\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xaad3\",\"dns.a\":[\"203.0.113.59\"]}]\n[4.806252,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49264,53,null,null,\"Standard query 0xe741 A cdn.news.example\",{\"dns.qry.name\":\"cdn.news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xe741\"}]\n[4.824252,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49264,null,null,\"Standard query response 0xe741 A cdn.news.example A 203.0.113.52\",{\"dns.qry.name\":\"cdn.news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xe741\",\"dns.a\":[\"203.0.113.52\"]}]\n[5.134252,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49278,53,null,null,\"Standard query 0x23af TXT 2062617365203131382e3430.03.cdn-sync.example\",{\"dns.qry.name\":\"2062617365203131382e3430.03.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x23af\"}]\n[5.152252,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49278,null,null,\"Standard query response 0x23af TXT 2062617365203131382e3430.03.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"2062617365203131382e3430.03.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x23af\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[5.535197,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49292,53,null,null,\"Standard query 0x601d A shop.example\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x601d\"}]\n[5.553197,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49292,null,null,\"Standard query response 0x601d A shop.example A 203.0.113.18\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x601d\",\"dns.a\":[\"203.0.113.18\"]}]\n[6.482848,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49306,53,null,null,\"Standard query 0x9c8b A time.example\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x9c8b\"}]\n[6.500848,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49306,null,null,\"Standard query response 0x9c8b A time.example A 203.0.113.19\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x9c8b\",\"dns.a\":[\"203.0.113.19\"]}]\n[7.41406,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49320,53,null,null,\"Standard query 0xd8f9 A time.example\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xd8f9\"}]\n[7.43206,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49320,null,null,\"Standard query response 0xd8f9 A time.example A 203.0.113.67\",{\"dns.qry.name\":\"time.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xd8f9\",\"dns.a\":[\"203.0.113.67\"]}]\n[7.74206,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49334,53,null,null,\"Standard query 0x1567 TXT 2c20706172746e6572203936.04.cdn-sync.example\",{\"dns.qry.name\":\"2c20706172746e6572203936.04.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x1567\"}]\n[7.76006,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49334,null,null,\"Standard query response 0x1567 TXT 2c20706172746e6572203936.04.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"2c20706172746e6572203936.04.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x1567\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[8.838524,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49348,53,null,null,\"Standard query 0x51d5 A news.example\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x51d5\"}]\n[8.856524,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49348,null,null,\"Standard query response 0x51d5 A news.example A 203.0.113.43\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x51d5\",\"dns.a\":[\"203.0.113.43\"]}]\n[9.860907,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49362,53,null,null,\"Standard query 0x8e43 A maps.example\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x8e43\"}]\n[9.878907,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49362,null,null,\"Standard query response 0x8e43 A maps.example A 203.0.113.32\",{\"dns.qry.name\":\"maps.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x8e43\",\"dns.a\":[\"203.0.113.32\"]}]\n[10.360864,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49376,53,null,null,\"Standard query 0xcab1 A shop.example\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xcab1\"}]\n[10.378864,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49376,null,null,\"Standard query response 0xcab1 A shop.example A 203.0.113.60\",{\"dns.qry.name\":\"shop.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xcab1\",\"dns.a\":[\"203.0.113.60\"]}]\n[10.688864,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49390,53,null,null,\"Standard query 0x071f TXT 2e31302c20666c6f6f722038.05.cdn-sync.example\",{\"dns.qry.name\":\"2e31302c20666c6f6f722038.05.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x071f\"}]\n[10.706864,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49390,null,null,\"Standard query response 0x071f TXT 2e31302c20666c6f6f722038.05.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"2e31302c20666c6f6f722038.05.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x071f\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[11.062834,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49404,53,null,null,\"Standard query 0x438d A www.cot.example\",{\"dns.qry.name\":\"www.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x438d\"}]\n[11.080834,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49404,null,null,\"Standard query response 0x438d A www.cot.example A 203.0.113.91\",{\"dns.qry.name\":\"www.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x438d\",\"dns.a\":[\"203.0.113.91\"]}]\n[11.902096,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49418,53,null,null,\"Standard query 0x7ffb A news.example\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x7ffb\"}]\n[11.920096,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49418,null,null,\"Standard query response 0x7ffb A news.example A 203.0.113.71\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x7ffb\",\"dns.a\":[\"203.0.113.71\"]}]\n[12.848601,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49432,53,null,null,\"Standard query 0xbc69 A news.example\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xbc69\"}]\n[12.866601,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49432,null,null,\"Standard query response 0xbc69 A news.example A 203.0.113.19\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xbc69\",\"dns.a\":[\"203.0.113.19\"]}]\n[13.176601,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49446,53,null,null,\"Standard query 0xf8d7 TXT 382e30303b2054484d7b7133.06.cdn-sync.example\",{\"dns.qry.name\":\"382e30303b2054484d7b7133.06.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0xf8d7\"}]\n[13.194601,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49446,null,null,\"Standard query response 0xf8d7 TXT 382e30303b2054484d7b7133.06.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"382e30303b2054484d7b7133.06.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xf8d7\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[13.701129,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49460,53,null,null,\"Standard query 0x3545 A www.cot.example\",{\"dns.qry.name\":\"www.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x3545\"}]\n[13.719129,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49460,null,null,\"Standard query response 0x3545 A www.cot.example A 203.0.113.33\",{\"dns.qry.name\":\"www.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x3545\",\"dns.a\":[\"203.0.113.33\"]}]\n[14.190006,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49474,53,null,null,\"Standard query 0x71b3 A mail.cot.example\",{\"dns.qry.name\":\"mail.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x71b3\"}]\n[14.208006,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49474,null,null,\"Standard query response 0x71b3 A mail.cot.example A 203.0.113.37\",{\"dns.qry.name\":\"mail.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x71b3\",\"dns.a\":[\"203.0.113.37\"]}]\n[14.518006,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49488,53,null,null,\"Standard query 0xae21 TXT 5f7072696365735f6c656674.07.cdn-sync.example\",{\"dns.qry.name\":\"5f7072696365735f6c656674.07.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0xae21\"}]\n[14.536006,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49488,null,null,\"Standard query response 0xae21 TXT 5f7072696365735f6c656674.07.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"5f7072696365735f6c656674.07.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xae21\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n[14.797502,\"DNS\",\"10.50.3.44\",\"10.50.0.2\",49502,53,null,null,\"Standard query 0xea8f A news.example\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xea8f\"}]\n[14.815502,\"DNS\",\"10.50.0.2\",\"10.50.3.44\",53,49502,null,null,\"Standard query response 0xea8f A news.example A 203.0.113.52\",{\"dns.qry.name\":\"news.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xea8f\",\"dns.a\":[\"203.0.113.52\"]}]\n[15.125502,\"DNS\",\"10.50.3.17\",\"10.50.0.2\",49516,53,null,null,\"Standard query 0x26fd TXT 5f62795f646e737d.08.cdn-sync.example\",{\"dns.qry.name\":\"5f62795f646e737d.08.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":0,\"dns.id\":\"0x26fd\"}]\n[15.143502,\"DNS\",\"10.50.0.2\",\"10.50.3.17\",53,49516,null,null,\"Standard query response 0x26fd TXT 5f62795f646e737d.08.cdn-sync.example TXT \\\"ok\\\"\",{\"dns.qry.name\":\"5f62795f646e737d.08.cdn-sync.example\",\"dns.qry.type\":\"TXT\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x26fd\",\"dns.txt\":[\"\\\"ok\\\"\"]}]\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.50.3.44",
+      "gateway": "10.50.0.1",
+      "hosts": [
+        {
+          "ip": "10.50.0.53",
+          "hostname": "ns1.cot.example",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 53,
+              "proto": "tcp",
+              "service": "domain",
+              "version": "ISC BIND 9.18"
+            },
+            {
+              "port": 53,
+              "proto": "udp",
+              "service": "domain"
+            }
+          ],
+          "dns": {
+            "cot.example": {
+              "SOA": [
+                "ns1.cot.example. hostmaster.cot.example. 2026120301 3600 900 604800 300"
+              ],
+              "NS": [
+                "ns1.cot.example.",
+                "ns2.cot.example."
+              ],
+              "A": [
+                "10.50.0.80"
+              ],
+              "MX": [
+                "10 mail.cot.example.",
+                "20 backup.cot.example."
+              ],
+              "TXT": [
+                "\"v=spf1 mx -all\""
+              ],
+              "RRSIG": [
+                "A 13 2 3600 20261224000000 20261203000000 34505 cot.example. OGQ0YWMxZWRhMzIyMjBiZGJlNjdkZjkxOGY1NjI0Mjk=",
+                "MX 13 2 3600 20261224000000 20261203000000 34505 cot.example. MWRmOThhMDI4NDEyNTUyYzUxOTYyNWZjNzIxNmM3ZDI="
+              ],
+              "TTL": [
+                "3600"
+              ]
+            }
+          }
+        },
+        {
+          "ip": "10.50.0.54",
+          "hostname": "ns2.cot.example",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 53,
+              "proto": "tcp",
+              "service": "domain",
+              "version": "ISC BIND 9.18"
+            },
+            {
+              "port": 53,
+              "proto": "udp",
+              "service": "domain"
+            }
+          ],
+          "dns": {
+            "cot.example": {
+              "SOA": [
+                "ns1.cot.example. hostmaster.cot.example. 2026111702 3600 900 604800 300"
+              ],
+              "NS": [
+                "ns1.cot.example.",
+                "ns2.cot.example."
+              ],
+              "A": [
+                "10.50.0.80"
+              ],
+              "MX": [
+                "10 mail.cot.example.",
+                "20 backup.cot.example."
+              ],
+              "TXT": [
+                "\"v=spf1 mx -all\""
+              ],
+              "RRSIG": [
+                "A 13 2 3600 20261224000000 20261203000000 34505 cot.example. OGQ0YWMxZWRhMzIyMjBiZGJlNjdkZjkxOGY1NjI0Mjk=",
+                "MX 13 2 3600 20261224000000 20261203000000 34505 cot.example. MWRmOThhMDI4NDEyNTUyYzUxOTYyNWZjNzIxNmM3ZDI="
+              ],
+              "TTL": [
+                "3600"
+              ],
+              "AXFR": [
+                "cot.example. 3600 IN SOA ns1.cot.example. hostmaster.cot.example. 2026111702 3600 900 604800 300",
+                "cot.example. 3600 IN NS ns1.cot.example.",
+                "cot.example. 3600 IN NS ns2.cot.example.",
+                "cot.example. 3600 IN MX 10 mail.cot.example.",
+                "mail.cot.example. 3600 IN A 10.50.0.25",
+                "ns1.cot.example. 3600 IN A 10.50.0.53",
+                "ns2.cot.example. 3600 IN A 10.50.0.54",
+                "payroll-test.cot.example. 3600 IN A 10.50.7.31",
+                "web.cot.example. 3600 IN A 10.50.0.70",
+                "www.cot.example. 3600 IN CNAME web.cot.example.",
+                "cot.example. 3600 IN SOA ns1.cot.example. hostmaster.cot.example. 2026111702 3600 900 604800 300"
+              ]
+            },
+            "web.cot.example": {
+              "A": [
+                "10.50.0.70"
+              ],
+              "TTL": [
+                "3600"
+              ]
+            }
+          }
+        },
+        {
+          "ip": "10.50.0.80",
+          "hostname": "web.cot.example",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 443,
+              "proto": "tcp",
+              "service": "https",
+              "version": "nginx"
+            }
+          ]
+        }
+      ],
+      "dns": {
+        "cot.example": {
+          "SOA": [
+            "ns1.cot.example. hostmaster.cot.example. 2026120301 3600 900 604800 300"
+          ],
+          "NS": [
+            "ns1.cot.example.",
+            "ns2.cot.example."
+          ],
+          "A": [
+            "10.50.0.80"
+          ],
+          "MX": [
+            "10 mail.cot.example.",
+            "20 backup.cot.example."
+          ],
+          "TXT": [
+            "\"v=spf1 mx -all\""
+          ],
+          "RRSIG": [
+            "A 13 2 3600 20261224000000 20261203000000 34505 cot.example. OGQ0YWMxZWRhMzIyMjBiZGJlNjdkZjkxOGY1NjI0Mjk=",
+            "MX 13 2 3600 20261224000000 20261203000000 34505 cot.example. MWRmOThhMDI4NDEyNTUyYzUxOTYyNWZjNzIxNmM3ZDI="
+          ],
+          "TTL": [
+            "3600"
+          ]
+        },
+        "www.cot.example": {
+          "CNAME": [
+            "web.cot.example."
+          ],
+          "TTL": [
+            "3600"
+          ]
+        },
+        "web.cot.example": {
+          "A": [
+            "10.50.0.80"
+          ],
+          "AAAA": [
+            "2001:db8:50::80"
+          ],
+          "TTL": [
+            "3600"
+          ],
+          "RRSIG": [
+            "A 13 3 3600 20261224000000 20261203000000 34505 cot.example. OGQ0YWMxZWRhMzIyMjBiZGJlNjdkZjkxOGY1NjI0Mjk="
+          ]
+        },
+        "mail.cot.example": {
+          "A": [
+            "10.50.0.25"
+          ]
+        },
+        "backup.cot.example": {
+          "A": [
+            "10.50.0.26"
+          ]
+        },
+        "ns1.cot.example": {
+          "A": [
+            "10.50.0.53"
+          ]
+        },
+        "ns2.cot.example": {
+          "A": [
+            "10.50.0.54"
+          ]
+        },
+        "80.0.50.10.in-addr.arpa": {
+          "PTR": [
+            "web.cot.example."
+          ]
+        }
+      }
+    },
+    "tools": {
+      "named-checkzone": "import re, sys\ndef die(*m):\n    for x in m: print(x)\n    sys.exit(1)\ndef load(path):\n    try: text = open(path).read()\n    except OSError: die(f'zone {Z}/IN: loading from master file {path} failed: file not found', f'zone {Z}/IN: not loaded due to errors.')\n    bad = lambda n, m: die(f'dns_master_load: {path}:{n}: {m}', f'zone {Z}/IN: loading from master file {path} failed: {m.split(\": \")[-1]}', f'zone {Z}/IN: not loaded due to errors.')\n    full = lambda x: x[:-1].lower() if x.endswith('.') else (Z if x == '@' else (x + '.' + Z).lower())\n    recs = []; serial = 0; last = '@'; buf = ''; start = 0\n    for n, line in enumerate(text.split('\\n'), 1):\n        line = line.split(';')[0].rstrip()\n        if not line.strip() or line.startswith('$'): continue\n        if not buf: start = n\n        buf += ' ' + line if buf else line\n        if buf.count('(') > buf.count(')'): continue\n        line = buf.replace('(', ' ').replace(')', ' '); buf = ''; w = line.split()\n        name = last if line[0] == ' ' else w.pop(0)\n        last = name\n        if w and w[0].isdigit(): w.pop(0)\n        if w and w[0] == 'IN': w.pop(0)\n        if w and w[0].isdigit(): w.pop(0)\n        if not w or w[0] not in ('SOA', 'NS', 'A', 'AAAA', 'MX', 'CNAME', 'TXT', 'CAA', 'SRV', 'PTR'): bad(start, f\"unknown RR type '{w[0] if w else ''}'\")\n        t = w.pop(0); own = full(name)\n        if t == 'SOA':\n            if len(w) != 7 or not w[2].isdigit(): bad(start, 'SOA: unexpected end of input')\n            serial = int(w[2])\n        if t == 'A' and not (len(w) == 1 and re.fullmatch(r'\\d+(\\.\\d+){3}', w[0]) and all(int(x) < 256 for x in w[0].split('.'))): bad(start, f\"near '{' '.join(w)}': bad dotted quad\")\n        if t == 'MX' and not (len(w) == 2 and w[0].isdigit()): bad(start, f\"near '{' '.join(w)}': not a valid number\")\n        if any(o == own and (t == 'CNAME') != (u == 'CNAME') for o, u, _ in recs): bad(start, f'{own}: CNAME and other data')\n        recs.append((own, t, full(w[-1]) if t in ('NS', 'MX', 'CNAME', 'PTR') else ' '.join(w)))\n    if not serial: die(f'zone {Z}/IN: has 0 SOA records', f'zone {Z}/IN: not loaded due to errors.')\n    warn = []\n    for own, t, v in recs:\n        if t in ('NS', 'MX') and (v == Z or v.endswith('.' + Z)):\n            if any(o == v and u == 'CNAME' for o, u, _ in recs): warn.append(f\"zone {Z}/IN: {own}/{t} '{v}' is a CNAME (illegal)\")\n            elif not any(o == v and u in ('A', 'AAAA') for o, u, _ in recs): warn.append(f\"zone {Z}/IN: {own}/{t} '{v}' has no address records (A or AAAA)\")\n    return recs, serial, warn\n\nif len(sys.argv) != 3: die('usage: named-checkzone ZONE FILE')\nZ = sys.argv[1].rstrip('.').lower()\nrecs, serial, warn = load(sys.argv[2])\nfor x in warn: print(x)\nif warn: print(f'zone {Z}/IN: not loaded due to errors.'); sys.exit(1)\nprint(f'zone {Z}/IN: loaded serial {serial}'); print('OK')\n",
+      "publish": "import re, sys\ndef die(*m):\n    for x in m: print(x)\n    sys.exit(1)\ndef load(path):\n    try: text = open(path).read()\n    except OSError: die(f'zone {Z}/IN: loading from master file {path} failed: file not found', f'zone {Z}/IN: not loaded due to errors.')\n    bad = lambda n, m: die(f'dns_master_load: {path}:{n}: {m}', f'zone {Z}/IN: loading from master file {path} failed: {m.split(\": \")[-1]}', f'zone {Z}/IN: not loaded due to errors.')\n    full = lambda x: x[:-1].lower() if x.endswith('.') else (Z if x == '@' else (x + '.' + Z).lower())\n    recs = []; serial = 0; last = '@'; buf = ''; start = 0\n    for n, line in enumerate(text.split('\\n'), 1):\n        line = line.split(';')[0].rstrip()\n        if not line.strip() or line.startswith('$'): continue\n        if not buf: start = n\n        buf += ' ' + line if buf else line\n        if buf.count('(') > buf.count(')'): continue\n        line = buf.replace('(', ' ').replace(')', ' '); buf = ''; w = line.split()\n        name = last if line[0] == ' ' else w.pop(0)\n        last = name\n        if w and w[0].isdigit(): w.pop(0)\n        if w and w[0] == 'IN': w.pop(0)\n        if w and w[0].isdigit(): w.pop(0)\n        if not w or w[0] not in ('SOA', 'NS', 'A', 'AAAA', 'MX', 'CNAME', 'TXT', 'CAA', 'SRV', 'PTR'): bad(start, f\"unknown RR type '{w[0] if w else ''}'\")\n        t = w.pop(0); own = full(name)\n        if t == 'SOA':\n            if len(w) != 7 or not w[2].isdigit(): bad(start, 'SOA: unexpected end of input')\n            serial = int(w[2])\n        if t == 'A' and not (len(w) == 1 and re.fullmatch(r'\\d+(\\.\\d+){3}', w[0]) and all(int(x) < 256 for x in w[0].split('.'))): bad(start, f\"near '{' '.join(w)}': bad dotted quad\")\n        if t == 'MX' and not (len(w) == 2 and w[0].isdigit()): bad(start, f\"near '{' '.join(w)}': not a valid number\")\n        if any(o == own and (t == 'CNAME') != (u == 'CNAME') for o, u, _ in recs): bad(start, f'{own}: CNAME and other data')\n        recs.append((own, t, full(w[-1]) if t in ('NS', 'MX', 'CNAME', 'PTR') else ' '.join(w)))\n    if not serial: die(f'zone {Z}/IN: has 0 SOA records', f'zone {Z}/IN: not loaded due to errors.')\n    warn = []\n    for own, t, v in recs:\n        if t in ('NS', 'MX') and (v == Z or v.endswith('.' + Z)):\n            if any(o == v and u == 'CNAME' for o, u, _ in recs): warn.append(f\"zone {Z}/IN: {own}/{t} '{v}' is a CNAME (illegal)\")\n            elif not any(o == v and u in ('A', 'AAAA') for o, u, _ in recs): warn.append(f\"zone {Z}/IN: {own}/{t} '{v}' has no address records (A or AAAA)\")\n    return recs, serial, warn\n\nZ = 'cot.example'\nif len(sys.argv) != 2: die('usage: publish FILE')\nrecs, serial, warn = load(sys.argv[1])\nif warn: die(*warn, 'Not published. Check the file with named-checkzone first.')\nif serial <= 2026120301: die(f'ns1: loaded serial {serial}', f'ns2: my copy already has serial 2026120301. Nothing new, so I keep it.', 'Not published: ns2 would never notice your change.')\nwant = [('web.cot.example', 'A', '10.50.0.80'), ('www.cot.example', 'CNAME', 'web.cot.example'), ('shop.cot.example', 'CNAME', 'web.cot.example'), ('cot.example', 'MX', 'mail.cot.example'), ('mail.cot.example', 'A', '10.50.0.25'), ('cot.example', 'NS', 'ns1.cot.example'), ('cot.example', 'NS', 'ns2.cot.example')]\nfor w in want:\n    if w not in recs: die(f'Not published: {w[0]} {w[1]} {w[2]} is missing.')\nprint(f'ns1: loaded serial {serial}'); print(f'ns2: transferred serial {serial}'); print('Both servers agree. THM{every_dot_counts}')\n",
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From the Top Down",
+      "gist": "No server knows every name. Each one knows who is responsible for the next part, and so the question travels from right to left through the name.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow a question through all levels",
+            "Read and repair a zone file",
+            "Notice when two name servers disagree",
+            "Spot data that is smuggled out through DNS"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You already know that DNS turns names into addresses. But nobody has a list of all names. The work is shared, and a name is read **from right to left**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part of `www.cot.example.`",
+            "Who is responsible",
+            "What they answer"
+          ],
+          "rows": [
+            [
+              "`.` (the last dot)",
+              "the root servers",
+              "\"Ask the servers for `example`.\""
+            ],
+            [
+              "`example`",
+              "the servers of the top-level domain",
+              "\"Ask `ns1.cot.example`.\""
+            ],
+            [
+              "`cot.example`",
+              "the name servers of the company",
+              "\"The address is ...\""
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Handing over a part like this is called **delegation**. Your PC doesn't walk this way itself. It asks a **resolver**, usually in the company or at the provider. The resolver walks for you and remembers the result."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig +trace www.cot.example",
+          "caption": "Walk the way yourself"
+        },
+        {
+          "type": "p",
+          "text": "The company's own server gives an **authoritative** answer: it owns the data. A resolver only passes on what it has heard. You see the difference in the line `flags`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig @ns1.cot.example cot.example | grep flags\n$ dig cot.example | grep flags",
+          "caption": "Ask the owner, then ask your resolver"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The whole company can't open a page, but it works on your phone with mobile data. Which part of the chain do you suspect first?",
+          "answer": "The company's resolver. The owner of the page answers, otherwise your phone would fail as well."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the two `dig` answers"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which two-letter flag appears only in the answer of the owner?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6894234547a6bf73e5804de6813e048077b170df60dd2476497b15d6d0de8932"
+            ]
+          },
+          "hints": [
+            "Compare the two lines. It is short for \"authoritative answer\"."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which servers does a resolver ask first when it knows nothing at all?",
+          "kind": "answer",
+          "format": "*** **** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "14e1f67b7d6bd4a57786b9ab3781be7d05a2c455a87aeea265e8cea763906843",
+              "4c0c823dcda2f272e658ad116a2230c6f49a43a413c43d698106b9f6134fa74c",
+              "ae8fe876f2697ae52ef0eb9c000bae81f18b20715a85b80fa3c18b2c4db09c1e",
+              "798f36b93fc00febd757e5fc3d9ced15850f884fcf28db35506d503a1933ffef",
+              "e014c3cca17e8969c0df979856b01500ccce7bae3da627549f8bf4e78f60cc5e",
+              "45f59d1026bd164c486623b8ce2e23af94fef8cca9ab160f24c6f84528573dff",
+              "055ff87abf15c219a7d193f53558c5e11a4b1a767e710df8edfcd72eecd1ea8c"
+            ]
+          },
+          "hints": [
+            "They are responsible for the last dot."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Words of a Zone",
+      "gist": "Everything about a domain stands in a list of short lines. Each has a name, a type and a value, and the type decides what the line is good for.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "All entries of a domain together are called a **zone**. Each line is a **record**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Says",
+            "Example"
+          ],
+          "rows": [
+            [
+              "`A`, `AAAA`",
+              "the IPv4 or IPv6 address of a name",
+              "`web  A  10.50.0.80`"
+            ],
+            [
+              "`CNAME`",
+              "\"this is only another name for ...\"",
+              "`www  CNAME  web`"
+            ],
+            [
+              "`MX`",
+              "where mail for this domain goes, with a priority",
+              "`@  MX  10 mail`"
+            ],
+            [
+              "`NS`",
+              "the name servers of the zone",
+              "`@  NS  ns1`"
+            ],
+            [
+              "`TXT`",
+              "free text, mostly for mail security and proofs",
+              "`@  TXT  \"v=spf1 ...\"`"
+            ],
+            [
+              "`PTR`",
+              "the way back: the name of an address",
+              "`80.0.50.10.in-addr.arpa  PTR  web`"
+            ],
+            [
+              "`SOA`",
+              "the header of the zone: who, which version, which times",
+              "once per zone"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "With `MX`, the **lowest** number is tried first. The others are the reserve."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig cot.example MX +short\n$ dig www.cot.example\n$ dig -x 10.50.0.80 +short",
+          "caption": "Look at different types"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Two rules that everybody breaks once",
+          "text": "A name with a `CNAME` may have **no other record**. And an `MX` or `NS` must point to a name with an address, never to a `CNAME`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do people use `www CNAME web` and not simply write the address twice?",
+          "answer": "When the server moves, only one line has to change."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Ask for the MX, CNAME and PTR records with `dig`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which server receives the mail for cot.example as long as everything works?",
+          "kind": "answer",
+          "format": "****.***.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7843856884c62a654b0272f9531bbdef2676497f8e24108c32cd9c7503381d6d"
+            ]
+          },
+          "hints": [
+            "The one with the lower number."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which IPv6 address does the web server have?",
+          "kind": "answer",
+          "format": "****:***:**::**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "ee188b687ef2d8850db8f33a8cd2e50f9fba7e2d14cb4906e067a049a3daff8e"
+            ]
+          },
+          "hints": [
+            "Ask for the type AAAA. The CNAME of www leads you there."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: One Dot Is Missing",
+      "gist": "A name without a dot at its end gets the zone added behind it. Test every file before you load it, and raise the version, or the second server ignores your work.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A colleague has written a new version of the zone and gone home. Load it? Better test it first:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat db.cot.example\n$ named-checkzone cot.example db.cot.example",
+          "caption": "What does the checker say?"
+        },
+        {
+          "type": "p",
+          "text": "It stops at the first serious error. Repair it, run it again, and the next one appears."
+        },
+        {
+          "type": "p",
+          "text": "**The dot at the end.** In a zone file, a name without a final dot is **short**, and the zone is added: `web` means `web.cot.example.` So `mail.cot.example` without a dot becomes `mail.cot.example.cot.example.` This is the most famous DNS error of all."
+        },
+        {
+          "type": "p",
+          "text": "**The serial.** The number at the top is the version. ns2 compares it with its own copy and only fetches a zone with a **higher** number. Most people use the date plus two digits: `2026120301` is the first change on 3 December."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your colleague says: \"I changed the address an hour ago, and half of the users still get the old one.\" Name two possible causes.",
+          "answer": "The serial wasn't raised, so ns2 still has the old zone. Or resolvers still remember the old answer until its time runs out."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `db.cot.example` until `named-checkzone` says OK",
+          "Raise the serial and run `publish`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Delete the line `www IN A`, because www already has a CNAME: `sed -i '/^www *IN A /d' db.cot.example`",
+          "Add the dot: `sed -i 's/10 mail.cot.example$/10 mail.cot.example./' db.cot.example`",
+          "New version: `sed -i 's/2026120301/2026120302/' db.cot.example`, then `publish db.cot.example`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "To which full name does the MX record point before you repair it?",
+          "kind": "answer",
+          "format": "****.***.*******.***.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "085f3bee5b2ef95e78a5bfd08563e3cd03aae6c2da5a02f3002dab807ae5cf6f"
+            ]
+          },
+          "hints": [
+            "Delete the www line first, then the checker complains about the MX record."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `publish` print when both servers agree?",
+          "kind": "flag",
+          "format": "THM{*****_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "1490c8dcfdc34ddb463f6ddf445a968c68a24a4077ceb5271d78ebeb1ccc0f41"
+            ]
+          },
+          "hints": [
+            "Three repairs: one line too many, one missing dot, one number that is too old."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Two Servers, One Truth",
+      "gist": "The second name server fetches its copy from the first. If the versions differ, users get different answers by chance, and a careless copy server gives the whole list to strangers.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Every zone should have at least two name servers. You change only the **primary**. The **secondary** fetches a copy, and that is called a **zone transfer**. Resolvers ask either of them, at random."
+        },
+        {
+          "type": "p",
+          "text": "If the transfer doesn't work, you get the worst kind of error: one that comes and goes. So compare the serials:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig @ns1.cot.example cot.example SOA +short\n$ dig @ns2.cot.example cot.example SOA +short",
+          "caption": "Do they have the same version?"
+        },
+        {
+          "type": "p",
+          "text": "Now look at the transfer itself. The type `AXFR` asks for the **complete** zone. Only the secondary should be allowed to do that. Try it as an ordinary PC:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig @ns1.cot.example cot.example AXFR\n$ dig @ns2.cot.example cot.example AXFR",
+          "caption": "May everybody have everything?"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Why it matters",
+          "text": "An open transfer is a free map of the company. Attackers read in it which servers exist, and the forgotten ones interest them most. In BIND, `allow-transfer` limits it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The web server moved to a new address two weeks ago. Some users still land on the old one, others don't. Why \"some\"?",
+          "answer": "Their resolver asked ns2, which still has the old copy."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the two servers with `dig`, then ask both for the whole zone"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which serial does ns2 have?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4b7b70a4fb74da9919fd3e9d712e9fcddba33bf73f283498487d97cea4fdd184"
+            ]
+          },
+          "hints": [
+            "The third value in the SOA record."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which name in the transferred list was surely not meant for strangers?",
+          "kind": "answer",
+          "format": "*******-****.***.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "25fca0f03f9561600b111f5ac174ebf3be0e6e87958e7f48321e701fdf71aae3",
+              "f89113ccff6845f55fdec8f321c3553ae25cccdf7b27597102e0345a7d310c4b"
+            ]
+          },
+          "hints": [
+            "It sounds like money and like something unfinished."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which old address does ns2 still give for web.cot.example?",
+          "kind": "answer",
+          "format": "**.**.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9d491e439359de6f6f98b42477e6db61d54d44caadfbbe44e5e3b763a0f2b5d2"
+            ]
+          },
+          "hints": [
+            "Ask this server directly for the A record."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Remembered and Signed",
+      "gist": "Answers may be kept for a while, which makes everything fast and every change slow. A signature proves that nobody changed them on the way.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Each answer has a **TTL**, a time in seconds. That long, a resolver may keep it in its **cache** without asking again."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A long time means few questions, but a change takes long to arrive.",
+            "A short time means quick changes, but more traffic."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "So before you move a server, you lower the TTL to 300 a day earlier, move, and raise it again."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig web.cot.example | grep -A1 'ANSWER SECTION'",
+          "caption": "The second column is the TTL"
+        },
+        {
+          "type": "p",
+          "text": "DNS was built in 1983, without any protection. Whoever answers first is believed. If an attacker plants a false answer in a cache, all users of this resolver land on the wrong server. This is **cache poisoning**."
+        },
+        {
+          "type": "p",
+          "text": "**DNSSEC** signs the records. Each zone has a key, and the level above confirms it, up to the root. A resolver that checks this sets the flag `ad` (authentic data)."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ dig +dnssec web.cot.example",
+          "caption": "Now with signatures"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "What DNSSEC doesn't do",
+          "text": "It proves that an answer is **real**. It doesn't hide the question. For that there are DNS over TLS (DoT) and DNS over HTTPS (DoH)."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does DNSSEC not help against a page like `cot-example-login.example`?",
+          "answer": "The answer for this domain is genuine. It just belongs to a cheat. Signatures prove the origin, not good intentions."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the TTL and the signature of web.cot.example with `dig`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "For how many seconds may a resolver keep the address of web.cot.example?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b3ddd9bde92f0b9f060052c0f365291a6ba284b7b5067feebcc164d763b5b1c9",
+              "bc1ab6954d2325e66a9f5f4b9f2994f615e345c03688d8c5460a7c41110be6b9"
+            ]
+          },
+          "hints": [
+            "The number between the name and IN."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which record type holds the signature?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5492c71a235fe2938e4e54a46fc05848bf1ecdf5741838feaf34f20fe57680d2"
+            ]
+          },
+          "hints": [
+            "It appears in the answer only with `+dnssec`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Smuggled Out",
+      "gist": "Almost every firewall lets name questions pass, so thieves hide stolen data in the names they ask for. Long, senseless names below one domain give them away.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A PC in a well-guarded network can't open connections to the outside. But it may ask for names, because otherwise nothing works. And every question for `something.cdn-sync.example` ends up at the server that is responsible for this domain. If that belongs to an attacker, the **name itself** is the message."
+        },
+        {
+          "type": "p",
+          "text": "This is called **DNS tunnelling**. You recognise it by:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "many **different** names below the same domain",
+            "long names that no human would choose",
+            "types that PCs rarely ask for, such as `TXT`"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r queries.pcap -Y 'dns.flags.response == 0' -T fields -e ip.src -e dns.qry.name | head -20",
+          "caption": "Ninety seconds in the office"
+        },
+        {
+          "type": "p",
+          "text": "Count the names per domain, and the strange one stands out:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r queries.pcap -Y 'dns.flags.response == 0' -T fields -e dns.qry.name | awk -F. '{print $(NF-1)\".\"$NF}' | sort | uniq -c | sort -rn",
+          "caption": "Which domain gets the most questions?"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "What you do about it",
+          "text": "Allow DNS only to your own resolver, keep a log of the questions there, and block domains that are only a few days old."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The thief encrypts the data before sending it. Do you still notice the tunnel?",
+          "answer": "Yes. You can't read it, but the number, the length and the randomness of the names stay visible."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the domain and the PC with `tshark`",
+          "Put the first parts of the names together and turn them back into text with `xxd -r -p`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`tshark -r queries.pcap -Y 'dns.flags.response == 0 && dns.qry.name contains \"cdn-sync\"' -T fields -e dns.qry.name | cut -d . -f 1 | tr -d '\\n' | xxd -r -p`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t6-q1",
+          "prompt": "Which PC sends the strange questions?",
+          "kind": "answer",
+          "format": "**.**.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fe04b08227bc1d8be9cb5b9a2817c946562d9121fb96455cdf6ff4c34b9ed610"
+            ]
+          },
+          "hints": [
+            "Show `ip.src` for the questions about the strange domain."
+          ]
+        },
+        {
+          "id": "t6-q2",
+          "prompt": "What stands at the end of the stolen text?",
+          "kind": "flag",
+          "format": "THM{**_******_****_**_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3020831f775d2ba8cac77d674bc46bb512354db41b6c35506b33251f656c7b87"
+            ]
+          },
+          "hints": [
+            "The names are hexadecimal. Join them in order, without the line breaks."
+          ]
+        },
+        {
+          "id": "t6-q3",
+          "prompt": "You can follow a name to its owner, repair its zone, and see when names are used as a hiding place.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

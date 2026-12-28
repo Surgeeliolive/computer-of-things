@@ -1,0 +1,580 @@
+{
+  "id": "it-p3-m3-r2",
+  "code": "IT 28",
+  "title": "DHCP, NTP & Core Services",
+  "subtitle": "The quiet helpers nobody thanks",
+  "description": "Every device needs an address and the right time before anything else works. Watch both being handed out, find a stranger who hands out the wrong ones, and solve three tickets.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "DHCP",
+    "NTP",
+    "Troubleshooting"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "srv-net",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-net, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-net\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "dnsmasq.conf": "# /etc/dnsmasq.conf: addresses for the office\ninterface=eth0\ndhcp-range=10.60.0.100,10.60.0.139,255.255.255.0,8h\ndhcp-option=option:router,10.60.0.1\ndhcp-option=option:dns-server,10.60.0.2\ndhcp-option=option:ntp-server,10.60.0.2\n\n# always the same address for these devices\ndhcp-host=02:00:5e:3c:20:01,printer-1,10.60.0.20\ndhcp-host=02:00:5e:3c:20:02,camera-door,10.60.0.21\n",
+        "chrony.conf": "server time1.lab.example iburst\nserver time2.lab.example iburst\nserver time3.lab.example iburst\nserver old-router.lab.example\nallow 10.60.0.0/24\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "morning.pcap    one PC starts\nlater.pcap      three PCs start, and something is odd\ntickets/        three tickets for you. Hand in the causes with:  tickets\n",
+          "morning.pcap": "{\"pcap\": 1, \"macs\": {}}\n[0.1,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Discover - Transaction ID 0x3d1d77a1\",{\"dhcp.option.dhcp\":1,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:21\",\"eth.src\":\"02:00:5e:3c:10:21\",\"dhcp.option.hostname\":\"desk-anna\"}]\n[0.104,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x3d1d77a1\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:21\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.121\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n[0.107,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Request  - Transaction ID 0x3d1d77a1\",{\"dhcp.option.dhcp\":3,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:21\",\"eth.src\":\"02:00:5e:3c:10:21\",\"dhcp.option.hostname\":\"desk-anna\",\"dhcp.option.requested_ip_address\":\"10.60.0.121\",\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n[0.112,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP ACK      - Transaction ID 0x3d1d77a1\",{\"dhcp.option.dhcp\":5,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:21\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.121\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n",
+          "later.pcap": "{\"pcap\": 1, \"macs\": {}}\n[0.4,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Discover - Transaction ID 0x11a0c301\",{\"dhcp.option.dhcp\":1,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:31\",\"eth.src\":\"02:00:5e:3c:10:31\",\"dhcp.option.hostname\":\"desk-ben\"}]\n[0.404,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x11a0c301\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:31\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.122\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n[0.407,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Request  - Transaction ID 0x11a0c301\",{\"dhcp.option.dhcp\":3,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:31\",\"eth.src\":\"02:00:5e:3c:10:31\",\"dhcp.option.hostname\":\"desk-ben\",\"dhcp.option.requested_ip_address\":\"10.60.0.122\",\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n[0.412,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP ACK      - Transaction ID 0x11a0c301\",{\"dhcp.option.dhcp\":5,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:31\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.122\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\"}]\n[31.412,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Discover - Transaction ID 0x52b7e911\",{\"dhcp.option.dhcp\":1,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:32\",\"eth.src\":\"02:00:5e:3c:10:32\",\"dhcp.option.hostname\":\"desk-cara\"}]\n[31.416,\"DHCP\",\"10.60.0.199\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x52b7e911\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:32\",\"eth.src\":\"02:00:5e:3c:00:c7\",\"dhcp.ip.your\":\"10.60.0.51\",\"dhcp.option.router\":\"10.60.0.199\",\"dhcp.option.domain_name_server\":\"10.60.0.199\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.199\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n[31.437,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x52b7e911\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:32\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.123\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n[31.44,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Request  - Transaction ID 0x52b7e911\",{\"dhcp.option.dhcp\":3,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:32\",\"eth.src\":\"02:00:5e:3c:10:32\",\"dhcp.option.hostname\":\"desk-cara\",\"dhcp.option.requested_ip_address\":\"10.60.0.51\",\"dhcp.option.dhcp_server_id\":\"10.60.0.199\"}]\n[31.445,\"DHCP\",\"10.60.0.199\",\"255.255.255.255\",67,68,null,null,\"DHCP ACK      - Transaction ID 0x52b7e911\",{\"dhcp.option.dhcp\":5,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:32\",\"eth.src\":\"02:00:5e:3c:00:c7\",\"dhcp.ip.your\":\"10.60.0.51\",\"dhcp.option.router\":\"10.60.0.199\",\"dhcp.option.domain_name_server\":\"10.60.0.199\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.199\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n[43.445,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Discover - Transaction ID 0x6e00d4b2\",{\"dhcp.option.dhcp\":1,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:33\",\"eth.src\":\"02:00:5e:3c:10:33\",\"dhcp.option.hostname\":\"desk-dina\"}]\n[43.449,\"DHCP\",\"10.60.0.199\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x6e00d4b2\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:33\",\"eth.src\":\"02:00:5e:3c:00:c7\",\"dhcp.ip.your\":\"10.60.0.52\",\"dhcp.option.router\":\"10.60.0.199\",\"dhcp.option.domain_name_server\":\"10.60.0.199\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.199\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n[43.47,\"DHCP\",\"10.60.0.2\",\"255.255.255.255\",67,68,null,null,\"DHCP Offer    - Transaction ID 0x6e00d4b2\",{\"dhcp.option.dhcp\":2,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:33\",\"eth.src\":\"02:00:5e:3c:00:02\",\"dhcp.ip.your\":\"10.60.0.124\",\"dhcp.option.router\":\"10.60.0.1\",\"dhcp.option.domain_name_server\":\"10.60.0.2\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.2\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n[43.473,\"DHCP\",\"0.0.0.0\",\"255.255.255.255\",68,67,null,null,\"DHCP Request  - Transaction ID 0x6e00d4b2\",{\"dhcp.option.dhcp\":3,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:33\",\"eth.src\":\"02:00:5e:3c:10:33\",\"dhcp.option.hostname\":\"desk-dina\",\"dhcp.option.requested_ip_address\":\"10.60.0.52\",\"dhcp.option.dhcp_server_id\":\"10.60.0.199\"}]\n[43.478,\"DHCP\",\"10.60.0.199\",\"255.255.255.255\",67,68,null,null,\"DHCP ACK      - Transaction ID 0x6e00d4b2\",{\"dhcp.option.dhcp\":5,\"dhcp.hw.mac_addr\":\"02:00:5e:3c:10:33\",\"eth.src\":\"02:00:5e:3c:00:c7\",\"dhcp.ip.your\":\"10.60.0.52\",\"dhcp.option.router\":\"10.60.0.199\",\"dhcp.option.domain_name_server\":\"10.60.0.199\",\"dhcp.option.subnet_mask\":\"255.255.255.0\",\"dhcp.option.ip_address_lease_time\":28800,\"dhcp.option.dhcp_server_id\":\"10.60.0.199\",\"dhcp.option.domain_name\":\"THM{dhcp_has_no_password}\"}]\n",
+          "tickets": {
+            "ticket-1.txt": "Reported by: Emil, 09:05\n\"No internet since this morning. Yesterday everything was fine.\"\n\nC:\\> ipconfig\n\nEthernet adapter Ethernet:\n   Autoconfiguration IPv4 Address. . : 169.254.77.18\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :\n\nDHCP log of the server at 08:58:\n   DHCPDISCOVER(eth0) 02:00:5e:3c:10:44 no address available\n",
+            "ticket-2.txt": "Reported by: Fay, 09:40\n\"Suddenly all secure pages show a certificate error. The page says it isn't valid YET.\"\n\nC:\\> ipconfig\n   IPv4 Address. . . . . . . . . . . : 10.60.0.118\n   Default Gateway . . . . . . . . . : 10.60.0.1\n\nC:\\> date /t\nTue 03/05/2019\n",
+            "ticket-3.txt": "Reported by: Cara, 10:15\n\"The bank page looks strange today, and my browser warns me.\"\n\nC:\\> ipconfig /all\n   IPv4 Address. . . . . . . . . . . : 10.60.0.51\n   Default Gateway . . . . . . . . . : 10.60.0.199\n   DHCP Server . . . . . . . . . . . : 10.60.0.199\n   DNS Servers . . . . . . . . . . . : 10.60.0.199\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {},
+        "lib": {
+          "misc": {
+            "dnsmasq.leases": "1796190000 02:00:5e:3c:30:00 10.60.0.100 guest-01 *\n1796190211 02:00:5e:3c:30:01 10.60.0.101 guest-02 *\n1796190422 02:00:5e:3c:30:02 10.60.0.102 guest-03 *\n1796190633 02:00:5e:3c:30:03 10.60.0.103 guest-04 *\n1796190844 02:00:5e:3c:30:04 10.60.0.104 guest-05 *\n1796191055 02:00:5e:3c:30:05 10.60.0.105 guest-06 *\n1796191266 02:00:5e:3c:30:06 10.60.0.106 guest-07 *\n1796191477 02:00:5e:3c:30:07 10.60.0.107 guest-08 *\n1796191688 02:00:5e:3c:30:08 10.60.0.108 guest-09 *\n1796191899 02:00:5e:3c:30:09 10.60.0.109 guest-10 *\n1796192110 02:00:5e:3c:30:0a 10.60.0.110 guest-11 *\n1796192321 02:00:5e:3c:30:0b 10.60.0.111 guest-12 *\n1796192532 02:00:5e:3c:30:0c 10.60.0.112 guest-13 *\n1796192743 02:00:5e:3c:30:0d 10.60.0.113 guest-14 *\n1796192954 02:00:5e:3c:30:0e 10.60.0.114 guest-15 *\n1796193165 02:00:5e:3c:30:0f 10.60.0.115 guest-16 *\n1796193376 02:00:5e:3c:31:10 10.60.0.116 guest-17 *\n1796193587 02:00:5e:3c:31:11 10.60.0.117 guest-18 *\n1796193798 02:00:5e:3c:31:12 10.60.0.118 guest-19 *\n1796194009 02:00:5e:3c:31:13 10.60.0.119 guest-20 *\n1796194220 02:00:5e:3c:31:14 10.60.0.120 guest-21 *\n1796194431 02:00:5e:3c:31:15 10.60.0.121 guest-22 *\n1796194642 02:00:5e:3c:31:16 10.60.0.122 guest-23 *\n1796194853 02:00:5e:3c:31:17 10.60.0.123 guest-24 *\n1796195064 02:00:5e:3c:31:18 10.60.0.124 guest-25 *\n1796195275 02:00:5e:3c:31:19 10.60.0.125 guest-26 *\n1796195486 02:00:5e:3c:31:1a 10.60.0.126 guest-27 *\n1796195697 02:00:5e:3c:31:1b 10.60.0.127 guest-28 *\n1796195908 02:00:5e:3c:31:1c 10.60.0.128 desk-anna *\n1796196119 02:00:5e:3c:31:1d 10.60.0.129 desk-ben *\n1796196330 02:00:5e:3c:31:1e 10.60.0.130 desk-cara *\n1796196541 02:00:5e:3c:31:1f 10.60.0.131 desk-dina *\n1796196752 02:00:5e:3c:32:20 10.60.0.132 desk-emil *\n1796196963 02:00:5e:3c:32:21 10.60.0.133 tablet-1 *\n1796197174 02:00:5e:3c:32:22 10.60.0.134 tablet-2 *\n1796197385 02:00:5e:3c:32:23 10.60.0.135 phone-anna *\n1796197596 02:00:5e:3c:32:24 10.60.0.136 phone-ben *\n1796197807 02:00:5e:3c:32:25 10.60.0.137 tv-lobby *\n1796198018 02:00:5e:3c:32:26 10.60.0.138 laptop-7 *\n1796198229 02:00:5e:3c:32:27 10.60.0.139 laptop-9 *\n1796199000 02:00:5e:3c:20:01 10.60.0.20 printer-1 *\n1796199100 02:00:5e:3c:20:02 10.60.0.21 camera-door *\n"
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.60.0.2",
+      "gateway": "10.60.0.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "commands": {
+      "chronyc sources -v": "  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.\n / .- Source state '*' = current best, '+' = combined, '-' = not combined,\n| /             'x' = may be in error, '~' = too variable, '?' = unusable.\n||\nMS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^+ time1.lab.example             2   6   377    23   +412us[ +431us] +/-   11ms\n^* time2.lab.example             1   6   377    21    -38us[  -19us] +/-  4120us\n^x old-router.lab.example        5   6   377    22  -96.21s[-96.21s] +/-   80ms\n^? time3.lab.example             0   8     0     -     +0ns[   +0ns] +/-    0ns\n",
+      "chronyc sources": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^+ time1.lab.example             2   6   377    23   +412us[ +431us] +/-   11ms\n^* time2.lab.example             1   6   377    21    -38us[  -19us] +/-  4120us\n^x old-router.lab.example        5   6   377    22  -96.21s[-96.21s] +/-   80ms\n^? time3.lab.example             0   8     0     -     +0ns[   +0ns] +/-    0ns\n",
+      "chronyc tracking": "Reference ID    : 0A3C0A02 (time2.lab.example)\nStratum         : 2\nRef time (UTC)  : Thu Dec 03 09:14:22 2026\nSystem time     : 0.000021385 seconds fast of NTP time\nLast offset     : -0.000019004 seconds\nRMS offset      : 0.000044120 seconds\nFrequency       : 11.402 ppm slow\nLeap status     : Normal\n"
+    },
+    "tools": {
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n",
+      "dnsmasq": "import re, sys\nif sys.argv[1:2] != ['--test']: print('usage: dnsmasq --test      (checks /etc/dnsmasq.conf)'); sys.exit(1)\nt = open('/etc/dnsmasq.conf').read(); size = 0\nnum = lambda a: [int(x) for x in a.split('.')]\nfor n, l in enumerate(t.split('\\n'), 1):\n    l = l.split('#')[0].strip()\n    if not l: continue\n    k, _, v = l.partition('=')\n    if k not in ('interface', 'dhcp-range', 'dhcp-option', 'dhcp-host', 'domain', 'log-dhcp'): print(f'dnsmasq: bad option at line {n} of /etc/dnsmasq.conf'); sys.exit(1)\n    ips = re.findall(r'\\d+\\.\\d+\\.\\d+\\.\\d+', v)\n    if any(x > 255 for a in ips for x in num(a)): print(f'dnsmasq: bad address at line {n} of /etc/dnsmasq.conf'); sys.exit(1)\n    if k == 'dhcp-range':\n        if len(ips) < 2 or num(ips[1]) < num(ips[0]): print(f'dnsmasq: bad dhcp-range at line {n} of /etc/dnsmasq.conf'); sys.exit(1)\n        size = num(ips[1])[3] - num(ips[0])[3] + 1\n        print(f'dnsmasq-dhcp: DHCP, IP range {ips[0]} -- {ips[1]}, {size} addresses')\nprint('dnsmasq: syntax check OK.')\n",
+      "tickets": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'One cause per ticket.\\n  dns       the name server is down\\n  pool      no addresses are left\\n  clock     the time is wrong\\n  stranger  a foreign device hands out addresses':\n    print('One cause per ticket.\\n  dns       the name server is down\\n  pool      no addresses are left\\n  clock     the time is wrong\\n  stranger  a foreign device hands out addresses')\nfor ask, want in [('Ticket 1, Emil: dns, pool, clock or stranger?', 'pool'), ('Ticket 2, Fay: dns, pool, clock or stranger?', 'clock'), ('Ticket 3, Cara: dns, pool, clock or stranger?', 'stranger')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{address_first_then_the_rest}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Four Packets to an Address",
+      "gist": "A new device shouts into the room, servers make offers, the device takes one, and the server confirms. After that it has everything it needs for the network.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow a PC from no address to a working one",
+            "Read and change the range of a DHCP server",
+            "Recognise a foreign DHCP server",
+            "Explain why the right time matters, and check it"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You plug in a PC, and it simply works. Behind that is **DHCP**, the Dynamic Host Configuration Protocol. The PC knows nothing yet, not even an address. So it sends its question to **everybody**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "Who",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "**D**iscover",
+              "PC, to all",
+              "\"Is there anybody who gives out addresses?\""
+            ],
+            [
+              "**O**ffer",
+              "server",
+              "\"You could have 10.60.0.121.\""
+            ],
+            [
+              "**R**equest",
+              "PC, to all",
+              "\"I'd like to take this one, from this server.\""
+            ],
+            [
+              "**A**cknowledge",
+              "server",
+              "\"It's yours for 8 hours.\""
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The first letters give **DORA**. With the address come the other settings: subnet mask, **gateway**, **DNS server**, and more."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r morning.pcap\n$ tshark -r morning.pcap -T fields -e dhcp.option.dhcp -e dhcp.ip.your -e dhcp.option.router -e dhcp.option.domain_name_server",
+          "caption": "One PC starts"
+        },
+        {
+          "type": "p",
+          "text": "The address is only **lent**, and this is the **lease**. After half of the time the PC asks whether it may keep it. Normally you never notice."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the PC send its request to everybody, although it already knows which server it wants?",
+          "answer": "There may be several offers. The other servers hear that they weren't chosen and take theirs back."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Follow the four packets in `morning.pcap` with `tshark`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the third step of DORA called?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c34d44c581961c515c82a5255e36abceb01ddb9d59045d1f0f0a05b6858aec0f",
+              "eb42097fe3a2e4acab2eaf38157507ea694c544fa0baa68b13deedb5535bab8e",
+              "2212296a74e8bfd94876400fd11fa3c33c57bc5ee762dc1ac95fe022fd8d926b"
+            ]
+          },
+          "hints": [
+            "The PC says which offer it would like to have."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "For how many seconds is the address lent in `morning.pcap`?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "312e1fc3bba0368c0f04b868fa63a18c0e449531f9e6094cf255b8cce33a638d",
+              "7f6d2918c89d73778d4e8a115c00a2ee18c7bd43b057d1c94bc9b14381d37265"
+            ]
+          },
+          "hints": [
+            "The field is called `dhcp.option.ip_address_lease_time`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Box of Addresses",
+      "gist": "The server has a limited range to give away. Devices that others must find always get the same one. If the range is used up, new devices get nothing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The server on which you are logged in gives out the addresses. Its settings fit on one screen:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat /etc/dnsmasq.conf\n$ tail -5 /var/lib/misc/dnsmasq.leases",
+          "caption": "The settings, and who has an address right now"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`dhcp-range` is the **pool**: first address, last address, mask, lease time.",
+            "`dhcp-host` is a **reservation**: this MAC address always gets this IP address. Good for printers and cameras, because others have to find them."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The columns of the lease file are: end of the lease, MAC address, IP address, name."
+        },
+        {
+          "type": "p",
+          "text": "If the pool is empty, a new device gets no answer. Windows then takes an address that begins with **169.254**. This isn't a real address. It says: \"I asked, and nobody answered.\""
+        },
+        {
+          "type": "p",
+          "text": "Two ways out: a **larger pool**, or a **shorter lease**, so that addresses of guests come back sooner."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Always test first",
+          "text": "A typo in this file means that nobody in the building gets an address any more. `dnsmasq --test` takes one second."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In a café, guests stay for 40 minutes. The pool has 100 addresses and the lease lasts 8 days. What happens on a busy weekend?",
+          "answer": "After 100 different guests nobody gets an address any more, although the café is half empty. An hour would be enough."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Count the leases of the pool, then change the range in `/etc/dnsmasq.conf` so that it ends at 10.60.0.199"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sudo sed -i 's/10.60.0.139/10.60.0.199/' /etc/dnsmasq.conf`",
+          "Test the file before a restart: `dnsmasq --test`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many addresses does the pool have before you change it?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d4b113ca5277b5d7c1a43ee1f26f3019b3408994219fece55f775cb707d7e68"
+            ]
+          },
+          "hints": [
+            "Take the last number minus the first, plus one, because both ends count."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many of the leases belong to guests? Their names begin with `guest`.",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b31149f0661a456e5d56e0b9dd5cf4c0e352c86340123b34dd75ec984d182da9"
+            ]
+          },
+          "hints": [
+            "`grep -c` counts lines."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How many addresses does the pool have when it ends at 10.60.0.199?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cb1e7d45b15b45a2252445e4d188059aad634777315b3ea80c5dfa9f6d33f69d"
+            ]
+          },
+          "hints": [
+            "Change the file and let the test tell you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "A Stranger Gives Out Addresses",
+      "gist": "The PC believes whoever is first. A foreign box can name itself as the way out and read along. Switches can stop this by trusting only one port.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "DHCP has no password. A PC takes the **first** offer that arrives. So what if a second server is in the network?"
+        },
+        {
+          "type": "p",
+          "text": "Mostly it's an accident: somebody brings a Wi-Fi router from home and plugs it in. But an attacker can do it on purpose. The false server names **itself** as the gateway and DNS server, and then all traffic passes through it. This is a **rogue DHCP server**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r later.pcap -Y 'dhcp.option.dhcp == 2' -T fields -e frame.number -e dhcp.option.dhcp_server_id -e dhcp.ip.your -e dhcp.option.router",
+          "caption": "Who answers?"
+        },
+        {
+          "type": "p",
+          "text": "The answer to it is in the switch: with **DHCP snooping** you name the one port where the real server is. Offers from any other port are thrown away."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface GigabitEthernet0/1\n description to the DHCP server\n ip dhcp snooping trust",
+          "caption": "On a switch"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Only new PCs have the problem, those that were switched on yesterday work well. Why?",
+          "answer": "They still have their lease from the real server and don't ask again until half of it has passed."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the foreign server in `later.pcap` with `tshark`, and look at everything it hands out (`-V` shows all details of a packet)"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which address does the foreign server have?",
+          "kind": "answer",
+          "format": "**.**.*.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "97732e31e3f80da0187a51c8d77de80f0ab855084f7829df8d049bfe4675fe89"
+            ]
+          },
+          "hints": [
+            "The real one is 10.60.0.2."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many PCs took the foreign offer?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59c3d88cf63356afb190b0c6c859cdbd5d25aecfa2e46d3a85cece3ae7316190"
+            ]
+          },
+          "hints": [
+            "Count the confirmations (type 5) from this server."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which domain name does the foreign server give to the PCs?",
+          "kind": "flag",
+          "format": "THM{****_***_**_********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c38fd0267508fcf549c32f2da429c50c1d94cd55f888d112ce5c88b797d56d7d"
+            ]
+          },
+          "hints": [
+            "The field is `dhcp.option.domain_name`. Or look at the packet with `-V`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "What Time Is It?",
+      "gist": "Logins, certificates and logs all need the correct time. Servers ask better clocks, compare several of them, and ignore the one that is far off.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A wrong clock breaks things that seem to have nothing to do with time:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Certificates** are valid from one date to another. With a wrong year, every secure page fails.",
+            "**Logins** in a Windows domain (Kerberos) fail if the clocks differ by more than **5 minutes**.",
+            "**Codes** from an authenticator app change every 30 seconds.",
+            "**Logs** of several servers can't be compared, and after an attack that is exactly what you need."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The protocol for it is **NTP**, the Network Time Protocol, on UDP port 123. Clocks are sorted into levels, the **stratum**. An atomic clock or GPS receiver is 0, a server directly connected to it is 1, whoever asks that one is 2, and so on."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ chronyc sources -v\n$ chronyc tracking",
+          "caption": "Which clocks does our server ask?"
+        },
+        {
+          "type": "p",
+          "text": "The sign in front of the name is what counts: `*` is the clock in use, `+` is good as well, `x` is wrong (\"falseticker\"), and `?` doesn't answer. That's why you enter at least **four** clocks: with only two you can't tell which one is wrong."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A log entry on the firewall says 14:02, one on the server says 13:58. Same attack or two?",
+          "answer": "You can't know until you know how wrong each clock is. This is why everything in a company should ask the same time servers."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the sources with `chronyc`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which clock does the server use right now?",
+          "kind": "answer",
+          "format": "*****.***.*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "960c18bd80a2ff47287f51149de762cfeb0119fafffa6392b58c951866c3fea5",
+              "05670dc876ca8a9a5d661f732191055f48f52131db028a7a73f7afd0fb3adcbb"
+            ]
+          },
+          "hints": [
+            "Look for the star."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "One clock is wrong by more than a minute. Which one?",
+          "kind": "answer",
+          "format": "***-******.***.*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "043131796905fd8308b799d18bb4d8d6e34598cf92957b154443a4b79502cab9",
+              "9da802f41da2995a4037301aba4af676b20f4259a0dc8e6f45b8c4d93a9d6681"
+            ]
+          },
+          "hints": [
+            "The sign is `x`, and the offset is in whole seconds."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which stratum does our server have itself?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "97c066831b34b9db0497a9f07e74b592d3939badc782ba7422d6bef6183a6485",
+              "352c86e7350cfd075cf00a1848fac762252925593cf5e47bbf0ce256e617af15"
+            ]
+          },
+          "hints": [
+            "`chronyc tracking` tells you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Three Tickets",
+      "gist": "Start with the address, then look at the way out and the name server, then at the clock. Most mornings are solved by these few lines.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three tickets are waiting, and every one has to do with this room. Go through each in the same order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Address**: is it from your network? 169.254 means that DHCP gave no answer.",
+            "**Gateway and DNS server**: are they the right ones?",
+            "**Clock**: date, time and time zone."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat tickets/ticket-1.txt\n$ cat tickets/ticket-2.txt\n$ cat tickets/ticket-3.txt",
+          "caption": "What the users say"
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Before you switch something off",
+          "text": "A foreign box in the network may belong to a colleague who meant well. Find the switch port, disconnect it, and talk to the person. If nobody knows the box, it's an incident, and you leave it untouched for the investigation."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Emil restarts his PC and it works. Is the ticket solved?",
+          "answer": "No. He probably got an address that somebody else just gave back. The pool is still too small, and the next person will call soon."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the three tickets and hand in the causes with `tickets`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Ticket 1: the log of the server says \"no address available\". Ticket 2: look at the year. Ticket 3: compare the gateway with the real one, 10.60.0.1."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "With which two numbers does an address begin that Windows gives itself when no server answers?",
+          "kind": "answer",
+          "format": "***.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2572c8e8531fe66198d91f3680095ca663c0470c65264ed83b98552167beeb10"
+            ]
+          },
+          "hints": [
+            "Look at the first ticket."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What does `tickets` print when all three causes are right?",
+          "kind": "flag",
+          "format": "THM{*******_*****_****_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "356e709bc82461fa4c03fd4a48faa028a0ffb8beb1706c6524886d77de105fc6"
+            ]
+          },
+          "hints": [
+            "The choices are dns, pool, clock and stranger. One of them isn't needed."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Address, way out, names, time. If you check these four first, you solve half of all network tickets.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

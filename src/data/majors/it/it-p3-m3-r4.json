@@ -1,0 +1,617 @@
+{
+  "id": "it-p3-m3-r4",
+  "code": "IT 30",
+  "title": "VPNs & Proxies",
+  "subtitle": "A private road, and a doorkeeper",
+  "description": "Work from a café as if you sat in the office. See what others in the Wi-Fi can read, repair a broken WireGuard tunnel, read the log of a proxy, and catch a stolen login.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "VPN",
+    "WireGuard",
+    "Proxy"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "laptop-7",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to laptop-7, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "laptop-7\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "wireguard": {
+          "wg0.conf": "[Interface]\nPrivateKey = yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=\nAddress = 10.99.0.7/32\nDNS = 10.70.0.2\n\n[Peer]\nPublicKey = 2butcsR7PkQ4K0+mLW6xbXzNvp6okRGi4udPaete3lY=\nAllowedIPs = 10.99.0.0/24\nEndpoint = vpn.cot.example:51821\nPersistentKeepalive = 25\n"
+        }
+      },
+      "home": {
+        "student": {
+          "README.txt": "You are in a cafe, with the laptop of the company.\n\ncafe.pcap        what a stranger in the same Wi-Fi recorded\nvpn-info.txt     how the VPN should be set up\nproxy/access.log one day of the proxy in the office\nlogins.log       logins at the VPN\n\nway ADDRESS      shows which way a packet takes\nvpn-test         tests the tunnel\nincident         asks what you found in logins.log\n",
+          "cafe.pcap": "{\"pcap\": 1, \"macs\": {\"192.168.43.17\": \"02:00:5e:46:00:11\", \"*\": \"02:00:5e:46:00:01\"}}\n[0.05,\"DNS\",\"192.168.43.17\",\"192.168.43.1\",49152,53,null,null,\"Standard query 0x03d1 A wiki.cot.example\",{\"dns.qry.name\":\"wiki.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x03d1\"}]\n[0.068,\"DNS\",\"192.168.43.1\",\"192.168.43.17\",53,49152,null,null,\"Standard query response 0x03d1 A wiki.cot.example A 203.0.113.80\",{\"dns.qry.name\":\"wiki.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x03d1\",\"dns.a\":[\"203.0.113.80\"]}]\n[0.118,\"TCP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"S\"]\n[0.138,\"TCP\",\"203.0.113.80\",\"192.168.43.17\",80,50501,\"SA\"]\n[0.1383,\"TCP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"A\"]\n[0.1393,\"HTTP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"PA\",\"POST /login HTTP/1.1\\nHost: wiki.cot.example\\nUser-Agent: Mozilla/5.0\\nContent-Length: 28\\n\\nuser=anna&pass=Winter-Tea-41\",\"POST /login HTTP/1.1  (application/x-www-form-urlencoded)\",{\"http.request\":1,\"http.request.method\":\"POST\",\"http.request.uri\":\"/login\",\"http.host\":\"wiki.cot.example\",\"http.user_agent\":\"Mozilla/5.0\",\"http.file_data\":\"user=anna&pass=Winter-Tea-41\"}]\n[0.1543,\"TCP\",\"203.0.113.80\",\"192.168.43.17\",80,50501,\"A\"]\n[0.1693,\"HTTP\",\"203.0.113.80\",\"192.168.43.17\",80,50501,\"PA\",\"HTTP/1.1 200 OK\\nContent-Type: text/html\\nContent-Length: 20\\n\\n<h1>Hello Anna</h1>\\n\",\"HTTP/1.1 200 OK  (text/html)\",{\"http.response\":1,\"http.response.code\":200,\"http.file_data\":\"<h1>Hello Anna</h1>\\n\"}]\n[0.1697,\"TCP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"A\"]\n[0.1797,\"TCP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"FA\"]\n[0.1997,\"TCP\",\"203.0.113.80\",\"192.168.43.17\",80,50501,\"FA\"]\n[0.2,\"TCP\",\"192.168.43.17\",\"203.0.113.80\",50501,80,\"A\"]\n[6.2,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,148,\"Handshake Initiation, sender=0x5A11C0DE\",{\"wg.type\":1}]\n[6.224,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,92,\"Handshake Response, sender=0x77D0A2B1, receiver=0x5A11C0DE\",{\"wg.type\":2}]\n[6.625882,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,160,\"Transport Data, receiver=0x77D0A2B1, counter=0\",{\"wg.type\":4}]\n[6.700379,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,128,\"Transport Data, receiver=0x5A11C0DE, counter=1\",{\"wg.type\":4}]\n[7.066722,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,1452,\"Transport Data, receiver=0x5A11C0DE, counter=2\",{\"wg.type\":4}]\n[7.087157,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,96,\"Transport Data, receiver=0x77D0A2B1, counter=3\",{\"wg.type\":4}]\n[7.424019,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,128,\"Transport Data, receiver=0x5A11C0DE, counter=4\",{\"wg.type\":4}]\n[7.531319,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,96,\"Transport Data, receiver=0x5A11C0DE, counter=5\",{\"wg.type\":4}]\n[7.857291,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,96,\"Transport Data, receiver=0x77D0A2B1, counter=6\",{\"wg.type\":4}]\n[8.093713,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,128,\"Transport Data, receiver=0x5A11C0DE, counter=7\",{\"wg.type\":4}]\n[8.411498,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,96,\"Transport Data, receiver=0x5A11C0DE, counter=8\",{\"wg.type\":4}]\n[8.779821,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,160,\"Transport Data, receiver=0x77D0A2B1, counter=9\",{\"wg.type\":4}]\n[8.855319,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,480,\"Transport Data, receiver=0x5A11C0DE, counter=10\",{\"wg.type\":4}]\n[9.186791,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,480,\"Transport Data, receiver=0x5A11C0DE, counter=11\",{\"wg.type\":4}]\n[9.517621,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,96,\"Transport Data, receiver=0x77D0A2B1, counter=12\",{\"wg.type\":4}]\n[9.567621,\"DNS\",\"192.168.43.17\",\"192.168.43.1\",49341,53,null,null,\"Standard query 0xb39e A salary-review.cot.example\",{\"dns.qry.name\":\"salary-review.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xb39e\"}]\n[9.585621,\"DNS\",\"192.168.43.1\",\"192.168.43.17\",53,49341,null,null,\"Standard query response 0xb39e No such name A salary-review.cot.example\",{\"dns.qry.name\":\"salary-review.cot.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":3,\"dns.id\":\"0xb39e\"}]\n[10.005293,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,480,\"Transport Data, receiver=0x5A11C0DE, counter=13\",{\"wg.type\":4}]\n[10.314215,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,96,\"Transport Data, receiver=0x5A11C0DE, counter=14\",{\"wg.type\":4}]\n[10.57084,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,160,\"Transport Data, receiver=0x77D0A2B1, counter=15\",{\"wg.type\":4}]\n[10.934863,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,480,\"Transport Data, receiver=0x5A11C0DE, counter=16\",{\"wg.type\":4}]\n[11.100693,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,128,\"Transport Data, receiver=0x5A11C0DE, counter=17\",{\"wg.type\":4}]\n[11.503148,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,112,\"Transport Data, receiver=0x77D0A2B1, counter=18\",{\"wg.type\":4}]\n[11.528453,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,1452,\"Transport Data, receiver=0x5A11C0DE, counter=19\",{\"wg.type\":4}]\n[11.54584,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,1452,\"Transport Data, receiver=0x5A11C0DE, counter=20\",{\"wg.type\":4}]\n[11.603526,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,112,\"Transport Data, receiver=0x77D0A2B1, counter=21\",{\"wg.type\":4}]\n[11.749672,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,480,\"Transport Data, receiver=0x5A11C0DE, counter=22\",{\"wg.type\":4}]\n[11.877415,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,96,\"Transport Data, receiver=0x5A11C0DE, counter=23\",{\"wg.type\":4}]\n[12.349686,\"WireGuard\",\"192.168.43.17\",\"203.0.113.10\",51000,51820,null,96,\"Transport Data, receiver=0x77D0A2B1, counter=24\",{\"wg.type\":4}]\n[12.471331,\"WireGuard\",\"203.0.113.10\",\"192.168.43.17\",51820,51000,null,128,\"Transport Data, receiver=0x5A11C0DE, counter=25\",{\"wg.type\":4}]\n",
+          "vpn-info.txt": "VPN of the company, as of November 2026\nServer         vpn.cot.example, UDP port 51820\nPublic key     y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=\nNetworks       10.99.0.0/24 (VPN), 10.70.0.0/16 (office)\nYour address   10.99.0.7\nIntranet       10.70.0.80\n",
+          "laptop.key": "yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=\n",
+          "proxy": {
+            "access.log": "1796169607.162     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796169907.310     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796170207.029     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796170507.353     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796170807.311     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796171107.265     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796171407.035     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796171707.030     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796172007.169     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796172307.226     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796172607.370     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796172907.252     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796173207.111     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796173507.204     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796173807.394     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796174107.363     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796174407.227     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796174707.279     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796175007.053     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796175307.218     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796175607.353     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796175907.315     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796176207.285     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796176507.211     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796176807.397     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796177107.342     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796177407.316     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796177707.031     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796178007.282     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796178307.298     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796178607.115     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796178907.248     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796179207.100     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796179507.206     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796179807.079     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796180107.025     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796180407.135     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796180707.333     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796181007.271     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796181307.300     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796181607.139     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796181907.270     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796182207.304     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796182507.158     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796182807.158     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796183107.196     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796183407.298     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796183707.067     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796184007.330     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796184307.232     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796184607.076     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796184907.239     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796185207.342     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796185507.202     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796185807.315     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796186107.175     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796186407.362     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796186707.256     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796187007.381     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796187307.385     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796187607.361     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796187907.098     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796188207.128     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796188507.109     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796188807.257     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796189107.394     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796189407.189     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796189707.196     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796190007.157     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796190307.045     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796190607.135     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796190907.328     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796191207.110     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796191507.232     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796191807.377     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796192107.129     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796192407.354     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796192707.037     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796193007.198     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796193307.323     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796193607.316     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796193907.304     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796194207.255     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796194507.294     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796194807.370     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796195107.366     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796195407.263     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796195707.197     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796196007.224     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796196307.124     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796196607.218     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796196907.349     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796197207.366     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796197507.194     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796197807.171     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796198107.273     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796198407.356     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796198520.487    443 10.70.3.25 TCP_TUNNEL/200 46557 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796198620.406    288 10.70.3.14 TCP_TUNNEL/200 48969 CONNECT shop.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796198670.825    655 10.70.3.22 TCP_TUNNEL/200 42589 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796198707.225     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796198777.992    762 10.70.3.19 TCP_TUNNEL/200 52203 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796199007.139     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796199112.225    787 10.70.3.22 TCP_TUNNEL/200 85714 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796199307.336     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796199481.491    560 10.70.3.22 TCP_TUNNEL/200 28116 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796199607.214     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796199668.647    233 10.70.3.22 TCP_HIT/200 18109 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796199907.156     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796200207.148     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796200295.376    354 10.70.3.22 TCP_TUNNEL/200 59509 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796200384.295     64 10.70.3.25 TCP_HIT/200 39696 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796200507.171     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796200807.072     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796200898.377    737 10.70.3.25 TCP_HIT/200 32008 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796200957.786    381 10.70.3.22 TCP_TUNNEL/200 68418 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796201107.087     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796201344.354    235 10.70.3.19 TCP_MISS/200 64649 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796201407.303     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796201580.526    537 10.70.3.25 TCP_TUNNEL/200 48703 CONNECT shop.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796201707.051     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796202007.116     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796202016.659    192 10.70.3.17 TCP_MISS/200 63260 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796202105.485      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796202110.028      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796202307.054     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796202312.010    491 10.70.3.22 TCP_TUNNEL/200 63228 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796202371.800    150 10.70.3.19 TCP_HIT/200 70643 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796202607.109     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796202625.746     45 10.70.3.19 TCP_TUNNEL/200 5268 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796202907.052     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796203111.200    834 10.70.3.25 TCP_MISS/200 77273 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796203207.277     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796203286.669    212 10.70.3.22 TCP_TUNNEL/200 85276 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796203313.923    858 10.70.3.19 TCP_MISS/200 1382 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796203507.265     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796203714.611    640 10.70.3.22 TCP_MISS/200 41522 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796203807.340     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796203945.452    217 10.70.3.25 TCP_HIT/200 66669 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796203963.639    799 10.70.3.22 TCP_MISS/200 40539 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796204041.088    622 10.70.3.22 TCP_TUNNEL/200 62332 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796204101.202    497 10.70.3.25 TCP_TUNNEL/200 78957 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796204107.025     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796204230.004    301 10.70.3.14 TCP_MISS/200 1986 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796204407.337     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796204616.055    840 10.70.3.19 TCP_TUNNEL/200 52739 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796204707.055     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796205007.280     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796205207.698    505 10.70.3.25 TCP_MISS/200 21626 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796205209.502    194 10.70.3.14 TCP_HIT/200 42098 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796205252.706    616 10.70.3.14 TCP_HIT/200 6156 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796205273.987    421 10.70.3.17 TCP_TUNNEL/200 5574 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796205276.865    686 10.70.3.25 TCP_TUNNEL/200 64919 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796205307.021     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796205534.916    449 10.70.3.19 TCP_TUNNEL/200 66302 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796205586.718    564 10.70.3.19 TCP_MISS/200 24993 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796205607.303     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796205653.861    334 10.70.3.17 TCP_TUNNEL/200 36791 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796205754.106    855 10.70.3.25 TCP_HIT/200 83730 GET http://weather.example/beirut fay HIER_DIRECT/198.51.100.32 text/html\n1796205804.112    533 10.70.3.25 TCP_MISS/200 46344 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796205869.622      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796205907.120     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796206173.735    285 10.70.3.19 TCP_TUNNEL/200 89650 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796206207.108     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796206280.813    628 10.70.3.25 TCP_TUNNEL/200 43083 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796206507.075     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796206807.154     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796206831.147    408 10.70.3.22 TCP_TUNNEL/200 63464 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796207006.843    280 10.70.3.19 TCP_MISS/200 14546 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796207107.247     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796207188.580    216 10.70.3.19 TCP_TUNNEL/200 20299 CONNECT shop.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796207320.031    119 10.70.3.14 TCP_HIT/200 2726 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796207365.324     67 10.70.3.17 TCP_TUNNEL/200 76505 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796207407.072     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796207474.038    248 10.70.3.19 TCP_TUNNEL/200 56247 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796207707.155     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796207793.707    734 10.70.3.14 TCP_MISS/200 84827 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796207822.978      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796208007.292     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796208280.952    558 10.70.3.14 TCP_MISS/200 56119 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796208307.294     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796208396.197    824 10.70.3.17 TCP_TUNNEL/200 56622 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796208607.092     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796208881.936     82 10.70.3.17 TCP_TUNNEL/200 20932 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796208907.072     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796208910.009      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796209096.944    869 10.70.3.14 TCP_TUNNEL/200 37585 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796209207.395     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796209420.768    184 10.70.3.17 TCP_TUNNEL/200 13002 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796209507.039     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796209754.702    131 10.70.3.22 TCP_TUNNEL/200 45110 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796209807.112     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796209982.803      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796210005.295    327 10.70.3.22 TCP_TUNNEL/200 33330 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796210107.396     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796210230.841    488 10.70.3.17 TCP_MISS/200 7753 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796210265.165    356 10.70.3.19 TCP_MISS/200 38486 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796210407.008     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796210635.668    763 10.70.3.22 TCP_TUNNEL/200 45186 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796210707.151     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796210850.447    453 10.70.3.19 TCP_TUNNEL/200 79851 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796210957.406    476 10.70.3.19 TCP_TUNNEL/200 64544 CONNECT shop.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796210968.458    586 10.70.3.14 TCP_MISS/200 84600 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796211007.398     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796211018.760    226 10.70.3.17 TCP_HIT/200 66097 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796211037.763    742 10.70.3.14 TCP_HIT/200 40797 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796211236.598    523 10.70.3.19 TCP_MISS/200 70060 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796211307.370     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796211378.825    307 10.70.3.14 TCP_TUNNEL/200 25470 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796211607.076     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796211907.163     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796211914.837    837 10.70.3.25 TCP_TUNNEL/200 84006 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796211961.034    661 10.70.3.22 TCP_TUNNEL/200 27802 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796212170.870    250 10.70.3.17 TCP_TUNNEL/200 78018 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796212190.007    247 10.70.3.19 TCP_TUNNEL/200 41313 CONNECT shop.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796212207.284     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796212318.898    455 10.70.3.19 TCP_MISS/200 41757 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796212372.917    136 10.70.3.17 TCP_MISS/200 33786 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796212409.179    674 10.70.3.25 TCP_HIT/200 15272 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796212507.312     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796212644.829     93 10.70.3.22 TCP_MISS/200 77794 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796212687.753    789 10.70.3.25 TCP_TUNNEL/200 73794 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796212807.353     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796212974.727    255 10.70.3.19 TCP_HIT/200 47913 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796213094.021    718 10.70.3.14 TCP_TUNNEL/200 63114 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796213107.395     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796213263.310    472 10.70.3.25 TCP_TUNNEL/200 71014 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796213330.580    603 10.70.3.14 TCP_MISS/200 52477 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796213407.173     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796213707.054     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796213737.126    275 10.70.3.17 TCP_MISS/200 69432 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796213781.520    868 10.70.3.17 TCP_MISS/200 75169 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796213871.385    534 10.70.3.25 TCP_MISS/200 53711 GET http://weather.example/beirut fay HIER_DIRECT/198.51.100.32 text/html\n1796214007.116     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796214037.612    565 10.70.3.17 TCP_TUNNEL/200 15685 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796214042.998    663 10.70.3.14 TCP_MISS/200 25166 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796214102.383    167 10.70.3.22 TCP_TUNNEL/200 89510 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796214167.233    312 10.70.3.22 TCP_HIT/200 62226 GET http://news.example/ emil HIER_DIRECT/198.51.100.23 text/html\n1796214263.895      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796214307.239     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796214467.352    256 10.70.3.19 TCP_MISS/200 33065 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796214556.532    239 10.70.3.17 TCP_HIT/200 58825 GET http://pics.example/cat.jpg cara HIER_DIRECT/198.51.100.30 image/jpeg\n1796214605.464      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796214607.094     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796214615.530    780 10.70.3.25 TCP_TUNNEL/200 14790 CONNECT shop.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796214738.175    262 10.70.3.25 TCP_TUNNEL/200 70032 CONNECT shop.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796214780.282    553 10.70.3.25 TCP_TUNNEL/200 32555 CONNECT shop.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796214863.168    661 10.70.3.25 TCP_TUNNEL/200 48215 CONNECT mail.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796214880.464    786 10.70.3.19 TCP_TUNNEL/200 38534 CONNECT shop.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796214885.497      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796214907.338     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796214977.582    311 10.70.3.17 TCP_TUNNEL/200 7403 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796215038.614    728 10.70.3.14 TCP_MISS/200 25012 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796215072.632    461 10.70.3.22 TCP_HIT/200 53648 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796215207.283     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796215466.755    662 10.70.3.19 TCP_TUNNEL/200 79330 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796215507.193     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796215636.008    312 10.70.3.19 TCP_TUNNEL/200 70708 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796215663.741     69 10.70.3.22 TCP_TUNNEL/200 65909 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796215701.814    373 10.70.3.17 TCP_HIT/200 41019 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796215807.027     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796215945.340    675 10.70.3.19 TCP_TUNNEL/200 22437 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796216080.487      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/play ben HIER_NONE/- text/html\n1796216081.981    342 10.70.3.14 TCP_HIT/200 86878 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796216095.136    723 10.70.3.19 TCP_HIT/200 88481 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796216107.275     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796216205.935    799 10.70.3.14 TCP_TUNNEL/200 48065 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796216212.133     53 10.70.3.17 TCP_TUNNEL/200 43173 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796216379.790    667 10.70.3.14 TCP_TUNNEL/200 60940 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796216407.354     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796216581.559    896 10.70.3.14 TCP_MISS/200 38446 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796216658.346    147 10.70.3.17 TCP_HIT/200 51907 GET http://pics.example/cat.jpg cara HIER_DIRECT/198.51.100.30 image/jpeg\n1796216661.646    432 10.70.3.17 TCP_TUNNEL/200 60847 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796216707.380     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796216715.783     91 10.70.3.22 TCP_TUNNEL/200 34343 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796216999.163    631 10.70.3.22 TCP_MISS/200 55261 GET http://news.example/ emil HIER_DIRECT/198.51.100.23 text/html\n1796217007.094     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796217148.240    269 10.70.3.19 TCP_HIT/200 35148 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796217234.649    311 10.70.3.22 TCP_TUNNEL/200 11341 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796217307.020     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796217521.296    245 10.70.3.17 TCP_HIT/200 24168 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796217607.347     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796217907.364     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796217929.339    554 10.70.3.22 TCP_HIT/200 66956 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796218096.175    343 10.70.3.22 TCP_HIT/200 17750 GET http://news.example/ emil HIER_DIRECT/198.51.100.23 text/html\n1796218207.116     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796218217.835      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/play ben HIER_NONE/- text/html\n1796218219.639    715 10.70.3.17 TCP_HIT/200 37447 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796218356.584    860 10.70.3.14 TCP_MISS/200 47960 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796218500.626    368 10.70.3.17 TCP_HIT/200 23477 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796218507.272     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796218807.386     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796218808.714    813 10.70.3.14 TCP_MISS/200 21230 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796218950.516    352 10.70.3.17 TCP_TUNNEL/200 42534 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796219107.226     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796219145.752    281 10.70.3.25 TCP_HIT/200 71094 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796219407.303     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796219503.047     60 10.70.3.14 TCP_TUNNEL/200 36894 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796219527.974    201 10.70.3.22 TCP_MISS/200 71856 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796219707.313     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796219724.535      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796219727.791    423 10.70.3.14 TCP_TUNNEL/200 67398 CONNECT shop.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796219749.188      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796219760.782    556 10.70.3.19 TCP_TUNNEL/200 39097 CONNECT shop.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796219783.924    202 10.70.3.25 TCP_MISS/200 89619 GET http://weather.example/beirut fay HIER_DIRECT/198.51.100.32 text/html\n1796219840.816    731 10.70.3.14 TCP_TUNNEL/200 2195 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796219911.794    416 10.70.3.17 TCP_MISS/200 19606 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796219991.151    332 10.70.3.22 TCP_HIT/200 65993 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796220007.025     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796220307.274     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796220382.445     55 10.70.3.22 TCP_TUNNEL/200 55179 CONNECT mail.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796220607.088     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796220907.148     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796221001.277    848 10.70.3.17 TCP_TUNNEL/200 46213 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796221077.384    417 10.70.3.22 TCP_TUNNEL/200 65002 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796221084.190    119 10.70.3.25 TCP_TUNNEL/200 46688 CONNECT mail.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796221188.252    411 10.70.3.19 TCP_HIT/200 55171 GET http://news.example/ dina HIER_DIRECT/198.51.100.23 text/html\n1796221189.637    239 10.70.3.14 TCP_HIT/200 24682 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796221190.891     24 10.70.3.19 TCP_TUNNEL/200 60853 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796221199.300    251 10.70.3.14 TCP_TUNNEL/200 29879 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796221207.044     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796221320.950    719 10.70.3.19 TCP_HIT/200 73007 GET http://news.example/ dina HIER_DIRECT/198.51.100.23 text/html\n1796221507.209     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796221742.100    264 10.70.3.19 TCP_HIT/200 63526 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796221807.287     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796221857.469    789 10.70.3.14 TCP_MISS/200 20533 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796222107.185     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796222125.158    731 10.70.3.14 TCP_MISS/200 32362 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796222131.530    793 10.70.3.25 TCP_HIT/200 43059 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796222394.259    190 10.70.3.14 TCP_HIT/200 69507 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796222407.381     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796222472.580    445 10.70.3.19 TCP_TUNNEL/200 48630 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796222475.735    296 10.70.3.14 TCP_HIT/200 17539 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796222539.981    852 10.70.3.22 TCP_MISS/200 7954 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796222707.079     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796222710.461    206 10.70.3.14 TCP_TUNNEL/200 77775 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796222821.197    470 10.70.3.14 TCP_TUNNEL/200 36753 CONNECT shop.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796222951.800      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796223007.091     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796223161.458     27 10.70.3.25 TCP_TUNNEL/200 76208 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796223307.066     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796223375.095    630 10.70.3.17 TCP_HIT/200 16188 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796223404.608    518 10.70.3.17 TCP_HIT/200 31566 GET http://pics.example/cat.jpg cara HIER_DIRECT/198.51.100.30 image/jpeg\n1796223607.044     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796223907.330     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796224123.969    573 10.70.3.14 TCP_MISS/200 5797 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796224138.625    243 10.70.3.22 TCP_HIT/200 37326 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796224207.326     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796224381.007    218 10.70.3.25 TCP_TUNNEL/200 26915 CONNECT docs.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796224388.464     67 10.70.3.17 TCP_TUNNEL/200 3855 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796224507.050     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796224621.574    287 10.70.3.14 TCP_HIT/200 32748 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796224807.282     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796225043.511    133 10.70.3.25 TCP_HIT/200 86354 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796225107.313     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796225258.339     71 10.70.3.17 TCP_TUNNEL/200 34039 CONNECT docs.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796225258.387    437 10.70.3.19 TCP_MISS/200 67745 GET http://news.example/ dina HIER_DIRECT/198.51.100.23 text/html\n1796225333.703    211 10.70.3.25 TCP_HIT/200 86030 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796225407.377     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796225474.211     29 10.70.3.17 TCP_MISS/200 14265 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796225504.964    538 10.70.3.19 TCP_MISS/200 27314 GET http://news.example/ dina HIER_DIRECT/198.51.100.23 text/html\n1796225556.535    161 10.70.3.17 TCP_TUNNEL/200 50566 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796225707.004     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796225989.443    462 10.70.3.17 TCP_TUNNEL/200 39991 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796226007.134     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796226307.102     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796226482.257    573 10.70.3.22 TCP_HIT/200 36330 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796226607.354     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796226907.137     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796227207.009     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796227216.011    670 10.70.3.22 TCP_MISS/200 34032 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796227279.515    123 10.70.3.25 TCP_HIT/200 76324 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796227294.170    290 10.70.3.22 TCP_TUNNEL/200 2956 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796227507.081     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796227621.096      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/play ben HIER_NONE/- text/html\n1796227710.524    791 10.70.3.19 TCP_HIT/200 33761 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796227749.700      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/ ben HIER_NONE/- text/html\n1796227807.113     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796227842.283     59 10.70.3.22 TCP_TUNNEL/200 7565 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796228107.371     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796228224.403    582 10.70.3.17 TCP_MISS/200 34377 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796228349.155    612 10.70.3.14 TCP_HIT/200 24524 GET http://weather.example/beirut ben HIER_DIRECT/198.51.100.32 text/html\n1796228407.371     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796228410.232    133 10.70.3.22 TCP_MISS/200 5068 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796228492.759    727 10.70.3.14 TCP_TUNNEL/200 46842 CONNECT mail.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796228498.336    556 10.70.3.14 TCP_MISS/200 62442 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796228563.174    715 10.70.3.17 TCP_TUNNEL/200 72561 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796228707.237     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796228966.683    469 10.70.3.25 TCP_TUNNEL/200 87548 CONNECT shop.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796229007.210     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796229143.498    742 10.70.3.22 TCP_HIT/200 55708 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796229257.600    509 10.70.3.22 TCP_TUNNEL/200 36507 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796229307.137     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796229607.253     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796229813.876      1 10.70.3.25 TCP_DENIED/403 3912 GET http://free-movies.example/ fay HIER_NONE/- text/html\n1796229907.027     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796229962.083    777 10.70.3.22 TCP_MISS/200 22100 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796229974.225    388 10.70.3.19 TCP_MISS/200 81409 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796230158.169    514 10.70.3.25 TCP_HIT/200 47237 GET http://news.example/ fay HIER_DIRECT/198.51.100.23 text/html\n1796230207.221     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796230358.604    724 10.70.3.19 TCP_HIT/200 68914 GET http://news.example/ dina HIER_DIRECT/198.51.100.23 text/html\n1796230480.621      1 10.70.3.14 TCP_DENIED/403 3912 GET http://casino.example/play ben HIER_NONE/- text/html\n1796230507.396     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796230518.286    589 10.70.3.22 TCP_MISS/200 80584 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796230552.645    770 10.70.3.25 TCP_TUNNEL/200 69713 CONNECT mail.example:443 fay HIER_DIRECT/198.51.100.19 -\n1796230651.720    389 10.70.3.22 TCP_HIT/200 63406 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796230681.947     42 10.70.3.19 TCP_TUNNEL/200 50765 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796230770.650    362 10.70.3.17 TCP_HIT/200 10618 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796230807.053     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796230977.461    315 10.70.3.17 TCP_HIT/200 85330 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796231054.427    468 10.70.3.19 TCP_MISS/200 60244 GET http://pics.example/cat.jpg dina HIER_DIRECT/198.51.100.30 image/jpeg\n1796231107.283     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796231133.498     44 10.70.3.14 TCP_MISS/200 12584 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796231407.115     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796231502.441    303 10.70.3.22 TCP_TUNNEL/200 58419 CONNECT shop.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796231545.373    745 10.70.3.14 TCP_TUNNEL/200 6989 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796231554.679    290 10.70.3.22 TCP_TUNNEL/200 23509 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796231707.320     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796231718.653    299 10.70.3.14 TCP_TUNNEL/200 47241 CONNECT shop.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796231739.985    210 10.70.3.17 TCP_MISS/200 5012 GET http://weather.example/beirut cara HIER_DIRECT/198.51.100.32 text/html\n1796232007.142     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796232162.722    393 10.70.3.22 TCP_HIT/200 64155 GET http://weather.example/beirut emil HIER_DIRECT/198.51.100.32 text/html\n1796232235.445    123 10.70.3.17 TCP_HIT/200 77385 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html\n1796232307.173     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796232327.484    786 10.70.3.22 TCP_HIT/200 10341 GET http://pics.example/cat.jpg emil HIER_DIRECT/198.51.100.30 image/jpeg\n1796232515.796    488 10.70.3.17 TCP_TUNNEL/200 30067 CONNECT mail.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796232545.913    720 10.70.3.19 TCP_HIT/200 9856 GET http://weather.example/beirut dina HIER_DIRECT/198.51.100.32 text/html\n1796232607.052     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796232619.367    140 10.70.3.19 TCP_TUNNEL/200 63837 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796232631.699    396 10.70.3.22 TCP_TUNNEL/200 61340 CONNECT docs.example:443 emil HIER_DIRECT/198.51.100.19 -\n1796232785.554    420 10.70.3.14 TCP_TUNNEL/200 14894 CONNECT shop.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796232887.082    731 10.70.3.22 TCP_HIT/200 68313 GET http://news.example/ emil HIER_DIRECT/198.51.100.23 text/html\n1796232907.043     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796232969.051    269 10.70.3.25 TCP_MISS/200 18788 GET http://pics.example/cat.jpg fay HIER_DIRECT/198.51.100.30 image/jpeg\n1796232976.796    293 10.70.3.19 TCP_TUNNEL/200 20912 CONNECT docs.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796233088.317    711 10.70.3.14 TCP_HIT/200 36766 GET http://news.example/ ben HIER_DIRECT/198.51.100.23 text/html\n1796233205.756    107 10.70.3.19 TCP_TUNNEL/200 50396 CONNECT mail.example:443 dina HIER_DIRECT/198.51.100.19 -\n1796233207.254     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796233507.003     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796233549.902    106 10.70.3.17 TCP_TUNNEL/200 50653 CONNECT shop.example:443 cara HIER_DIRECT/198.51.100.19 -\n1796233807.093     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796234107.176     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796234132.205    178 10.70.3.14 TCP_TUNNEL/200 80791 CONNECT docs.example:443 ben HIER_DIRECT/198.51.100.19 -\n1796234245.959    142 10.70.3.14 TCP_HIT/200 16183 GET http://pics.example/cat.jpg ben HIER_DIRECT/198.51.100.30 image/jpeg\n1796234407.145     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796234707.354     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796235007.178     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796235307.198     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796235607.077     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796235907.204     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796236207.050     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796236507.103     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796236807.149     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796237107.269     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796237407.202     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796237707.318     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796238007.299     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796238307.234     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796238607.098     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796238907.287     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796239207.244     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796239507.390     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796239807.388     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796240107.033     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796240407.128     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796240707.174     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796241007.136     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796241307.020     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796241607.054     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796241907.396     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796242207.337     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796242507.120     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796242807.092     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796243107.365     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796243407.318     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796243707.237     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796244007.110     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796244307.136     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796244607.183     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796244907.395     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796245207.265     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796245507.076     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796245807.195     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796246107.129     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796246407.228     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796246707.158     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796247007.104     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796247307.172     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796247607.268     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796247907.315     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796248207.178     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796248507.156     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796248807.203     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796249107.138     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796249407.001     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796249707.380     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796250007.268     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796250307.199     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796250607.028     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796250907.050     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796251207.221     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796251507.329     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796251807.005     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796252107.366     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796252407.086     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796252707.357     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796253007.057     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796253307.054     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796253607.019     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796253907.100     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796254207.077     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796254507.284     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796254807.332     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796255107.309     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796255407.054     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n1796255707.080     61 10.70.3.22 TCP_TUNNEL/200 612 CONNECT update-check.example:443 emil HIER_DIRECT/198.51.100.27 -\n"
+          },
+          "logins.log": "2026-12-01T07:58:11Z user=cara result=ok src=198.51.100.21 country=LB mfa=approved\n2026-12-01T08:02:40Z user=dina result=ok src=198.51.100.87 country=LB mfa=approved\n2026-12-01T08:31:05Z user=emil result=ok src=198.51.100.140 country=LB mfa=approved\n2026-12-01T09:12:55Z user=ben result=ok src=198.51.100.9 country=LB mfa=approved\n2026-12-02T07:58:11Z user=cara result=ok src=198.51.100.21 country=LB mfa=approved\n2026-12-02T08:02:21Z user=dina result=denied src=198.51.100.87 country=LB mfa=wrong-code\n2026-12-02T08:02:40Z user=dina result=ok src=198.51.100.87 country=LB mfa=approved\n2026-12-02T08:31:05Z user=emil result=ok src=198.51.100.140 country=LB mfa=approved\n2026-12-02T09:12:55Z user=ben result=ok src=198.51.100.9 country=LB mfa=approved\n2026-12-03T07:58:11Z user=cara result=ok src=198.51.100.21 country=LB mfa=approved\n2026-12-03T08:02:40Z user=dina result=ok src=198.51.100.87 country=LB mfa=approved\n2026-12-03T08:31:05Z user=emil result=ok src=198.51.100.140 country=LB mfa=approved\n2026-12-03T09:12:55Z user=ben result=ok src=198.51.100.9 country=LB mfa=approved\n2026-12-03T23:02:55Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:03:32Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:04:16Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:05:47Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:06:50Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:07:50Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:08:18Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:09:10Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:10:25Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:11:57Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:12:31Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:13:55Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:14:54Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:15:21Z user=dina result=denied src=192.0.2.201 country=BR mfa=push-declined\n2026-12-03T23:17:20Z user=dina result=ok src=192.0.2.201 country=BR mfa=approved\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "192.168.43.17",
+      "gateway": "192.168.43.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "modes": {
+      "/home/student/laptop.key": "-rw-------"
+    },
+    "tools": {
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n",
+      "wg": "import os, re, sys\nSPUB, PAIRS = 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', {'yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=': 'Redup1iXg/0t6x8S3fwOkZ8dSN46LFU3FBlHHJjSyXs=', 'cPtMwKICod1s6gbpbYBBEFyEFwLgAJm4r5VZf63hW2s=': 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', 'KCdGRbATTjmnQDd1ok2hK/kqFCx1PjhxWcKW3tQjun0=': '2butcsR7PkQ4K0+mLW6xbXzNvp6okRGi4udPaete3lY='}\nCONF, STATE = '/etc/wireguard/wg0.conf', '/tmp/.wg0'\ndef read(text):\n    s, out = '', {}\n    for l in text.split('\\n'):\n        l = l.split('#')[0].strip(); m = re.fullmatch(r'\\[(\\w+)\\]', l)\n        if m: s = m.group(1)\n        elif '=' in l: k, _, v = l.partition('='); out[s + '.' + k.strip()] = v.strip()\n    return out\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef nets(c): return [x.strip() for x in c.get('Peer.AllowedIPs', '').split(',') if x.strip()]\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef up(): return read(open(STATE).read()) if os.path.exists(STATE) else None\ndef shakes(c): return c.get('Peer.PublicKey') == SPUB and c.get('Peer.Endpoint', '').endswith(':51820')\n\na = sys.argv[1:] or ['show']\nif a[0] == 'pubkey':\n    k = input().strip(); print(PAIRS.get(k) or '(simulator) This lab only knows the keys that belong to it.'); sys.exit(0)\nif a[0] != 'show': print('usage: wg show | wg pubkey < FILE'); sys.exit(1)\nc = up()\nif c is None: sys.exit(0)\nprint('interface: wg0'); print('  public key: ' + PAIRS.get(c['Interface.PrivateKey'], '(unknown)')); print('  private key: (hidden)'); print('  listening port: 51000'); print()\nprint('peer: ' + c['Peer.PublicKey']); print('  endpoint: ' + c['Peer.Endpoint'].replace('vpn.cot.example', '203.0.113.10')); print('  allowed ips: ' + ', '.join(nets(c)))\nif shakes(c): print('  latest handshake: 4 seconds ago'); print('  transfer: 14.21 KiB received, 6.08 KiB sent')\nelse: print('  transfer: 0 B received, 1.45 KiB sent')\n",
+      "wg-quick": "import os, re, sys\nSPUB, PAIRS = 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', {'yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=': 'Redup1iXg/0t6x8S3fwOkZ8dSN46LFU3FBlHHJjSyXs=', 'cPtMwKICod1s6gbpbYBBEFyEFwLgAJm4r5VZf63hW2s=': 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', 'KCdGRbATTjmnQDd1ok2hK/kqFCx1PjhxWcKW3tQjun0=': '2butcsR7PkQ4K0+mLW6xbXzNvp6okRGi4udPaete3lY='}\nCONF, STATE = '/etc/wireguard/wg0.conf', '/tmp/.wg0'\ndef read(text):\n    s, out = '', {}\n    for l in text.split('\\n'):\n        l = l.split('#')[0].strip(); m = re.fullmatch(r'\\[(\\w+)\\]', l)\n        if m: s = m.group(1)\n        elif '=' in l: k, _, v = l.partition('='); out[s + '.' + k.strip()] = v.strip()\n    return out\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef nets(c): return [x.strip() for x in c.get('Peer.AllowedIPs', '').split(',') if x.strip()]\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef up(): return read(open(STATE).read()) if os.path.exists(STATE) else None\ndef shakes(c): return c.get('Peer.PublicKey') == SPUB and c.get('Peer.Endpoint', '').endswith(':51820')\n\nif len(sys.argv) != 3 or sys.argv[1] not in ('up', 'down') or sys.argv[2] != 'wg0': print('Usage: wg-quick up|down wg0'); sys.exit(1)\nif sys.argv[1] == 'down':\n    if up() is None: print('wg-quick: `wg0\\' is not a WireGuard interface'); sys.exit(1)\n    os.remove(STATE); print('[#] ip link delete dev wg0'); sys.exit(0)\nif up() is not None: print('wg-quick: `wg0\\' already exists'); sys.exit(1)\ntext = open(CONF).read(); c = read(text)\nfor k in ('Interface.PrivateKey', 'Interface.Address', 'Peer.PublicKey', 'Peer.AllowedIPs', 'Peer.Endpoint'):\n    if k not in c: print(f'Line missing: {k.split(\".\")[1]}. Configuration parsing error'); sys.exit(1)\nfor k in ('Interface.PrivateKey', 'Peer.PublicKey'):\n    if not re.fullmatch(r'[A-Za-z0-9+/]{43}=', c[k]): print(f\"Key is not the correct length or format: `{c[k]}'\"); sys.exit(1)\nfor n in nets(c):\n    if not re.fullmatch(r'\\d+\\.\\d+\\.\\d+\\.\\d+(/\\d+)?', n): print(f\"Unable to parse IP address: `{n}'\"); sys.exit(1)\nopen(STATE, 'w').write(text)\nprint('[#] ip link add wg0 type wireguard'); print('[#] wg setconf wg0 /dev/fd/63'); print(f'[#] ip -4 address add {c[\"Interface.Address\"]} dev wg0'); print('[#] ip link set mtu 1420 up dev wg0')\nfor n in nets(c): print(f'[#] ip -4 route add {n} dev wg0')\n",
+      "way": "import os, re, sys\nSPUB, PAIRS = 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', {'yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=': 'Redup1iXg/0t6x8S3fwOkZ8dSN46LFU3FBlHHJjSyXs=', 'cPtMwKICod1s6gbpbYBBEFyEFwLgAJm4r5VZf63hW2s=': 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', 'KCdGRbATTjmnQDd1ok2hK/kqFCx1PjhxWcKW3tQjun0=': '2butcsR7PkQ4K0+mLW6xbXzNvp6okRGi4udPaete3lY='}\nCONF, STATE = '/etc/wireguard/wg0.conf', '/tmp/.wg0'\ndef read(text):\n    s, out = '', {}\n    for l in text.split('\\n'):\n        l = l.split('#')[0].strip(); m = re.fullmatch(r'\\[(\\w+)\\]', l)\n        if m: s = m.group(1)\n        elif '=' in l: k, _, v = l.partition('='); out[s + '.' + k.strip()] = v.strip()\n    return out\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef nets(c): return [x.strip() for x in c.get('Peer.AllowedIPs', '').split(',') if x.strip()]\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef up(): return read(open(STATE).read()) if os.path.exists(STATE) else None\ndef shakes(c): return c.get('Peer.PublicKey') == SPUB and c.get('Peer.Endpoint', '').endswith(':51820')\n\nif len(sys.argv) != 2 or not re.fullmatch(r'\\d+\\.\\d+\\.\\d+\\.\\d+', sys.argv[1]): print('usage: way ADDRESS      (which way does a packet take?)'); sys.exit(1)\nc = up(); ip = sys.argv[1]\nif c and any(inside(ip, n) for n in nets(c)): print(f'{ip}  goes into the tunnel wg0')\nelse: print(f'{ip}  goes directly through the cafe Wi-Fi')\n",
+      "vpn-test": "import os, re, sys\nSPUB, PAIRS = 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', {'yKmH5B9uhwecI8UZoPqeqsBiHzBrp+8OJCdSPyyPNWs=': 'Redup1iXg/0t6x8S3fwOkZ8dSN46LFU3FBlHHJjSyXs=', 'cPtMwKICod1s6gbpbYBBEFyEFwLgAJm4r5VZf63hW2s=': 'y7YtRIMLI5R+U0w0BU5auVzBJFMncjc7vj1VgrGty3k=', 'KCdGRbATTjmnQDd1ok2hK/kqFCx1PjhxWcKW3tQjun0=': '2butcsR7PkQ4K0+mLW6xbXzNvp6okRGi4udPaete3lY='}\nCONF, STATE = '/etc/wireguard/wg0.conf', '/tmp/.wg0'\ndef read(text):\n    s, out = '', {}\n    for l in text.split('\\n'):\n        l = l.split('#')[0].strip(); m = re.fullmatch(r'\\[(\\w+)\\]', l)\n        if m: s = m.group(1)\n        elif '=' in l: k, _, v = l.partition('='); out[s + '.' + k.strip()] = v.strip()\n    return out\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef nets(c): return [x.strip() for x in c.get('Peer.AllowedIPs', '').split(',') if x.strip()]\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\ndef up(): return read(open(STATE).read()) if os.path.exists(STATE) else None\ndef shakes(c): return c.get('Peer.PublicKey') == SPUB and c.get('Peer.Endpoint', '').endswith(':51820')\n\nc = up()\nif c is None: print('The tunnel is not up. Start it: sudo wg-quick up wg0'); sys.exit(1)\nif not shakes(c): print('No handshake: the server does not answer. Check the key and the endpoint.'); sys.exit(1)\nif not any(inside('10.70.0.80', n) for n in nets(c)): print('Handshake: ok'); print('Intranet 10.70.0.80: no answer. Its packets do not go into the tunnel.'); sys.exit(1)\nprint('Handshake: ok'); print('Intranet 10.70.0.80: 200 OK'); print('THM{the_tunnel_stands}')\n",
+      "incident": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Incident at the VPN':\n    print('Incident at the VPN')\nfor ask, want in [('Which account was taken over?', 'dina'), ('From which address?', '192.0.2.201'), ('How many times did the owner decline before that?', '14')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{no_means_no_even_at_night}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "What the Café Sees",
+      "gist": "In a foreign network, others can read what isn't encrypted. A tunnel packs everything into sealed packets to a single target, if really everything goes through it.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a tunnel hides and what it doesn't",
+            "Set up a WireGuard connection and find errors in it",
+            "Decide which traffic goes through the tunnel",
+            "Read the log of a proxy and of a VPN server"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You are sitting in a café with the company laptop. Somebody at the next table records the traffic in the Wi-Fi. First you open a page **without** a VPN, then you switch it on."
+        },
+        {
+          "type": "p",
+          "text": "A **VPN** (virtual private network) builds a **tunnel**: your computer encrypts each packet, puts it into another packet, and sends it to the VPN server. This one unpacks it and passes it on inside the company."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r cafe.pcap | head -24",
+          "caption": "The recording from the next table"
+        },
+        {
+          "type": "p",
+          "text": "Before the tunnel, a stranger reads everything. After it, they see only: this laptop sends many packets to `203.0.113.10`. Not where they really go, and not what is inside."
+        },
+        {
+          "type": "p",
+          "text": "But look closely. One line after the start of the tunnel is still readable. A name was asked for **past the tunnel**. This is a **DNS leak**, and it tells the stranger more than you would like."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You use a VPN and open a shop with `https`. Who can read what?",
+          "answer": "The café sees only the tunnel. The VPN provider sees which shop you visit, but not the content. The shop sees the address of the VPN server."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the login that travelled without protection, with `tshark`",
+          "Find the name that was asked for outside of the tunnel, with a `tshark` filter for `dns`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which password did the stranger read?",
+          "kind": "answer",
+          "format": "******-***-**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "dbcafd18afadedf912629062de66298b86eae26530d638ada57d74f0b3c1dd59"
+            ]
+          },
+          "hints": [
+            "Look at the data of the POST request: `-T fields -e http.file_data`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which name leaked while the tunnel was already up?",
+          "kind": "answer",
+          "format": "******-******.***.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "46e18eb4935bbba5eba0965636dd8a876aa5e113ef615279938f0dbc47616bc4",
+              "6b39479b865fa70710d335ed564f69225ff36a717f64b73826222671bae99d65"
+            ]
+          },
+          "hints": [
+            "Filter for DNS questions. It's the second one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Lab: Repair the Tunnel",
+      "gist": "Each side has a secret key and knows the public one of the other side. If a single character or the port is wrong, the other side stays silent.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three kinds of VPN are common:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kind",
+            "Known for"
+          ],
+          "rows": [
+            [
+              "**IPsec**",
+              "built into routers and firewalls, connects offices"
+            ],
+            [
+              "**TLS** (such as OpenVPN)",
+              "runs over port 443, gets through almost everywhere"
+            ],
+            [
+              "**WireGuard**",
+              "small, fast, very few settings"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "WireGuard works like SSH keys: each side has a key pair, and you enter the **public** key of the other side. There is no user name and no password."
+        },
+        {
+          "type": "p",
+          "text": "Your laptop has a file from the year before last. Meanwhile the server was replaced."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo cat /etc/wireguard/wg0.conf\n$ cat vpn-info.txt\n$ sudo wg-quick up wg0\n$ sudo wg show",
+          "caption": "What you have, and how it should be"
+        },
+        {
+          "type": "p",
+          "text": "The tunnel is \"up\", but there is no line `latest handshake`. WireGuard never complains: a server doesn't answer to a wrong key at all. So the **handshake** is the only sign that it really works."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The private key stays where it is",
+          "text": "Never send it by mail or chat. If the administrator needs something from you, then it's the public one: `wg pubkey < laptop.key`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is it good that the server doesn't answer to strangers?",
+          "answer": "Somebody who scans the internet doesn't even notice that there is a VPN server."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Correct `/etc/wireguard/wg0.conf`, restart the tunnel with `wg-quick` and run `vpn-test`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Take the tunnel down first: `sudo wg-quick down wg0`",
+          "Replace the key: `sudo sed -i 's|^PublicKey = .*|PublicKey = NEW_KEY|' /etc/wireguard/wg0.conf`, with the key from `vpn-info.txt`. The port is the last number in `Endpoint`.",
+          "`AllowedIPs = 10.99.0.0/24, 10.70.0.0/16`, then `sudo wg-quick up wg0` and `vpn-test`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What does `vpn-test` print when the tunnel works?",
+          "kind": "flag",
+          "format": "THM{***_******_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ad99d21cf67ea953d0e6aefc106fd29c62b4fc0e095e349e1705ef4df86814c3"
+            ]
+          },
+          "hints": [
+            "Three lines are wrong: the key, the port and the allowed networks."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which UDP port does the server listen on?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4fce1289e6c249c1f01cccd9115bcae12d0af1d6430ae480ed9b7afaec3b806d"
+            ]
+          },
+          "hints": [
+            "It's in `vpn-info.txt`, and not the number in your old file."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "With which four characters does the public key that belongs to `laptop.key` begin?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "558ee976d5341acd2ead8e6d92e83d155da44eab5b3f76d3f4ba84a52d85891b"
+            ]
+          },
+          "hints": [
+            "`wg pubkey` calculates it from the private one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Everything, or Only the Office?",
+      "gist": "One line decides which targets go into the tunnel. Taking only company addresses is faster, taking all of them protects better in foreign networks.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`AllowedIPs` has two jobs. It says which targets are sent **into** the tunnel, and which senders are accepted **out of** it."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Setting",
+            "Name",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "`10.70.0.0/16`",
+              "**split tunnel**",
+              "only the office goes through the tunnel, the rest directly"
+            ],
+            [
+              "`0.0.0.0/0`",
+              "**full tunnel**",
+              "everything goes through the company"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Split** saves bandwidth, and video calls don't make a detour. But the laptop is in two networks at once, and the company doesn't see what comes in on the other side.",
+            "**Full** protects in the café and lets the company filter everything. But all traffic burdens its line."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ way 10.70.0.80\n$ way 198.51.100.7",
+          "caption": "Which way does a packet take?"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Zero trust",
+          "text": "Classic VPNs open the whole network after one login. The newer idea is to open only the **one application** a person needs, and to check person and device each time."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "With a split tunnel, a colleague at home can't print on the printer 10.70.5.9, although the intranet works. Where do you look?",
+          "answer": "In AllowedIPs. The network of the printer may be missing there. If it isn't, look at the firewall of the company."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `AllowedIPs` to `0.0.0.0/0`, restart the tunnel and compare the ways with `way`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sudo wg-quick down wg0`, `sudo sed -i 's|^AllowedIPs = .*|AllowedIPs = 0.0.0.0/0|' /etc/wireguard/wg0.conf`, `sudo wg-quick up wg0`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is it called when only the traffic for the company goes through the VPN?",
+          "kind": "answer",
+          "format": "***** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a06a28dad3aa88ef8815bf38bde8da1c3d4487249141b93e9de81dd7d6d0f89",
+              "730a00cd2e7f0c17caae7f0e5f6281c2208d47215117ed7bab59926342002199",
+              "14a4ad557bdad5d1a1b675bfaf4e576d8a32472c59926f89b160e51a2cbae707"
+            ]
+          },
+          "hints": [
+            "The traffic is divided."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "The tunnel is up with `AllowedIPs = 0.0.0.0/0`. Which interface does a packet to 198.51.100.7 use?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "10c4d23deb9f016157828252b43b425aaeb423df8c6e3cdd143e3a3a968dae2b"
+            ]
+          },
+          "hints": [
+            "Let `way` tell you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Doorkeeper",
+      "gist": "A middleman fetches pages for you, checks them and writes everything down. In its notes, you recognise machines that call home as regularly as a clock.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **proxy** does something on behalf of others. There are two kinds, and people often mix them up:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Forward proxy",
+            "Reverse proxy"
+          ],
+          "rows": [
+            [
+              "Stands in front of",
+              "the **users**",
+              "the **servers**"
+            ],
+            [
+              "Used for",
+              "filtering, logging, caching",
+              "HTTPS, load balancing, protection"
+            ],
+            [
+              "Example",
+              "Squid",
+              "nginx, HAProxy"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the office, PCs may only reach the web through a forward proxy. It writes a line for each request:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "1796203211.402  83 10.70.3.17 TCP_MISS/200 5120 GET http://news.example/ cara HIER_DIRECT/198.51.100.23 text/html",
+          "caption": "time, duration, PC, result/status, bytes, method, target, user, ..."
+        },
+        {
+          "type": "p",
+          "text": "With `https`, the PC says `CONNECT docs.example:443`, and the proxy only passes bytes on. So the log shows the **name** of the server, but not the page."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep TCP_DENIED proxy/access.log | awk '{print $8, $7}' | sort | uniq -c",
+          "caption": "What was refused?"
+        },
+        {
+          "type": "p",
+          "text": "Malicious programs ask their master for orders again and again. This is called **beaconing**. People click irregularly, and not at night. Programs are punctual."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ awk '$1 < 1796169600 + 4 * 3600 {print $3, $7}' proxy/access.log | sort | uniq -c",
+          "caption": "Who works at three in the morning? (3 hours are 10800 seconds after midnight)"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The target is called \"update-check\". Why is that not a proof of innocence?",
+          "answer": "Attackers choose names that nobody looks at twice. Ask who owns the domain, since when it has existed, and which program calls it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the machine that calls home, in `proxy/access.log`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "For the distance between the calls: `grep update-check proxy/access.log | head -5 | cut -d . -f 1`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many requests did the proxy refuse?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "621ec4f265d709c119ec7409442b23f6f47b19751788c48618bf6a8f6c55664c"
+            ]
+          },
+          "hints": [
+            "Count the lines with TCP_DENIED."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which PC calls somebody all night?",
+          "kind": "answer",
+          "format": "**.**.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d235d60ef7ac0a3011ab4d078d25610ea85555eda17a0457965f35f21c4dc712"
+            ]
+          },
+          "hints": [
+            "Only one is awake."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "How many seconds are between two of these calls?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2b5e09dc46e91051a202873242b67ed8bb8bb179b56fe201822bef30dba01bbe",
+              "2892ba677d2ed48a390f63f0b8a04ff5c3e408bf59bdf23e3ba68a8914b2b47d"
+            ]
+          },
+          "hints": [
+            "Subtract the whole seconds of two lines that follow each other."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Yes at 23:17",
+      "gist": "The entrance from outside is the most popular target. Look for unusual places and times, and for a row of refusals that ends with a single approval.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A VPN server stands on the internet, and whoever comes in is in the company. So its login is attacked every day. A second factor helps, unless people get tired."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cut -d ' ' -f 1-5 logins.log | head -20",
+          "caption": "Three days of logins"
+        },
+        {
+          "type": "p",
+          "text": "The attacker has a password, perhaps from a leak elsewhere. Then the phone of the victim shows: \"Do you want to log in?\" The victim says no. Again. And again. At some point, late in the evening, they press yes so that it stops. This is called **MFA fatigue** or push bombing."
+        },
+        {
+          "type": "p",
+          "text": "What helps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Number matching**: the user has to type a number from the login screen into the app. Nobody approves that by accident.",
+            "**Keys** (FIDO2 or passkeys): there is nothing to approve from a distance.",
+            "An **alarm** after three declined requests, and after logins from two countries that lie too far apart."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "First help, then explain",
+          "text": "The person who pressed yes is a victim, not a culprit. If people are afraid of trouble, they report nothing, and you learn about it weeks later."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You have confirmed the takeover. What are your first two steps?",
+          "answer": "End all sessions of the account and block the login. Then set a new password and check what was done during the session."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Examine `logins.log` and hand in your result with `incident`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep denied logins.log | cut -d ' ' -f 2 | sort | uniq -c` shows who was refused how often."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `incident` print when all answers are right?",
+          "kind": "flag",
+          "format": "THM{**_*****_**_****_**_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "6ad8edc941e29051ee5baee684e3886b485b1a5689523479a3f20fd7dd387eb9"
+            ]
+          },
+          "hints": [
+            "The account, the address, and the number of declined requests before the approval. Don't count the wrong code on 2 December."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "From which country, as a two-letter code, did the false login come?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c76e80a573a7ce0d13fee96595e0b201ff7152d22a8159f5c3c5d7fda18ee224"
+            ]
+          },
+          "hints": [
+            "The field `country=`."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know what a tunnel hides, how to repair one, and that the entrance deserves the closest look.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

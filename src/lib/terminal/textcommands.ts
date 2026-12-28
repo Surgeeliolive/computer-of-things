@@ -1321,6 +1321,41 @@ function parseJq(src: string): Filter {
   return f
 }
 
+/** Cuts text with several JSON values after each other, such as the answers of a loop, into single ones. */
+function jsonDocs(text: string): { doc: string; line: number }[] {
+  const out: { doc: string; line: number }[] = []
+  let depth = 0
+  let start = -1
+  let line = 1
+  let startLine = 1
+  const end = (i: number) => {
+    if (start >= 0) out.push({ doc: text.slice(start, i), line: startLine })
+    start = -1
+  }
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (c === '\n') line++
+    if (depth === 0 && /\s/.test(c)) {
+      end(i)
+      continue
+    }
+    if (start < 0) {
+      start = i
+      startLine = line
+    }
+    if (c === '"') {
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === '\\') i++
+      if (depth === 0) end(i + 1)
+    } else if (c === '{' || c === '[') depth++
+    else if ((c === '}' || c === ']') && --depth <= 0) {
+      depth = 0
+      end(i + 1)
+    }
+  }
+  end(text.length)
+  return out
+}
+
 const jq: CommandFn = (ctx) => {
   let raw = false
   let compact = false
@@ -1350,11 +1385,11 @@ const jq: CommandFn = (ctx) => {
       try {
         return [JSON.parse(text) as Json]
       } catch {
-        return splitLines(text).filter((l) => l.trim()).map((l, i) => {
+        return jsonDocs(text).map(({ doc, line }) => {
           try {
-            return JSON.parse(l) as Json
+            return JSON.parse(doc) as Json
           } catch {
-            throw new Error(`parse error: Invalid literal at line ${i + 1}, column 1`)
+            throw new Error(`parse error: Invalid literal at line ${line}, column 1`)
           }
         })
       }

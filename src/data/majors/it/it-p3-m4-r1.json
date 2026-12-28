@@ -1,0 +1,590 @@
+{
+  "id": "it-p3-m4-r1",
+  "code": "IT 31",
+  "title": "Firewalls: iptables, nftables & pfSense",
+  "subtitle": "Who may knock, and at which door",
+  "description": "Read the rules of an old firewall and find the hole. Then write your own for a web server, load it without locking yourself out, and learn how the same ideas look in a graphical firewall.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Firewall",
+    "nftables",
+    "pfSense"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "web-01",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to web-01, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "web-01\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "old-server.txt   the rules of an older server (iptables -L INPUT -v -n --line-numbers)\nweb.nft          the new rule file for this server, still empty\npfsense.txt      the rules of the big firewall\nfw.log           what our firewall dropped this morning\n\nnft              checks, loads and shows rules\nfwtest           tries eleven connections (-v shows which rule decided)\n",
+          "old-server.txt": "Chain INPUT (policy ACCEPT 91204 packets, 7411K bytes)\nnum   pkts bytes target     prot opt in     out     source               destination\n1     811K  402M ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED\n2      40K 2411K ACCEPT     tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:443\n3     9120  547K ACCEPT     tcp  --  *      *       10.80.0.0/16         0.0.0.0/0            tcp dpt:22\n4     3310  198K ACCEPT     tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:3306\n5       12   720 DROP       tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:23\n6        0     0 DROP       tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:3306\n",
+          "web.nft": "#!/usr/sbin/nft -f\n# The firewall of web-01. Everything is still allowed.\nflush ruleset\n\ntable inet filter {\n    chain input {\n        type filter hook input priority 0; policy accept;\n\n    }\n}\n",
+          "pfsense.txt": "Firewall / Rules / WAN\n #  Action  Proto  Source         Port  Destination  Port    Log  Description\n 1  Block   any    <bogons>       *     *            *       no   Block bogon networks\n 2  Pass    TCP    *              *     WEB_SERVERS  443     no   shop\n 3  Pass    TCP    *              *     10.80.9.15   3389    no   temporary! support company (J., March 2023)\n -  (everything else is blocked)\n\nFirewall / Rules / LAN\n #  Action  Proto  Source         Port  Destination  Port    Log  Description\n 1  Pass    any    LAN net        *     *            *       no   Default allow LAN to any rule\n 2  Block   TCP    LAN net        *     *            25      yes  no PC sends mail directly\n\nFirewall / Rules / GUEST\n #  Action  Proto  Source         Port  Destination  Port    Log  Description\n 1  Block   any    GUEST net      *     RFC1918      *       yes  guests stay out of our networks\n 2  Pass    TCP    GUEST net      *     *            80,443  no   guests may surf\n\nFirewall / Aliases\n WEB_SERVERS   10.80.2.10, 10.80.2.11\n RFC1918       10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16\n",
+          "fw.log": "Dec  3 00:02:06 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.128 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=50192 DPT=445\nDec  3 00:29:11 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.98 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=47954 DPT=3306\nDec  3 00:33:06 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.138 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=1548 DPT=445\nDec  3 00:33:21 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.67 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=54467 DPT=23\nDec  3 00:34:31 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.59 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=25295 DPT=3306\nDec  3 00:43:26 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.139 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=29125 DPT=23\nDec  3 00:45:54 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.115 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=50938 DPT=23\nDec  3 00:56:53 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.34 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=63671 DPT=23\nDec  3 01:04:23 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.160 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12492 DPT=8080\nDec  3 01:09:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.133 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=60293 DPT=445\nDec  3 01:13:20 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.87 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=59442 DPT=3389\nDec  3 01:14:35 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.107 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=61446 DPT=445\nDec  3 01:20:32 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.202 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=38672 DPT=8080\nDec  3 01:20:35 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.92 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=4033 DPT=22\nDec  3 01:38:15 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.19 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=33431 DPT=23\nDec  3 01:43:29 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.213 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44407 DPT=23\nDec  3 01:45:09 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.209 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=39844 DPT=22\nDec  3 01:47:35 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.94 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=49239 DPT=8080\nDec  3 01:51:21 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.232 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=37900 DPT=22\nDec  3 01:52:38 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.166 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41807 DPT=23\nDec  3 01:57:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.246 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=49070 DPT=23\nDec  3 02:07:37 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.187 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=19045 DPT=22\nDec  3 02:18:38 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.94 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=48990 DPT=23\nDec  3 02:28:18 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.63 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=29432 DPT=23\nDec  3 02:30:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.34 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=23688 DPT=3389\nDec  3 02:31:08 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.64 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=51939 DPT=3306\nDec  3 02:34:01 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.74 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=35749 DPT=23\nDec  3 02:36:36 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.120 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=48177 DPT=3306\nDec  3 02:40:09 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.23 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=43111 DPT=445\nDec  3 02:40:16 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.110 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=8591 DPT=23\nDec  3 02:40:55 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.170 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=16207 DPT=8080\nDec  3 02:43:12 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.244 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=8361 DPT=3389\nDec  3 02:46:41 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.106 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=47069 DPT=23\nDec  3 02:48:15 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.97 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=56783 DPT=23\nDec  3 02:59:08 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.232 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=1988 DPT=23\nDec  3 03:13:33 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.249 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=51481 DPT=8080\nDec  3 03:20:13 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.203 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12771 DPT=23\nDec  3 03:53:52 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.3 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6444 DPT=23\nDec  3 03:57:31 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.86 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=49770 DPT=8080\nDec  3 03:57:34 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.173 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=10394 DPT=23\nDec  3 04:02:03 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.59 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=22413 DPT=23\nDec  3 04:15:04 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.219 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=10636 DPT=3389\nDec  3 04:27:27 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.154 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=58843 DPT=3306\nDec  3 04:45:37 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.232 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44286 DPT=3306\nDec  3 04:52:39 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.27 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=52738 DPT=23\nDec  3 04:56:20 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.145 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=20080 DPT=23\nDec  3 05:04:07 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.212 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=2114 DPT=23\nDec  3 05:10:04 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.47 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=36904 DPT=23\nDec  3 05:10:38 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.112 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=23092 DPT=8080\nDec  3 05:11:29 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.220 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14622 DPT=3389\nDec  3 05:11:55 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.166 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6787 DPT=3306\nDec  3 05:12:54 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.165 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12231 DPT=3306\nDec  3 05:16:43 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.242 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=15932 DPT=8080\nDec  3 05:17:15 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.12 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=21095 DPT=445\nDec  3 05:25:45 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.27 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14519 DPT=23\nDec  3 05:35:47 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.218 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=20970 DPT=8080\nDec  3 05:37:18 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.85 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=15570 DPT=23\nDec  3 05:39:48 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.22 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=13473 DPT=23\nDec  3 05:54:17 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.225 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41944 DPT=445\nDec  3 05:55:47 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.182 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=62375 DPT=3389\nDec  3 05:57:24 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.144 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=26878 DPT=3389\nDec  3 06:07:05 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.230 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=37431 DPT=3389\nDec  3 06:11:49 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.181 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6869 DPT=23\nDec  3 06:13:21 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.164 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=37547 DPT=445\nDec  3 06:17:24 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.240 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6392 DPT=445\nDec  3 06:18:52 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.191 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=13335 DPT=445\nDec  3 06:27:30 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.193 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=64430 DPT=22\nDec  3 06:31:05 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.145 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41813 DPT=3389\nDec  3 06:36:53 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.236 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=31308 DPT=8080\nDec  3 06:37:45 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.188 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=26430 DPT=3306\nDec  3 06:44:05 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.149 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=52946 DPT=22\nDec  3 06:59:50 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.40 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=58567 DPT=445\nDec  3 07:04:34 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.32 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=51986 DPT=3306\nDec  3 07:06:33 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.239 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=54051 DPT=3306\nDec  3 07:07:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.113 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=1732 DPT=445\nDec  3 07:15:51 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.197 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=5593 DPT=8080\nDec  3 07:19:26 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.211 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=45953 DPT=3306\nDec  3 07:44:04 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.41 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=40826 DPT=8080\nDec  3 07:49:18 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.151 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=22436 DPT=445\nDec  3 07:49:53 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.190 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=55528 DPT=445\nDec  3 07:57:06 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.142 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12663 DPT=3306\nDec  3 08:05:28 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.202 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=50307 DPT=3306\nDec  3 08:15:12 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.95 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=61433 DPT=3389\nDec  3 08:17:07 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.138 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=53308 DPT=445\nDec  3 08:20:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=47495 DPT=9100\nDec  3 08:21:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12861 DPT=9100\nDec  3 08:22:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=28884 DPT=9100\nDec  3 08:23:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=58825 DPT=9100\nDec  3 08:24:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44819 DPT=9100\nDec  3 08:25:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=46379 DPT=9100\nDec  3 08:26:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=62154 DPT=9100\nDec  3 08:27:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44942 DPT=9100\nDec  3 08:28:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=24420 DPT=9100\nDec  3 08:28:16 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.201 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=38080 DPT=23\nDec  3 08:29:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=45095 DPT=9100\nDec  3 08:30:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=13966 DPT=9100\nDec  3 08:31:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=18851 DPT=9100\nDec  3 08:32:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=57018 DPT=9100\nDec  3 08:33:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=43714 DPT=9100\nDec  3 08:34:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=59140 DPT=9100\nDec  3 08:34:27 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.217 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=45787 DPT=445\nDec  3 08:34:44 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.60 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=56960 DPT=22\nDec  3 08:35:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=38965 DPT=9100\nDec  3 08:36:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44388 DPT=9100\nDec  3 08:37:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=15493 DPT=9100\nDec  3 08:38:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=51007 DPT=9100\nDec  3 08:39:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6897 DPT=9100\nDec  3 08:40:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=23078 DPT=9100\nDec  3 08:41:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=10097 DPT=9100\nDec  3 08:42:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=58633 DPT=9100\nDec  3 08:42:10 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.191 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=30442 DPT=8080\nDec  3 08:43:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=5139 DPT=9100\nDec  3 08:44:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=2163 DPT=9100\nDec  3 08:45:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=46233 DPT=9100\nDec  3 08:46:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14363 DPT=9100\nDec  3 08:47:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=12268 DPT=9100\nDec  3 08:48:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=33282 DPT=9100\nDec  3 08:49:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=23888 DPT=9100\nDec  3 08:50:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=56820 DPT=9100\nDec  3 08:50:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.96 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=15348 DPT=23\nDec  3 08:51:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=2656 DPT=9100\nDec  3 08:52:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=50799 DPT=9100\nDec  3 08:52:07 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.199 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=18933 DPT=445\nDec  3 08:53:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=43570 DPT=9100\nDec  3 08:53:57 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.51 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=54467 DPT=3389\nDec  3 08:54:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=45632 DPT=9100\nDec  3 08:55:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=45375 DPT=9100\nDec  3 08:56:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=2144 DPT=9100\nDec  3 08:56:51 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.24 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41877 DPT=3389\nDec  3 08:57:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=17206 DPT=9100\nDec  3 08:58:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=27664 DPT=9100\nDec  3 08:59:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=3804 DPT=9100\nDec  3 09:00:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=48808 DPT=9100\nDec  3 09:01:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=50097 DPT=9100\nDec  3 09:02:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=62728 DPT=9100\nDec  3 09:03:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=37247 DPT=9100\nDec  3 09:04:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=43949 DPT=9100\nDec  3 09:05:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=62203 DPT=9100\nDec  3 09:06:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=6058 DPT=9100\nDec  3 09:07:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=10.80.1.77 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=28510 DPT=9100\nDec  3 09:12:20 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.51 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=37179 DPT=23\nDec  3 09:20:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.234 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=1762 DPT=3306\nDec  3 09:30:20 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.82 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41665 DPT=3306\nDec  3 09:44:28 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.26 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=63082 DPT=8080\nDec  3 09:55:50 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.122 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=33390 DPT=23\nDec  3 09:58:14 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.246 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=42968 DPT=22\nDec  3 10:03:05 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.212 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=38114 DPT=3306\nDec  3 10:15:21 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.208 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=41216 DPT=23\nDec  3 10:15:46 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.232 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=23438 DPT=445\nDec  3 10:17:57 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.185 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=63774 DPT=3389\nDec  3 10:18:29 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.145 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14189 DPT=23\nDec  3 10:28:33 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.119 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=52236 DPT=22\nDec  3 10:34:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.40 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14154 DPT=22\nDec  3 10:40:52 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.58 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=28203 DPT=3306\nDec  3 10:45:45 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.149 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=48621 DPT=3306\nDec  3 10:51:20 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.226 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=14992 DPT=8080\nDec  3 10:53:11 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.26 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=62602 DPT=23\nDec  3 11:03:58 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.43 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=44706 DPT=8080\nDec  3 11:08:28 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.72 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=38427 DPT=23\nDec  3 11:17:19 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.218 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=51027 DPT=3306\nDec  3 11:20:26 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.13 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=19756 DPT=22\nDec  3 11:36:45 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.5 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=35055 DPT=23\nDec  3 11:37:54 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.220 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=46213 DPT=3306\nDec  3 11:40:41 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.87 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=16329 DPT=8080\nDec  3 11:47:14 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.67 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=40745 DPT=3389\nDec  3 11:48:00 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.245 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=1948 DPT=3306\nDec  3 11:48:05 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.17 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=36612 DPT=23\nDec  3 11:54:06 web-01 kernel: fw-drop: IN=eth0 OUT= SRC=192.0.2.81 DST=10.80.2.10 LEN=60 PROTO=TCP SPT=11321 DPT=3306\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.80.2.10",
+      "gateway": "10.80.2.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "nft": "TOOL, SELF, FLAG, TESTS = 'nft', '10.80.2.10', 'THM{drop_first_then_allow}', [('customer opens the shop (443)', 'accept', ('198.51.100.7', 'tcp', 443)), ('customer without https (80)', 'accept', ('198.51.100.7', 'tcp', 80)), ('answer to a question of the server itself', 'accept', ('10.80.0.53', 'udp', 41822, 'established')), ('program talks to itself (loopback, 3306)', 'accept', ('127.0.0.1', 'tcp', 3306, 'new', 'lo')), ('administrator, SSH from 10.80.1.5', 'accept', ('10.80.1.5', 'tcp', 22)), ('monitoring 10.80.1.9 reads port 9100', 'accept', ('10.80.1.9', 'tcp', 9100)), ('SSH from the internet', 'drop', ('192.0.2.66', 'tcp', 22)), ('database from the internet (3306)', 'drop', ('192.0.2.66', 'tcp', 3306)), ('forgotten test page (8080)', 'drop', ('192.0.2.66', 'tcp', 8080)), ('other server 10.80.2.11 reads port 9100', 'drop', ('10.80.2.11', 'tcp', 9100)), ('office PC 10.80.5.20 tries SSH', 'drop', ('10.80.5.20', 'tcp', 22))]\nimport os, re, sys\nSTATE = '/tmp/.nft'; SVC = {'ssh': 22, 'http': 80, 'https': 443, 'domain': 53}\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\nclass Wrong(Exception): pass\ndef values(w):\n    out = [x for x in w.strip('{}').split(',') if x]\n    if not out: raise Wrong('an empty set { } matches nothing')\n    return out\ndef portset(w):\n    out = []\n    for x in values(w):\n        a, _, b = x.partition('-'); a = str(SVC.get(a, a)); b = b or a\n        if not (a.isdigit() and b.isdigit() and int(b) < 65536): raise Wrong(f'could not resolve service: \"{x}\"')\n        out.append((int(a), int(b)))\n    return out\ndef netset(w):\n    for x in values(w):\n        if not re.fullmatch(r'\\d+\\.\\d+\\.\\d+\\.\\d+(/\\d+)?', x) or any(int(p) > 255 for p in x.partition('/')[0].split('.')): raise Wrong(f'could not parse address \"{x}\"')\n    return values(w)\ndef rule(text):\n    w = re.sub(r'\\s*,\\s*', ',', re.sub(r'\\{\\s*', '{', re.sub(r'\\s*\\}', '}', re.sub(r'\"[^\"]*\"', lambda m: m.group(0).replace(' ', '_'), text)))).split()\n    m = []; act = ''; i = 0\n    def nxt():\n        nonlocal i\n        i += 1\n        if i > len(w): raise Wrong('syntax error, unexpected newline')\n        return w[i - 1]\n    while i < len(w):\n        x = nxt()\n        if act: raise Wrong(f'syntax error, unexpected {x} after {act}')\n        neg = False\n        if x in ('accept', 'drop', 'reject'): act = x; continue\n        if x == 'counter' or x == 'log':\n            if x == 'log' and i < len(w) and w[i] == 'prefix': i += 2\n            continue\n        if x == 'comment': i += 1; continue\n        if x == 'limit':\n            if nxt() != 'rate': raise Wrong('syntax error, expecting rate')\n            nxt(); continue\n        if x in ('iif', 'iifname'): k, v = 'iif', nxt().strip('\"')\n        elif x == 'ct' and nxt() == 'state': k, v = 'state', values(nxt())\n        elif x == 'ip' and i < len(w) and w[i] in ('saddr', 'daddr'):\n            k = nxt(); v = nxt()\n            if v == '!=': neg = True; v = nxt()\n            v = netset(v)\n        elif x in ('tcp', 'udp') and i < len(w) and w[i] in ('dport', 'sport'):\n            m.append(('proto', x, False)); k = nxt(); v = nxt()\n            if v == '!=': neg = True; v = nxt()\n            v = portset(v)\n        elif x in ('icmp', 'icmpv6') and i < len(w) and w[i] == 'type': nxt(); m.append(('proto', x, False)); nxt(); continue\n        elif x in ('meta', 'ip') and i < len(w) and w[i] in ('l4proto', 'protocol'): nxt(); k, v = 'proto', nxt()\n        else: raise Wrong(f'syntax error, unexpected {x}')\n        m.append((k, v, neg))\n    return m, act\ndef parse(text, path):\n    chains, chain, depth = {}, None, 0\n    for n, raw in enumerate(text.split('\\n'), 1):\n        l = re.sub(r'#.*', '', raw).strip()\n        if not l or l == 'flush ruleset': continue\n        try:\n            if re.fullmatch(r'table (inet|ip) \\w+ \\{', l): depth += 1\n            elif re.fullmatch(r'chain \\w+ \\{', l):\n                if not depth: raise Wrong('a chain must be inside a table')\n                chain = l.split()[1]; depth += 1; chains[chain] = {'hook': '', 'policy': 'accept', 'rules': []}\n            elif l == '}':\n                depth -= 1; chain = None\n                if depth < 0: raise Wrong('syntax error, unexpected }')\n            elif chain is None: raise Wrong(f'syntax error, unexpected {l.split()[0]}')\n            elif l.startswith('type ') or l.startswith('policy '):\n                h = re.search(r'type filter hook (input|output|forward) priority \\w+;', l); p = re.search(r'policy (\\w+);', l)\n                if l.startswith('type ') and not h: raise Wrong('syntax error in the \"type\" line, it needs: type filter hook input priority 0;')\n                if h: chains[chain]['hook'] = h.group(1)\n                if 'policy' in l:\n                    if not p or p.group(1) not in ('accept', 'drop'): raise Wrong('syntax error, expecting \"policy accept;\" or \"policy drop;\"')\n                    chains[chain]['policy'] = p.group(1)\n            else: m, act = rule(l); chains[chain]['rules'].append((l, m, act))\n        except Wrong as e:\n            print(f'{path}:{n}: Error: {e}'); print(raw); sys.exit(1)\n    if depth: print(f'{path}:{n}: Error: syntax error, unexpected end of file (a closing bracket is missing)'); sys.exit(1)\n    return chains\ndef hit(m, pk):\n    for k, v, neg in m:\n        if k == 'iif': ok = pk['iif'] == v\n        elif k == 'state': ok = pk['state'] in v\n        elif k == 'proto': ok = pk['proto'] == v\n        elif k in ('saddr', 'daddr'): ok = any(inside(pk[k], n) for n in v)\n        else: ok = k in pk and any(a <= pk[k] <= b for a, b in v)\n        if ok == neg: return False\n    return True\ndef decide(chains, pk, hook='input'):\n    for c in chains.values():\n        if c['hook'] != hook: continue\n        for text, m, act in c['rules']:\n            if act and hit(m, pk): return act, text\n        return c['policy'], 'policy ' + c['policy']\n    return 'accept', 'no rules at all'\ndef loaded(): return parse(open(STATE).read(), 'ruleset') if os.path.exists(STATE) else {}\ndef packet(src, proto, port, state='new', iif='eth0'):\n    p = {'saddr': src, 'daddr': SELF, 'proto': proto, 'state': state, 'iif': iif}\n    if port: p['dport'] = port\n    return p\ndef nft(a):\n    if a[:2] == ['list', 'ruleset']: print(open(STATE).read().rstrip() if os.path.exists(STATE) else ''); return\n    if a == ['flush', 'ruleset']:\n        if os.path.exists(STATE): os.remove(STATE)\n        return\n    dry = '-c' in a; a = [x for x in a if x != '-c']\n    if len(a) != 2 or a[0] != '-f': print('usage: nft -c -f FILE   (only check)\\n       nft -f FILE      (load)\\n       nft list ruleset'); sys.exit(1)\n    if not os.path.exists(a[1]): print(f'Error: Could not open file \"{a[1]}\": No such file or directory'); sys.exit(1)\n    text = open(a[1]).read(); parse(text, a[1])\n    if not dry: open(STATE, 'w').write('\\n'.join(l for l in text.split('\\n') if l.strip() and not l.strip().startswith('#') and l.strip() != 'flush ruleset') + '\\n')\ndef fwtest(a):\n    ch = loaded(); bad = 0\n    for name, want, pk in TESTS:\n        act, why = decide(ch, packet(*pk)); ok = (act == 'accept') == (want == 'accept'); bad += not ok\n        print(f'{\"ok   \" if ok else \"WRONG\"} {name:<44} {act:<7} {why if \"-v\" in a else \"\"}'.rstrip())\n    print(FLAG if not bad else f'{bad} of {len(TESTS)} are wrong. With -v you see which rule decided.')\n(nft if TOOL == 'nft' else fwtest)(sys.argv[1:])\n",
+      "fwtest": "TOOL, SELF, FLAG, TESTS = 'fwtest', '10.80.2.10', 'THM{drop_first_then_allow}', [('customer opens the shop (443)', 'accept', ('198.51.100.7', 'tcp', 443)), ('customer without https (80)', 'accept', ('198.51.100.7', 'tcp', 80)), ('answer to a question of the server itself', 'accept', ('10.80.0.53', 'udp', 41822, 'established')), ('program talks to itself (loopback, 3306)', 'accept', ('127.0.0.1', 'tcp', 3306, 'new', 'lo')), ('administrator, SSH from 10.80.1.5', 'accept', ('10.80.1.5', 'tcp', 22)), ('monitoring 10.80.1.9 reads port 9100', 'accept', ('10.80.1.9', 'tcp', 9100)), ('SSH from the internet', 'drop', ('192.0.2.66', 'tcp', 22)), ('database from the internet (3306)', 'drop', ('192.0.2.66', 'tcp', 3306)), ('forgotten test page (8080)', 'drop', ('192.0.2.66', 'tcp', 8080)), ('other server 10.80.2.11 reads port 9100', 'drop', ('10.80.2.11', 'tcp', 9100)), ('office PC 10.80.5.20 tries SSH', 'drop', ('10.80.5.20', 'tcp', 22))]\nimport os, re, sys\nSTATE = '/tmp/.nft'; SVC = {'ssh': 22, 'http': 80, 'https': 443, 'domain': 53}\ndef num(a):\n    n = 0\n    for x in a.split('.'): n = n * 256 + int(x)\n    return n\ndef inside(ip, net):\n    a, _, p = net.partition('/'); size = 2 ** (32 - int(p or 32))\n    return num(ip) // size == num(a) // size\nclass Wrong(Exception): pass\ndef values(w):\n    out = [x for x in w.strip('{}').split(',') if x]\n    if not out: raise Wrong('an empty set { } matches nothing')\n    return out\ndef portset(w):\n    out = []\n    for x in values(w):\n        a, _, b = x.partition('-'); a = str(SVC.get(a, a)); b = b or a\n        if not (a.isdigit() and b.isdigit() and int(b) < 65536): raise Wrong(f'could not resolve service: \"{x}\"')\n        out.append((int(a), int(b)))\n    return out\ndef netset(w):\n    for x in values(w):\n        if not re.fullmatch(r'\\d+\\.\\d+\\.\\d+\\.\\d+(/\\d+)?', x) or any(int(p) > 255 for p in x.partition('/')[0].split('.')): raise Wrong(f'could not parse address \"{x}\"')\n    return values(w)\ndef rule(text):\n    w = re.sub(r'\\s*,\\s*', ',', re.sub(r'\\{\\s*', '{', re.sub(r'\\s*\\}', '}', re.sub(r'\"[^\"]*\"', lambda m: m.group(0).replace(' ', '_'), text)))).split()\n    m = []; act = ''; i = 0\n    def nxt():\n        nonlocal i\n        i += 1\n        if i > len(w): raise Wrong('syntax error, unexpected newline')\n        return w[i - 1]\n    while i < len(w):\n        x = nxt()\n        if act: raise Wrong(f'syntax error, unexpected {x} after {act}')\n        neg = False\n        if x in ('accept', 'drop', 'reject'): act = x; continue\n        if x == 'counter' or x == 'log':\n            if x == 'log' and i < len(w) and w[i] == 'prefix': i += 2\n            continue\n        if x == 'comment': i += 1; continue\n        if x == 'limit':\n            if nxt() != 'rate': raise Wrong('syntax error, expecting rate')\n            nxt(); continue\n        if x in ('iif', 'iifname'): k, v = 'iif', nxt().strip('\"')\n        elif x == 'ct' and nxt() == 'state': k, v = 'state', values(nxt())\n        elif x == 'ip' and i < len(w) and w[i] in ('saddr', 'daddr'):\n            k = nxt(); v = nxt()\n            if v == '!=': neg = True; v = nxt()\n            v = netset(v)\n        elif x in ('tcp', 'udp') and i < len(w) and w[i] in ('dport', 'sport'):\n            m.append(('proto', x, False)); k = nxt(); v = nxt()\n            if v == '!=': neg = True; v = nxt()\n            v = portset(v)\n        elif x in ('icmp', 'icmpv6') and i < len(w) and w[i] == 'type': nxt(); m.append(('proto', x, False)); nxt(); continue\n        elif x in ('meta', 'ip') and i < len(w) and w[i] in ('l4proto', 'protocol'): nxt(); k, v = 'proto', nxt()\n        else: raise Wrong(f'syntax error, unexpected {x}')\n        m.append((k, v, neg))\n    return m, act\ndef parse(text, path):\n    chains, chain, depth = {}, None, 0\n    for n, raw in enumerate(text.split('\\n'), 1):\n        l = re.sub(r'#.*', '', raw).strip()\n        if not l or l == 'flush ruleset': continue\n        try:\n            if re.fullmatch(r'table (inet|ip) \\w+ \\{', l): depth += 1\n            elif re.fullmatch(r'chain \\w+ \\{', l):\n                if not depth: raise Wrong('a chain must be inside a table')\n                chain = l.split()[1]; depth += 1; chains[chain] = {'hook': '', 'policy': 'accept', 'rules': []}\n            elif l == '}':\n                depth -= 1; chain = None\n                if depth < 0: raise Wrong('syntax error, unexpected }')\n            elif chain is None: raise Wrong(f'syntax error, unexpected {l.split()[0]}')\n            elif l.startswith('type ') or l.startswith('policy '):\n                h = re.search(r'type filter hook (input|output|forward) priority \\w+;', l); p = re.search(r'policy (\\w+);', l)\n                if l.startswith('type ') and not h: raise Wrong('syntax error in the \"type\" line, it needs: type filter hook input priority 0;')\n                if h: chains[chain]['hook'] = h.group(1)\n                if 'policy' in l:\n                    if not p or p.group(1) not in ('accept', 'drop'): raise Wrong('syntax error, expecting \"policy accept;\" or \"policy drop;\"')\n                    chains[chain]['policy'] = p.group(1)\n            else: m, act = rule(l); chains[chain]['rules'].append((l, m, act))\n        except Wrong as e:\n            print(f'{path}:{n}: Error: {e}'); print(raw); sys.exit(1)\n    if depth: print(f'{path}:{n}: Error: syntax error, unexpected end of file (a closing bracket is missing)'); sys.exit(1)\n    return chains\ndef hit(m, pk):\n    for k, v, neg in m:\n        if k == 'iif': ok = pk['iif'] == v\n        elif k == 'state': ok = pk['state'] in v\n        elif k == 'proto': ok = pk['proto'] == v\n        elif k in ('saddr', 'daddr'): ok = any(inside(pk[k], n) for n in v)\n        else: ok = k in pk and any(a <= pk[k] <= b for a, b in v)\n        if ok == neg: return False\n    return True\ndef decide(chains, pk, hook='input'):\n    for c in chains.values():\n        if c['hook'] != hook: continue\n        for text, m, act in c['rules']:\n            if act and hit(m, pk): return act, text\n        return c['policy'], 'policy ' + c['policy']\n    return 'accept', 'no rules at all'\ndef loaded(): return parse(open(STATE).read(), 'ruleset') if os.path.exists(STATE) else {}\ndef packet(src, proto, port, state='new', iif='eth0'):\n    p = {'saddr': src, 'daddr': SELF, 'proto': proto, 'state': state, 'iif': iif}\n    if port: p['dport'] = port\n    return p\ndef nft(a):\n    if a[:2] == ['list', 'ruleset']: print(open(STATE).read().rstrip() if os.path.exists(STATE) else ''); return\n    if a == ['flush', 'ruleset']:\n        if os.path.exists(STATE): os.remove(STATE)\n        return\n    dry = '-c' in a; a = [x for x in a if x != '-c']\n    if len(a) != 2 or a[0] != '-f': print('usage: nft -c -f FILE   (only check)\\n       nft -f FILE      (load)\\n       nft list ruleset'); sys.exit(1)\n    if not os.path.exists(a[1]): print(f'Error: Could not open file \"{a[1]}\": No such file or directory'); sys.exit(1)\n    text = open(a[1]).read(); parse(text, a[1])\n    if not dry: open(STATE, 'w').write('\\n'.join(l for l in text.split('\\n') if l.strip() and not l.strip().startswith('#') and l.strip() != 'flush ruleset') + '\\n')\ndef fwtest(a):\n    ch = loaded(); bad = 0\n    for name, want, pk in TESTS:\n        act, why = decide(ch, packet(*pk)); ok = (act == 'accept') == (want == 'accept'); bad += not ok\n        print(f'{\"ok   \" if ok else \"WRONG\"} {name:<44} {act:<7} {why if \"-v\" in a else \"\"}'.rstrip())\n    print(FLAG if not bad else f'{bad} of {len(TESTS)} are wrong. With -v you see which rule decided.')\n(nft if TOOL == 'nft' else fwtest)(sys.argv[1:])\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The First Match Wins",
+      "gist": "The rules are read from top to bottom. As soon as one fits, it decides, and the rest is ignored. So a wrong line high up makes a good line below useless.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read a list of firewall rules and find the one that decides",
+            "Write a small and safe set of rules",
+            "Change rules on a distant machine without locking yourself out",
+            "Use the log to tell an attack from a mistake"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **firewall** looks at each packet and decides: let it through or not. It compares it with a list of rules, **from top to bottom**. The first one that fits decides. If none fits, the **policy** applies, the default."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Decision",
+            "What happens",
+            "What the other side sees"
+          ],
+          "rows": [
+            [
+              "accept",
+              "the packet passes",
+              "an answer"
+            ],
+            [
+              "drop",
+              "it disappears silently",
+              "long waiting, \"timed out\""
+            ],
+            [
+              "reject",
+              "it is refused politely",
+              "\"connection refused\" at once"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "On Linux, two tools set these rules: the older `iptables` and its successor `nftables`. You will meet both. These are the rules of an older server:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat old-server.txt",
+          "caption": "Six rules"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`pkts` counts how many packets the rule has caught. A 0 means that a rule has **never** decided anything.",
+            "`dpt` is the target port, `0.0.0.0/0` means \"everybody\".",
+            "Line 1 is the most important one: `ESTABLISHED` stands for packets that belong to a conversation that is already allowed. A firewall that remembers conversations is called **stateful**."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Without line 1, but with all others: the server asks a DNS server for a name. What happens to the answer?",
+          "answer": "Here it gets through, because the policy is ACCEPT. With a safe policy (DROP) it would be lost, and the server couldn't even resolve names."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `old-server.txt` and find the database (port 3306)"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Someone wanted to block the database in line 6. Which line decides instead?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "be2476d814cee8749ce4ed74b54a8d0d293828d00358a500195276ae007279dc",
+              "11b5daf3810c79df00c6d2e709043644653ba35f0d4b22f7b413b9660f741116",
+              "1fccc15a80fb4a8d5d6fb406de616395e752ec87f9973e8ddd1757893ce55ff2"
+            ]
+          },
+          "hints": [
+            "Look for the first line with port 3306, and at the counters."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is a firewall called that remembers conversations which are already allowed?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4503ef89cde2191a10d19688640e9e2f648800d728fd7b6c69511afab5133df6",
+              "f881f39a12d70c888e7be06849b9c5edf7e9b44cedec5e4a92833baefb13efa6",
+              "aa82c2954e881fdeb1c4ff91b7689f377588aeec1bd2cad4f466de788d7e6239"
+            ]
+          },
+          "hints": [
+            "The opposite is stateless."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Closed Unless Needed",
+      "gist": "Block all by default and list only what is really used. Whatever you forget is then closed instead of open.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The old server has a second weakness: `policy ACCEPT`. Everything that nobody thought of is **open**. Turn it round: `policy drop`, and then allow only what's needed. This is called **default deny**."
+        },
+        {
+          "type": "p",
+          "text": "In nftables, the rules are in a file. It is easy to read:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "table inet filter {\n    chain input {\n        type filter hook input priority 0; policy drop;\n        ct state established,related accept\n        iif \"lo\" accept\n        ip saddr 10.80.1.5 tcp dport 22 accept\n        tcp dport { 80, 443 } accept\n        log prefix \"fw-drop: \" counter drop\n    }\n}",
+          "caption": "The structure"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`chain input`",
+              "packets **to** this machine (`output`: from it, `forward`: through it)"
+            ],
+            [
+              "`ct state`",
+              "the memory for conversations"
+            ],
+            [
+              "`iif \"lo\"`",
+              "the machine talking to itself"
+            ],
+            [
+              "`ip saddr`",
+              "the source address, one or a whole network"
+            ],
+            [
+              "`tcp dport { 80, 443 }`",
+              "the target port, several in one rule"
+            ],
+            [
+              "`log prefix ...`",
+              "write a line into the log first"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`inet` means that the rules apply to IPv4 **and** IPv6."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why `iif \"lo\" accept`? Nobody from outside can use this interface.",
+          "answer": "Many programs on the server talk to each other through it, for example the shop with its database. Without the rule they would be cut off."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the present state with `sudo nft list ruleset` and `fwtest`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which chain do packets land that a router passes on to others?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "37913328d5ec66e522809a82eb0e678a0371abe72ee58152744087999445f669",
+              "2a8330968d7779d6c90cdc411358ea24e35332aedcccd775c05bb18687297d3f",
+              "d0cb78099ffe0a8b69191a6c148090b97b15205b394e509e2f69cd595fd84239"
+            ]
+          },
+          "hints": [
+            "The table names three chains."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many of the eleven tests fail as long as no rules are loaded?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bdf94cba9e56f2633a6a5fe32f12b202d735270b10b1737fede33f5e21d9119"
+            ]
+          },
+          "hints": [
+            "`fwtest` counts them."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Your Own Rules",
+      "gist": "Write the file, let the tool check it, load it, and test from outside. Work with a safety net, because a mistake can shut you out as well.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now write the rules for this server, `web-01`. This is what the team wants:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Who",
+            "May reach"
+          ],
+          "rows": [
+            [
+              "everybody",
+              "the shop, ports 80 and 443"
+            ],
+            [
+              "the administrator, `10.80.1.5`",
+              "SSH, port 22"
+            ],
+            [
+              "the monitoring, `10.80.1.9`",
+              "the measured values, port 9100"
+            ],
+            [
+              "everybody else, everything else",
+              "nothing"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "nano web.nft                 write the rules\nsudo nft -c -f web.nft       check them (no output means: no mistake)\nsudo nft -f web.nft          load them\nfwtest -v                    test from outside",
+          "caption": "The order of work"
+        },
+        {
+          "type": "p",
+          "text": "`-c` only checks and changes nothing. That catches every typing error before it matters."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Don't lock yourself out",
+          "text": "On a distant server, a mistake in the SSH rule means a trip to the data centre. Old trick: before loading, plan the way back, for example `echo \"nft flush ruleset\" | at now + 5 minutes`. If you still get in, you cancel it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You allow SSH from `10.80.0.0/16`, because it's simpler. What does this mean when a single office PC has a virus?",
+          "answer": "It reaches the SSH port of the server and can try passwords. The narrower the source, the smaller the damage."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fill `web.nft`, load it with `sudo nft -f web.nft`, and run `fwtest` until nothing is wrong"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Change `policy accept` to `policy drop`, and put these lines below it:",
+          "`ct state established,related accept`, then `iif \"lo\" accept`, then `tcp dport { 80, 443 } accept`",
+          "`ip saddr 10.80.1.5 tcp dport 22 accept` and `ip saddr 10.80.1.9 tcp dport 9100 accept`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does `fwtest` print when all connections are treated correctly?",
+          "kind": "flag",
+          "format": "THM{****_*****_****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "551abc2cde96910a5d4f8423a32b2be2ec3ee897b7862f7a4495a7c64c2788eb"
+            ]
+          },
+          "hints": [
+            "Five lines and a strict policy are enough. `fwtest -v` shows which rule made each decision."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which option lets `nft` check a file without loading it?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de2e5add5ad642509dc9ad788dff7bc166531bc0f34391a382f3c9745b0cc2a4",
+              "18b44f87080848b29893cf30210a67ebc61dcc5f41690ec37c1c2e2430d64ace"
+            ]
+          },
+          "hints": [
+            "It's in the order of work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Same with a Mouse",
+      "gist": "Big firewalls have a web page, but the logic stays: one list per interface, top to bottom, first match. Old exceptions are the most common hole.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Companies usually have a firewall between their networks, often with a graphical interface, such as **pfSense**, OPNsense or a product from a big manufacturer. The rules are in tables:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat pfsense.txt",
+          "caption": "The rules of the big firewall"
+        },
+        {
+          "type": "p",
+          "text": "Three things you need to know:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Each network connection has its **own list**, and the rules apply to traffic that comes **in** there. Whether a guest may enter the office is therefore decided under GUEST, not under LAN.",
+            "The first match wins here as well. Below every list is an invisible \"block everything\".",
+            "An **alias** is a name for several addresses. You change it in one place, and all rules follow."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Now read it like an auditor. Go through each rule and ask: Who needs it? Does it still exist? Does it ever get its turn?"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Rules need an end",
+          "text": "Write into every exception who wanted it, why, and until when. Nothing lasts longer than a temporary solution."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Guests must not reach the company network. Why is the order of the two GUEST rules important?",
+          "answer": "The other way round, \"may surf\" would allow web pages first, including the internal ones on ports 80 and 443."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `pfsense.txt` and find the two bad places"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Port 3389 is remote desktop. To which inside address does the whole internet have access because of a \"temporary\" rule?",
+          "kind": "answer",
+          "format": "**.**.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dc94f7c10de866bc84fa3ab30b7d7b1d07de38485f66b977565f3b2bd1311c8e"
+            ]
+          },
+          "hints": [
+            "Look at the WAN rules."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "In the LAN list, one rule never gets its turn. What is its number?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31accd3be8352db0bd232be9b0e5f0ee065ff6d6f57aee23931a488a5e4fe50b",
+              "da7d9e348c5879b48c1ba6dd9a0049a2621d7fe19b86e1e1eb42c3364ceb0fd2"
+            ]
+          },
+          "hints": [
+            "The rule above already lets everything through."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What do you call a name that stands for several addresses?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b85c67d67e974f3370c1df251c14f17564ace823379dab64bafdf62d4b8b9a8d",
+              "d4e52088fde165ad693d332732c893a70e13f4b9613c54963103c705c2a8a89c",
+              "3feed90e2734f8aadf2f3f466ac3d9f2a2892f8f02d7e66f49eaeaf94d46c579"
+            ]
+          },
+          "hints": [
+            "The last part of the file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: What the Log Says",
+      "gist": "Noise from the internet hits all doors at random. A single inside address that asks for the same thing every minute is not an attacker but a forgotten permission.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your rules have been running for a while. On the internet, somebody always knocks: programs try every address in the world, day and night. That's normal. But the log also shows what you have broken yourself."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -3 fw.log\n$ grep -oE 'DPT=[0-9]+' fw.log | sort | uniq -c | sort -rn\n$ grep -oE 'SRC=[0-9.]+' fw.log | sort | uniq -c | sort -rn | head -5",
+          "caption": "What was dropped?"
+        },
+        {
+          "type": "p",
+          "text": "One line stands out. It comes from **inside**, and it is as punctual as a clock."
+        },
+        {
+          "type": "p",
+          "text": "You call the team that does the monitoring. They say: \"Oh yes, since yesterday we have a **second** monitoring server. Did nobody tell you?\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Would you simply allow it because the address is internal?",
+          "answer": "First ask the owner, as you just did. Then allow exactly this address and this port, and write down why."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the sender in `fw.log` that our own rules block by mistake"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep 10.80 fw.log | head` shows the time, the port and the address."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which inside address is dropped again and again?",
+          "kind": "answer",
+          "format": "**.**.*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e32b967ca36f2d2c5ede2f3bda98f3f61759162fa37bae5864ba64802cc57c86"
+            ]
+          },
+          "hints": [
+            "It has the most entries of all."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which port from the internet is tried most often? It's an ancient protocol without encryption.",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8c07377ca697d4e32134e8509905298c17469eaebcf3b21821e3960dbc2a135a",
+              "29b282b18985977960311e3d9e949eab58ea956a39f137ceddbc5f8d1118cc14",
+              "d82199898fdb5245ec85ff9cbd077b20bf4eb9a0d5a430252a8f50e706b5612c"
+            ]
+          },
+          "hints": [
+            "Count the ports, but leave out the inside address."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "At which interval, in seconds, does the inside address try?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "951134121bf78d3169f90c8779a57ffef1fb160a8b9609a6ddf19d23c59a3720",
+              "007112ad7ef8ae9bab281eeb405fdeedfc87ea2fad03177c96255d778a89832e"
+            ]
+          },
+          "hints": [
+            "Compare the times of two lines that follow each other."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You read rules from the top, close everything by default, and let the log tell you what you forgot.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}
