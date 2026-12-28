@@ -1,0 +1,506 @@
+{
+  "id": "cce-p2-m3-r1",
+  "code": "CCE 11",
+  "title": "C Fundamentals for Hardware People",
+  "subtitle": "The language that talks to hardware",
+  "description": "C sits one step above the processor. Learn its types, its loops and how a program is built, then fix a sensor program that calculates nonsense without any error message.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "C",
+    "Programming",
+    "Embedded"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "c-bench",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to c-bench, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "c-bench\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "sizes.c     prints how big the number types are\naverage.c   averages 8 sensor readings. The sensor shows about 205, the program says something else.\n\nBuild:  gcc sizes.c -o sizes\nRun:    ./sizes\n",
+          "sizes.c": "#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    printf(\"uint8_t   %zu byte\\n\",  sizeof(uint8_t));\n    printf(\"uint16_t  %zu bytes\\n\", sizeof(uint16_t));\n    printf(\"uint32_t  %zu bytes\\n\", sizeof(uint32_t));\n    printf(\"int       %zu bytes\\n\", sizeof(int));\n    printf(\"float     %zu bytes\\n\", sizeof(float));\n    printf(\"double    %zu bytes\\n\", sizeof(double));\n    return 0;\n}\n",
+          "average.c": "#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint8_t reading[8] = {201, 207, 203, 209, 204, 206, 205, 205};\n    uint8_t sum = 0;\n\n    for (int i = 0; i < 8; i++) {\n        sum = sum + reading[i];\n    }\n    printf(\"sum     = %d\\n\", sum);\n    printf(\"average = %d\\n\", sum / 8);\n    return 0;\n}\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "@sizes-c0": "print(\"uint8_t   1 byte\\nuint16_t  2 bytes\\nuint32_t  4 bytes\\nint       4 bytes\\nfloat     4 bytes\\ndouble    8 bytes\")",
+      "@average-c0": "print(\"sum     = 1640\\naverage = 205\\n\\n[bench] That matches the sensor. THM{mind_the_size_of_your_box}\")",
+      "@average-c1": "print(\"sum     = 104\\naverage = 13\")",
+      "gcc": "import os, re, sys\ntable = {'sizes.c': [('sizeof', '', '@sizes-c0')], 'average.c': [('(uint16_t|uint32_t|int|unsigned|long)\\\\s+sum', '', '@average-c0'), ('uint8_t\\\\s+sum', \"average.c: In function 'main':\\naverage.c:9:15: warning: conversion from 'int' to 'uint8_t' {aka 'unsigned char'} may change value [-Wconversion]\\n    9 |         sum = sum + reading[i];\\n      |               ^~~\", '@average-c1')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From Text to a Running Program",
+      "gist": "A compiler translates C into instructions of one kind of processor. The result is a separate file that runs without the compiler.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Build and run a C program",
+            "Choose a number type that is big enough",
+            "Read loops, conditions and functions",
+            "Find a bug that gives no error message"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Python reads your program line by line while it runs. C works differently: a **compiler** translates the whole text into processor instructions first. The result is fast, small and needs nothing else, which is why C runs in toasters, cars and satellites."
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "#include <stdio.h>          // brings in printf\n\nint main(void) {            // every program starts here\n    printf(\"Hello\\n\");      // each statement ends with ;\n    return 0;               // 0 means: no error\n}",
+          "caption": "The smallest useful program"
+        },
+        {
+          "type": "p",
+          "text": "Build and run the first program in the lab:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@c-bench:~$ gcc sizes.c -o sizes\nstudent@c-bench:~$ ./sizes"
+        },
+        {
+          "type": "p",
+          "text": "A program for another processor needs another compiler. Building on a PC for a small ARM board is called **cross-compiling**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You change `sizes.c` and run `./sizes` again. Nothing has changed. Why?",
+          "answer": "The file `sizes` still holds the old translation. You have to compile again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "In which function does every C program start?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce10fa5fc1e3dc23f03c62f7e58221a1e04f56c8750578fa06b32caad78ac7c3"
+            ]
+          },
+          "hints": [
+            "Look at the example."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does a program return to say that all went well?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "efac996b64a339fad731830cd2d12cee1cb8361ca518c05234060e268836d522",
+              "861471b9ce0b427d66d1927fc1ba6b03ab8fb967e56018b728e21c1a2e0af6d5"
+            ]
+          },
+          "hints": [
+            "Read the last line of `main`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Numbers Live in Boxes",
+      "gist": "Each type has a fixed size, and a fixed size means a largest number. Go past it and the value starts again at zero, without a warning.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A variable in C is a box of a fixed size. You choose the size when you create it."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Bits",
+            "Values"
+          ],
+          "rows": [
+            [
+              "`uint8_t`",
+              "8",
+              "0 to 255"
+            ],
+            [
+              "`int8_t`",
+              "8",
+              "−128 to 127"
+            ],
+            [
+              "`uint16_t`",
+              "16",
+              "0 to 65,535"
+            ],
+            [
+              "`uint32_t`",
+              "32",
+              "0 to about 4.3 billion"
+            ],
+            [
+              "`float`",
+              "32",
+              "decimals, about 7 digits"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Small boxes save memory, and a tiny controller may have only 2 kB of it. But what happens at the edge?"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "uint8_t n = 255;\nn = n + 1;        // n is now 0"
+        },
+        {
+          "type": "p",
+          "text": "The number **wraps around** like the mileage counter of an old car. C says nothing about it. It expects you to know the size of your boxes."
+        },
+        {
+          "type": "p",
+          "text": "Division has a trap of its own: between whole numbers it drops the rest. `7 / 2` is 3. Write `7.0 / 2` to get 3.5."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A length that wraps around is a classic security hole. The program thinks a message has 4 bytes although it has 260, reserves too little space, and writes past the end."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A step counter is an `uint16_t`. How far does it count, and what comes next?",
+          "answer": "Up to 65,535, and then it starts again at 0. Someone who walks a lot gets there in about a week."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A `uint8_t` holds 250. You add 10. What is in it now?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d9562ed78fe834f700cc5304fcf4f3c1300d8a603322a37b9cdedf321a470712",
+              "6bf857642ffcaed5bcd53a5f6b560ae9697010bc351c3ea94baafe99870a35f6"
+            ]
+          },
+          "hints": [
+            "255 is the largest value, and after it comes 0.",
+            "260 − 256."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is `17 / 5` in C?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce8f0e999ca9075351370a53d24f53aa20e9bcdcaddaa553fd1eed0abeddf2e1",
+              "ed5022917bb04d981fa1d6ba924b9e6c6009150635df0a548b1445d00a67a040"
+            ]
+          },
+          "hints": [
+            "Both are whole numbers, so the rest is dropped."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How many bytes does a `uint32_t` take? Run `./sizes` if you are not sure.",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "759845c4d5656772080cf93070eb503efca6f2db108b8adc7e66a7bd24b11267",
+              "4f9339983290f3f7e7956bd730343516304b02d090f92f7c9a6af466ebd13458",
+              "26b1c13a9da4253f55d5bf7bbeca6823833e392d993efd95d44c3692083a4e2e"
+            ]
+          },
+          "hints": [
+            "32 bits, and 8 bits are one byte."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Decisions, Loops and Functions",
+      "gist": "Blocks are marked with braces. The for loop puts start, condition and step in one line.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If you know Python, you know the ideas. Only the clothes are different: brackets around conditions, and braces instead of indentation."
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "int warmer(int a, int b) {        // a function with two inputs\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n\nfor (int i = 0; i < 5; i++) {     // start; condition; step\n    printf(\"%d \", i);             // 0 1 2 3 4\n}"
+        },
+        {
+          "type": "p",
+          "text": "`i++` means \"add 1 to i\". `==` compares and `=` stores, as in Python."
+        },
+        {
+          "type": "p",
+          "text": "Programs on small devices never end. After the setup they run in a loop for ever:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "while (1) {\n    read_sensor();\n    update_display();\n}"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "A famous typo",
+          "text": "`if (x = 5)` stores 5 in x, and the condition is then always true. The compiler warns you if you ask it with `-Wall`. Always ask."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How often does `for (int i = 1; i <= 10; i += 3)` run?",
+          "answer": "Four times, with i = 1, 4, 7 and 10."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How often does the loop `for (int i = 0; i < 8; i++)` run?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246",
+              "19ba64a921bc6b0872fd9048a66621a46acecb74a73ca5644ec58f1cb629a01b",
+              "448129d0625f2a23dc4431d935c6d00e86dcb4684d6856bb4d2c10b59a70823c"
+            ]
+          },
+          "hints": [
+            "Count from 0 to 7."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which gcc option turns on the usual warnings?",
+          "kind": "answer",
+          "format": "-****",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "ceeb92e5bc9e3083a38de69ce2fa346ef38546f6d466454337591ef27226fbc3",
+              "18ec2823d1768dd1d10fc8bd273a94ca423e6260a66541300c748aa93ec4817c"
+            ]
+          },
+          "hints": [
+            "It looks like \"W\" and \"all\" together."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What is `warmer(3, 7)`, with the function above?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "481a8e84b859e6d3c40af50bab595ac8c2cebc661bd72cf1e9af145879b9ae62"
+            ]
+          },
+          "hints": [
+            "It returns the larger one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Sensor Says 13",
+      "gist": "The program adds eight readings of about 205 and gets an average of 13. Find the box that is too small, make it bigger, and build again.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Eight readings of a sensor, all around 205. The average has to be about 205 too:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@c-bench:~$ cat average.c\nstudent@c-bench:~$ gcc average.c -o average\nstudent@c-bench:~$ ./average"
+        },
+        {
+          "type": "p",
+          "text": "No error, no warning, and a wrong result. Ask the compiler to look more closely:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@c-bench:~$ gcc -Wall -Wconversion average.c -o average"
+        },
+        {
+          "type": "p",
+          "text": "It points at the line where a big number is squeezed into a small box. Which variable is it, and which type would be big enough for 8 × 255? You can change the file with one command. This one would change \"old\" to \"new\":"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sed -i 's/old/new/' average.c"
+        },
+        {
+          "type": "p",
+          "text": "Then build and run again."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `average.c`",
+          "Build it with `gcc`",
+          "Change the type in `average.c` with `sed`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The readings fit into 8 bits, but their sum doesn't: it is far above 255.",
+          "`sed -i 's/uint8_t sum/uint16_t sum/' average.c` gives the sum a bigger box.",
+          "Build with `gcc average.c -o average` and run `./average`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which sum does the broken program print?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "47d85284d56a2b619621cde15af4747e594ff4beb1bde5c4215fd42e857b0230"
+            ]
+          },
+          "hints": [
+            "Build it and run it."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the real sum of the eight readings?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "553ac6924aeeb3bdb1ae1c5c4302508c5208beedd177670d438732437396d9f6"
+            ]
+          },
+          "hints": [
+            "Add them up, or repair the program first.",
+            "It is the printed sum plus 6 × 256."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Repair the program. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_***_****_**_****_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "cd261221dd797a0cbb8140bc9da49ece49651523ede4b14845f1b4aa65641232"
+            ]
+          },
+          "hints": [
+            "The box `sum` needs 16 bits.",
+            "`sed -i 's/uint8_t sum/uint16_t sum/' average.c`, then build and run."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What to Take Along",
+      "gist": "C does exactly what you write and rarely complains. Pick your types on purpose, and let the compiler warn you.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Pick a type by asking: what is the **largest** number that can ever be in here? Include the sums on the way.",
+            "Build with `-Wall -Wextra` from the first day, and treat each warning as an error.",
+            "Test with the largest values, not only with nice ones."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The readings were fine and the result was wrong. Why did a test with readings around 20 not find the bug?",
+          "answer": "8 × 20 is 160, and that fits into 8 bits. The bug only shows with large values."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Pointers. With them C can reach any place in memory, including the registers of the hardware."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I know what happens when a number doesn't fit into its box.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

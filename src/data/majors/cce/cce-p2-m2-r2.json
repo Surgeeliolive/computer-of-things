@@ -1,0 +1,454 @@
+{
+  "id": "cce-p2-m2-r2",
+  "code": "CCE 8",
+  "title": "Combinational Circuits: Adders, Muxes & Decoders",
+  "subtitle": "Circuits that calculate, choose and select",
+  "description": "Wire a few gates together and they can add numbers, pick one signal out of many, or switch on exactly one line. These three blocks are the inside of every processor.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Digital logic",
+    "Adders",
+    "Multiplexers"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "gate-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to gate-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "gate-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "pairs.txt   pairs of 8-bit numbers. Added up, each pair is one character.\nmux.txt     a 4-to-1 multiplexer with its inputs\n",
+          "pairs.txt": "01000001 00010011\n00111010 00001110\n00010011 00111010\n00101111 01001100\n00100111 00111100\n00001111 01010010\n00101101 01000101\n00111110 00110100\n00001110 01101011\n01010010 00001101\n00010101 01011111\n00000101 01100011\n01011101 00001000\n00001010 01010101\n01011010 00010101\n00010100 01011010\n01001100 00011001\n01010101 00101000\n",
+          "mux.txt": "input  carries\n00     fan speed\n01     battery level\n10     temperature\n11     test pattern\n\nselect lines at the moment: S1 = 1, S0 = 0\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# A ripple-carry adder, built from gates only.\ndef full_adder(a, b, carry):\n    total = a ^ b ^ carry\n    carry_out = 0          # TODO: 1 when at least two of the three are 1\n    return total, carry_out\n\ndef add(x, y):             # two texts such as \"00001010\"\n    result = \"\"\n    carry = 0\n    for i in range(7, -1, -1):          # from the right to the left\n        bit, carry = full_adder(int(x[i]), int(y[i]), carry)\n        result = str(bit) + result\n    return result\n\nprint(\"00000011 + 00000001 =\", add(\"00000011\", \"00000001\"))\n\ntext = \"\"\nfor line in open(\"pairs.txt\"):\n    x, y = line.split()\n    text += chr(int(add(x, y), 2))\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "No Memory, Just Logic",
+      "gist": "The output of these circuits depends only on the inputs right now. Change an input, and the output follows a moment later.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell combinational circuits from sequential ones",
+            "Build a full adder and chain it",
+            "Explain what a multiplexer and a decoder do",
+            "Finish an adder that is made of gates only"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **combinational** circuit has no memory. The same inputs always give the same output, no matter what happened before. A light with one switch is combinational. A light that toggles with each press is not, because it has to remember whether it is on."
+        },
+        {
+          "type": "p",
+          "text": "\"A moment later\" is not nothing. Each gate needs a few billionths of a second: the **propagation delay**. The longest path through the circuit decides how fast a chip can run."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is a calculator that adds two numbers combinational? And one with a memory key?",
+          "answer": "The adding is: the sum depends only on the two inputs. The memory key needs a circuit that remembers, and that is the next room."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call circuits whose output depends only on the present inputs?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a439407621d0fd37dfeb93597be4db118329f56bd005c0d2fe5508300b3255f5",
+              "4383ef43817ba44f2d17e355735284ac18a20d16816bce6f98c8134d2bb3c142",
+              "86ef7f4ba99888de89568a40ee7b1d02d27554e6d3692974bd48185259bfc28a"
+            ]
+          },
+          "hints": [
+            "The word describes combining the inputs."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A signal passes through 5 gates with 2 ns each. How many ns until the output is right?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a2282b96de70ac51edc4752d167b2f5afa9de0d5608fa43cd8fb662d6d5bb87e",
+              "d5fe686e5d26c11c8b064b60af70c96c9a9d7ae1e70678a8b7b639471ac51ccc"
+            ]
+          },
+          "hints": [
+            "The delays add up."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Adding with Gates",
+      "gist": "A half adder adds two bits. A full adder also takes the carry from the previous column, so you can chain as many as you like.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Adding in binary has four cases: 0+0=0, 0+1=1, 1+0=1 and 1+1=**10**. In the last one you write 0 and carry 1, just like on paper."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "A",
+            "B",
+            "Sum",
+            "Carry"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The sum column is **XOR**: 1 when the inputs differ. The carry column is **AND**. These two gates are a **half adder**."
+        },
+        {
+          "type": "p",
+          "text": "From the second column on there is a third input, the carry from the right. A **full adder** adds all three:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sum       = A ⊕ B ⊕ Cin\ncarry out = AB + A·Cin + B·Cin      (at least two of the three are 1)"
+        },
+        {
+          "type": "p",
+          "text": "Chain eight of them and you can add bytes. The carry has to run from the right to the left through the whole chain, so this is called a **ripple-carry** adder. It is simple but slow. Faster designs calculate the carries ahead."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The carry out of the last column has nowhere to go. 255 + 1 in eight bits is 0. Programs that forget this calculate lengths and prices wrongly, and attackers look for exactly those places."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does a full adder give for 1 + 1 + 1?",
+          "answer": "Three, in binary 11: sum 1 and carry 1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which gate calculates the sum bit of a half adder?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1b1bbd472becd9c8592b0ab006f015821f9956d3708b9fa65ced0e1612d360b6",
+              "641df29e0f1b7883217a647e335ebf74f8629b582f412f25eca2d5e8bc3d082d",
+              "1bcb563e42044c2da715bcfc4657470a597b01198d713bffb403cad1120d8d3a"
+            ]
+          },
+          "hints": [
+            "It is 1 when the inputs are different."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Add 0110 and 0011 in binary. (four digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "10e547d76ae46a95d61635529c9927a064f6f58339c667c9d84c6d97485de8e4"
+            ]
+          },
+          "hints": [
+            "Start on the right: 0+1 = 1, then 1+1 = 10."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How many full adders does a 32-bit ripple-carry adder need?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "25af3d218476ba1345a0a856619213ede02475977143d473937d5fe382ff91d5"
+            ]
+          },
+          "hints": [
+            "One for each column."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Multiplexers and Decoders",
+      "gist": "A multiplexer picks one of many inputs. A decoder does the reverse and switches on exactly one of many outputs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **multiplexer** (mux) is a railway switch: several inputs, one output, and a few **select** lines that choose. With 2 select lines you can choose between 4 inputs, with 3 between 8."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "out = S'·A + S·B        S = 0 gives A, S = 1 gives B",
+          "caption": "2-to-1 multiplexer"
+        },
+        {
+          "type": "p",
+          "text": "A **decoder** gets a number and switches on the one output with that number. A 3-to-8 decoder has 3 inputs and 8 outputs, and exactly one of them is on."
+        },
+        {
+          "type": "p",
+          "text": "Every memory chip contains both: a decoder picks the row you asked for, and a multiplexer picks the column."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@gate-lab:~$ cat mux.txt"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Chips often share one pin between a normal function and a test function through a mux. If the select line can be reached from outside, so can the test function."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A keyboard has 64 keys, and the controller wants to switch on one row at a time. Which block helps?",
+          "answer": "A decoder: it gets the row number and switches on exactly that row."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many select lines does a 16-to-1 multiplexer need?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68bacab3958a6a2bc79f926d698a343a5549f089bf24eb906f86729c0d356525",
+              "bb034f7eec523b24a610e1a4f0e7725abb144f8bce38ad848eec9ad7ec5952ba"
+            ]
+          },
+          "hints": [
+            "2 to the power of how many is 16?"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many outputs does a decoder with 4 inputs have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4465fac6f290c9ba251ba66b307b3535070b6848c6f9a9ee99d19d95a749cb57"
+            ]
+          },
+          "hints": [
+            "One output for each number that 4 bits can form."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "In `mux.txt`, which signal reaches the output at the moment?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9967afdcd904531f4ead0c80eda6d8cd03cf06fa7b80616b4ab6f72319de060a",
+              "af54438488bdd07d70954a9180b1bf4692c486bb5773bb66378bcc6374b47e24"
+            ]
+          },
+          "hints": [
+            "Read S1 first, then S0, and find that line."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Repair the Adder",
+      "gist": "A program adds numbers with gates only, but its carry is missing. Write the one line that is wrong, and the results turn into text.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The Code Sandbox holds an adder that uses nothing but gates: `^` is XOR, `&` is AND and `|` is OR. One line isn't finished: the carry is always 0. Run it, and even 3 + 1 comes out wrong."
+        },
+        {
+          "type": "p",
+          "text": "Every line of `pairs.txt` is a pair of bytes. With a working adder each sum is the code of one character."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@gate-lab:~$ head -3 pairs.txt"
+        },
+        {
+          "type": "p",
+          "text": "Write the formula for `carry_out` from the second task with `&` and `|`. Then run the program again."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Test small first",
+          "text": "The first output line should say `00000100`. If it doesn't, don't look at the second line yet."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `pairs.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The carry is 1 when at least two of the three inputs are 1: AB, A·Cin or B·Cin.",
+          "In Python: `carry_out = (a & b) | (a & carry) | (b & carry)`",
+          "The first line now says 00000100, and the second one is the flag."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does the unfinished program print for 00000011 + 00000001? (eight digits)",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "10661435f51ddbb96486712fe66d0ee9892818008d8d318e6d702490383d4178"
+            ]
+          },
+          "hints": [
+            "Run it before you change anything."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Repair the adder. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_***_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "6ec843590ce57542f381f8d79dec6ecec2cec7f09c66bc20f5b31473c24fe30b"
+            ]
+          },
+          "hints": [
+            "`&` is AND, `|` is OR. Put brackets around each pair.",
+            "`(a & b) | (a & carry) | (b & carry)`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Inside a Processor",
+      "gist": "The part of a processor that calculates is an adder, some gates and a multiplexer that picks the result.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Put the blocks together and you have an **ALU**, the arithmetic logic unit. It calculates A+B, A AND B, A OR B and more, all at the same time. A multiplexer then lets only the wanted result through. The select lines come from the instruction: that is the moment when software steers hardware."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How could the adder also subtract?",
+          "answer": "Turn all bits of B around and set the first carry to 1. That is the two's complement, and A plus the negative B is A minus B."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Circuits that remember: latches, flip-flops and counters."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can explain how a row of gates adds two numbers.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

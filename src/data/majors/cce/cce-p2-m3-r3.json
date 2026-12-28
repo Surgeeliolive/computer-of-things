@@ -1,0 +1,417 @@
+{
+  "id": "cce-p2-m3-r3",
+  "code": "CCE 13",
+  "title": "Python for Lab Automation",
+  "subtitle": "Let the computer do the measuring",
+  "description": "Measuring forty boards by hand takes a day and invites mistakes. A short Python program reads the results, checks the limits and finds the outliers.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Python",
+    "Automation",
+    "Measurement"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "auto-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to auto-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "auto-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "boards.csv   test results of 40 boards\nlimits.txt   what counts as good\nsession.txt  a recorded talk with a multimeter\n\nWhen you have your numbers, run:  submit\n",
+          "boards.csv": "serial,volt,mA,temp\nCB-001,3.354,43,26.5\nCB-002,3.318,42,28.1\nCB-003,3.340,46,25.1\nCB-004,3.287,43,26.7\nCB-005,3.324,45,24.8\nCB-006,3.270,46,25.4\nCB-007,3.187,42,26.2\nCB-008,3.341,48,24.3\nCB-009,3.245,43,26.3\nCB-010,3.341,44,24.1\nCB-011,3.338,42,24.9\nCB-012,3.313,46,24.7\nCB-013,3.278,44,27.2\nCB-014,3.334,44,26.1\nCB-015,3.330,44,27.3\nCB-016,3.279,41,25.5\nCB-017,3.260,48,28.9\nCB-018,3.253,46,28.8\nCB-019,3.422,48,28.1\nCB-020,3.272,44,27.5\nCB-021,3.359,45,24.6\nCB-022,3.353,44,27.9\nCB-023,3.301,48,24.1\nCB-024,3.286,41,27.5\nCB-025,3.260,41,27.3\nCB-026,3.297,44,25.3\nCB-027,3.282,46,27.1\nCB-028,3.052,47,25.8\nCB-029,3.292,48,27.8\nCB-030,3.327,48,25.0\nCB-031,3.282,42,27.8\nCB-032,3.268,43,25.3\nCB-033,3.405,44,25.6\nCB-034,3.336,43,26.7\nCB-035,3.273,44,27.6\nCB-036,3.273,41,28.1\nCB-037,3.323,42,27.5\nCB-038,3.312,41,24.2\nCB-039,3.303,41,28.1\nCB-040,3.270,48,27.1\n",
+          "limits.txt": "Supply voltage of board CB\nnominal   3.300 V\nallowed   3.201 V to 3.399 V  (3 %)\n",
+          "session.txt": "> *IDN?\n< COTLABS,DMM-34,SN100234,1.07\n> CONF:VOLT:DC 10\n> MEAS:VOLT:DC?\n< +3.30124E+00\n> SYST:ERR?\n< 0,\"No error\"\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "submit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Test report, board CB':\n    print('Test report, board CB')\nfor ask, want in [('How many boards fail?', '4'), ('Serial number of the board that is furthest from 3.300 V?', 'CB-028'), ('Mean voltage of the good boards (three decimals)?', '3.302')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{forty_boards_one_coffee}')\n"
+    },
+    "starter": "good = []\nbad = []\nfor line in open(\"boards.csv\").read().split(\"\\n\")[1:]:   # skip the header\n    if line == \"\":\n        continue\n    serial, volt, mA, temp = line.split(\",\")\n    volt = float(volt)\n    # TODO: put volt into good, or (abs(volt - 3.3), serial) into bad\n\nprint(len(good), \"good,\", len(bad), \"bad\")\n# TODO: print the worst board and the mean of the good ones\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Talking to an Instrument",
+      "gist": "Most lab instruments understand short text commands. A question ends with a question mark, and the answer comes back as text.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read the text commands of a lab instrument",
+            "Load a table of measurements",
+            "Check values against limits",
+            "Report outliers and averages"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Behind most lab instruments is a socket for USB or network. Through it they understand **SCPI**, a common language of short text commands that has been in use since 1990."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@auto-lab:~$ cat session.txt"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`*IDN?`",
+              "Who are you?"
+            ],
+            [
+              "`MEAS:VOLT:DC?`",
+              "Measure a steady voltage and tell me"
+            ],
+            [
+              "`SYST:ERR?`",
+              "Was there an error?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Commands that end with `?` want an answer. `+3.30124E+00` is scientific notation: 3.30124 × 10⁰. Python understands it directly: `float(\"+3.30124E+00\")`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a good script ask `*IDN?` first?",
+          "answer": "To make sure it talks to the right device. Sending a voltage command to the wrong power supply can destroy the board."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which command asks an instrument for its name?",
+          "kind": "answer",
+          "format": "****?",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "85763463a881f3ffec7ba139ad5935cf1b682cec9b0e8f0e35c699730e09c6a4"
+            ]
+          },
+          "hints": [
+            "IDN is short for identification."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How do you write 0.0047 in the notation of the instrument: 4.7E-0? Enter the last digit.",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58e54549a93b72f67e150d50c001a7b787082ed92ec0eadb7d778ba6a795554e"
+            ]
+          },
+          "hints": [
+            "Count how many places the point moves."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "Which number is `+2.5E+03`?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b0a5ac794a17c9e1274e1b12debacd5cf6cc0b78ac8a9f1df21e32b27fca3157"
+            ]
+          },
+          "hints": [
+            "Move the point three places to the right."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "A Table Becomes Data",
+      "gist": "Read the file line by line, split at the commas, and turn the texts into numbers. Everything else is ordinary Python.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A CSV file is text with commas. Three steps turn it into data: split into lines, split at the commas, convert to numbers."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "for line in open(\"boards.csv\").read().split(\"\\n\")[1:]:   # [1:] skips the header\n    if line == \"\":\n        continue                                          # the empty last line\n    serial, volt, mA, temp = line.split(\",\")\n    volt = float(volt)"
+        },
+        {
+          "type": "p",
+          "text": "Forget `float` and Python compares texts. Then \"10\" is smaller than \"9\", because the character 1 comes before 9. This mistake gives no error message, only wrong results."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@auto-lab:~$ head -4 boards.csv"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Print early",
+          "text": "Print the first three values with their type before you calculate: `print(volt, type(volt))`. It takes ten seconds and saves an hour."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `\"3.3\" * 2` give in Python?",
+          "answer": "\"3.33.3\". For a text, times 2 means twice in a row. A sure sign that `float` was forgotten."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which function turns the text \"3.301\" into a number with decimals?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "322bc856ee52bc3d03661c40b8391a2bf04219b38459c4a00d302d3499fab4bf"
+            ]
+          },
+          "hints": [
+            "It has the same name as the type."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many boards are listed in `boards.csv`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "383e8a1001262dea3c4133c2b3e9c4f0e5aa347246c968f4e62b87a9438919de",
+              "4f30f3958822bedf8f20479d9e91f2ff7e86da92aec7cc3b0f808321e8af632d"
+            ]
+          },
+          "hints": [
+            "Count the lines, and don't count the header."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Limits and Averages",
+      "gist": "A tolerance in percent becomes a lower and an upper limit. A mean hides outliers, so look at the largest deviation too.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"3.3 V ± 3 %\" means a lower and an upper limit: 3.3 × 0.97 = 3.201 and 3.3 × 1.03 = 3.399."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "if 3.201 <= volt <= 3.399:\n    good.append(volt)"
+        },
+        {
+          "type": "p",
+          "text": "The **mean** is the sum divided by the count. It says nothing about single values: 3.0 V and 3.6 V have a perfect mean of 3.3 V, and both boards are broken. That is why a report also names the **largest deviation**. `abs()` drops the sign, so that too low and too high count the same:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "worst = max(bad)      # with pairs (deviation, serial), the largest deviation wins"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same method finds manipulated devices. Implants need power, so a board that takes 3 mA more than its forty siblings is worth a closer look."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Twenty boards read 3.29 V and one reads 0 V. What does the mean tell you?",
+          "answer": "About 3.13 V, a value that none of the boards has. Look at the single values before you trust a mean."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the upper limit for 5.0 V ± 4 %? (one decimal)",
+          "kind": "answer",
+          "format": "*.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "15ab5e35920a8e429f2af6b5aef93cd7cd5fe8aea032b0339f89562a3928b44f",
+              "a559150d5f1fdeba088cd5e0ab339ad93a09a33a913ddbb51ac13e094620e02c"
+            ]
+          },
+          "hints": [
+            "5.0 × 1.04."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is `abs(-0.25)`?",
+          "kind": "answer",
+          "format": "*.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4d0d7751b1fbfe1afb4d0dd49a489ef70f23e161e12a9d17534366ed552098f3",
+              "1c26751bebae9ec6e21ba388fdeb03898a80ae343e002ab5a9a2f11d33bc8343"
+            ]
+          },
+          "hints": [
+            "The sign is dropped."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Forty Boards",
+      "gist": "Complete the program so that it sorts the boards into good and bad, finds the worst one, and calculates the mean of the good ones.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The test station has measured 40 boards. Your report needs three facts: how many fail, which one is furthest from 3.300 V, and the mean voltage of the good ones."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@auto-lab:~$ cat limits.txt"
+        },
+        {
+          "type": "p",
+          "text": "The program in the Code Sandbox reads the file already. Fill in the two TODO parts. Then go back to the terminal and run `submit`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `limits.txt`",
+          "Look at `boards.csv`",
+          "Hand in your report with `submit`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Sort: `if 3.201 <= volt <= 3.399:` then `good.append(volt)`, otherwise `bad.append((abs(volt - 3.3), serial))`.",
+          "The worst board: `print(max(bad))` shows the deviation and the serial number.",
+          "The mean: `print(round(sum(good) / len(good), 3))`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many boards are out of limits?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f35b1203d04db783c09458e758c14224bacdd1de7cfcf8c0d1e533d1c4f5970"
+            ]
+          },
+          "hints": [
+            "Complete the first TODO and look at the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the flag of your report?",
+          "kind": "flag",
+          "format": "THM{*****_******_***_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9f75f77f648ebfcbd957226fb8b05cf81ad0b0679239fec0f25040261800abcd"
+            ]
+          },
+          "hints": [
+            "`max(bad)` gives you the pair with the largest deviation.",
+            "Round the mean to three decimals."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Results Others Can Trust",
+      "gist": "Save the raw data, the limits and the program together. Then anyone can repeat your result.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Keep the **raw data** unchanged, and write results into a new file.",
+            "Write down the limits in a file of their own, not hidden inside the program.",
+            "Note the serial number of the instrument, and when it was last calibrated."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A colleague gets a different mean from the same file. What do you compare first?",
+          "answer": "The limits. Whoever counts one more board as good gets another mean."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "A challenge. You speak to a chip that nobody has a driver for."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can turn a table of measurements into a short report.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

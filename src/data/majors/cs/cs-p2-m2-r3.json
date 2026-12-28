@@ -1,0 +1,436 @@
+{
+  "id": "cs-p2-m2-r3",
+  "code": "CS 10",
+  "title": "Graph Theory Essentials",
+  "subtitle": "Points, lines and everything in between",
+  "description": "Networks, roads, friendships and dependencies are all the same thing to a mathematician. Learn the vocabulary of graphs, find the one computer that holds a network together, and put tasks in order.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Mathematics",
+    "Graphs",
+    "Networks"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "graph-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to graph-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "graph-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "network.txt": "switch2 db\nfirewall switch2\nswitch1 nas\npc2 printer\npc1 nas\nswitch2 backup\nswitch1 pc3\nswitch2 mail\nnas firewall\nswitch1 pc1\nfirewall web\nswitch1 firewall\ndb backup\nswitch1 pc2\nswitch1 printer\nswitch2 web\nweb db\n",
+          "before.txt": "t05 t30\nt23 t03\nt17 t02\nt19 t02\nt33 t01\nt23 t15\nt25 t06\nt29 t08\nt01 t14\nt08 t26\nt12 t28\nt07 t24\nt15 t16\nt02 t20\nt28 t05\nt32 t16\nt11 t18\nt12 t21\nt03 t09\nt32 t12\nt19 t23\nt08 t16\nt06 t28\nt03 t05\nt24 t33\nt01 t21\nt08 t27\nt11 t15\nt16 t13\nt03 t29\nt34 t18\nt09 t31\nt17 t07\nt23 t09\nt11 t10\nt27 t17\nt13 t02\nt20 t22\nt04 t10\nt24 t25\nt10 t12\nt14 t20\nt24 t26\nt19 t07\nt26 t32\nt18 t09\nt22 t04\nt14 t26\nt21 t34\nt13 t21\nt32 t11\nt12 t05\nt01 t26\nt07 t33\nt12 t34\nt31 t25\nt11 t22\n",
+          "letters.txt": "t19 T\nt28 e\nt25 r\nt32 s\nt15 _\nt11 o\nt08 n\nt20 r\nt22 e\nt30 }\nt34 a\nt06 d\nt18 n\nt16 t\nt04 _\nt33 c\nt29 {\nt14 e\nt27 o\nt05 r\nt24 y\nt26 _\nt23 H\nt01 l\nt10 i\nt21 _\nt02 e\nt17 _\nt09 _\nt13 h\nt12 s\nt07 c\nt31 o\nt03 M\n",
+          "README.txt": "network.txt   one cable per line: two devices\nbefore.txt    one rule per line: the first task has to be done before the second\nletters.txt   the letter of each task\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "edges = [line.split() for line in open(\"before.txt\")]\nletter = dict(line.split() for line in open(\"letters.txt\"))\n\nwaiting = {task: 0 for task in letter}       # how many tasks must come first\nfor a, b in edges:\n    waiting[b] += 1\n\ntext = \"\"\nready = [t for t in waiting if waiting[t] == 0]\nwhile ready:\n    task = ready.pop()\n    text += letter[task]\n    for a, b in edges:\n        if a == task:\n            pass          # TODO: b waits for one task less. If it waits for none, it is ready.\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Vertices, Edges and Degrees",
+      "gist": "A graph is a set of points with lines between them. The degree of a point is the number of its lines, and all degrees together are twice the number of lines.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe a network as a graph",
+            "Recognise paths, cycles and trees",
+            "Find the point whose failure splits a network",
+            "Put tasks with dependencies in order"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **graph** has points, called **vertices** or nodes, and lines between them, called **edges**. What the points mean is up to you: computers and cables, people and friendships, websites and links."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@graph-lab:~$ cat README.txt\nstudent@graph-lab:~$ head -4 network.txt"
+        },
+        {
+          "type": "p",
+          "text": "The **degree** of a vertex is the number of its edges. Each edge has two ends, so the degrees of all vertices add up to twice the number of edges. This is known as the **handshake lemma**: at any party the number of people who shook an odd number of hands is even."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Undirected**: a cable works in both directions.",
+            "**Directed**: a link points from one page to another.",
+            "**Weighted**: each edge has a number, such as a distance."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A count of the degrees in one line:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@graph-lab:~$ tr ' ' '\\n' < network.txt | sort | uniq -c | sort -rn | head -3"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A graph has 5 vertices with the degrees 3, 3, 2, 2, 1. Can that be right?",
+          "answer": "The sum is 11, an odd number. It must be twice the number of edges, so somebody miscounted."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A graph has 12 edges. What do all degrees add up to?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "575b01423274d50c032525e4e9e9883ac1b2ed37ef715f6f7cc936a996892bdb"
+            ]
+          },
+          "hints": [
+            "Each edge has two ends."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which device in `network.txt` has the highest degree?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "73bb886f3cbeebd7e4a39a39053789fc02e24ae491cb0380f0dd4f08a13fae1a"
+            ]
+          },
+          "hints": [
+            "The first line of the count above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Paths, Cycles and Trees",
+      "gist": "A path leads from one point to another, and a cycle returns to its start. A tree is connected and has no cycle, so it has exactly one edge fewer than points.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **path** is a way along edges without visiting a vertex twice. A **cycle** ends where it started. A graph is **connected** if there is a path between any two vertices."
+        },
+        {
+          "type": "p",
+          "text": "A **tree** is a connected graph without cycles. It has remarkable properties:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "With n vertices it has exactly **n − 1** edges.",
+            "Between two vertices there is exactly **one** path.",
+            "Remove any edge, and it falls apart."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "That is why a network built as a tree is cheap and fragile. Real networks add extra cables, and so create cycles on purpose: if one connection fails, another path is left."
+        },
+        {
+          "type": "p",
+          "text": "A **complete** graph has an edge between any two vertices: n(n − 1) / 2 of them. 100 offices with a direct line between each two would need 4,950 lines. Now you know why the internet has routers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A connected network has 10 devices and 9 cables. Any cable fails. What happens?",
+          "answer": "9 = 10 − 1, so it is a tree. Without a cycle there is no second path, and the network falls into two parts."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A tree has 20 vertices. How many edges does it have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c5a6b0e1276686c17bb264275e4f276a4a1e1156fea0ed716ece277dd3e52a6"
+            ]
+          },
+          "hints": [
+            "One fewer than vertices."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many edges does a complete graph with 6 vertices have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c47363a5b4f4f50c8f01d5f8e8188b34db27f39b81527b7edc6f2f0fc018fa48"
+            ]
+          },
+          "hints": [
+            "6 × 5 / 2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Weakest Point",
+      "gist": "Some vertices hold a graph together. Remove one of them, and the graph falls into parts. Defenders protect them, and attackers look for them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A vertex whose removal splits a graph is a **cut vertex**, and an edge with this property is a **bridge**. In a network these are the single points of failure."
+        },
+        {
+          "type": "p",
+          "text": "Look at `network.txt`. Draw it on paper: `switch1` and its devices on the left, `switch2` and its devices on the right. Which device is the only connection between the two sides?"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same device is the best place for a firewall, because all traffic between the sides has to pass it. It is also the first thing an attacker wants to control. Tools that map a Windows domain draw it as a graph of rights and search for the shortest path to the administrator."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How could you make sure that no single device can split this network?",
+          "answer": "Add a second connection between the sides that doesn't use the same device, for example a second firewall."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Draw the network from `network.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Everything on the left hangs on `switch1` and `nas`, and everything on the right on `switch2` and `web`.",
+          "Search for the lines that connect the two sides: `grep firewall network.txt`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which device is the only connection between the two halves of the network?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59056d951a103906b16d53ba2e76a0860ef0ab42ee5897b00ca9008d8bca8a5f",
+              "a2a4bc8c03ca48194717eb29d7b7980847edbcca2c34bfcc2a6f1d2d22f99005"
+            ]
+          },
+          "hints": [
+            "Try to walk from `pc1` to `db`. Which device can't you avoid?",
+            "`grep -E \"switch1|switch2\" network.txt` shows both sides."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many cables does that device have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727"
+            ]
+          },
+          "hints": [
+            "Count the lines with its name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Order Without Circles",
+      "gist": "If tasks depend on each other, draw an arrow from each task to those that wait for it. As long as there is no cycle, there is an order that respects every arrow.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"Shoes after socks\" is a **directed** edge: socks → shoes. A directed graph without cycles is called a **DAG**. It always has a **topological order**: a list in which every arrow points forward."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "count for each task how many must come before it\nready ← all tasks with the count 0\nwhile ready isn't empty:\n    take a task out of ready, and write it down\n    for each task b that waits for it:\n        count[b] ← count[b] − 1\n        if count[b] = 0: put b into ready",
+          "caption": "Kahn's algorithm"
+        },
+        {
+          "type": "p",
+          "text": "If tasks are left over at the end, there is a cycle: they wait for each other, and none can ever start."
+        },
+        {
+          "type": "p",
+          "text": "Package managers use this to install programs, `make` uses it to build them, and spreadsheets use it to calculate cells."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A needs B, B needs C, and C needs A. What does the algorithm do?",
+          "answer": "Nothing. No task has the count 0, so `ready` is empty from the start. That is a circular dependency."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is a directed graph without cycles called? (three letters)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "26105bdde8ed936b3e7c8852f8dc79871bb6d1d5992a66a8d8d48e91e0539089",
+              "83958ee00490f8d741135f2d62954786ab785bb8157993277003faffd94619fd"
+            ]
+          },
+          "hints": [
+            "Directed, acyclic, graph."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "In which of these can a topological order exist: a graph with a cycle, or one without? (with or without)",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "36532eaa52a4ae1697860382597c3f6b942d3cced053e68bf95d7d87c11c7224",
+              "6ca29cbf3975b80f76741507a114088475447429c72c3a334dba6baaee4f53f4",
+              "fd4ea88b55c69d187aed3f05d9dde8cd5f0cb7b0dff8229a465ecc06d9ef0bcc"
+            ]
+          },
+          "hints": [
+            "All arrows have to point forward."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Put the Tasks in Order",
+      "gist": "Finish Kahn's algorithm: when a task is done, every task that waits for it waits for one less. The letters appear in the right order.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`before.txt` has one rule per line: the first task has to be done before the second. Each task has a letter in `letters.txt`. In the only order that respects all rules, the letters form a text."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@graph-lab:~$ head -3 before.txt"
+        },
+        {
+          "type": "p",
+          "text": "The program in the Code Sandbox is Kahn's algorithm with a gap. Replace `pass` with the two steps from the last task."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Clocks, remainders and primes: the numbers behind encryption."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `before.txt`",
+          "Look at `letters.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "First `waiting[b] -= 1`.",
+          "Then `if waiting[b] == 0:` and, indented, `ready.append(b)`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many tasks are there?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d0e2fd52cc3a19dd15f700a7d79706e157e90339aa269aeaab38259b3200915"
+            ]
+          },
+          "hints": [
+            "Each task has a line in `letters.txt`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which text do the letters form? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{**_*****_**_*****_**_**_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3d49dd0e460f603f69de590b6db6d70bf588f211a57aea62e2fdeaef0d16d5e0"
+            ]
+          },
+          "hints": [
+            "Count down first, and then check whether the count is zero."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can tell a tree from a graph with a cycle.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

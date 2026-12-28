@@ -1,0 +1,500 @@
+{
+  "id": "cce-p4-m3-r2",
+  "code": "CCE 44",
+  "title": "Cryptography Essentials: Symmetric, Asymmetric & Hashes",
+  "subtitle": "Locks made of numbers",
+  "description": "Get to know the three basic tools of cryptography, find a manipulated download and a forged order, and agree on a secret in public.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Cryptography",
+    "Hashes",
+    "RSA"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "crypto-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to crypto-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "crypto-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "downloads": {
+            "camera.bin": "camera firmware image\ndaa37055b9da46c4284e819b5ebc847b\n7726f4a65dbf66aba1eda8ce4520e674\n6019a85bd4926c1e1d7fc317fca3a866\ndb5b8b55ab84d87579f5c6d0e9371425\n523fd753b024704c531aaddb915e38b9\n950447bcee088fbb72421bb0f8a3a7cc\n",
+            "doorbell.bin": "doorbell firmware image\na0e4d8947d8e30215ae7df2cf25fe303\n8654b0a4d2b262a0e2a901cad265d9f3\na41cc9426a46106e8ac05cd9ceb60aa4\n47036797d69f08d2b204bab693c999d2\n18f35eb968c7d208bd0ae54fafb954c2\n641886028f867fada22b41cb8646e576\n",
+            "heater.bin": "heater firmware image\n9ab9434d7e9b4811fd0dd425104d6e49\n637d4fc0435d526dd3f1d37de948ce34\n578932eb098bb05e9f0525dd00fbc97c\ncfa8ffbaf63c304d426cd77cd4481619\n884f8b26ec0c8735d4cb5843f3f153bc\n61cb9b7c693f78dd73e0a9aa69c844b5\n",
+            "lamp.bin": "lamp firmware image\n373bbd4d67cc81ef244045c5a8d6ade2\n81b22acfa600b9dbda1beb9d52e06ea8\n007f14f6d842d14f4e5e4100be47bcdc\nf6262743e1e2856a0608bce8ce6980b3\nd61d24ece1f3c7d4125f39dd20de3962\n061f29cd511b713343f36f14b28b95b3\n",
+            "socket.bin": "socket firmware image\neb69d9f48206ca4037bc77143554923d\n6e7f6b82a5af8db060f99b4bb351c85e\nd1b8ca8a61059f681973a2cedeb4f863\nb6ef1b65b0ee723c289d253a0cdaa01b\n0449a0e88e2bf2a18c7b7f18d6477325\ne1f164776f0798bb116dc73968e34f15\n",
+            "SHA256SUMS": "3cd472c7d1ae3384abbf9f89a8f71e5dd4ad039977fda4dfd470cee5c23cb49f  camera.bin\ndb3f41d9541a41684c78a827d2107d624f5c01d4d96bb5dc7e1c7c51b0fbb517  doorbell.bin\n32debb35d6708a81668434a8285f3b6d94eadf7df38e4dbd232a4f1ba50dc38c  heater.bin\n0629530c575126817bf84cc7e5d8cc8fd678189ef22225fb7e4f55f6231e8107  lamp.bin\nebf7a6a7012e09d9590d502c9980019801e913081c37dbcaef980158b76a0ef3  socket.bin\n"
+          },
+          "orders": {
+            "order1.txt": "Order 1: deliver 400 pieces to gate 2\nsignature: 451784534386\n",
+            "order2.txt": "Order 2: deliver 4000 pieces to gate 7\nsignature: 141420996921\n",
+            "order3.txt": "Order 3: deliver 40 pieces to the car park\nsignature: 399542283460\n",
+            "order4.txt": "Order 4: deliver 900 pieces to gate 1\nsignature: 265592010762\n",
+            "order5.txt": "Order 5: deliver 250 pieces to the old warehouse\nsignature: 20505541891\n",
+            "factory.pub": "n = 623348588209\ne = 65537\n"
+          },
+          "exchange.txt": "p = 2305843009213693951\ng = 7\nAlice sends: 1631702609524317917\nYour secret number: 8590514149\n",
+          "message.hex": "8a15091853dc373ab3515233ad1b9b663b66a50ba9cb87189a9bc81d78a77a88\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "accept": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Number of the genuine order?', '5')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The bookkeeping department is not amused.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{only_one_order_is_real}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Fingerprints for Data",
+      "gist": "A function turns any amount of data into a short value that can't be turned back. The slightest change gives a completely different value.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell hashing, symmetric and asymmetric encryption apart",
+            "Verify a download",
+            "Agree on a key over a public line",
+            "Verify a digital signature"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **cryptographic hash function** turns data of any size into a value of fixed size:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ echo \"Hello\" | sha256sum\n$ echo \"Hallo\" | sha256sum"
+        },
+        {
+          "type": "p",
+          "text": "One letter different, and everything is different. It has three properties:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**one-way**: nobody can calculate the data from the value,",
+            "**deterministic**: the same data always gives the same value,",
+            "**collision-resistant**: nobody finds two different data with the same value."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "SHA-256 is the standard. MD5 and SHA-1 are broken: collisions can be produced. For finding transmission errors they still work, but not against people."
+        },
+        {
+          "type": "p",
+          "text": "In `downloads` lie five firmware files and the list that the maker published:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat downloads/SHA256SUMS"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The attacker who exchanged the file could also exchange the list next to it. What helps?",
+          "answer": "A signature on the list. Or the list comes over a second, independent way."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many bits does the result of SHA-256 have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6d4a66de5bd87bdfa177ee5f4cf4272da204146891dc0e052c88299ca5caa803",
+              "2ceb4f4efc0236d1a7e5aa61a66f29e87c7f292e81cbf29e92878e7cf1011e10"
+            ]
+          },
+          "hints": [
+            "Look at the name."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which file in `downloads` was changed?",
+          "kind": "answer",
+          "format": "********.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "76a315fa5ae536462db0750e7316aef50183a3cd31ab51c85f2180e219857be0"
+            ]
+          },
+          "hints": [
+            "Calculate all values and compare them with the list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Same Key on Both Sides",
+      "gist": "Fast ciphers use one shared secret for locking and unlocking. The strong part is the cipher, the hard part is how the secret gets to the other side.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "With **symmetric** encryption both sides have the same key. The standard is **AES** with keys of 128 or 256 bits. Nearly every chip has a circuit for it, so it is extremely fast."
+        },
+        {
+          "type": "p",
+          "text": "A few rules decide whether it is safe:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The key must be **random**. \"Password123\" is not a key.",
+            "Every message needs a fresh starting value (**nonce**). If one is used twice with the same key, an attacker can learn a lot.",
+            "Choose a mode that also notices changes, for example **AES-GCM**. Encryption alone only hides.",
+            "Never invent your own cipher."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Whoever records encrypted messages and changes single bits doesn't know the content, but in simple modes exactly these bits flip in the result. \"Pay 100\" can become \"Pay 900\". That is why encryption without protection against changes isn't enough."
+        },
+        {
+          "type": "p",
+          "text": "How does the key get to the other side? If ten people all want to talk to each other in pairs, they need 10 · 9 / 2 different keys."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A maker uses the same AES key in all 50,000 devices. What happens if one is opened?",
+          "answer": "All are open. Each device needs its own key."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the short name of the standard for symmetric encryption?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dd89db0ec8fa3bd40383d7d825000d9103a5c66dc67fc95c124f064e05614c57",
+              "5f3174a52415ed670ffb15dae90d0b73d68c451d45a8e89523da6896c2e122fe"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many keys do 10 people need if every pair has its own?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9e73be705086a71d19912e12064beb18e135567acc5514b5780fa24ac985df62",
+              "7706089c6b1676087410f32aa2708d1a95cdd177a75535d94525f3449713bb7b"
+            ]
+          },
+          "hints": [
+            "10 · 9 / 2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Two Keys That Belong Together",
+      "gist": "With a pair of keys, everybody may know the first and only you know the second. And two people can agree on a secret while everybody is listening.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Asymmetric** cryptography uses a pair. The **public key** may be known by everybody, the **private key** never leaves its owner. What one of them locks, only the other one opens."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "You want",
+            "Use"
+          ],
+          "rows": [
+            [
+              "that only Bob can read it",
+              "Bob's public key"
+            ],
+            [
+              "to prove that it is from you",
+              "your own private key"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Known methods are **RSA** and elliptic curves (**ECC**). They are a thousand times slower than AES. So in practice you use them only at the beginning, to agree on an AES key."
+        },
+        {
+          "type": "p",
+          "text": "That works even in public, with the **Diffie-Hellman** exchange:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Everybody knows a large prime number p and a base g.",
+            "Alice picks a secret a and sends gᵃ mod p. Bob picks b and sends gᵇ mod p.",
+            "Alice raises Bob's number to the power a, Bob raises Alice's to the power b. Both get gᵃᵇ mod p."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Whoever listens sees both numbers but would have to calculate the secret exponent. With numbers of 2048 bits or more nobody can."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't Diffie-Hellman alone enough?",
+          "answer": "You don't know who is on the other side. Somebody in the middle could do the exchange with each of you. The numbers have to be signed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "With p = 23, g = 5 and the secret a = 6: which number does Alice send?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246"
+            ]
+          },
+          "hints": [
+            "5⁶ mod 23. In Python: `pow(5, 6, 23)`"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "With which key do you open a message that was encrypted for you?",
+          "kind": "answer",
+          "format": "******* ***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "287b5978109b27ff3c7a8a0179e16252d3bddba29803b0b128e6b3fd27cd57ba",
+              "e8c6b2b9966286deea07a298568b24a9b195d43c8bd51d4352ea50b99cfd16b2",
+              "3df36f1ad96f3d08245556553b2481ce96fb7b5a23c03381dec86f455f0254c2",
+              "fdb1bc757b686e6a1d4fc17d55654e4524b77a3155b64d7debd4ff9092f66e9c",
+              "bafe008750e134cef022855bb8a04d588e7c56c33f396a4f368a0b7fa88bc408"
+            ]
+          },
+          "hints": [
+            "The one that nobody else has."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Who Wrote This?",
+      "gist": "A signature is made with the secret half of a key pair and checked with the open half. A checksum with a shared secret is faster but proves less.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **digital signature** proves two things: who it comes from, and that nothing was changed. It works like this:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The sender calculates the hash of the text.",
+            "They encrypt it with their **private** key. That is the signature.",
+            "Everybody can decrypt it with the public key and compare it with the hash of the text."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "If two devices share a secret anyway, a **MAC** (message authentication code) is enough, usually **HMAC-SHA256**: a hash over secret and message. It is much faster, ideal for small chips. But since both know the secret, neither can prove to others who wrote it."
+        },
+        {
+          "type": "p",
+          "text": "The five files in `orders` claim to come from the factory. The signature belongs to the first line, without the line break. In this lab the numbers are small, so that you can calculate with them:"
+        },
+        {
+          "type": "p",
+          "text": "**pow(signature, e, n) must be equal to the first 8 hexadecimal digits of the SHA-256 value**"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat orders/factory.pub orders/order1.txt\n$ head -1 orders/order1.txt | tr -d '\\n' | sha256sum | cut -c 1-8"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You receive a signed e-mail with a virus attached. The signature is valid. Is everything fine?",
+          "answer": "No. You know who sent it and that it's unchanged. Whether the content is good is another question."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What do you call a checksum that includes a shared secret? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6c4d65e814d6695e3d25520c85b1dbf1860fd41822b13954e7c4ddb04d4789e2",
+              "577d38a6d3cfeb28ed57f50f1e86c6b28d80fa43abcec9f762f34a4cbbd24cfe",
+              "a5699cda64230c1f4cc6bb9c3390fd17d94a195f68666358388a9704e1a914f7"
+            ]
+          },
+          "hints": [
+            "It has nothing to do with the hardware address of the same name."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which order is genuine? (number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d456c6d09d69e73612562d025c3dc23c9aecd20edc613b960a4a4e13dc6335ec"
+            ]
+          },
+          "hints": [
+            "Loop over the five files in `python3`, or check them one by one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: A Secret in Public",
+      "gist": "Raise the received number to the power of your secret, take the hash of the result as the key and combine it byte by byte with the message.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Alice wants to send you a message. You agreed on a key in public:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat exchange.txt"
+        },
+        {
+          "type": "p",
+          "text": "The shared number S is calculated from her number and your secret. The key is the SHA-256 value of S, written as a decimal number. The message was combined with it byte by byte by XOR."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "In real projects",
+          "text": "Use a tested library such as libsodium or mbedTLS. The small numbers of this lab would be cracked in seconds."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How a device can check its own program at every start."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Hand over the genuine order with `accept`",
+          "Decrypt `message.hex` with `python3`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`S = pow(her_number, your_secret, p)`",
+          "`key = hashlib.sha256(str(S).encode()).digest()`",
+          "`bytes(a ^ b for a, b in zip(bytes.fromhex(text), key))` combines both."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What flag do you get for the genuine order?",
+          "kind": "flag",
+          "format": "THM{****_***_*****_**_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "94827314a43dc495bdcb394f93e6d9025900b111f332e294a4a2b0370feb2489"
+            ]
+          },
+          "hints": [
+            "Start `accept` and type the number of the order."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What does Alice's message say (a flag)?",
+          "kind": "flag",
+          "format": "THM{******_**_******_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f65792946003d916eb24c732ccd159ca849beb5eb0e577fdfb912b0343f4d00d"
+            ]
+          },
+          "hints": [
+            "First calculate the shared number, then its hash, then the XOR."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I agreed on a secret while everybody was listening.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

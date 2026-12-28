@@ -1,0 +1,523 @@
+{
+  "id": "cce-p3-m1-r3",
+  "code": "CCE 21",
+  "title": "Caches & the Memory Hierarchy",
+  "subtitle": "Close by is fast, far away is slow",
+  "description": "Learn why the same loop can be ten times slower when it walks in the other direction, tune a cache in a simulator, and see how timing gives away a secret.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Architecture",
+    "Cache",
+    "Side channels"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "arch-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to arch-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "arch-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "matrix.py": "# prints the addresses that a loop over a 16 x 16 matrix touches\nimport sys\nSTART, N = 0x1000, 16\norder = sys.argv[1] if len(sys.argv) > 1 else \"row\"\nfor i in range(N):\n    for j in range(N):\n        row, col = (i, j) if order == \"row\" else (j, i)\n        print(hex(START + (row * N + col) * 4))\n",
+          "pingpong.trace": "0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n0x1000\n0x1200\n",
+          "probe.log": "# round line cycles\n1 0 201\n1 1 50\n1 2 240\n1 3 235\n1 4 232\n1 5 221\n1 6 204\n1 7 205\n1 8 204\n1 9 224\n1 a 234\n1 b 227\n1 c 213\n1 d 203\n1 e 215\n1 f 188\n2 0 243\n2 1 206\n2 2 220\n2 3 242\n2 4 200\n2 5 45\n2 6 196\n2 7 223\n2 8 196\n2 9 203\n2 a 220\n2 b 190\n2 c 230\n2 d 192\n2 e 215\n2 f 194\n3 0 203\n3 1 212\n3 2 60\n3 3 223\n3 4 218\n3 5 232\n3 6 218\n3 7 198\n3 8 232\n3 9 244\n3 a 212\n3 b 188\n3 c 199\n3 d 241\n3 e 245\n3 f 190\n4 0 238\n4 1 217\n4 2 192\n4 3 235\n4 4 206\n4 5 49\n4 6 234\n4 7 201\n4 8 244\n4 9 209\n4 a 189\n4 b 220\n4 c 204\n4 d 234\n4 e 202\n4 f 203\n5 0 244\n5 1 192\n5 2 213\n5 3 192\n5 4 218\n5 5 205\n5 6 228\n5 7 228\n5 8 213\n5 9 226\n5 a 240\n5 b 214\n5 c 195\n5 d 228\n5 e 55\n5 f 223\n6 0 209\n6 1 234\n6 2 202\n6 3 209\n6 4 231\n6 5 206\n6 6 204\n6 7 211\n6 8 223\n6 9 235\n6 a 192\n6 b 203\n6 c 214\n6 d 49\n6 e 244\n6 f 229\n7 0 237\n7 1 242\n7 2 227\n7 3 229\n7 4 205\n7 5 225\n7 6 230\n7 7 56\n7 8 241\n7 9 216\n7 a 225\n7 b 225\n7 c 190\n7 d 189\n7 e 202\n7 f 240\n8 0 242\n8 1 242\n8 2 201\n8 3 211\n8 4 188\n8 5 207\n8 6 194\n8 7 215\n8 8 194\n8 9 216\n8 a 217\n8 b 226\n8 c 57\n8 d 229\n8 e 207\n8 f 219\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "cache": "import sys\na = sys.argv[1:]\ndef opt(k, d):\n    try: return int(a[a.index(k) + 1]) if k in a else d\n    except (IndexError, ValueError): print(f'cache: {k} needs a number'); sys.exit(1)\nsize, line, ways = opt('--size', 512), opt('--line', 64), opt('--ways', 1)\nif not a or a[0].startswith('-'): print('usage: cache TRACE [--size BYTES] [--line BYTES] [--ways N] [-v]'); sys.exit(1)\nsets = size // (line * ways)\nif sets < 1 or size % (line * ways): print('cache: size must be a multiple of line x ways'); sys.exit(1)\ntry: addrs = [int(x, 16) for x in open(a[0]).read().split()]\nexcept OSError: print(f'cache: {a[0]}: No such file or directory'); sys.exit(1)\nexcept ValueError: print('cache: a trace has one hexadecimal address per line'); sys.exit(1)\nstore = [[] for _ in range(sets)]; hit = 0\nfor n, x in enumerate(addrs):\n    tag, s = x // line // sets, x // line % sets; was = tag in store[s]\n    if was: store[s].remove(tag); hit += 1\n    elif len(store[s]) == ways: store[s].pop(0)\n    store[s].append(tag)\n    if '-v' in a and n < 20: print(f'{x:#07x}  set {s:<3} tag {tag:<4} {\"hit\" if was else \"miss\"}')\nprint(f'{sets} sets x {ways} way(s) x {line} bytes = {size} bytes')\nprint(f'{len(addrs)} accesses, {hit} hits, {len(addrs) - hit} misses, hit rate {100 * hit / len(addrs):.1f} %')\n",
+      "safe": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Key (8 hex digits)?', '1525ed7c')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The door stays closed.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{fast_means_it_was_here}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Long Way to Memory",
+      "gist": "A processor waits a long time for main memory, so small, fast stores close to it keep copies of what was used lately. They work because programs are creatures of habit.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain why caches work",
+            "Split an address into tag, set and offset",
+            "Choose a loop order that suits the cache",
+            "Understand a timing side channel"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A processor at 3 GHz finishes a cycle in a third of a nanosecond. Main memory needs around 80 nanoseconds to answer. If every load had to wait for it, the processor would do nothing most of the time."
+        },
+        {
+          "type": "p",
+          "text": "So there are small, fast stores in between, the **caches**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Where",
+            "Typical size",
+            "Cycles"
+          ],
+          "rows": [
+            [
+              "register",
+              "16 × 8 bytes",
+              "0"
+            ],
+            [
+              "L1 cache",
+              "32–48 KB",
+              "4–5"
+            ],
+            [
+              "L2 cache",
+              "1–2 MB",
+              "14"
+            ],
+            [
+              "L3 cache",
+              "8–64 MB",
+              "40–70"
+            ],
+            [
+              "main memory",
+              "16 GB",
+              "200 and more"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "These are rough numbers, but the ratios are what counts. If L1 is a book on your desk, main memory is a shop on the other side of town."
+        },
+        {
+          "type": "p",
+          "text": "Why does a tiny store help at all? Because programs have habits, called **locality**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**temporal**: what was used just now will soon be used again (a loop counter),",
+            "**spatial**: what lies next to it will be used soon (the next element of an array)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "That is why a cache always fetches a whole **line**, usually 64 bytes, even if the program asks for a single one."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A cache access takes 4 cycles, a miss 200 more. 95 % are hits. What is the average?",
+          "answer": "4 + 0.05 × 200 = 14 cycles. With 99 % it would be 6."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many 4-byte numbers fit into one 64-byte line?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0337d4faa9e99b3f8b4ddbf5b57cea9074e9500481dea5bb05b7569bb6a9bb4d",
+              "cc577e20b7ca0ba6f27a384c97f4c1f587a3277786462d80bbd5f426e904dcb2"
+            ]
+          },
+          "hints": [
+            "Divide."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What kind of locality does a loop use that walks through an array from front to back?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "61e3981ecc56dc91cd1b3c1b4a6ea83d6b0b092433aacbf7b34a4fc22827fc00",
+              "ade2f024970b7e94c8444388415e16f3810d28aa747b266195e914595b4a188d"
+            ]
+          },
+          "hints": [
+            "The neighbours come next."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Where Does a Line Go?",
+      "gist": "The address itself says where to look. Its lowest bits choose the byte in the line, the middle ones the place in the cache, and the rest is compared to see whose line it is.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A cache can't search all its lines for each access. So the address decides where a line may lie. It is cut into three parts:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Says"
+          ],
+          "rows": [
+            [
+              "**offset** (lowest bits)",
+              "which byte in the line"
+            ],
+            [
+              "**set index** (middle)",
+              "which place in the cache"
+            ],
+            [
+              "**tag** (the rest)",
+              "which memory area this line belongs to"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Example: 512 bytes, lines of 64 bytes, one line per place. That makes 8 sets. The offset needs 6 bits (2⁶ = 64) and the index 3 bits (2³ = 8)."
+        },
+        {
+          "type": "p",
+          "text": "For the address `0x12F4`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ echo $(( 0x12F4 & 63 )) $(( 0x12F4 >> 6 & 7 )) $(( 0x12F4 >> 9 ))"
+        },
+        {
+          "type": "p",
+          "text": "Offset 52, set 3, tag 9. The processor looks into set 3. If a line with tag 9 lies there, it is a **hit**. If not, it is a **miss**, and the line is fetched."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A cache has 32 KB, 64-byte lines and 8 lines per set. How many sets?",
+          "answer": "32768 / 64 / 8 = 64."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In the cache of the example, which set does the address `0x1A80` belong to?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b"
+            ]
+          },
+          "hints": [
+            "Shift by 6, then mask with 7."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which part of the address tells whether the line in the set is the right one?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ae4d1acf369abab8810344c7cb189628d4816389df220e00cef0140f0692f9e5",
+              "9146c4759b4a4044bae61a671bd258008918354bceba1aab20dd4cda24d03ad2"
+            ]
+          },
+          "hints": [
+            "It is compared with the one stored next to the line."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "When Two Fight for One Place",
+      "gist": "If each line has only one possible place, two of them can keep throwing each other out. A few choices per place solve that.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In the example each line has exactly one place. This is a **direct-mapped** cache. It is simple, but look at `0x1000` and `0x1200`: both belong to set 0. A program that uses them in turn never gets a hit:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cache pingpong.trace -v"
+        },
+        {
+          "type": "p",
+          "text": "The remedy: several lines per set. With two we speak of a **2-way set-associative** cache. Today 8 to 16 ways are common. If a set is full, usually the line that wasn't used for the longest time has to go (**LRU**, least recently used)."
+        },
+        {
+          "type": "p",
+          "text": "There are three reasons for a miss:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**compulsory**: the first access ever,",
+            "**conflict**: another line took its place, although the cache had room elsewhere,",
+            "**capacity**: the program simply uses more data than fits."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why don't we let every line go anywhere?",
+          "answer": "Then each access would have to compare all tags at once. That needs a lot of circuitry and power. Such **fully associative** caches exist only for small tables."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many misses does `pingpong.trace` have with the standard settings?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e1da5a456951437f49dbbcce476a69f23342b0030276615abb214c34e392ed9a"
+            ]
+          },
+          "hints": [
+            "Every single access is one."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many remain with two ways? Use `--ways 2`.",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59c3d88cf63356afb190b0c6c859cdbd5d25aecfa2e46d3a85cece3ae7316190"
+            ]
+          },
+          "hints": [
+            "Only the compulsory ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Row or Column?",
+      "gist": "Create the list of addresses for both directions, run both through the cache, and compare. Then make the cache larger until the slow direction becomes fast.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A matrix of 16 × 16 numbers lies in memory row after row. You add up all of them, once row by row and once column by column. Same result, same number of accesses. Same speed?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ python3 matrix.py row | head -4\n$ python3 matrix.py col | head -4"
+        },
+        {
+          "type": "p",
+          "text": "Write the addresses into files and send them through the cache."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "For your own programs",
+          "text": "Let the inner loop walk through neighbours. In C, `m[row][col]` with `col` in the inner loop is the good order. This one habit can make programs several times faster."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Create `row.trace` and `col.trace` with `python3`",
+          "Compare the hit rates with `cache`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`python3 matrix.py row > row.trace`, then `cache row.trace`",
+          "Then the same with `col`. Look at the first accesses with `-v`.",
+          "Try `--size 1024`. The whole matrix has 1024 bytes."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the hit rate row by row, in percent?",
+          "kind": "answer",
+          "format": "**.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a52d3d948ad16859e96eca52b75afd85ea2ee0f482311ca3634c94d5b884886",
+              "d31badaa0eabb3f12cc108dbaede8273724508d7c5905decb033c7ac82a69edc",
+              "0a30703f98189fe272d608b1b844dbfc8cb192fc8db17f0a63b847f0b3f1aeea"
+            ]
+          },
+          "hints": [
+            "One miss per line, then 15 hits."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many misses are there column by column?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e6fd200e9233aea6c8b9c5dd702f895fa6fdea5446754f99ff131c66f18e55cd"
+            ]
+          },
+          "hints": [
+            "The program jumps by 64 bytes each time."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "And column by column in a cache of 1024 bytes?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1237e204ac4431fe0abcb03c1336d53f48f3faddfcaef38800c9100a9327c2c7"
+            ]
+          },
+          "hints": [
+            "`--size 1024`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Clock Tells on You",
+      "gist": "A fast answer means that somebody used this line shortly before. Measure all lines after each step of the victim, and the fast ones spell out the secret.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A cache is shared by all programs on a processor. It doesn't show anybody else's data. But it does show, through time, **which lines were used**."
+        },
+        {
+          "type": "p",
+          "text": "Imagine a program that uses a secret digit to look something up in a table of 16 lines. An attacker first empties these lines from the cache, lets the program run, and then measures how long each line takes. One answers fast. Its number is the secret digit."
+        },
+        {
+          "type": "p",
+          "text": "`probe.log` holds such a measurement: 8 rounds with 16 lines each. The columns are round, line (hexadecimal) and cycles."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -12 probe.log"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "This is a **side channel**: the secret leaks through the time, not through the data. The defence lies in the program. Code for cryptography is written in **constant time**: no table lookup and no `if` may depend on a secret."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Every program believes that it has the memory to itself."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the fast line of each round in `probe.log`",
+          "Open the `safe` with the eight digits"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk '$1 == 1' probe.log | sort -n -k3 | head -1` shows the fastest line of round 1.",
+          "You can do all rounds at once: `awk '$3 < 100 {printf \"%s\", $2} END {print \"\"}' probe.log`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What are the eight digits?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a1d4d1ac514fd85b6603dc785342344561c1275cc07816ba1cf11c985ca2d1c4"
+            ]
+          },
+          "hints": [
+            "One digit per round: the line with the smallest number of cycles."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What flag is in the safe?",
+          "kind": "flag",
+          "format": "THM{****_*****_**_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9eeb53d050d06ef80ad1ace62cc14e564529ab8d43e0bd50e08c1bf5fc8b8687"
+            ]
+          },
+          "hints": [
+            "Type `safe` and enter the digits."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found a secret without reading it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

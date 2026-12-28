@@ -1,0 +1,473 @@
+{
+  "id": "cce-p2-m1-r4",
+  "code": "CCE 6",
+  "title": "Lab Tools: Multimeter, Oscilloscope & Logic Analyzer",
+  "subtitle": "See what a circuit is really doing",
+  "description": "A multimeter tells you how much, an oscilloscope shows you when, and a logic analyzer reads what the wires say. Learn which to pick, then decode a real capture.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Electronics",
+    "Measurement",
+    "UART"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "probe-bench",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to probe-bench, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "probe-bench\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "capture.csv  logic analyzer export: one line for every change of the signal\n             (time in microseconds, new level)\nuart.py      reads the capture as serial data, if you tell it the right speed\n",
+          "capture.csv": "time_us,level\n0,1\n5000,0\n5208,1\n5312,0\n5624,1\n5832,0\n5936,1\n6248,0\n6352,1\n6768,0\n6872,1\n7080,0\n7184,1\n7496,0\n7600,1\n8016,0\n8120,1\n8328,0\n8432,1\n8744,0\n9056,1\n9160,0\n9264,1\n9576,0\n9680,1\n9992,0\n10616,1\n10720,0\n10928,1\n11240,0\n11344,1\n11760,0\n11864,1\n12072,0\n12176,1\n12488,0\n12592,1\n12800,0\n12904,1\n13008,0\n13112,1\n13320,0\n13424,1\n13736,0\n13944,1\n14048,0\n14152,1\n14256,0\n14672,1\n14984,0\n15296,1\n15400,0\n15504,1\n15608,0\n15712,1\n15816,0\n15920,1\n16232,0\n16648,1\n16752,0\n16960,1\n17064,0\n17168,1\n17480,0\n17584,1\n17688,0\n17792,1\n18000,0\n18208,1\n18312,0\n18416,1\n18728,0\n18832,1\n19040,0\n19144,1\n19560,0\n19664,1\n19976,0\n20288,1\n20496,0\n20600,1\n20808,0\n20912,1\n21224,0\n21328,1\n21432,0\n21640,1\n21744,0\n21848,1\n22056,0\n22160,1\n22472,0\n22576,1\n22784,0\n22992,1\n23304,0\n23408,1\n23720,0\n24032,1\n24136,0\n24240,1\n24552,0\n24656,1\n24968,0\n25072,1\n25176,0\n25280,1\n25384,0\n25592,1\n25800,0\n25904,1\n26216,0\n26424,1\n26736,0\n26840,1\n27048,0\n27152,1\n27464,0\n27568,1\n28088,0\n28192,1\n28296,0\n28400,1\n28712,0\n28920,1\n29128,0\n29336,1\n29544,0\n29648,1\n29960,0\n30064,1\n30168,0\n30376,1\n30480,0\n30584,1\n30792,0\n30896,1\n31208,0\n31416,1\n31520,0\n31728,1\n32040,0\n32144,1\n32456,0\n32560,1\n32768,0\n32976,1\n33288,0\n33392,1\n33704,0\n34016,1\n34120,0\n34224,1\n34536,0\n34640,1\n34952,0\n35056,1\n35576,0\n35680,1\n35784,0\n35888,1\n36200,0\n36512,1\n36616,0\n36720,1\n37032,0\n37136,1\n37448,0\n37864,1\n37968,0\n38072,1\n38280,0\n38384,1\n38696,0\n38800,1\n38904,0\n39008,1\n39112,0\n39320,1\n39528,0\n39632,1\n39944,0\n40152,1\n40464,0\n40568,1\n40776,0\n40880,1\n41192,0\n41296,1\n41816,0\n41920,1\n42024,0\n42128,1\n42440,0\n42544,1\n42752,0\n42960,1\n43272,0\n43376,1\n43688,0\n43792,1\n44208,0\n44312,1\n44520,0\n44624,1\n44936,0\n45248,1\n45456,0\n45560,1\n45768,0\n45872,1\n46184,0\n46496,1\n46600,0\n46808,1\n47016,0\n47120,1\n47432,0\n47536,1\n47640,0\n47744,1\n47848,0\n48056,1\n48264,0\n48368,1\n48680,0\n48888,1\n48992,0\n49200,1\n49512,0\n49616,1\n49928,0\n50032,1\n50136,0\n50240,1\n50760,0\n50864,1\n51176,0\n51384,1\n51488,0\n51592,1\n51696,0\n52112,1\n",
+          "uart.py": "import sys\n\nif len(sys.argv) != 2:\n    print(\"usage: python3 uart.py BAUD       example: python3 uart.py 115200\")\n    raise SystemExit(1)\nbit = 1000000 / int(sys.argv[1])          # length of one bit in microseconds\nedges = [line.split(\",\") for line in open(\"capture.csv\").read().split()[1:]]\nedges = [(int(t), int(v)) for t, v in edges]\n\ndef level(t):\n    now = 1\n    for at, v in edges:\n        if at > t:\n            break\n        now = v\n    return now\n\ntext = \"\"\nt = 0\nend = edges[-1][0] + 20 * bit\nstarts = [at for at, v in edges if v == 0]\ni = 0\nwhile i < len(starts):\n    begin = starts[i]                     # the line falls: start bit\n    value = 0\n    for n in range(8):                    # eight data bits, lowest first\n        if level(begin + (n + 1.5) * bit):\n            value += 2 ** n\n    text += chr(value) if 31 < value < 127 or value == 10 else \"?\"\n    while i < len(starts) and starts[i] < begin + 9.5 * bit:\n        i += 1\nprint(text)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Tools, Three Questions",
+      "gist": "Three tools answer three questions: how much is it right now, how does it change over time, and what do many digital lines say at once.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Pick the right instrument for a question",
+            "Measure safely with a multimeter",
+            "Read frequency and voltage from an oscilloscope screen",
+            "Decode serial data from a capture"
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tool",
+            "Answers",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Multimeter",
+              "How much?",
+              "Is there 3.3 V at this pin?"
+            ],
+            [
+              "Oscilloscope",
+              "What does it look like over time?",
+              "Is this edge clean?"
+            ],
+            [
+              "Logic analyzer",
+              "What do the digital lines say?",
+              "Which bytes go to the memory chip?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The multimeter shows one number, an average over a fraction of a second. A pulse of a few microseconds is invisible to it. The oscilloscope draws the voltage as a curve. The logic analyzer throws the exact voltage away and keeps only 0 and 1, but for 8 or 16 wires and for a long time."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A device restarts at random. Which tool do you pick to look for a very short dip in the supply?",
+          "answer": "The oscilloscope. A multimeter averages the dip away, and a logic analyzer only sees 0 and 1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which tool shows the shape of a signal over time?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "62ad6e6e566f6e7959de10309c7dc3ab983d57d8bf95d5cafb201804c0457aee",
+              "cd372fac5715725086d3d43d9f94306d9d591f2f39f694fcacf3226bc35e692c",
+              "71a537ba037e51a283ca29e1ad6437d74b7b7f0b1357ff1e333c059f4ef15786",
+              "f8c8ec41f59213c8bbd6ef9aa4f3d55ea25cc305898122e3cf77eb9135f06610"
+            ]
+          },
+          "hints": [
+            "It draws a curve."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "You want to read the bytes on eight digital wires at once. Which tool fits best? (two words)",
+          "kind": "answer",
+          "format": "***** ********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "84affc669644c165660e8391ee2d9834e1542c4cc51b66edf0a1b7eb9dabdf35",
+              "e14cc28558b8305d5777f61e9411531d7f5c0bb994afe9cdefddf5d3754a9ebd",
+              "986cc63cc74fbe48e165838c15a1a4e8cae25dfd473950d5224096b9bb5aa18e"
+            ]
+          },
+          "hints": [
+            "It keeps only 0 and 1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Multimeter, Without Smoke",
+      "gist": "Voltage is measured across a part, current is measured through it, and resistance only with the power off.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Measure",
+            "How",
+            "Power"
+          ],
+          "rows": [
+            [
+              "Voltage",
+              "probes **across** the part (parallel)",
+              "on"
+            ],
+            [
+              "Current",
+              "meter **in the path** (series)",
+              "on"
+            ],
+            [
+              "Resistance, continuity",
+              "probes across the part",
+              "**off**"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The mistake that blows fuses: the red lead is left in the current socket (A) and the probes are put across a battery. In current mode the meter is almost a plain wire, so that is a short circuit."
+        },
+        {
+          "type": "p",
+          "text": "The **continuity** test beeps when two points are connected. It is the fastest way to find out which pin of an unknown connector is ground: hold one probe on the metal shield and touch the pins with the other until it beeps."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Know the limits",
+          "text": "Everything here is about low voltages, up to about 24 V. Mains voltage kills. Leave it to trained people."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Finding ground, supply and the serial pins on an unlabelled header takes four measurements with a cheap meter. Assume that anyone who holds your device can do it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why must the power be off for a resistance measurement?",
+          "answer": "The meter sends its own small current and calculates from it. A voltage in the circuit falsifies the result, and it can damage the meter."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How do you connect a meter to measure current: in parallel or in series?",
+          "kind": "answer",
+          "format": "** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "77fbc41beb71e4434a3db0e106f099543b7631ee3752b20bade481cbcf3afd36",
+              "2b8416b1fd6c874bb32b642dc1246a43684efd31dc5f51a6191abb133f302d4c",
+              "a67cd636ec457e3197c6a6200c3fed379b715bb70df16fde5ea17dd7f327d8b2"
+            ]
+          },
+          "hints": [
+            "The current has to flow through the meter."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which test beeps when two points are connected?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "12db03b54b48b740407f42fae29f7fe58846477b1881abd163bb53a58e4e5d21",
+              "90755355410fbf9d6e5385b552ad84ae26baa62eddcadd2299a00b34d6d3f72d",
+              "2ca68bdbfd327ba5a1355db090c28de222d6db0d6e612b257c9fb1cc2a6e43d3"
+            ]
+          },
+          "hints": [
+            "The word means \"without a break\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Reading an Oscilloscope",
+      "gist": "Count the boxes. Across they are time, and up they are voltage. One full wave gives the period, and one divided by the period gives the frequency.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The screen is a grid. Two knobs say what one box, a **division**, is worth: **time per division** across and **volts per division** upwards."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "        ┌────┐    ┌────┐\n        │    │    │    │        one wave = 5 boxes\n   ─────┘    └────┘    └──      height  = 3 boxes\n   period    = 5 × 200 µs = 1,000 µs = 1 ms\n   frequency = 1 / 1 ms   = 1,000 Hz = 1 kHz\n   voltage   = 3 × 1 V    = 3 V",
+          "caption": "Example: 200 µs/div and 1 V/div"
+        },
+        {
+          "type": "p",
+          "text": "The **trigger** tells the scope when to start drawing, for example \"each time the voltage rises through 1.5 V\". Without it the picture runs across the screen."
+        },
+        {
+          "type": "p",
+          "text": "A scope also has a **bandwidth**. To see a clean square wave you want about five times its frequency. A 10 MHz clock on a 20 MHz scope looks like a soft wave even if it is perfect."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The picture on the screen runs sideways and never stands still. What do you adjust?",
+          "answer": "The trigger level. It has to lie between the lowest and the highest voltage of the signal."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "One wave is 4 boxes wide at 50 µs per division. What is the period in µs?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6cd73dfc9bd14e00cfc4c7466c314f505388b284ccc4834b390905ceebfda773",
+              "46b65a71e5895350f27e4e97a35695e70c0a99c6e3f22adfc5f5a2978f8eb088",
+              "5089a4c11c7908d14acd104ba0a39c354d51edb5c69021135262722ea11b1b23"
+            ]
+          },
+          "hints": [
+            "Boxes times the value of one box."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What frequency is that, in kHz?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc90a1000bb2c4340bd34e5d70901ad6b4e8730e6bc1a186e6396cf0765b3ad9",
+              "b711f7c458e19fc35cacd192d4366848b537186a15af4ada091d8e4e346765dc"
+            ]
+          },
+          "hints": [
+            "One divided by the period. 1 / 200 µs = 5,000 Hz."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which setting makes the picture stand still?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1edda0031a1ec726cc7bad154ec31ab60a385927cb5d407808cb98e922178d34",
+              "9d65e6663059e2c8f384bfc340572da6eecd33c3e48c7daa6293b84d089bb991",
+              "d7cfd72dec9b6e14f82a3955980aeb636080e9750dfeb3e0bab47599ffbf4c42",
+              "2428280018f5ca65a3525136f67cb82e958c7c22cc5becb1cb9ad04c3159f271"
+            ]
+          },
+          "hints": [
+            "It decides when the drawing starts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: What Is the Board Saying?",
+      "gist": "Somebody recorded a pin of an unknown board. Find the length of the shortest pulse, turn it into a speed, and let the program read the bytes.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A logic analyzer was clipped to a pin of an unknown board while it started. The export has one line for each change of the signal:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@probe-bench:~$ cat README.txt\nstudent@probe-bench:~$ head -8 capture.csv"
+        },
+        {
+          "type": "p",
+          "text": "A serial line sends bits one after another, all of the same length. The **shortest** pulse in the recording is most likely a single bit. This prints the gaps between the changes and shows the smallest ones:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@probe-bench:~$ awk -F, 'NR > 2 {print $1 - last} {last = $1}' capture.csv | sort -n | head -3"
+        },
+        {
+          "type": "p",
+          "text": "From the length of a bit you get the speed: `1,000,000 / length in µs` bits per second. Real devices use standard speeds, so take the nearest one: 4800, 9600, 19200, 38400, 57600 or 115200."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@probe-bench:~$ python3 uart.py 115200"
+        },
+        {
+          "type": "p",
+          "text": "That was the wrong speed, and rubbish came out. Try yours."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Measure the pulses in `capture.csv` with `awk`",
+          "Decode the capture with `python3` and `uart.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The shortest gap is 104 µs.",
+          "1,000,000 / 104 = 9,615. The nearest standard speed is 9600.",
+          "Run `python3 uart.py 9600` and read the second line."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many µs does the shortest pulse last?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "47d85284d56a2b619621cde15af4747e594ff4beb1bde5c4215fd42e857b0230",
+              "12297c254a7eb8914359ff43a32718bcca94a86742377cd2826d7b00e69f18c3",
+              "64bc89ca78590cbc4e7de91fdabbbf0756fdf916ef23e715e38f307a6c74096a"
+            ]
+          },
+          "hints": [
+            "Use the `awk` line from the task."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which standard speed is that, in bits per second?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1c5b7a12d3c3558372e77fccbfc1b3489321b4bdf72d157f8bffbec12b26665e",
+              "fd9400960cd9b77378f5276cbce62030dc936e12f6ba0e1e64be2d0fc22edfff",
+              "e9581390a69d0c3913b959c55646105b8da79a1019157284c1ceec94300c6742"
+            ]
+          },
+          "hints": [
+            "One million divided by the pulse length, then the nearest standard speed."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Decode the capture. Which flag does the board print?",
+          "kind": "flag",
+          "format": "THM{******_*****_****_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b690cf6c6b8a68a901fba147ead88a644e88661d4a2c0e69adebb9dc5ea5bc8f"
+            ]
+          },
+          "hints": [
+            "Give the speed to `uart.py`, as in the example."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "A Habit Worth Having",
+      "gist": "Before every measurement, say what you expect. The surprise is where the learning is.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Say what you expect: \"3.3 V, steady\".",
+            "Pick the tool that could prove you wrong.",
+            "Measure, and write the number down.",
+            "If it differs, don't change the circuit yet. Measure again somewhere else."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why say your expectation out loud first?",
+          "answer": "Without one, any number looks reasonable. With one, you notice at once that 2.9 V isn't 3.3 V."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "From voltages to logic. The next module only knows 0 and 1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I know which tool answers which question.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

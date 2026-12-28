@@ -1,0 +1,679 @@
+{
+  "id": "cs-p3-m4-r4",
+  "code": "CS 35",
+  "title": "Building & Consuming REST APIs",
+  "subtitle": "How programs talk to each other",
+  "description": "The weather in your phone, the map in a taxi app, the login with another account: behind all of them is an API. Learn to use one, to design one, and to notice when it tells too much.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Web",
+    "APIs",
+    "JSON"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "api-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to api-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "api-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The library API:  http://api.library.lab/v1/books\nToken for changes: lab-token\ninventory        checks your count\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.0.8.15",
+          "hostname": "api.library.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.24.0"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>Library API</h1>\n<p>Start at /v1/books</p>\n"
+              },
+              "/v1/books?page=1": {
+                "contentType": "application/json",
+                "body": "{\n  \"page\": 1,\n  \"pages\": 3,\n  \"total\": 11,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"title\": \"The Pragmatic Path\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2019,\n      \"copies\": 2\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Quiet Networks\",\n      \"author\": \"Ivo Brand\",\n      \"year\": 2021,\n      \"copies\": 4\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Seven Small Servers\",\n      \"author\": \"Ada Kern\",\n      \"year\": 2017,\n      \"copies\": 4\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Dust and Data\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2015,\n      \"copies\": 1\n    }\n  ]\n}\n",
+                "headers": {
+                  "X-RateLimit-Remaining": "59"
+                }
+              },
+              "/v1/books": {
+                "contentType": "application/json",
+                "body": "{\n  \"page\": 1,\n  \"pages\": 3,\n  \"total\": 11,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"title\": \"The Pragmatic Path\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2019,\n      \"copies\": 2\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Quiet Networks\",\n      \"author\": \"Ivo Brand\",\n      \"year\": 2021,\n      \"copies\": 4\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Seven Small Servers\",\n      \"author\": \"Ada Kern\",\n      \"year\": 2017,\n      \"copies\": 4\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Dust and Data\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2015,\n      \"copies\": 1\n    }\n  ]\n}\n",
+                "headers": {
+                  "X-RateLimit-Remaining": "59"
+                }
+              },
+              "/v1/books?page=2": {
+                "contentType": "application/json",
+                "body": "{\n  \"page\": 2,\n  \"pages\": 3,\n  \"total\": 11,\n  \"items\": [\n    {\n      \"id\": 5,\n      \"title\": \"A Bridge of Bits\",\n      \"author\": \"Noel Tan\",\n      \"year\": 2022,\n      \"copies\": 3\n    },\n    {\n      \"id\": 6,\n      \"title\": \"Packets at Midnight\",\n      \"author\": \"Ivo Brand\",\n      \"year\": 2018,\n      \"copies\": 5\n    },\n    {\n      \"id\": 7,\n      \"title\": \"The Last Compiler\",\n      \"author\": \"Rosa Vey\",\n      \"year\": 2020,\n      \"copies\": 1\n    },\n    {\n      \"id\": 8,\n      \"title\": \"Clouds Over Harbour\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2023,\n      \"copies\": 7\n    }\n  ]\n}\n",
+                "headers": {
+                  "X-RateLimit-Remaining": "58"
+                }
+              },
+              "/v1/books?page=3": {
+                "contentType": "application/json",
+                "body": "{\n  \"page\": 3,\n  \"pages\": 3,\n  \"total\": 11,\n  \"items\": [\n    {\n      \"id\": 9,\n      \"title\": \"Trees Without Leaves\",\n      \"author\": \"Ada Kern\",\n      \"year\": 2016,\n      \"copies\": 6\n    },\n    {\n      \"id\": 10,\n      \"title\": \"One Hundred Queues\",\n      \"author\": \"Noel Tan\",\n      \"year\": 2014,\n      \"copies\": 1\n    },\n    {\n      \"id\": 11,\n      \"title\": \"The Honest Hash\",\n      \"author\": \"Rosa Vey\",\n      \"year\": 2021,\n      \"copies\": 2\n    }\n  ]\n}\n",
+                "headers": {
+                  "X-RateLimit-Remaining": "57"
+                }
+              },
+              "/v1/books/1": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 1,\n  \"title\": \"The Pragmatic Path\",\n  \"author\": \"Mora Lind\",\n  \"year\": 2019,\n  \"copies\": 2\n}\n"
+              },
+              "/v1/books/2": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 2,\n  \"title\": \"Quiet Networks\",\n  \"author\": \"Ivo Brand\",\n  \"year\": 2021,\n  \"copies\": 4\n}\n"
+              },
+              "/v1/books/3": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 3,\n  \"title\": \"Seven Small Servers\",\n  \"author\": \"Ada Kern\",\n  \"year\": 2017,\n  \"copies\": 4\n}\n"
+              },
+              "/v1/books/4": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 4,\n  \"title\": \"Dust and Data\",\n  \"author\": \"Mora Lind\",\n  \"year\": 2015,\n  \"copies\": 1\n}\n"
+              },
+              "/v1/books/5": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 5,\n  \"title\": \"A Bridge of Bits\",\n  \"author\": \"Noel Tan\",\n  \"year\": 2022,\n  \"copies\": 3\n}\n"
+              },
+              "/v1/books/6": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 6,\n  \"title\": \"Packets at Midnight\",\n  \"author\": \"Ivo Brand\",\n  \"year\": 2018,\n  \"copies\": 5\n}\n"
+              },
+              "/v1/books/7": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 7,\n  \"title\": \"The Last Compiler\",\n  \"author\": \"Rosa Vey\",\n  \"year\": 2020,\n  \"copies\": 1\n}\n"
+              },
+              "/v1/books/8": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 8,\n  \"title\": \"Clouds Over Harbour\",\n  \"author\": \"Mora Lind\",\n  \"year\": 2023,\n  \"copies\": 7\n}\n"
+              },
+              "/v1/books/9": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 9,\n  \"title\": \"Trees Without Leaves\",\n  \"author\": \"Ada Kern\",\n  \"year\": 2016,\n  \"copies\": 6\n}\n"
+              },
+              "/v1/books/10": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 10,\n  \"title\": \"One Hundred Queues\",\n  \"author\": \"Noel Tan\",\n  \"year\": 2014,\n  \"copies\": 1\n}\n"
+              },
+              "/v1/books/11": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 11,\n  \"title\": \"The Honest Hash\",\n  \"author\": \"Rosa Vey\",\n  \"year\": 2021,\n  \"copies\": 2\n}\n"
+              },
+              "/v1/books?author=Mora%20Lind": {
+                "contentType": "application/json",
+                "body": "{\n  \"page\": 1,\n  \"pages\": 1,\n  \"total\": 3,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"title\": \"The Pragmatic Path\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2019,\n      \"copies\": 2\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Dust and Data\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2015,\n      \"copies\": 1\n    },\n    {\n      \"id\": 8,\n      \"title\": \"Clouds Over Harbour\",\n      \"author\": \"Mora Lind\",\n      \"year\": 2023,\n      \"copies\": 7\n    }\n  ]\n}\n"
+              },
+              "/v1/books/99": {
+                "contentType": "application/json",
+                "body": "{\n  \"error\": \"not_found\",\n  \"message\": \"There is no book with the id 99.\"\n}\n",
+                "status": 404
+              },
+              "/v1/members/1": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 1,\n  \"name\": \"mia\",\n  \"city\": \"Bergen\",\n  \"email\": \"mia@mail.example\",\n  \"passwordHash\": \"e9b00f9aa78e19ec125ef4c85eac56b4\",\n  \"internalNote\": \"none\"\n}\n"
+              },
+              "/v1/members/2": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 2,\n  \"name\": \"tom\",\n  \"city\": \"Lyon\",\n  \"email\": \"tom@mail.example\",\n  \"passwordHash\": \"a7188095538a291bdbc46d582016a634\",\n  \"internalNote\": \"none\"\n}\n"
+              },
+              "/v1/members/3": {
+                "contentType": "application/json",
+                "body": "{\n  \"id\": 3,\n  \"name\": \"eva\",\n  \"city\": \"Graz\",\n  \"email\": \"eva@mail.example\",\n  \"passwordHash\": \"07e1fe5f5df8e962c5814d36103af253\",\n  \"internalNote\": \"THM{only_send_what_is_needed}\"\n}\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "commands": {
+      "curl -i -X POST http://api.library.lab/v1/books -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}'": "HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\nContent-Type: application/json\n\n{\"error\":\"no_token\",\"message\":\"Send your token in the header Authorization.\"}\n",
+      "curl -i -X POST http://api.library.lab/v1/books -H 'Authorization: Bearer lab-token' -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}'": "HTTP/1.1 201 Created\nLocation: /v1/books/12\nContent-Type: application/json\n\n{\"id\":12,\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024,\"copies\":0}\n",
+      "curl -i -X POST http://api.library.lab/v1/books -H 'Authorization: Bearer lab-token' -d '{\"title\":\"Night Shift\"}'": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\":\"missing_field\",\"message\":\"author is required\"}\n",
+      "curl -i -X DELETE http://api.library.lab/v1/books/12 -H 'Authorization: Bearer lab-token'": "HTTP/1.1 204 No Content\n"
+    },
+    "tools": {
+      "inventory": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Library inventory':\n    print('Library inventory')\nfor ask, want in [('How many books are there on all pages?', '11'), ('How many copies in total?', '36')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{all_pages_counted}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Resources and Verbs",
+      "gist": "An API gives every thing an address and uses the HTTP methods as verbs. The answer is structured data instead of a page for humans.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read data from an API with curl and jq",
+            "Collect results from several pages",
+            "Send data and understand the errors",
+            "Recognise an API that reveals too much"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A website is made for people. An **API** (application programming interface) is made for programs. It answers with data, usually as **JSON**."
+        },
+        {
+          "type": "p",
+          "text": "Most web APIs follow a style called **REST**. Every thing is a **resource** with its own address. What you want to do with it is the HTTP method:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Request",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "GET /books",
+              "list the books"
+            ],
+            [
+              "GET /books/7",
+              "show book 7"
+            ],
+            [
+              "POST /books",
+              "add a new book"
+            ],
+            [
+              "PUT /books/7",
+              "replace book 7"
+            ],
+            [
+              "PATCH /books/7",
+              "change parts of book 7"
+            ],
+            [
+              "DELETE /books/7",
+              "remove book 7"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Addresses contain **nouns**, methods are the verbs. An address such as /deleteBook?id=7 breaks this rule. It is also dangerous: a search engine that follows links could delete things with a harmless GET."
+        },
+        {
+          "type": "p",
+          "text": "GET, PUT and DELETE are **idempotent**: doing it twice has the same effect as doing it once. POST isn't: sending an order twice makes two orders."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://api.library.lab/v1/books/7",
+          "caption": "One book"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The connection breaks, and you don't know whether your DELETE arrived. Can you send it again?",
+          "answer": "Yes. It is idempotent. With a POST you would have to be careful."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which method adds a new book?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fdf74676502ad7a0ae2510c07beb682fc40bd0be701b33dd642e0282045df108"
+            ]
+          },
+          "hints": [
+            "Read the table."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Who wrote book 7?",
+          "kind": "answer",
+          "format": "**** ***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4339e35a05ae4008d3a31c4cfc837b144793ebc7f36b197e24e89b543b41033c"
+            ]
+          },
+          "hints": [
+            "Look at the field author."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Picking Data with jq",
+      "gist": "jq follows a path through JSON, can walk through lists and filter them. It turns a long answer into exactly the values you need.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "JSON knows objects in curly brackets, lists in square brackets, texts, numbers, true, false and null. Everything can be nested."
+        },
+        {
+          "type": "p",
+          "text": "**jq** takes a filter and prints what it finds:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Filter",
+            "Result"
+          ],
+          "rows": [
+            [
+              ".total",
+              "the field total"
+            ],
+            [
+              ".items[0].title",
+              "the title of the first item"
+            ],
+            [
+              ".items[].title",
+              "the titles of all items"
+            ],
+            [
+              ".items | length",
+              "how many items"
+            ],
+            [
+              ".items[] | select(.year > 2020) | .title",
+              "titles of the newer ones"
+            ],
+            [
+              "[.items[].copies] | add",
+              "the sum of a field"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "With `-r` it prints texts without quotation marks."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://api.library.lab/v1/books | jq -r '.items[].title'",
+          "caption": "All titles on this page"
+        },
+        {
+          "type": "p",
+          "text": "An API usually offers its own filters too, as parameters after a question mark. A space must be written as %20:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s 'http://api.library.lab/v1/books?author=Mora%20Lind' | jq .total",
+          "caption": "The server does the filtering"
+        },
+        {
+          "type": "p",
+          "text": "Letting the server filter saves traffic. Put the address in quotation marks, because `?` and `&` mean something to the shell."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Print the field `total` of the list with `jq`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many books does the library have in total?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7536e7d2384ea322383db8cd09025ee4def9c39101fc7254a9c8712e38ecb4b1"
+            ]
+          },
+          "hints": [
+            "The list has a field with that name."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many copies of book 5 are there?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce8f0e999ca9075351370a53d24f53aa20e9bcdcaddaa553fd1eed0abeddf2e1"
+            ]
+          },
+          "hints": [
+            "Its address is /v1/books/5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Page by Page",
+      "gist": "Long lists come in portions. A loop fetches one page after another until the last one, and only then is a sum complete.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No API sends a million entries at once. It sends **pages** and says how many there are:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://api.library.lab/v1/books | head -4",
+          "caption": "Look at the first three fields"
+        },
+        {
+          "type": "p",
+          "text": "If you forget this, your program works in the test with four books and silently loses data in real life. Read the documentation of an API for the word **pagination**."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "for p in 1 2 3; do\n    curl -s \"http://api.library.lab/v1/books?page=$p\"\ndone | jq '.items[].title'",
+          "caption": "A loop over all pages"
+        },
+        {
+          "type": "p",
+          "text": "Be polite. Most APIs limit the number of requests per minute. The header `X-RateLimit-Remaining` tells you how many are left. If you go on after that, you get **429 Too Many Requests**. Then wait, and wait longer each time."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Add up the copies of all books on all pages with `curl` and `jq`",
+          "Report both numbers to `inventory`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Put `jq '.items[].copies'` behind the loop and add the numbers with `awk '{ s += $1 } END { print s }'`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many copies does the library have in total?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "abf34a2ab6094bebb1a8989ff40ecec32d4ff104274b3ea942dd1c1090562a16"
+            ]
+          },
+          "hints": [
+            "Sum the field copies over all three pages."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does `inventory` print?",
+          "kind": "flag",
+          "format": "THM{***_*****_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "a226619668f8c0e55ac50783848b8db359b3bf7fcbeab0f760d43a74f3216166"
+            ]
+          },
+          "hints": [
+            "It asks for the number of books and the number of copies."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which status code means \"too many requests\"?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f6c2cf1a2be8c144f4756c3e2b6f971f2f41931b1e144741a4099e8017656ea2"
+            ]
+          },
+          "hints": [
+            "It is in the text above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Sending Data",
+      "gist": "Changes need a token that says who you are. The status code and a short message explain what went wrong, so read both.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Reading is open to everybody here. For changes you must say who you are. APIs use a **token** for this, a long random text in a header:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -i -X POST http://api.library.lab/v1/books -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}'",
+          "caption": "Without a token"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -i -X POST http://api.library.lab/v1/books -H 'Authorization: Bearer lab-token' -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}'",
+          "caption": "With the token"
+        },
+        {
+          "type": "p",
+          "text": "A good API answers with the fitting code: **201** and the address of the new thing in the header Location. If a field is missing, it answers 400 and says which one."
+        },
+        {
+          "type": "p",
+          "text": "A bad API always answers 200 and writes \"error\" somewhere in the text. Then every program has to guess."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A token is a password. It doesn't belong in the address, because addresses end up in logs. And it doesn't belong in your source code: thousands of tokens are found on GitHub every day. Keep it in an environment variable."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Send the new book without and with the token, as in the examples with `curl`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which status code do you get without a token?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6687a584f7876bc1c915e2211d413f989e6a4a461060e5ab059afc4e3db6909d"
+            ]
+          },
+          "hints": [
+            "First line of the answer."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which id does the new book get?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9ed24b16102486b21839fa77c3e869c0a8bb03d4896e9dd4ba6f573194e5e6cc",
+              "dbba6bf3e05f8fda415123c20ce4d536a077faef6a708b7dcc480d2211022bc7"
+            ]
+          },
+          "hints": [
+            "Look at the answer, or at the header Location."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "When an API Tells Too Much",
+      "gist": "The app shows three fields, but the answer contains many more. Everything that leaves the server is public, whether the app displays it or not.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The app of the library shows the name and city of a member. Now look at what the server really sends:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://api.library.lab/v1/members/1",
+          "caption": "A member"
+        },
+        {
+          "type": "p",
+          "text": "The programmers thought: \"The app doesn't show it, so nobody sees it.\" But anybody can ask the API directly."
+        },
+        {
+          "type": "p",
+          "text": "There are two mistakes here, and both are on the list of the most common API risks:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Excessive data exposure**: the server sends the whole database record, not just the needed fields.",
+            "**Broken object level authorization**: you asked for member 1. Nobody checked whether you may see member 1. Try 2 and 3."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The second one is the number one risk on that list. An attacker simply counts: /members/1, /members/2, /members/3 …"
+        },
+        {
+          "type": "p",
+          "text": "How to do it right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Choose the fields that leave the server, one by one. Never \"send everything\".",
+            "For **each** request, check: may **this** user see **this** thing?",
+            "Use long random ids instead of 1, 2, 3. That is an extra, not a replacement for the check."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is it enough to hide the button \"Members\" in the app?",
+          "answer": "No. The server must check. Everything in the app is under the control of the user."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have built the bottom floors. The next module puts order into large programs, with objects in Java."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the other members and read the field `internalNote`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which field should never leave a server, not even in its hashed form?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8e4ed097e07ffae38ad515d3ef7d88fb7722f8c6488a1d760939dd7a705adbf2",
+              "3999dc391a7e8be7afb5e0cb0fd2da69f887d01d3a0c8c985310f457269b1dd9"
+            ]
+          },
+          "hints": [
+            "Look at the fields of a member."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag is in the internal note of member 3?",
+          "kind": "flag",
+          "format": "THM{****_****_****_**_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "727c8f8d0b34c37b93309c8c2591f2e6b84134211982dcc478166a682b6cd9bb"
+            ]
+          },
+          "hints": [
+            "Count on from member 1."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can use an API, judge its design, and see what it should have kept to itself.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

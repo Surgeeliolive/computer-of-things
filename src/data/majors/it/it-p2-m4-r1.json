@@ -1,0 +1,654 @@
+{
+  "id": "it-p2-m4-r1",
+  "code": "IT 15",
+  "title": "Bash Scripting for Admins",
+  "subtitle": "Let the machine do it",
+  "description": "Write Bash scripts that survive blanks in file names, missing files and bad input, and build a small monitor that checks a list of servers.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Bash",
+    "Automation",
+    "Scripting"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "srv-admin",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-admin, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-admin\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "hosts.txt": "# name     address        (one per line)\nweb-01     10.10.20.20\nweb-02     10.10.20.21\ndb-01      10.10.20.22\ndb-02      10.10.20.23\nmail-01    10.10.20.24\n\nfiles-01   10.10.20.25\nprint-01   10.10.20.26\ncam-01     10.10.20.27\nwiki-01    10.10.20.28\nbuild-01   10.10.20.29\n# old-01   10.10.20.99    switched off for good\n",
+          "reports": {
+            "march.txt": "a\n",
+            "my report.txt": "b\n",
+            "april.txt": "c\n"
+          },
+          "broken.sh": "#!/bin/bash\nfor f in $(ls reports); do\n  echo \"file: $f\"\ndone\n",
+          "task.txt": "Write alive.sh:\n  bash alive.sh hosts.txt\nprints one line per server, \"web-01 up\" or \"db-02 down\", in the order of the list.\nEmpty lines and lines with # are skipped.\nThe exit code is 1 if at least one server is down, otherwise 0.\nWithout a file name it complains and stops.\nTest it with:  check alive.sh\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "usr": {
+        "local": {
+          "bin": {
+            "check": "#!/bin/bash\n# check SCRIPT: runs your script the way a colleague would\nif [ ! -f \"$1\" ]; then echo \"usage: check alive.sh\"; exit 1; fi\nout=$(bash \"$1\" /home/student/hosts.txt 2>/dev/null)\ncode=$?\nbash \"$1\" >/dev/null 2>&1\nempty=$?\njudge \"$out\" \"$code\" \"$empty\"\n"
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.10.20.20",
+          "hostname": "web-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.21",
+          "hostname": "web-02",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.22",
+          "hostname": "db-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.24",
+          "hostname": "mail-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.25",
+          "hostname": "files-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.28",
+          "hostname": "wiki-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.29",
+          "hostname": "build-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 9.6"
+            }
+          ]
+        }
+      ]
+    },
+    "modes": {
+      "/usr/local/bin/check": "-rwxr-xr-x"
+    },
+    "tools": {
+      "judge": "import sys\na, b, c = sys.argv[1:4]\nnames = ['web-01', 'web-02', 'db-01', 'db-02', 'mail-01', 'files-01', 'print-01', 'cam-01', 'wiki-01', 'build-01']\ndown = ['cam-01', 'db-02', 'print-01']\nwant = [n + (\" down\" if n in down else \" up\") for n in names]\ngot = [\" \".join(l.split()) for l in a.split(\"\\n\") if l.strip()]\nif not got:\n    print(\"Your script printed nothing for hosts.txt.\")\nelif any(l.startswith(\"#\") or l.startswith(\"old\") for l in got):\n    print(\"Lines that start with # are comments. Skip them.\")\nelif len(got) != len(want):\n    print(\"Expected \" + str(len(want)) + \" lines like 'web-01 up', got \" + str(len(got)) + \".\")\nelif got != want:\n    bad = [g for g, w in zip(got, want) if g != w]\n    print(\"This line isn't right: \" + bad[0])\nelif b == \"0\":\n    print(\"The list is right. But the exit code must be 1 when at least one server is down.\")\nelif c == \"0\":\n    print(\"Called without a file name, the script should complain and exit with a code other than 0.\")\nelse:\n    print(\"The list is right, the exit code is right, and a missing file name is caught.\")\n    print(\"THM{scripts_never_get_bored}\")\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Script That Stops in Time",
+      "gist": "The first line names the program that runs the script. A careful script ends at the first failure instead of carrying on with half a result.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Start a script safely",
+            "Handle file names with blanks",
+            "Use arguments, functions and exit codes",
+            "Write a monitor and plan it with cron"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A script is a list of commands in a file. What makes it good is what happens when something goes wrong."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "#!/bin/bash\nset -euo pipefail\n\ntarget=\"/backup/$(date +%F)\"\nmkdir -p \"$target\"\ncp -r /srv/project \"$target\"\necho \"saved to $target\"",
+          "caption": "backup.sh"
+        },
+        {
+          "type": "p",
+          "text": "The first line tells the system which program runs the file. The second one is a seat belt:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Stops when"
+          ],
+          "rows": [
+            [
+              "`set -e`",
+              "a command fails"
+            ],
+            [
+              "`set -u`",
+              "a variable doesn't exist (a typo)"
+            ],
+            [
+              "`set -o pipefail`",
+              "any part of a pipe fails, not only the last"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Without them a script carries on, whatever happens. A famous kind of accident: `cd /old/data` fails, and the next line `rm -rf *` runs in the wrong folder."
+        },
+        {
+          "type": "p",
+          "text": "Every command leaves a number behind, its **exit code**: 0 for success, everything else for a problem. `$?` holds the last one."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-admin:~$ grep web-01 hosts.txt; echo \"code $?\"\nstudent@srv-admin:~$ grep nobody hosts.txt; echo \"code $?\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A script contains `rm -rf \"$DIR/\"*`, and DIR was misspelt. What happens without `set -u`?",
+          "answer": "The variable is empty, and the command becomes `rm -rf /*`. With `set -u` the script stops with a message."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the first line of a Bash script?",
+          "kind": "answer",
+          "format": "#!/***/****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "369b4030591c8b21252cb9a9bf60cebdb049d05944a5aa9c6e68ab8d87236987",
+              "a9af6eb67d1e2505996c88c667ad8901c4b24f014ab0b94e2f02b03e4be3bfe0"
+            ]
+          },
+          "hints": [
+            "It starts with a hash and an exclamation mark."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which exit code means \"everything went well\"?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "efac996b64a339fad731830cd2d12cee1cb8361ca518c05234060e268836d522",
+              "861471b9ce0b427d66d1927fc1ba6b03ab8fb967e56018b728e21c1a2e0af6d5"
+            ]
+          },
+          "hints": [
+            "There is only one way to succeed, and many ways to fail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Loops and Quotes",
+      "gist": "A blank in a file name splits it in two unless you use quotes. Let the shell find the files itself, and read lists line by line.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Run this small script and look closely:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-admin:~$ ls reports\nstudent@srv-admin:~$ bash broken.sh"
+        },
+        {
+          "type": "p",
+          "text": "Bash splits text at blanks. `my report.txt` falls apart. Two habits prevent this:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Let the shell find the files: `for f in reports/*`, not `$(ls reports)`.",
+            "Put every variable in **double quotes**: `\"$f\"`."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "for f in reports/*; do\n  echo \"file: $f\"\ndone",
+          "caption": "the right way"
+        },
+        {
+          "type": "p",
+          "text": "Lists are read line by line. This form is worth learning by heart:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "while read -r name address rest; do\n  [[ -z \"$name\" || \"$name\" == \"#\"* ]] && continue\n  echo \"$name lives at $address\"\ndone < hosts.txt"
+        },
+        {
+          "type": "p",
+          "text": "`read` puts the first word into `name`, the second into `address`, and everything else into `rest`. `continue` jumps to the next line."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Let a tool look over your shoulder",
+          "text": "`shellcheck` reads your script and points out missing quotes and many other traps. Most editors can show its advice while you type."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why single quotes in `grep '$HOME' script.sh`?",
+          "answer": "In single quotes nothing is replaced. grep looks for the text `$HOME` itself, not for your home folder."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "The folder `reports` holds three files. How many lines does `broken.sh` print?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d9562ed78fe834f700cc5304fcf4f3c1300d8a603322a37b9cdedf321a470712",
+              "6bf857642ffcaed5bcd53a5f6b560ae9697010bc351c3ea94baafe99870a35f6"
+            ]
+          },
+          "hints": [
+            "Run it and count."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which word skips the rest of a loop and goes on with the next round?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "98ea6399c1fba920fb8bd95fb541e9f482e2f7899e600264bf3bee2e344b2716"
+            ]
+          },
+          "hints": [
+            "The opposite would be `break`, which leaves the loop."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Arguments and Functions",
+      "gist": "Values from the command line arrive in numbered variables. Check them first, complain to the error channel, and put repeated steps into a function.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "#!/bin/bash\nset -euo pipefail\n\nlog() { echo \"$(date +%T) $*\"; }\n\nif [[ $# -ne 1 ]]; then\n  echo \"usage: $0 FOLDER\" >&2\n  exit 2\nfi\nfolder=\"$1\"\nlog \"looking at $folder\""
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Name",
+            "Holds"
+          ],
+          "rows": [
+            [
+              "`$1`, `$2`",
+              "first and second argument"
+            ],
+            [
+              "`$#`",
+              "the number of arguments"
+            ],
+            [
+              "`$@`",
+              "all of them"
+            ],
+            [
+              "`$0`",
+              "the name of the script"
+            ],
+            [
+              "`$?`",
+              "the last exit code"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`>&2` sends the text to the **error channel**. So it doesn't end up in the result when somebody uses your script in a pipe."
+        },
+        {
+          "type": "p",
+          "text": "A **function** gives a few lines a name. `local` keeps its variables to itself:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "is_up() {\n  local address=\"$1\"\n  ping -c 1 -W 1 \"$address\" > /dev/null 2>&1\n}\nif is_up 10.10.20.20; then echo \"up\"; fi"
+        },
+        {
+          "type": "p",
+          "text": "Look at the last line: `if` runs a command and checks its exit code. No brackets needed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `trap 'rm -f \"$tmp\"' EXIT` do in a script?",
+          "answer": "It cleans up the temporary file when the script ends, no matter how: normally, by a failure or with Ctrl+C."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which variable holds the number of arguments?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "33dbfd3e670feb9e6f3c0c45a20c1e2ddee57f7fe74009d79bfa6878d2b78c65"
+            ]
+          },
+          "hints": [
+            "A dollar sign and the sign for \"number\"."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which part of the line sends a message to the error channel?",
+          "kind": "answer",
+          "format": ">&*",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "cae38311dc051fd301c1d7643c3273d067d0d395203a6c78215e5982cdb355d5",
+              "031d0996e1edfb45f8f703f0aae7b8c2e0698747f5b9a5093cc4718191bad017"
+            ]
+          },
+          "hints": [
+            "It stands behind the usage message."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Who Is Awake?",
+      "gist": "Read the list line by line, skip what isn't a server, ping each address once and remember whether anyone was missing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You want to know each morning which servers answer. That is a job for a script."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-admin:~$ cat task.txt\nstudent@srv-admin:~$ cat hosts.txt"
+        },
+        {
+          "type": "p",
+          "text": "Write `alive.sh` in the terminal. One way is a here-document: everything up to `EOF` goes into the file."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "cat > alive.sh <<'EOF'\n#!/bin/bash\n...\nEOF"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `task.txt`",
+          "Write the script and test it with `check`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with the loop from task 2 and the function from task 3. You can almost put them together.",
+          "Before the loop: `missing=0`. When a server is down: `missing=1`.",
+          "After the loop: `exit \"$missing\"`.",
+          "At the top: `if [[ $# -ne 1 ]]; then echo \"usage: $0 FILE\" >&2; exit 2; fi`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many of the ten servers don't answer?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d2cc8ae665fa79a5491600e7b956097accd7190a6e63c5304747b25c997e2e69",
+              "a79561e15c7b484d62533167cd904b966ae2a8d34c4b486f7a1cd84c4c58318b"
+            ]
+          },
+          "hints": [
+            "Ping each one, or let your script do it."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which database server is down?",
+          "kind": "answer",
+          "format": "**-**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "050bd2b77614a87af977b17607ab1ad6840d1d91b3dd59e2bb7c641899c38957"
+            ]
+          },
+          "hints": [
+            "Two servers have \"db\" in their name."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Let `check` test your script. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*******_*****_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "56998fd5440828e7db08f3dd4dacb7ab214a379868e28b853311251de3941cd7"
+            ]
+          },
+          "hints": [
+            "`check` tells you what is still missing.",
+            "Think of the exit code and of the case without a file name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Every Morning at Six",
+      "gist": "Cron runs a job at fixed times, with five fields for minute, hour, day, month and weekday. Such a job needs full paths, a place for its messages, and no password in the script.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "┌ minute  ┌ hour  ┌ day of the month  ┌ month  ┌ day of the week (1 = Monday)\n0         6       *                   *        1-5     /opt/admin/alive.sh /etc/hosts.list",
+          "caption": "a line in the table of jobs (crontab -e)"
+        },
+        {
+          "type": "p",
+          "text": "That means: at 06:00 from Monday to Friday. `*/10` in the first field means every ten minutes."
+        },
+        {
+          "type": "p",
+          "text": "Three traps that every administrator falls into once:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cron knows hardly any search path. Write `/usr/bin/python3`, not `python3`.",
+            "Nobody sees the output. Send it to a file or to the journal: `… 2>&1 | logger -t alive`.",
+            "If a run takes longer than the interval, two copies run at the same time. `flock` prevents that."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Scripts need passwords, and that makes them a target. Never write one into the script itself: it ends up in backups, in Git and on every colleague's screen. Put it in a separate file that only the owner may read, or better, in a secret store."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your script works in the terminal, but not in cron: \"command not found\". What is the reason?",
+          "answer": "In cron the PATH is much shorter. Use the full path of the program or set PATH at the top of the script."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The same thing on Windows, where scripts work with objects."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "On which day of the week does `30 4 * * 1 /opt/clean.sh` run?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d5ab16dc7536074386fe775b0f6076c82b08d725a9583fbf89fcccf0172d2398",
+              "2d8d86a4a7024f5a59feb388450ed6c5f8c257d1c6efaef05f0dc389f7d0f03e",
+              "8bc389036f927dcfd3633862c367ab3715e8719828767ccd37c0ac4b0ff55690",
+              "092f9fe4f305c63e11d17b781cdce92fa24c46203ebc52cd4ca0c55c64ceb6d2"
+            ]
+          },
+          "hints": [
+            "The last of the five fields."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "A file with a password: only the owner may read and write it. Which number do you give to `chmod`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1a426542f82b745317cfeec19e6d8b22245f98152668d1a2f132c007d69942e6",
+              "26a6828fdde0920861e8f001cc856523c53a7d6b9cc1a3a63c9ec34923de49a2"
+            ]
+          },
+          "hints": [
+            "4 + 2, and nothing for the others."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "My script copes with blanks, comments and missing servers.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

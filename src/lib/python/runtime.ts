@@ -13,6 +13,9 @@ export interface PyHost {
   listDir?(path: string): string[]
   isDir?(path: string): boolean
   exists?(path: string): boolean
+  chmod?(path: string, bits: number): void
+  remove?(path: string): void
+  makeDirs?(path: string): void
   cwd?: string
   env?: Record<string, string>
   argv?: string[]

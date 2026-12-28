@@ -1,0 +1,260 @@
+{
+  "id": "cs-p2-m1-r5",
+  "code": "CS 7",
+  "title": "Challenge: Pointer Puzzles",
+  "subtitle": "Read memory like a map",
+  "description": "You get a page of raw memory and a few lines of C. Follow the addresses, walk along a linked list by hand or with a script, and read the text it hides.",
+  "difficulty": "Medium",
+  "minutes": 60,
+  "tags": [
+    "Challenge",
+    "C",
+    "Pointers"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "puzzlebox",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to puzzlebox, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "puzzlebox\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "All numbers are stored with the lowest byte first (little-endian).\nPointers have 4 bytes here.\n\nmemory.txt    a page of memory, starting at address 0x1000\nlayout.c      what the program stored there\nquiz.c        for the first puzzle. Check your answers with:  quiz\n",
+          "memory.txt": "1000: e0 11 00 00 f0 11 00 00 00 12 00 00 10 12 00 00\n1010: 98 11 00 00 3d e9 e6 82 7a dd e8 6e ac 8e c5 71\n1020: 70 dc 5b d3 01 be 32 34 39 bc f8 8f 2a 94 59 2c\n1030: 53 5a e4 bb 2e 31 d7 fd 99 66 96 be 92 38 02 f3\n1040: 5f 00 00 00 88 11 00 00 6e 00 00 00 60 11 00 00\n1050: 86 36 ab ff aa d1 fa df 64 e6 01 a4 40 3c 4a ab\n1060: 5f 00 00 00 c8 10 00 00 6f 00 00 00 88 10 00 00\n1070: 6c 00 00 00 f0 10 00 00 6e 00 00 00 50 11 00 00\n1080: 7b 00 00 00 a0 10 00 00 6c 00 00 00 70 10 00 00\n1090: 8d 99 52 96 b3 9f 36 21 7d 00 00 00 00 00 00 00\n10a0: 66 00 00 00 68 10 00 00 30 8b 4b 65 84 85 6a 11\n10b0: dc 4b 6a 02 6c 4e 74 82 69 00 00 00 10 11 00 00\n10c0: 39 d7 76 6a dd 5d 02 ac 75 00 00 00 48 10 00 00\n10d0: 48 00 00 00 40 11 00 00 4f 77 24 31 e4 e3 79 3f\n10e0: b4 45 61 3e d6 95 ea e1 65 00 00 00 08 11 00 00\n10f0: 6f 00 00 00 58 11 00 00 c2 47 d8 4c 20 25 e7 5c\n1100: 5f 00 00 00 78 10 00 00 78 00 00 00 30 11 00 00\n1110: 6c 00 00 00 00 11 00 00 6c 00 00 00 98 10 00 00\n1120: 4b e3 48 95 75 56 56 cd ca 89 1e 0d ab 11 3a 81\n1130: 74 00 00 00 60 10 00 00 f9 97 21 34 cf 55 26 ed\n1140: 4d 00 00 00 80 10 00 00 93 a8 16 8d ae 57 54 48\n1150: 75 00 00 00 b0 11 00 00 77 00 00 00 40 10 00 00\n1160: 74 00 00 00 b8 10 00 00 ea ee 4d 6f e7 f6 91 bc\n1170: eb 7c fe 02 bc e2 95 38 75 c1 85 88 1d 9a b3 06\n1180: 63 95 97 33 62 01 2a b7 6e 00 00 00 e8 10 00 00\n1190: 49 9f 24 d8 10 20 68 38 54 00 00 00 d0 10 00 00\n11a0: fc 01 d2 7d 5a f8 7e 34 7c c2 24 c0 ca 64 1d 1c\n11b0: 6c 00 00 00 18 11 00 00 eb db 98 24 7c de 32 9b\n11c0: e7 03 18 94 a7 55 46 4e bf 15 ac e9 0e eb cb 40\n11d0: 65 58 7b e5 bd 3a d0 54 65 d7 dd 73 f5 2a 22 2d\n11e0: 6b 65 72 6e 65 6c 00 7a 5c 88 b0 f7 c2 fe 24 d4\n11f0: 70 61 63 6b 65 74 00 98 3f cb 0e 14 3e 7b dc 76\n1200: 73 6f 63 6b 65 74 00 91 26 4b b6 a8 47 1a 6d c0\n1210: 62 75 66 66 65 72 00 5a ce cc a6 de 52 3f 86 d2\n1220: aa 0a 21 34 f6 b2 6d a0 66 3b 16 c7 a2 27 d8 c4\n1230: 72 76 2d 61 9c 99 ff c1 78 46 c6 f3 b3 75 da 4b\n",
+          "layout.c": "char *names[4];          /* at 0x1000: four pointers to strings */\n\nstruct node {            /* 8 bytes */\n    char  value;         /* offset 0, followed by 3 unused bytes */\n    struct node *next;   /* offset 4, NULL at the end of the list */\n};\nstruct node *head;       /* at 0x1010: address of the first node */\n",
+          "quiz.c": "int a[5] = {10, 20, 30, 40, 50};   /* a is at address 0x2000, an int has 4 bytes */\nint *p = a + 1;\n\n/* A */  *(p + 2)\n/* B */  *p + 2\n/* C */  p[-1]\n/* D */  p + 3          (an address, in hex)\n/* E */  &a[4] - p      (careful: a number of elements)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "quiz": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Values for quiz.c':\n    print('Values for quiz.c')\nfor ask, want in [('A?', '40'), ('B?', '22'), ('C?', '10'), ('D? (0x....)', '0x2010'), ('E?', '3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{pointers_are_only_numbers}')\n"
+    },
+    "starter": "# memory.txt as a dictionary: address -> byte\nmem = {}\nfor line in open(\"memory.txt\"):\n    address, data = line.split(\": \")\n    for i, byte in enumerate(data.split()):\n        mem[int(address, 16) + i] = int(byte, 16)\n\ndef pointer(address):\n    \"\"\"The 4-byte number at this address, lowest byte first\"\"\"\n    return mem[address] + mem[address + 1] * 256        # not finished\n\nprint(hex(pointer(0x1010)))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Puzzle 1: Five Expressions",
+      "gist": "Work out five short expressions with a pointer into an array. Remember that plus one means one element further, not one byte.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No program to run this time, only `quiz.c` and your head. Draw the five boxes of the array with their addresses first."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@puzzlebox:~$ cat quiz.c"
+        },
+        {
+          "type": "p",
+          "text": "Type `quiz` when you have all five values."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "This is a challenge",
+          "text": "The hints cost nothing, but draw a picture before you use one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `quiz.c`",
+          "Check your values with `quiz`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is `*(p + 2)`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2aba69051eb0532d29beafe0870dd5c9b94365fce89d1ed80a8c2ec087bafdb8"
+            ]
+          },
+          "hints": [
+            "p points to the second element. Go two further."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does `quiz` give you for five right answers? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{********_***_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "725c32dc9d87bfcfca4ab6c6ac051c8cba61d28b820bdcb449c9320ecc35ed83"
+            ]
+          },
+          "hints": [
+            "`*p + 2` is not the same as `*(p + 2)`: the star comes first.",
+            "D: p is at 0x2004, and three ints are 12 bytes, which is 0xC.",
+            "E: the distance between two pointers is counted in elements."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Puzzle 2: A Table of Pointers",
+      "gist": "At the start of the page are four addresses. Each one leads to a word that ends with a zero byte.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`layout.c` says that `names` starts at 0x1000: four pointers with 4 bytes each. The lowest byte comes first, so `e0 11 00 00` is the address 0x000011e0."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@puzzlebox:~$ cat layout.c\nstudent@puzzlebox:~$ head -2 memory.txt"
+        },
+        {
+          "type": "p",
+          "text": "Go to the address, and read characters until the zero byte. The Code Sandbox can turn hex into letters for you: `chr(0x6b)`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `layout.c`",
+          "Find `names` in `memory.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "To which address does `names[2]` point? (in hex)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a80bddbd7cd8d0eef1e66ae491d81381546529e3c6f3bf40b05f1a8e92ee5aeb",
+              "31212974da801a98697fb8be1ba515fc21cc4e2ff4f633aa40cfcf293294b891",
+              "b0f56d4f2d42f3276fa379a4da8e815a982217545d6402b51a88db3e62cf77ab"
+            ]
+          },
+          "hints": [
+            "`names[2]` is at 0x1000 + 2 × 4 = 0x1008.",
+            "Read the four bytes there backwards."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which word is stored there?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "162aae18221fee4b489ba7baee1345d169a073682a895a3ca2fa58d57bd77141"
+            ]
+          },
+          "hints": [
+            "Look at the line that starts with 1200."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Puzzle 3: The Linked List",
+      "gist": "Every node holds one character and the address of the next node. Start at head, collect the characters, and stop when the address is zero.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "At 0x1010 is `head`, the address of the first node. Each node holds one character and, 4 bytes further on, the address of the next one. The nodes are scattered all over the page."
+        },
+        {
+          "type": "p",
+          "text": "You can do it by hand, but a script is faster. Finish the function `pointer` in the Code Sandbox first: there are four bytes, not two. Then write a loop that walks from node to node."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Analysts do exactly this with a memory image of a hacked computer. The list of processes is a linked list in the kernel. A rootkit unhooks its own node from the list, so a good tool also scans the whole memory for nodes that no pointer leads to."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "At which address is the first node? (in hex)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3199eed91dd0c85c3ba176b1ea2ef23e24ceb0682439564e9507380a7d50589a",
+              "a3f56e62250c56e0a93a38026dd175ff9c6b8a3e8a8e5f5e9739dbdc1399ff80"
+            ]
+          },
+          "hints": [
+            "Read the four bytes at 0x1010 backwards."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which text is stored in the list? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{******_****_*****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "bed3fda96c308ecb52c3855abd8b7eb8e9d0c256345d6e687e46e8057135679d"
+            ]
+          },
+          "hints": [
+            "The last node has the address 0 in `next`.",
+            "`while at != 0:` add `chr(mem[at])` to the text, then `at = pointer(at + 4)`."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "I followed a linked list through raw memory.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

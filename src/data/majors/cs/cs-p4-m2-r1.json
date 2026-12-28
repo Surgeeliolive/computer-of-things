@@ -1,0 +1,442 @@
+{
+  "id": "cs-p4-m2-r1",
+  "code": "CS 44",
+  "title": "Classical Ciphers & Frequency Analysis",
+  "subtitle": "Three thousand years of secrets",
+  "description": "For most of history, secret writing meant shuffling and exchanging letters. Break three famous ciphers with nothing but counting, and learn why every one of them had to fail.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Cryptography",
+    "History",
+    "Python"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "cipher-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to cipher-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "cipher-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "order.txt     moved letters\nstory.txt     exchanged letters\nletter.txt    a cipher that was called unbreakable\nkey.txt       your findings for story.txt, one per line: SECRET=PLAIN\nsub           shows a text with the letters you know: sub key.txt story.txt\nrepeats       finds groups of letters that occur several times\n",
+          "order.txt": "Xppe esp nzfctpc le esp yzces rlep le ytyp. Esp ylxp td Qlwvypc. Mfcy estd yzep.\n",
+          "story.txt": "Kxq lho hgmxkxlinq eqqcqj djlkq w hqkkqj qyqjz qyqtgtm. Xq tqyqj nqtk kxqf. Xq eqck kxq hqkkqjn gt w dlloqt rxqnk itoqj kxq nkwgjn wto kxlimxk kxwk tlvloz dliho qyqj jqwo kxqf.\nDxqt kxq xlinq dwn nlho, kxq tqd ldtqj alito kxq rxqnk wto lcqtqo gk. Qyqjz cwmq dwn aihh la nkjwtmq dljon. Nxq rlitkqo kxq hqkkqjn alj kxjqq owzn. Kxq flnk rlfflt ngmt xwo kl nkwto alj ltq hqkkqj, wto kxq nxljk dljo wk kxq nkwjk la nl fwtz hgtqn xwo kl vq kxq.\nWakqj kxwk, kxq jqnk dwn qwnz. Kxq mjqwk nqrjqk la kxq eqqcqj dwn w jqrgcq alj agnx nlic. Vqkdqqt kxq cwmqn nxq whnl alito w nfwhh rwjo. Lt gk nkllo lthz kxgn: KXF{rlitk_kxq_hqkkqjn}\n",
+          "letter.txt": "Fg jirk nxmvgl, zlv pqtxvk qt xyba zsng qy pfgo gru mpk imxvorxl ixi utzq. Xyx xksgem niix ixi wkqkrueg, hyk mpkc exdkv rls clp B kgqv. Xdkvp fwxrzgo O ares zs kam neiuwav rgl islgb zlv lpotj. Mpkvv pmxi jxdkr fy bnid hv Ssewie eew mrimxv uj kams se Yzohrr. Bni ctzmijm wti sxturxl bu xyx jxskamx sw mpk qrrwx, eew vuffwg qrfpa clrm qz grkzoij.\nHvk imxvorx B ukx kam hvfmpkv fy bni dtguv zg bni cbjxeir. Pk ejdmj qv ppkxyxz O pzdm zlv lmg. M jtqj xytb O pzdm zlv fwarktqtw, rgl ni ctcmlvw nuv r ewtk kbuk. Wzgkk xytb jep mpkvv aiy fvxv g qrg iz xyx kuvexz uj dr azvvxb. Ni ixijw kam yedx vkajiivii xdkvp fwxrzgo.\nVpvtak wvgl zlv gmdx cxbziil bu xyx jgovkg, tsk mw zlv awawv. Mpk frdmx mj awtijm ith jam timxz lsizmzw rggzlzgo. Clvg guy nkqzi kh pkv, llm zlvlm csiwa, ys kaiz wyx stsnl bnek mpk pvmbkv thukw wkws cfn: BNQ{jawxx_bxgy_vvimgx_kamswvedkw}\n",
+          "key.txt": "# one pair per line, for example  Q=E\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "sub": "import sys\nif len(sys.argv) != 3: print('usage: sub KEYFILE TEXTFILE     (KEYFILE has lines such as Q=E)'); sys.exit(1)\ntry: key = open(sys.argv[1]).read(); text = open(sys.argv[2]).read()\nexcept OSError: print('sub: cannot open the file'); sys.exit(1)\nm = {}\nfor l in key.split('\\n'):\n    p = l.split('#')[0].replace(' ', '').upper().split('=')\n    if len(p) == 2 and len(p[0]) == 1 and len(p[1]) == 1: m[p[0]] = p[1]\nback = {}\nfor k in m:\n    if m[k] in back: print(f'sub: both {back[m[k]]} and {k} stand for {m[k]}'); sys.exit(1)\n    back[m[k]] = k\nout = ''\nfor c in text:\n    if c.upper() in m: x = m[c.upper()]; out += x if c.isupper() else x.lower()\n    elif c.isalpha(): out += '-'\n    else: out += c\nprint(out.rstrip('\\n'))\n",
+      "repeats": "import sys\nif len(sys.argv) != 2: print('usage: repeats FILE     (groups of six letters that occur more than once)'); sys.exit(1)\ntry: s = ''.join([c for c in open(sys.argv[1]).read().upper() if 'A' <= c <= 'Z'])\nexcept OSError: print('repeats: cannot open ' + sys.argv[1]); sys.exit(1)\nseen = {}; n = 0\nfor i in range(len(s) - 5):\n    g = s[i:i + 6]\n    if g in seen and n < 20: print(f'{g}   again after {i - seen[g]} letters'); n += 1\n    seen[g] = i\n"
+    },
+    "starter": "text = open(\"letter.txt\").read()\nletters = [c for c in text.upper() if \"A\" <= c <= \"Z\"]\n\nLENGTH = 1        # TODO: the length of the key word\n\nkey = \"\"\nfor i in range(LENGTH):\n    column = letters[i::LENGTH]                              # every LENGTH-th letter\n    common = max(sorted(set(column)), key=column.count)      # the most common one\n    key += chr((ord(common) - ord(\"E\")) % 26 + ord(\"A\"))     # it probably stands for E\nprint(\"key:\", key)\n\nout = \"\"\ni = 0\nfor c in text:\n    if c.isalpha():\n        shift = ord(key[i % LENGTH]) - ord(\"A\")\n        base = ord(\"A\") if c.isupper() else ord(\"a\")\n        out += chr((ord(c) - base - shift) % 26 + base)\n        i += 1\n    else:\n        out += c\nprint(out)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Moved Letters",
+      "gist": "Every letter moves the same number of places in the alphabet. There are so few possibilities that you can simply try them all.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Break a Caesar cipher by trying all keys",
+            "Break a substitution by counting letters",
+            "Find the length of a repeated key",
+            "Explain what a perfect cipher would need"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Cryptography** is the art of writing so that only the right people can read it. **Cryptanalysis** is the art of reading it anyway. Both are as old as letters."
+        },
+        {
+          "type": "p",
+          "text": "Three words you need all the time: the readable text is the **plaintext**, the secret one is the **ciphertext**, and the secret that connects them is the **key**."
+        },
+        {
+          "type": "p",
+          "text": "Julius Caesar moved each letter three places: A became D, B became E. The key is the number of places."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat order.txt",
+          "caption": "A note that somebody found"
+        },
+        {
+          "type": "p",
+          "text": "The weakness is obvious: the alphabet has 26 letters. One of the 26 shifts does nothing, so only a few keys are left. Trying all of them is called **brute force**."
+        },
+        {
+          "type": "p",
+          "text": "`tr` exchanges letters, and it can move the alphabet for you:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tr 'd-za-cD-ZA-C' 'a-zA-Z' < order.txt",
+          "caption": "One attempt: move every letter back by three places"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Write a loop in the Code Sandbox that tries all shifts on `order.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "By how many places were the letters moved forward?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e70ede5e8de296e6dbccb28b5f340d9668a05d1e80642a8c2407a39ab8f6f2c2",
+              "c2b1aedc904c5183bac3753425206e2e4f98264e8e383d2ab5d125c76d9e522a"
+            ]
+          },
+          "hints": [
+            "Try all shifts from 1 to 25 and look for English words."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the name of the courier?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d7ded7235a8df3ed5fa93a8ea7305934ec8a8082b501b04307b3fae882b89438"
+            ]
+          },
+          "hints": [
+            "It is in the second sentence."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "How many different shifts change the text at all?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58a8583b6abfffc963a8cd07d0b66be23833a05b807e1bff3ec6182697d04058"
+            ]
+          },
+          "hints": [
+            "A shift by 26 places brings you back to the start."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Exchanged Letters",
+      "gist": "If every letter is always replaced by the same other one, the frequencies stay visible. The most common sign stands for the most common letter of the language.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Better: exchange every letter for **any** other one. Q stands for E, K stands for T, and so on. This is a **substitution cipher**. The number of possible keys has 27 digits. Nobody can try them all."
+        },
+        {
+          "type": "p",
+          "text": "And yet it was broken more than a thousand years ago, by the scholar **Al-Kindi** in Baghdad. His idea: letters aren't equally common. In English, **E** comes first, followed by T, A, O, I and N. The secret text has other signs, but the **same frequencies**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep -o '[A-Za-z]' story.txt | tr a-z A-Z | sort | uniq -c | sort -rn | head -5",
+          "caption": "Count the signs of the story"
+        },
+        {
+          "type": "p",
+          "text": "The rest is like a crossword puzzle. Which word has three letters and stands everywhere? What are the only two words with one letter? Which letters are doubled?"
+        },
+        {
+          "type": "p",
+          "text": "Write what you know into `key.txt`, one pair per line, and look at the text:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sub key.txt story.txt | head -2",
+          "caption": "Unknown letters are shown as -"
+        },
+        {
+          "type": "p",
+          "text": "And there is a gift: you know how a flag begins. Known pieces of plaintext are called **cribs**. They have broken more ciphers than all computers together."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find letter after letter and collect the pairs in `key.txt`",
+          "Read the text with `sub key.txt story.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with `Q=E`, `K=T`, `X=H`. After that, look at the word in front of the curly bracket."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which sign stands for the most common letter of the English language?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0d29005e03c49e1f9cdbf5c9986779cd7c6e618852281595e70e0ed7fceb1563"
+            ]
+          },
+          "hints": [
+            "Look at the first line of the count."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which flag stands on the card?",
+          "kind": "flag",
+          "format": "THM{*****_***_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "69a856d95618cff522e071bcac75927136d7aa7335865626047213d923054edc"
+            ]
+          },
+          "hints": [
+            "E and T first, then \"the\". The word before { has three letters that you know."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Unbreakable One",
+      "gist": "A key word moves each letter by a different amount, so simple counting fails. But the word repeats, and equal pieces of text at the right distance reveal its length.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If one alphabet is too easy, take several. The **Vigenère cipher** uses a key word. Its letters say how far to move:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "plaintext    M E E T M E\nkey          C A T C A T\nciphertext   O E X V M X",
+          "caption": "The key word CAT: C = 2, A = 0, T = 19"
+        },
+        {
+          "type": "p",
+          "text": "The first E becomes E, the second one X. Counting single letters doesn't help any more. For three hundred years, the French called it *le chiffre indéchiffrable*, the cipher that can't be read."
+        },
+        {
+          "type": "p",
+          "text": "Its weakness is that the key **repeats**. If the same word of the plaintext meets the same part of the key, the result is the same too. The distance between two such places is a multiple of the key length."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ repeats letter.txt",
+          "caption": "Equal pieces and their distances"
+        },
+        {
+          "type": "p",
+          "text": "Which number divides all distances? That is the length n. And then every n-th letter was moved by the same amount. So you have n simple Caesar ciphers, and you can count again."
+        },
+        {
+          "type": "p",
+          "text": "The Code Sandbox does the counting for you. It only needs the length."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the length of the key with `repeats letter.txt`",
+          "Set `LENGTH` in the Code Sandbox and read `letter.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How long is the key word?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a620bbe7bfba34e7ad7097086e7277df4ca14145f979b125aa52aadfdfe30611",
+              "04e3df5fed4cc2b19f5ca6517e8af52442c8aca8d0937a404f1bc257c834f04c"
+            ]
+          },
+          "hints": [
+            "Look for the largest number that divides all distances."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the key word?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6fdbf6493ea0c8b571c2d2a0d6227573d9e1b9a5bb89f469886b935aacdc12b4"
+            ]
+          },
+          "hints": [
+            "Set the right length and run the program."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which flag is at the end of the letter?",
+          "kind": "flag",
+          "format": "THM{*****_****_******_**********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4922c0a72383aff1149ce93c5291513fad4377389a90e3c2a2311fd37a01c3e6"
+            ]
+          },
+          "hints": [
+            "It is in the last sentence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "What Would Be Perfect?",
+      "gist": "A key as long as the message, completely random and used a single time, can't be broken by anybody. In practice it is hard to deliver such keys.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "What if the key word never repeated? If it is as long as the text, really random, and never used again? Then you have the **one-time pad**."
+        },
+        {
+          "type": "p",
+          "text": "It can't be broken. Not \"hard to break\", but impossible, and this can be proved. For every possible plaintext there is a key that leads to it. \"ATTACK\" and \"PICNIC\" are equally possible, and nothing in the ciphertext tells you which one is right."
+        },
+        {
+          "type": "p",
+          "text": "So why doesn't everybody use it? Because of the key. For one gigabyte of data, you need one gigabyte of random key, and you must bring it safely to the other person. If you can do that, you could bring the data itself."
+        },
+        {
+          "type": "p",
+          "text": "And there is one strict rule. In the 1940s, Soviet offices used some pads **twice**. American analysts noticed it and read parts of the messages for decades. The project was called **Venona**."
+        },
+        {
+          "type": "p",
+          "text": "In the Second World War, the German **Enigma** machine changed the alphabet after every letter. It was broken as well, in Poland and later at Bletchley Park. Two things helped: a letter was never encrypted as itself, and many messages began with the same words."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "All these ciphers were secret inventions, and their owners were sure of them. Real security comes from methods that everybody can examine. Never invent your own cipher for real data."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Somebody offers a program with \"military encryption that only we know\". What do you think?",
+          "answer": "Be careful. If the method must stay secret, nobody independent has examined it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Modern ciphers mix whole blocks of bits, again and again. They can't be broken by counting. But they can be used wrongly."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What must you never do with the key of a one-time pad?",
+          "kind": "answer",
+          "format": "***** **",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eb764ab568d79a608e979dcc53eef5c0fb3a406e560044710570f2c7515cdcd7",
+              "a3c8cde789cf830c9ffd25197efbb88ab3b78b8756477c0e91b2ff0b9ea159c3",
+              "0359fa2719e3e6e10fc501572a3d3972723f54dd483bcc4ff15b47fe70ad7513",
+              "a1d007057c9de2573f912ae8c75de4e328cf7d1171390b909cf4ae76a218a973",
+              "570021b6821de72ecf4a437262986d5591378b3dfd5398c94ca76c1772e9987a"
+            ]
+          },
+          "hints": [
+            "Remember the story from the 1940s."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which cipher can't be broken, not even with unlimited computers?",
+          "kind": "answer",
+          "format": "***-**** ***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "90771b6fd8884ada1cda0c73e35b81a94d18477dab0ae1b07a707106a2a86ac1",
+              "c1c53e36226c855bc6045f5c77f8a15df401eacb8173eb4ccbdf9077d8b14aec",
+              "9cdea60e060ec543c1f099529acecc5364dc1bf2fa2ed598f00cfaeee54f448a"
+            ]
+          },
+          "hints": [
+            "The name says how often a key may be used."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "You broke three ciphers that people once trusted with their lives.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

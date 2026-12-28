@@ -37,7 +37,7 @@ export async function checkAnswer(question: Question, raw: string): Promise<bool
 
 const FLAG_RE = new RegExp(`^${FLAG_PREFIX}\\{[^{}\\s]+\\}$`)
 
-/** Cheap client-side format check so a typo'd flag doesn't burn a daily move. */
+/** Cheap client-side format check so a typo'd flag doesn't count as an attempt. */
 export function formatProblem(question: Question, raw: string): string | null {
   const value = raw.trim()
   if (!value) return 'Type an answer first.'

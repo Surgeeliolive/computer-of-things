@@ -1,0 +1,547 @@
+{
+  "id": "cs-p3-m1-r2",
+  "code": "CS 21",
+  "title": "Sorting, Searching & Divide-and-Conquer",
+  "subtitle": "Cut the problem in half, again and again",
+  "description": "Search a million entries in twenty looks. Sort them without comparing every pair. Both work by dividing the problem, and both have a worst case worth knowing.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Algorithms",
+    "Sorting",
+    "Searching"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "sort-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to sort-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "sort-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "probe N          shows entry N of a sorted list with 1000 entries (you look for 14355)\nsortlab ALGO FILE   sorts a file and counts the comparisons\nrandom.txt       200 numbers in random order\nsorted.txt       the same numbers, already sorted\n",
+          "random.txt": "2964\n1688\n6299\n8563\n9971\n7667\n1897\n9282\n9803\n2143\n3334\n2924\n8463\n7511\n2548\n1607\n5555\n2184\n3167\n7419\n8590\n7665\n4900\n3884\n4528\n8077\n9788\n5543\n5429\n5770\n8342\n2921\n3611\n1341\n9636\n1273\n2349\n4326\n7099\n2130\n1914\n4790\n6743\n3452\n7328\n1189\n1809\n8866\n1679\n3616\n7011\n8264\n6568\n7787\n8719\n6560\n3221\n7474\n7413\n7924\n1617\n6142\n3978\n2446\n8519\n5412\n9703\n6801\n5244\n4479\n1087\n8259\n7253\n5405\n2028\n6737\n2589\n9663\n3557\n3962\n1363\n3037\n4787\n8990\n9576\n2285\n7953\n2787\n6412\n4090\n8607\n6906\n2975\n4647\n4984\n3549\n8614\n5231\n6995\n2129\n8072\n9562\n4054\n2552\n4962\n2117\n8964\n6517\n8712\n5006\n7051\n2603\n2864\n7904\n5102\n4068\n4963\n1781\n6425\n1021\n7490\n9377\n2629\n3696\n6811\n4006\n1630\n5265\n9973\n5877\n3529\n8110\n2136\n7173\n1946\n8044\n7139\n6109\n9673\n3355\n3903\n2122\n6920\n8729\n2870\n8507\n1696\n7297\n9898\n8551\n5514\n1312\n1388\n6716\n3457\n5946\n9942\n4209\n8730\n4199\n5782\n6340\n6184\n3009\n2899\n3394\n4009\n3170\n8097\n7662\n3873\n4727\n2809\n4846\n6483\n8054\n9132\n4010\n2264\n2402\n4032\n1098\n8088\n8512\n9122\n2892\n7927\n4112\n2366\n2886\n5108\n1150\n3852\n8059\n8405\n2296\n3168\n3944\n8297\n7676\n",
+          "sorted.txt": "1021\n1087\n1098\n1150\n1189\n1273\n1312\n1341\n1363\n1388\n1607\n1617\n1630\n1679\n1688\n1696\n1781\n1809\n1897\n1914\n1946\n2028\n2117\n2122\n2129\n2130\n2136\n2143\n2184\n2264\n2285\n2296\n2349\n2366\n2402\n2446\n2548\n2552\n2589\n2603\n2629\n2787\n2809\n2864\n2870\n2886\n2892\n2899\n2921\n2924\n2964\n2975\n3009\n3037\n3167\n3168\n3170\n3221\n3334\n3355\n3394\n3452\n3457\n3529\n3549\n3557\n3611\n3616\n3696\n3852\n3873\n3884\n3903\n3944\n3962\n3978\n4006\n4009\n4010\n4032\n4054\n4068\n4090\n4112\n4199\n4209\n4326\n4479\n4528\n4647\n4727\n4787\n4790\n4846\n4900\n4962\n4963\n4984\n5006\n5102\n5108\n5231\n5244\n5265\n5405\n5412\n5429\n5514\n5543\n5555\n5770\n5782\n5877\n5946\n6109\n6142\n6184\n6299\n6340\n6412\n6425\n6483\n6517\n6560\n6568\n6716\n6737\n6743\n6801\n6811\n6906\n6920\n6995\n7011\n7051\n7099\n7139\n7173\n7253\n7297\n7328\n7413\n7419\n7474\n7490\n7511\n7662\n7665\n7667\n7676\n7787\n7904\n7924\n7927\n7953\n8044\n8054\n8059\n8072\n8077\n8088\n8097\n8110\n8259\n8264\n8297\n8342\n8405\n8463\n8507\n8512\n8519\n8551\n8563\n8590\n8607\n8614\n8712\n8719\n8729\n8730\n8866\n8964\n8990\n9122\n9132\n9282\n9377\n9562\n9576\n9636\n9663\n9673\n9703\n9788\n9803\n9898\n9942\n9971\n9973\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "probe": "import json, os, sys\nV = [1025, 1065, 1076, 1119, 1169, 1179, 1192, 1236, 1251, 1302, 1353, 1408, 1423, 1481, 1517, 1571, 1603, 1607, 1656, 1685, 1713, 1753, 1773, 1809, 1864, 1898, 1953, 2012, 2058, 2072, 2100, 2154, 2168, 2171, 2179, 2192, 2197, 2235, 2285, 2306, 2331, 2362, 2372, 2404, 2424, 2442, 2466, 2495, 2547, 2554, 2608, 2633, 2658, 2697, 2717, 2728, 2773, 2820, 2828, 2841, 2877, 2892, 2936, 2980, 2990, 3048, 3068, 3109, 3133, 3188, 3238, 3273, 3276, 3311, 3320, 3329, 3386, 3404, 3450, 3484, 3520, 3547, 3577, 3580, 3606, 3647, 3701, 3718, 3766, 3777, 3793, 3823, 3857, 3912, 3941, 3998, 4052, 4083, 4105, 4158, 4196, 4219, 4275, 4314, 4329, 4369, 4414, 4438, 4444, 4487, 4516, 4572, 4617, 4656, 4700, 4727, 4735, 4739, 4753, 4779, 4797, 4849, 4861, 4911, 4940, 4964, 4993, 4998, 5044, 5050, 5081, 5138, 5178, 5221, 5280, 5298, 5345, 5362, 5407, 5457, 5484, 5543, 5594, 5614, 5652, 5698, 5755, 5806, 5862, 5880, 5889, 5941, 5954, 6004, 6038, 6085, 6119, 6136, 6177, 6202, 6230, 6244, 6302, 6344, 6403, 6417, 6467, 6514, 6565, 6618, 6621, 6658, 6668, 6707, 6750, 6790, 6844, 6850, 6875, 6890, 6934, 6987, 7024, 7074, 7083, 7092, 7116, 7149, 7179, 7194, 7253, 7286, 7306, 7338, 7360, 7413, 7436, 7489, 7525, 7576, 7586, 7615, 7653, 7692, 7718, 7728, 7770, 7782, 7824, 7846, 7857, 7866, 7887, 7897, 7924, 7969, 8003, 8049, 8061, 8076, 8096, 8147, 8195, 8253, 8299, 8354, 8362, 8382, 8422, 8453, 8470, 8481, 8516, 8570, 8584, 8625, 8655, 8669, 8710, 8720, 8734, 8740, 8754, 8798, 8813, 8821, 8880, 8936, 8968, 8992, 9016, 9031, 9048, 9060, 9096, 9110, 9160, 9179, 9212, 9263, 9283, 9287, 9316, 9361, 9364, 9374, 9422, 9428, 9469, 9474, 9504, 9508, 9532, 9555, 9565, 9580, 9635, 9668, 9697, 9718, 9739, 9773, 9802, 9807, 9854, 9899, 9906, 9922, 9934, 9937, 9940, 9999, 10046, 10051, 10096, 10151, 10163, 10185, 10203, 10209, 10246, 10279, 10299, 10315, 10318, 10332, 10352, 10363, 10413, 10447, 10467, 10493, 10496, 10521, 10542, 10564, 10580, 10639, 10660, 10689, 10707, 10732, 10791, 10840, 10880, 10933, 10945, 10989, 10992, 11006, 11054, 11112, 11165, 11200, 11247, 11293, 11313, 11317, 11349, 11401, 11416, 11424, 11427, 11470, 11508, 11557, 11562, 11599, 11623, 11650, 11682, 11720, 11744, 11758, 11800, 11844, 11887, 11905, 11950, 11958, 12007, 12043, 12095, 12116, 12127, 12152, 12175, 12205, 12230, 12238, 12262, 12320, 12342, 12396, 12444, 12484, 12531, 12552, 12559, 12575, 12578, 12632, 12670, 12682, 12727, 12747, 12773, 12799, 12842, 12865, 12885, 12943, 12988, 12995, 13027, 13032, 13059, 13105, 13131, 13186, 13201, 13205, 13227, 13261, 13265, 13277, 13336, 13374, 13418, 13432, 13490, 13549, 13555, 13606, 13619, 13661, 13683, 13724, 13761, 13775, 13793, 13800, 13842, 13853, 13905, 13939, 13942, 13994, 14051, 14096, 14133, 14139, 14153, 14194, 14252, 14271, 14318, 14355, 14374, 14412, 14471, 14507, 14564, 14573, 14590, 14627, 14671, 14699, 14732, 14765, 14819, 14834, 14865, 14917, 14933, 14959, 15017, 15054, 15058, 15063, 15074, 15122, 15167, 15209, 15235, 15264, 15288, 15309, 15366, 15378, 15394, 15443, 15470, 15520, 15576, 15635, 15639, 15642, 15662, 15676, 15718, 15767, 15772, 15783, 15823, 15870, 15919, 15960, 15986, 16034, 16074, 16115, 16149, 16205, 16251, 16290, 16340, 16367, 16378, 16425, 16432, 16442, 16471, 16474, 16522, 16579, 16582, 16635, 16684, 16718, 16736, 16779, 16787, 16815, 16834, 16863, 16897, 16903, 16913, 16925, 16960, 17000, 17048, 17088, 17138, 17181, 17210, 17269, 17290, 17308, 17343, 17379, 17396, 17445, 17487, 17543, 17550, 17605, 17656, 17671, 17708, 17743, 17779, 17822, 17872, 17921, 17961, 17995, 18008, 18063, 18088, 18094, 18149, 18176, 18210, 18217, 18254, 18280, 18316, 18349, 18405, 18442, 18501, 18530, 18548, 18569, 18618, 18642, 18686, 18730, 18762, 18780, 18792, 18845, 18866, 18898, 18953, 18976, 18994, 19026, 19038, 19086, 19128, 19132, 19143, 19195, 19240, 19291, 19349, 19395, 19398, 19412, 19463, 19470, 19496, 19520, 19576, 19603, 19618, 19656, 19681, 19690, 19699, 19725, 19765, 19786, 19793, 19831, 19861, 19887, 19934, 19990, 20029, 20046, 20090, 20138, 20165, 20198, 20212, 20230, 20258, 20280, 20337, 20361, 20391, 20427, 20486, 20535, 20587, 20635, 20654, 20660, 20663, 20714, 20758, 20805, 20841, 20881, 20908, 20943, 20994, 21016, 21065, 21079, 21124, 21135, 21159, 21181, 21237, 21253, 21312, 21359, 21418, 21477, 21512, 21544, 21585, 21601, 21615, 21618, 21626, 21666, 21706, 21731, 21777, 21808, 21861, 21864, 21904, 21947, 21969, 22011, 22062, 22096, 22102, 22151, 22161, 22205, 22263, 22302, 22338, 22365, 22412, 22424, 22477, 22522, 22573, 22629, 22644, 22682, 22697, 22737, 22751, 22762, 22791, 22798, 22826, 22852, 22908, 22932, 22944, 22969, 22989, 23038, 23055, 23076, 23123, 23132, 23177, 23228, 23254, 23276, 23288, 23338, 23349, 23381, 23405, 23448, 23496, 23531, 23544, 23565, 23598, 23637, 23661, 23667, 23711, 23760, 23807, 23864, 23900, 23909, 23965, 23983, 24029, 24039, 24089, 24115, 24151, 24174, 24231, 24245, 24285, 24299, 24313, 24349, 24407, 24435, 24494, 24528, 24553, 24571, 24626, 24639, 24688, 24713, 24721, 24742, 24765, 24778, 24817, 24850, 24868, 24908, 24960, 25012, 25037, 25080, 25099, 25144, 25152, 25175, 25178, 25231, 25250, 25293, 25332, 25367, 25404, 25448, 25488, 25494, 25546, 25586, 25638, 25652, 25678, 25696, 25721, 25751, 25805, 25814, 25870, 25882, 25923, 25960, 25985, 25992, 26018, 26060, 26086, 26091, 26145, 26177, 26233, 26248, 26257, 26314, 26366, 26370, 26399, 26437, 26475, 26528, 26531, 26582, 26591, 26614, 26662, 26713, 26754, 26771, 26828, 26882, 26915, 26921, 26933, 26956, 26996, 27018, 27074, 27088, 27126, 27150, 27185, 27200, 27230, 27238, 27259, 27287, 27326, 27365, 27390, 27434, 27465, 27473, 27520, 27553, 27584, 27594, 27642, 27662, 27716, 27734, 27780, 27785, 27812, 27815, 27866, 27886, 27936, 27943, 27964, 28005, 28049, 28108, 28147, 28178, 28234, 28241, 28265, 28269, 28328, 28385, 28428, 28481, 28494, 28541, 28546, 28566, 28579, 28612, 28656, 28669, 28723, 28765, 28819, 28835, 28843, 28895, 28919, 28964, 28981, 29029, 29067, 29086, 29124, 29136, 29147, 29165, 29209, 29261, 29273, 29299, 29332, 29364, 29410, 29466, 29483, 29526, 29571, 29598, 29607, 29660, 29694, 29717, 29741, 29754, 29791, 29832, 29884, 29943, 29963, 29988, 29998, 30052, 30094, 30135, 30183, 30191, 30225, 30267, 30303, 30362, 30390, 30449, 30506, 30515, 30565, 30595, 30630, 30647, 30689, 30733, 30744, 30796, 30820, 30869, 30895, 30899, 30915, 30944, 30959, 31008, 31055, 31074, 31120, 31146, 31175, 31179, 31227, 31257, 31293, 31322, 31349, 31407, 31460, 31511, 31568, 31622, 31638, 31685, 31701, 31757, 31783, 31791, 31836, 31864, 31882, 31922, 31979, 32036, 32046, 32087, 32093, 32116, 32129, 32185, 32197, 32255, 32273, 32278, 32291, 32341, 32396, 32416, 32454, 32506, 32537, 32543]\nF = '/tmp/.probe'\nused = json.loads(open(F).read()) if os.path.exists(F) else []\na = sys.argv[1:]\nif a == ['--reset']: open(F, 'w').write('[]'); print('Counter reset. You have 10 looks.'); sys.exit(0)\nif len(a) != 1 or not a[0].isdigit() or int(a[0]) > 999: print('usage: probe POSITION (0 to 999) | probe --reset'); sys.exit(1)\nif len(used) >= 10: print('All 10 looks are used. Start again with: probe --reset'); sys.exit(1)\ni = int(a[0]); used.append(i); open(F, 'w').write(json.dumps(used))\nprint(f'look {len(used)} of 10   position {i}   entry {V[i]}' + ('   too small' if V[i] < 14355 else '   too big' if V[i] > 14355 else '   FOUND   THM{ten_looks_are_enough}'))\n",
+      "sortlab": "import sys\n\ndef insertion(a):\n    n = 0\n    for i in range(1, len(a)):\n        j = i\n        while j > 0:\n            n += 1\n            if a[j - 1] <= a[j]: break\n            a[j - 1], a[j] = a[j], a[j - 1]; j -= 1\n    return n\ndef merge(a):\n    n = 0; w = 1\n    while w < len(a):\n        out = []\n        for s in range(0, len(a), 2 * w):\n            x = a[s:s + w]; y = a[s + w:s + 2 * w]; i = j = 0\n            while i < len(x) and j < len(y):\n                n += 1\n                if x[i] <= y[j]: out.append(x[i]); i += 1\n                else: out.append(y[j]); j += 1\n            out += x[i:] + y[j:]\n        a[:] = out; w *= 2\n    return n\ndef quick(a):\n    n = 0; todo = [a[:]]\n    while todo:\n        b = todo.pop()\n        if len(b) < 2: continue\n        p = b[0]; n += len(b) - 1\n        todo.append([x for x in b[1:] if x < p]); todo.append([x for x in b[1:] if x >= p])\n    return n\n\nA = {'insertion': insertion, 'merge': merge, 'quick': quick}\nif len(sys.argv) != 3 or sys.argv[1] not in A: print('usage: sortlab insertion|merge|quick FILE'); sys.exit(1)\ntry: a = [int(x) for x in open(sys.argv[2]).read().split()]\nexcept OSError: print('sortlab: no such file: ' + sys.argv[2]); sys.exit(1)\nn = A[sys.argv[1]](a)\nprint(f'{sys.argv[1]}   {len(a)} numbers   {n} comparisons')\n",
+      "seal": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Checksum of the merged list?', '953')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{halves_make_it_whole}')\n"
+    },
+    "starter": "a = [242, 431, 434, 472, 572, 596, 644, 686, 783, 855, 924, 960]\nb = [298, 396, 466, 512, 515, 616, 784, 889, 977]\n\ndef merge(a, b):\n    out = []\n    i = j = 0\n    while i < len(a) and j < len(b):\n        # TODO: append the smaller of a[i] and b[j] and move that index on\n        break\n    # TODO: append what is left of a and of b\n    return out\n\nm = merge(a, b)\nprint(len(m), \"numbers, sorted:\", m == sorted(a + b))\nprint(\"checksum:\", sum(k * x for k, x in enumerate(m, 1)) % 9973)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Binary Search",
+      "gist": "One look at the middle rules out half of the entries. Repeating this finds any entry in very few looks.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find an entry in a sorted list by hand and by program",
+            "Explain merge sort and quicksort",
+            "Say when a sort becomes slow",
+            "Choose the right algorithm for a job"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You look for a word in a paper dictionary. You open it in the middle. Too far? Then the right half is out. Open the middle of the left half, and so on."
+        },
+        {
+          "type": "p",
+          "text": "That is **binary search**. It needs one condition: the list must be **sorted**."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[ 3  8 15 19 | 24 | 33 41 56 70 ]      24 < 41 → right half\n             [ 33 | 41 | 56 70 ]       found after 2 looks",
+          "caption": "Looking for 41"
+        },
+        {
+          "type": "p",
+          "text": "Each look halves the rest. After 10 looks, 1,000 entries are down to one. After 20 looks, a million. That is O(log n)."
+        },
+        {
+          "type": "p",
+          "text": "Two mistakes are so common that they are famous:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Off by one**: after looking at the middle, it must leave the search area. Go on with middle + 1 or middle − 1, or the loop may never end.",
+            "**Overflow**: in C or Java, (low + high) can become too big for an int. This bug sat unnoticed in well-known libraries for years. Write low + (high − low) / 2."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why can't you use binary search on a list of names in random order?",
+          "answer": "If the middle name is \"too small\", you still don't know on which side yours is."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "About how many looks does binary search need for one million entries?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2121ce209fd1ee3c307f9ad96a051adaed94059d65c94ff0078c69b006c447bc",
+              "2d6330a0de2946bbacb6edfe5b4749868ce1ad8b769f7725450d944d9c64a5b9"
+            ]
+          },
+          "hints": [
+            "2 to the power of what is about a million?"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What must be true for a list before you can use binary search on it?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "71fccaa2bacc0b18c196ca2408e5e18c84120d8cba5965671e4e1a1e23f1925b",
+              "d1dfc3bca5ff8eba3830c96f1d682a14e74ac75a016b79793ccf0e71124ae20e",
+              "673eb80b15eac371c1b63637a64c5ff513a020a9f3b1ca25a50863c409d3b672",
+              "a2071292c19bf5961636c4766488a35d8ef9a35eb10a7ec72d733f9c0b5f365e"
+            ]
+          },
+          "hints": [
+            "Think of the dictionary."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Ten Looks",
+      "gist": "You play binary search by hand. The tool says whether the entry you looked at is too small or too big.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The list in the lab holds 1,000 entries, sorted by size. You may look at **ten** of them."
+        },
+        {
+          "type": "p",
+          "text": "You search for the entry 14355. The tool `probe` shows the entry at a position from 0 to 999 and says whether it is too small or too big."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ probe 499",
+          "caption": "The first look goes to the middle"
+        },
+        {
+          "type": "p",
+          "text": "Keep two numbers on a piece of paper: the **lowest** and the **highest** position that is still possible. After each look, one of them moves. The next look goes to the middle between them, rounded down."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "In real life",
+          "text": "Services that check for leaked passwords search files with hundreds of millions of sorted hashes. Binary search needs about 30 looks for that. Nobody loads the whole file."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the entry with `probe`, in at most ten looks"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with 0 and 999, middle 499. Too big? Then the highest possible position is now 498.",
+          "All looks used? `probe --reset` starts again."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which flag appears when you find the entry?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "d690b4299106f2ff077fbc7f9767a8f895dc948a50e317e2ebb16b8b3d17cd04"
+            ]
+          },
+          "hints": [
+            "Always look at the middle of what is left, rounded down."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "At which position is the entry?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "61f8446209d546c11e900107bcdc7185fb60086288112bad1393119ef6659513"
+            ]
+          },
+          "hints": [
+            "It is the number you gave to `probe` in the last look."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Merge Sort",
+      "gist": "Split the list until the pieces have one item, then join the pieces step by step. Joining two of them needs only one pass.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Simple sorting methods, such as **insertion sort**, compare almost every pair. That is O(n²)."
+        },
+        {
+          "type": "p",
+          "text": "**Divide and conquer** does better. It works in three steps: divide the problem, solve the parts, combine the results."
+        },
+        {
+          "type": "p",
+          "text": "**Merge sort** cuts the list into halves until each piece has one item. One item is always sorted. Then it **merges** pieces: compare the two front items, take the smaller one, repeat."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[2 7 9]  [3 4 8]   →  2\n[7 9]    [3 4 8]   →  2 3\n[7 9]    [4 8]     →  2 3 4\n[7 9]    [8]       →  2 3 4 7    … and so on",
+          "caption": "Merge two sorted lists"
+        },
+        {
+          "type": "p",
+          "text": "How long does it take? With 8 items there are 3 levels of merging (1 → 2 → 4 → 8), and each level touches all 8 items. In general: log n levels with n steps each, so **O(n log n)**. Always, no matter how the input looks."
+        },
+        {
+          "type": "p",
+          "text": "Its price is a second array of the same size."
+        },
+        {
+          "type": "p",
+          "text": "Merge sort is **stable**: items with an equal key keep their order. That matters when you sort a table by name first and by city second."
+        },
+        {
+          "type": "p",
+          "text": "The Code Sandbox holds a merge function with a gap. Fill it, and give the checksum to `seal`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete `merge` in the Code Sandbox until it prints `sorted: True`",
+          "Type the checksum into `seal`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Inside the loop: if a[i] <= b[j], append a[i] and add 1 to i. Otherwise append b[j] and add 1 to j. Remove the `break`.",
+          "After the loop: `out += a[i:] + b[j:]`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the checksum of the merged list?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "315e9dc9672ead421a96506402640431274b51035c27e9dad255bb9734d7ac05"
+            ]
+          },
+          "hints": [
+            "The loop ends when one list is used up. Don't forget the rest of the other one."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `seal` print for the right checksum?",
+          "kind": "flag",
+          "format": "THM{******_****_**_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "388873ebbaa1990990801bb4db7a76e3c928bd200b2e8cf3969ec5d5f7af2a5f"
+            ]
+          },
+          "hints": [
+            "Start `seal` and type the number."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "How many levels of merging does merge sort need for 1,024 items?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504aacd6a0a13d4e4538eae2061e6bc5641d1f5086f5ac0b88a9f96356f84e08",
+              "ada99e799e0905e9f2d4c1246538c5a0911fb914286601cdb5cd94f8eae2e4f6"
+            ]
+          },
+          "hints": [
+            "1 → 2 → 4 → 8 … How often do you double until you reach 1,024?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Quicksort and Its Bad Day",
+      "gist": "Quicksort picks one item, puts smaller items on the left and bigger ones on the right, and repeats. A poor choice of that item ruins the speed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Quicksort** divides in a different way. It picks one item, the **pivot**. Everything smaller goes to the left, everything bigger to the right. Then it does the same with both sides."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[5 2 8 1 9 3]   →   [2 1 3]  5  [8 9]",
+          "caption": "Pivot: 5"
+        },
+        {
+          "type": "p",
+          "text": "On average that is O(n log n) and very fast in practice, because it needs no second array."
+        },
+        {
+          "type": "p",
+          "text": "But what if the pivot is always the smallest item? Then one side is empty, and the other side has n − 1 items. That happens n times: **O(n²)**."
+        },
+        {
+          "type": "p",
+          "text": "A simple quicksort takes the first item as the pivot. Now guess which input is its worst case."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sortlab merge random.txt\n$ sortlab quick random.txt",
+          "caption": "Count the comparisons"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `sortlab` with quick and merge on `random.txt` and on `sorted.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many comparisons does quick need for `random.txt`?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f7947d9ff8db0d85f6b0ca950f29e201b33d9895c2f94e209c2d892bd0997f3d"
+            ]
+          },
+          "hints": [
+            "`sortlab quick random.txt`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many does it need for the same numbers in `sorted.txt`?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c816bd8a7b3a092c5ed5e6e600b433c5f99a908e7af2614974c50eb5c11a1341"
+            ]
+          },
+          "hints": [
+            "The first item is always the smallest one there."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which of the three methods is the best choice for a list that is already sorted, with only 199 comparisons?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ab64de3ef88eb37f3c7b98a19524ad74939970d89146481e46304d127565d95e",
+              "420d7e65cd153fbce763fbfa60a9b7624bc14b11b2bb94e6ad6dda7f785373f7"
+            ]
+          },
+          "hints": [
+            "Try all three on `sorted.txt`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Choosing Well",
+      "gist": "Library sorts mix several methods. Knowing the worst case of each part tells you what an attacker could feed it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In daily work you call the sort of your language. It is a clever mix: Python's **Timsort** finds pieces that are already sorted and merges them. C++ uses quicksort and changes to **heapsort** when the pivots turn out badly."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Average",
+            "Worst case",
+            "Extra memory",
+            "Stable"
+          ],
+          "rows": [
+            [
+              "Insertion sort",
+              "O(n²)",
+              "O(n²)",
+              "none",
+              "yes"
+            ],
+            [
+              "Merge sort",
+              "O(n log n)",
+              "O(n log n)",
+              "n",
+              "yes"
+            ],
+            [
+              "Quicksort",
+              "O(n log n)",
+              "O(n²)",
+              "log n",
+              "no"
+            ],
+            [
+              "Heapsort",
+              "O(n log n)",
+              "O(n log n)",
+              "none",
+              "no"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "No method that works by comparing can beat O(n log n) in general. That is proven, not just \"nobody found one yet\"."
+        },
+        {
+          "type": "p",
+          "text": "Sorting once and then searching many times is a good deal. For one single search, don't sort: just look through the list."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "In 1999, a researcher showed how to build a **killer sequence** for the quicksort in many C libraries. Data from users could turn a fast server into a slow one. The cure is a random pivot, or a method with a good worst case."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You have a list of 5,000 customers and look for one customer, once. Sort first?",
+          "answer": "No. Looking through the list takes 5,000 steps. Sorting alone takes about 60,000."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Many problems aren't lists but networks: roads, friends, computers. The next room walks through graphs."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which method in the table has a good worst case and is stable as well?",
+          "kind": "answer",
+          "format": "***** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a125c63a922a62da3387eba035497bb2bc0b3b3d9d594e6ab170d332ac6269f",
+              "eaf2aaaaf0d7fe5de7f159a7238eb8c6b4da5f929b0acdcf44fe8f295fdf3ccb",
+              "c0f65e4675b169b7658f984b44001861cfdddb4039af1bafa75d8aea96cbae18"
+            ]
+          },
+          "hints": [
+            "Read the column for the worst case first, then the last one."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How should quicksort choose its pivot, so that nobody can prepare a killer sequence?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f9119430ccafb948285cc88ef02de6848a9679891403cd256e39c33aa98e793d",
+              "278ef10c549c06eb8edb95504672d9ccd4d777d58aec62f520fad64dced93023",
+              "317dc9773e3d092d050f37bb4426668b2bfb811b28fdbf86b43fd66b12864630",
+              "c1d7026e3860491778f9ffa5425f3f2f03aef0ab97fc1ae65fc2c3357447f6db"
+            ]
+          },
+          "hints": [
+            "The attacker must not be able to predict it."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know how to search and sort well, and when a fast method turns slow.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

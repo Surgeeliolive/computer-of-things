@@ -1,0 +1,538 @@
+{
+  "id": "cs-p4-m2-r2",
+  "code": "CS 45",
+  "title": "Block Ciphers & Modes of Operation",
+  "subtitle": "A perfect cipher, used wrongly",
+  "description": "AES has never been broken. Systems that use it are broken all the time. See a picture shine through the encryption, change a message without knowing the key, and learn which mode to choose.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Cryptography",
+    "AES",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "aes-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to aes-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "aes-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "aes               enc|dec ecb|cbc|ctr|gcm KEY FILE   (one block of 16 bytes per line, in hex)\nblocks FILE 25    draws a picture from an encrypted file, one sign per block\ndoor TOKENFILE    a website that reads an encrypted token\nkey.txt           a key for your own experiments\n",
+          "key.txt": "14849e52c3856a560e6cd6325984bb23\n",
+          "a.txt": "Meet me at noon, at the old bridge.\n",
+          "b.txt": "Meet me at moon, at the old bridge.\n",
+          "picture.ecb": "ca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nca4f6817615916ba3e171bf52fdc77c0\nccc2a1ec07a79b7da0d6b1ddc25e4d56\nca4f6817615916ba3e171bf52fdc77c0\n",
+          "picture.cbc": "ee7f5ac5f430deaf4570195c9bb7e56d\n0f2212cd5082de877c1b1fddab50ca8b\nfdad3936666ebb562c0926eb41198c22\n793cdf8671bb53ff2561d23c9e2ff957\n098bc68f5685293dd6b9d84aec370d0d\n42e396d18a600139e27d1f4cc958b18a\n48dd052eb1dc16bcb769929c30d23305\na44a1f372bffc34596ff22ff37cc045f\nbe49e2102344a4179697095d229c5f37\ncb8a4620e51270b2a7f17cc8f961fbbc\n44ff4f555163d4bbbf5767d68f01eaf5\nfddc7105433427e7da891750098295a7\n3d69b256f7f4ba9eb7515b18be92311e\na3e63f6ce3662a5bf93cf90a734c8e0b\n0021e9c8382c4e4ca3419e2e862fb7cc\n3faa2b2fb8ac66b571199b08e4c6750a\nfdbedf1d60238df1732b76806a65c2d6\n9c1d8307c924d12a486558fb02acea8b\nef2ddd445f6ad55b0c48b54c435fdb39\nc2e55ee960173c45856497fab33a590c\nd675571083f6b5a0228f92d6dfb54625\n827031ac6f11abb2fc0c321837dd27ce\nd444377e51c7747d1cf6bf85c2085fe4\na209e702064f254279434b7be3682ba7\n0e23a0201fb6c924fd8c6a2d6786f466\na8e526ae7e94d8b0b1db878c1de60e3d\na6bc4635bcf5d61bc2a54d47477eed1a\n5e2593e2e6ef8552e1e0408655542026\n2bbf568e71d92506580159cc66d371e9\nc185769d60a660082f776983420f6ea1\n894e59a493febaca9f0705ec15b10b12\n014a77fdbbc5bcf8467a8c2f8e052d38\ne5089e3be5ed5c6daa5d3af5717798a8\naf655120c86b99c494743dafd3c0f573\n3c93280f2475f5d460bab4fe97711244\n7513be42145db55ff674f36398f4cbbe\n8a61ee49e3f082123c5afd91df228b4a\nc9eb92f3ae46b20c696b10f4a305d205\n193d843bda2a09d5cc9289d618180264\n084a464eec5aa616a60df4d91266bb1c\nfc0af5706b8a8c9b333eb04afeddf396\n3ef4816f05fd1f71c9950e0150e21b72\na43395de52a8a23bc676104b28163976\n9442f0a8d6013b85e17ee2edfa3295d8\nd84a0459fa5fd2ab8715596a13f67abf\n1fee4537c89f3ac463f40d51adfd6c6a\ne4f43993d1e3b48816a986971375720e\n45f232092a11b462f392d9133309be04\n596076e0fe7e0a24d82e040c5317b277\nc1d59a8c668bd1f1333c3402dc76f9dd\n8885e43a78c7e20b58d3ee9c68f66076\n8a257f86601ca86eb4623a3be8312e50\nf6f9a62e8591d0f1280704a1a96e0540\n84f3f0f2892dd611d40600d745b370ab\nf90d86e77fb27dfc3068eb85d5027593\nff6a56b036d8aef50a7e86c8e5820298\nc13c612d103961e6fe3bcd864451d72c\n54eb8e00260cb9238643c347fa7c3359\n5775c7430a444923a67412cb531c2366\n31b277713663ee70c9f17018729b316c\ndc63820dfe49d8e48cfeec28d4be4850\n9e9a4660ee2231bcdf9a91a04b1e6a41\nfb0f83b5ae9976c16efdbc1271676bfe\n9a7b0f68f0a7d875f6094893ac574e5d\nff2562a4ce6cd7f14f2319c0ab23e844\n53689af8f0b9321aad7c87c31ef3645f\nfe3ebb5e247a796379ea500b0938bfd7\n2a4363c4db5b8fa3a3ca8bba4497f762\n519ca4087c534a95c13723ca00624a82\n1858ea2e6cf99bebedec8f06eaca2672\n8e3a0a0eb289054602c9ba28617724c9\n51270009c98d329f25e99c2978dbfa2a\nc89ab28140d53cc704126f0bd42dfd56\ne05cdb7df4957b973d8dd863d418985c\n925afcc9c7deec794f455c96aac86b2e\nad3df8c16926ab0653046cf8c7520cc5\n3ca9254f70f53d8c7b528291cf9b34c7\n9b9759198f76e25888380edbf3043d60\nb9274809ab0e3038c3470d3f1ff17847\n9a5942907677e6e94fc9033aeda3215a\n3fb69cf7a12190b1c4aba305acfa1120\n0a0197c298d41ae0c7e50a669c3506e7\n1b9c746633c40bf8f5714ba82dd87a0d\ndddea335b82d76deaba0c1e5382a7aad\n33695d59d9ce5ab036683a5ceab6fb2f\n209639695113ab9f4e1de5de0a55cf9b\n16152812624ab22b286b660b7a1118f2\na73ebdaf2f18317b8c35fa066bef1656\nfbfc77c7d1be9fe9521fb18d77780768\nd944d08a11affc358de5587b062c10dc\n40e9e98a59a0ba3c1a682b0942ecebd6\nff0088830f716bd4c6263c88a3a07f09\nbc814041c983abe64d674e94b5133db0\n2536a939bb1acd3608f2cf5885609935\n4ee49065b606a42f0ac49f9c2e7ec17b\ne3609377cfdd7a617ac7525dac487e5a\na622c261ba938b1a8e00e453c735bc43\n3527300a37e3db61a3a9c6270753ebdd\n0ea5fc3a3d2f8b16e1503222dc8a364a\nbdb8f6076cd411679b72ddbb4de48949\n8d445de130de36ef7a23caa710b6e23a\n4d61cfcc95ea030a12a15c2330344092\n169f22fc3d420641957f34a408840c20\n40231c5b37a2f5a3ff2871ffb49bc891\n094a4195aeac542c245f72f10ba06519\n059d92aba16df21781a8e64aa71e0ac1\n807e96d1c7a3f64ea30396fb8699e7d9\nc2d6a89c7eb7ec0bd2b58075b0e5576c\n528a1c320fd75a3f9c3b13ff70c7e1a7\n94a8f524efed9464767c9391bd154c3e\n5cf540aa7966bd3b03d4de6bf9ffe28a\n50f6446430029ee0039ffb8c03ba65a9\n62a8e3788f1e24e03ef457ea5a681775\n41c3a0344e4c22b6cc6cd6a5ae575e27\n2dbda049ecce97c30474c97c448c7fad\n5a41bc28ee87fb03adc0507ce2ac6f38\na848693bd9c9e58eee5925aafafee180\n4254c5d9cbd8782d6875d86d23717c23\n5a6c707c3ccbf69beaf59c38fb969f9c\n32d7923adc44169fe55f3e9ec5ac35a2\n78fee1b5529f9738b5de70ec4151308d\n67cad8d79280b1f69c06662f8afed683\n41edf040e91fcc52e0c93d6e3c6544a3\n90aa9f2ac962a0d76ab3acb137f152bb\n33d37ae45973fe8fbd5b616aed218381\n2ee246bae6347adacf4a4fda11ac9aed\n115cf7843279d88d31af2a08237cb03e\n7cafd4e497005184fd742f5b91d4267d\n605066429b9d549e44812e5908374406\nb152fb883b8f61e58913d18d3d2f19cf\n9489df5e1bd03d9cad963b788de50bda\nc914da31f6b52673a666030dc23b9ce4\ne3509dc760f9f2440b7d12ffcf873d9a\nce7e3eab4190642dbe79ab79b6b08f83\n4889c6606182bd0462eb29b8e82a59a5\nf0eb5360e3cf683162227effa4f6fac4\n59f44d868142aff78a9b91713fa65cef\n6577455cb96190a429a331000c0baaef\n27d2f7c64d001f3e7dcad62b47cc36c5\n5df90af295cbba248517d605efe34f8b\n8a76f05596c3103e7b66f33443278a45\nce141569956742af965e6c1ffb862b8d\nca17fa140ab2b66182dd7d74d274fea8\nd9de50718d40cdfce0c0a4c4a90a9f96\n6e8c485ab1c7a5e98118860aff637fe4\ned3f0c3dede186ae4a99f1443f297f10\ncf9374e22e21355b5086e38e391b4198\n1c269beb63c0995aef1ad1486421de2e\n4bd9baeaa152845dfc9569964a7b80d7\nb89d3a51dbb6d295d4e3c55c4aab3378\n048ec7d3146ae9e7abfe1ae04a70d32e\nf230e1b65f603cae9f0449c3455eae83\nea9191ca30dbe4c6711b659a73622933\neddf13628127f940613327b84a10330c\n45977786588135e155ea0bdc3f09b7a2\na8df0f3195b89df918ba4e8b58c75400\n0456b13204c613aa2890e0d136cb8dee\nabe31793be6fb67ef3fe4c4369b39858\n3030b92b108dab1f3b57c6334e3375ec\n9a22ec47db0ab5cc266ccb8bcd4295a1\n463e156cf9df37188ca0ad23b6253cab\n6d99dd120373342d0f3a85666567ec29\n3aee1fec36e11cb3412000ad8ad28b29\nb11eb8f60244b18bf78ba89b0ef0d437\n0ea9698f461fa3851493c87c4c2360d2\na8239bb728c828e3bd9667de2297b49c\n10fffac9162977d41973a581578d569e\naa19b6de01fa22a7cfaf62dcf7ff2b63\nc68b8efec16e817db49959a91204aec3\n11854ca67e219affabe4b04a40dabc48\n23250777cacfdc4fd0c376654f695681\nf6e04b2638bcdebffb14d10977eafe8d\n25c9df8170f4ea524b929b1171e02d36\n61ddd1140948213e666adcae79ba8586\n23f3256272d267c37093b4116c5082a4\n",
+          "token.txt": "eb7414dd9abc16dc0adffc8f327b5e2a\nfc76b67bdd68dacc4da1c63fbfc124e0\ne3ea62cd21666cc9cd9ffaf28a7f6e5f\n8dbca3c30b937b63d8515a17bc865e6c\n",
+          "notice.txt": "Dear colleagues, the office stays closed next Friday. The cleaning team comes at ten and needs all desks empty. Please take your plants home.\n",
+          "notice.ctr": "932c122b323bd5b8245aa4bafdffc485\nd8bdcd0e7aec46b579fc2053e7ad1f63\n75618af8767b5bb6333a83b40c149ab9\n25799d45d3d69fd31bdc826072df817a\n57c3f4a68febcd57418f90771df66b51\n4dd23f894ccbc278b5344d146a3c1b32\nf87e750131ac26e90b5e1092566090a8\ne12fb3a2133a4bfdc73d01ce062eed70\n203c57ebb4f6d9b7a77e7c1cb56f13ff\nb9e4786c0dee211affb05bc2f07b\n",
+          "letter.ctr": "932c122b323bd5b8245aa4bafdffc485\nddbccd507afb41bc35f72443b2b80d3c\n26628def32345bbf287992fc1a409ab2\n3531975fd98593c41be6af557d90a96d\n61c9fab1c2aec6504acaac761de47659\n44d062dd6dc58f36b92f00057c701666\nb964690d7ea931a321\n",
+          "gcm.key": "e61c32d660cc46f6229082303391ad10\n",
+          "order.gcm": "d895d0b7d9b54c9679c06daf\ne69cdae901c76be911bb6e4e373eb930\n1a5eb0eed29bf82de8f2785010226378\nacc56bb032d1f64829ae795d3c9edef0\n10f5388d7b1d\n6295c5efed92e7529f459abb84f11d28\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "aes": "import sys, secrets\nSB = bytes.fromhex('637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b27509832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cfd0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdbe0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9ee1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16')\ndef ror(t): return [x >> 8 | (x & 255) << 24 for x in t]\nT0 = []; D0 = [0] * 256; IS = [0] * 256\nfor i in range(256):\n    s = SB[i]; d = (s << 1) ^ (0x11b if s & 128 else 0); T0.append(d << 24 | s << 16 | s << 8 | d ^ s); IS[s] = i\n    d = (i << 1) ^ (0x11b if i & 128 else 0); f = (d << 1) ^ (0x11b if d & 128 else 0); g = (f << 1) ^ (0x11b if f & 128 else 0)\n    D0[s] = (g ^ f ^ d) << 24 | (g ^ i) << 16 | (g ^ f ^ i) << 8 | g ^ d ^ i\nT1 = ror(T0); T2 = ror(T1); T3 = ror(T2); D1 = ror(D0); D2 = ror(D1); D3 = ror(D2)\ndef words(b): return [int.from_bytes(b[i:i + 4], 'big') for i in range(0, len(b), 4)]\ndef expand(k):\n    n = len(k) // 4; w = words(k); r = 1\n    for i in range(n, 4 * (n + 7)):\n        t = w[-1]\n        if i % n == 0: t = (SB[t >> 16 & 255] ^ r) << 24 | SB[t >> 8 & 255] << 16 | SB[t & 255] << 8 | SB[t >> 24]; r = (r << 1) ^ (0x11b if r & 128 else 0)\n        elif n > 6 and i % n == 4: t = SB[t >> 24] << 24 | SB[t >> 16 & 255] << 16 | SB[t >> 8 & 255] << 8 | SB[t & 255]\n        w.append(w[i - n] ^ t)\n    return w\ndef invkey(w): return w[:4] + [D0[SB[x >> 24]] ^ D1[SB[x >> 16 & 255]] ^ D2[SB[x >> 8 & 255]] ^ D3[SB[x & 255]] for x in w[4:-4]] + w[-4:]\ndef out(a, b, c, d, B, w, j):\n    r = b''\n    for x, y, z, u, k in ((a, b, c, d, 0), (b, c, d, a, 1), (c, d, a, b, 2), (d, a, b, c, 3)) if B is SB else ((a, d, c, b, 0), (b, a, d, c, 1), (c, b, a, d, 2), (d, c, b, a, 3)):\n        r += ((B[x >> 24] << 24 | B[y >> 16 & 255] << 16 | B[z >> 8 & 255] << 8 | B[u & 255]) ^ w[j + k]).to_bytes(4, 'big')\n    return r\ndef enc(w, m):\n    a, b, c, d = words(m); a ^= w[0]; b ^= w[1]; c ^= w[2]; d ^= w[3]\n    for j in range(4, len(w) - 4, 4):\n        e = T0[a >> 24] ^ T1[b >> 16 & 255] ^ T2[c >> 8 & 255] ^ T3[d & 255] ^ w[j]\n        f = T0[b >> 24] ^ T1[c >> 16 & 255] ^ T2[d >> 8 & 255] ^ T3[a & 255] ^ w[j + 1]\n        g = T0[c >> 24] ^ T1[d >> 16 & 255] ^ T2[a >> 8 & 255] ^ T3[b & 255] ^ w[j + 2]\n        d = T0[d >> 24] ^ T1[a >> 16 & 255] ^ T2[b >> 8 & 255] ^ T3[c & 255] ^ w[j + 3]\n        a = e; b = f; c = g\n    return out(a, b, c, d, SB, w, len(w) - 4)\ndef dec(v, m):\n    a, b, c, d = words(m); n = len(v) - 4; a ^= v[n]; b ^= v[n + 1]; c ^= v[n + 2]; d ^= v[n + 3]\n    for j in range(n - 4, 0, -4):\n        e = D0[a >> 24] ^ D1[d >> 16 & 255] ^ D2[c >> 8 & 255] ^ D3[b & 255] ^ v[j]\n        f = D0[b >> 24] ^ D1[a >> 16 & 255] ^ D2[d >> 8 & 255] ^ D3[c & 255] ^ v[j + 1]\n        g = D0[c >> 24] ^ D1[b >> 16 & 255] ^ D2[a >> 8 & 255] ^ D3[d & 255] ^ v[j + 2]\n        d = D0[d >> 24] ^ D1[c >> 16 & 255] ^ D2[b >> 8 & 255] ^ D3[a & 255] ^ v[j + 3]\n        a = e; b = f; c = g\n    return out(a, b, c, d, IS, v, 0)\ndef xor(a, b): return bytes(x ^ y for x, y in zip(a, b))\ndef cut(b): return [b[i:i + 16] for i in range(0, len(b), 16)]\ndef pad(b): n = 16 - len(b) % 16; return b + bytes([n]) * n\ndef unpad(b):\n    n = b[-1] if b else 0\n    return b[:-n] if 0 < n < 17 and b[-n:] == bytes([n]) * n else None\ndef ecb(w, b): return b''.join(enc(w, x) for x in cut(b))\ndef ecb_d(w, b): v = invkey(w); return b''.join(dec(v, x) for x in cut(b))\ndef cbc(w, iv, b):\n    r = b''; p = iv\n    for x in cut(b): p = enc(w, xor(x, p)); r += p\n    return r\ndef cbc_d(w, iv, b):\n    v = invkey(w); r = b''; p = iv\n    for x in cut(b): r += xor(dec(v, x), p); p = x\n    return r\ndef ctr(w, start, b):\n    r = b''; n = int.from_bytes(start, 'big')\n    for x in cut(b): r += xor(x, enc(w, n.to_bytes(16, 'big'))); n = (n + 1) % 2 ** 128\n    return r\ndef gmul(x, y):\n    z = 0\n    for i in range(127, -1, -1):\n        if x >> i & 1: z ^= y\n        y = y >> 1 ^ (0xe1 << 120 if y & 1 else 0)\n    return z\ndef gcm_tag(w, iv, c, a=b''):\n    h = int.from_bytes(enc(w, b'\\0' * 16), 'big'); s = 0\n    for x in cut(a) + cut(c) + [(len(a) * 8).to_bytes(8, 'big') + (len(c) * 8).to_bytes(8, 'big')]: s = gmul(s ^ int.from_bytes(x + b'\\0' * (16 - len(x)), 'big'), h)\n    return xor(s.to_bytes(16, 'big'), enc(w, iv + bytes([0, 0, 0, 1])))\ndef gcm(w, iv, b): return ctr(w, iv + bytes([0, 0, 0, 2]), b)\n\ndef fail(m): print('aes: ' + m); sys.exit(1)\na = sys.argv[1:]\nif len(a) < 4 or a[0] not in ('enc', 'dec') or a[1] not in ('ecb', 'cbc', 'ctr', 'gcm'): print('usage: aes enc|dec ecb|cbc|ctr|gcm KEY FILE [IV]     KEY and IV in hex, or KEY as a file name'); sys.exit(1)\ntry: key = open(a[2]).read().strip()\nexcept OSError: key = a[2]\ntry: w = expand(bytes.fromhex(key))\nexcept ValueError: fail('the key must have 32, 48 or 64 hex digits')\nif len(key) not in (32, 48, 64): fail('the key must have 32, 48 or 64 hex digits')\ntry: text = open(a[3]).read()\nexcept OSError: fail('cannot open ' + a[3])\nsize = 12 if a[1] == 'gcm' else 16\ndef show(b):\n    for x in cut(b): print(x.hex())\nif a[0] == 'enc':\n    m = text.encode(); iv = b'' if a[1] == 'ecb' else bytes.fromhex(a[4]) if len(a) > 4 else secrets.token_bytes(size)\n    if iv and len(iv) != size: fail(f'the IV must have {size} bytes')\n    if a[1] == 'ecb': show(ecb(w, pad(m)))\n    else:\n        print(iv.hex()); c = cbc(w, iv, pad(m)) if a[1] == 'cbc' else ctr(w, iv, m) if a[1] == 'ctr' else gcm(w, iv, m); show(c)\n        if a[1] == 'gcm': print(gcm_tag(w, iv, c).hex())\nelse:\n    try: b = [bytes.fromhex(x) for x in text.split()]\n    except ValueError: fail('the file must contain blocks in hex')\n    if not b: fail('the file is empty')\n    if a[1] == 'gcm':\n        c = b''.join(b[1:-1])\n        if gcm_tag(w, b[0], c) != b[-1]: fail('authentication failed: the data was changed, or the key is wrong')\n        m = gcm(w, b[0], c)\n    elif a[1] == 'ctr': m = ctr(w, b[0], b''.join(b[1:]))\n    else:\n        c = b''.join(b if a[1] == 'ecb' else b[1:])\n        if not c or len(c) % 16: fail('wrong length: the data must consist of whole blocks of 16 bytes')\n        m = unpad(ecb_d(w, c) if a[1] == 'ecb' else cbc_d(w, b[0], c))\n        if m is None: fail('bad padding: wrong key, or the data was changed')\n    print(''.join(chr(x) if 31 < x < 127 or x == 10 else '?' for x in m).rstrip('\\n'))\n",
+      "blocks": "import sys\nif len(sys.argv) != 3 or not sys.argv[2].isdigit(): print('usage: blocks FILE WIDTH     (equal blocks get the same sign)'); sys.exit(1)\ntry: b = open(sys.argv[1]).read().split()\nexcept OSError: print('blocks: cannot open ' + sys.argv[1]); sys.exit(1)\nn = {}\nfor x in b: n[x] = n.get(x, 0) + 1\norder = sorted(n, key=lambda x: -n[x]); sign = {}\nfor i in range(len(order)): sign[order[i]] = '*' if n[order[i]] == 1 else ' #abcdefghijklmnop'[i % 18]\nw = int(sys.argv[2])\nfor i in range(0, len(b), w): print(''.join([sign[x] for x in b[i:i + w]]))\nprint(f'{len(b)} blocks, {len(order)} different')\n",
+      "door": "import sys\nSB = bytes.fromhex('637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b27509832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cfd0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdbe0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9ee1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16')\ndef ror(t): return [x >> 8 | (x & 255) << 24 for x in t]\nT0 = []; D0 = [0] * 256; IS = [0] * 256\nfor i in range(256):\n    s = SB[i]; d = (s << 1) ^ (0x11b if s & 128 else 0); T0.append(d << 24 | s << 16 | s << 8 | d ^ s); IS[s] = i\n    d = (i << 1) ^ (0x11b if i & 128 else 0); f = (d << 1) ^ (0x11b if d & 128 else 0); g = (f << 1) ^ (0x11b if f & 128 else 0)\n    D0[s] = (g ^ f ^ d) << 24 | (g ^ i) << 16 | (g ^ f ^ i) << 8 | g ^ d ^ i\nT1 = ror(T0); T2 = ror(T1); T3 = ror(T2); D1 = ror(D0); D2 = ror(D1); D3 = ror(D2)\ndef words(b): return [int.from_bytes(b[i:i + 4], 'big') for i in range(0, len(b), 4)]\ndef expand(k):\n    n = len(k) // 4; w = words(k); r = 1\n    for i in range(n, 4 * (n + 7)):\n        t = w[-1]\n        if i % n == 0: t = (SB[t >> 16 & 255] ^ r) << 24 | SB[t >> 8 & 255] << 16 | SB[t & 255] << 8 | SB[t >> 24]; r = (r << 1) ^ (0x11b if r & 128 else 0)\n        elif n > 6 and i % n == 4: t = SB[t >> 24] << 24 | SB[t >> 16 & 255] << 16 | SB[t >> 8 & 255] << 8 | SB[t & 255]\n        w.append(w[i - n] ^ t)\n    return w\ndef invkey(w): return w[:4] + [D0[SB[x >> 24]] ^ D1[SB[x >> 16 & 255]] ^ D2[SB[x >> 8 & 255]] ^ D3[SB[x & 255]] for x in w[4:-4]] + w[-4:]\ndef out(a, b, c, d, B, w, j):\n    r = b''\n    for x, y, z, u, k in ((a, b, c, d, 0), (b, c, d, a, 1), (c, d, a, b, 2), (d, a, b, c, 3)) if B is SB else ((a, d, c, b, 0), (b, a, d, c, 1), (c, b, a, d, 2), (d, c, b, a, 3)):\n        r += ((B[x >> 24] << 24 | B[y >> 16 & 255] << 16 | B[z >> 8 & 255] << 8 | B[u & 255]) ^ w[j + k]).to_bytes(4, 'big')\n    return r\ndef enc(w, m):\n    a, b, c, d = words(m); a ^= w[0]; b ^= w[1]; c ^= w[2]; d ^= w[3]\n    for j in range(4, len(w) - 4, 4):\n        e = T0[a >> 24] ^ T1[b >> 16 & 255] ^ T2[c >> 8 & 255] ^ T3[d & 255] ^ w[j]\n        f = T0[b >> 24] ^ T1[c >> 16 & 255] ^ T2[d >> 8 & 255] ^ T3[a & 255] ^ w[j + 1]\n        g = T0[c >> 24] ^ T1[d >> 16 & 255] ^ T2[a >> 8 & 255] ^ T3[b & 255] ^ w[j + 2]\n        d = T0[d >> 24] ^ T1[a >> 16 & 255] ^ T2[b >> 8 & 255] ^ T3[c & 255] ^ w[j + 3]\n        a = e; b = f; c = g\n    return out(a, b, c, d, SB, w, len(w) - 4)\ndef dec(v, m):\n    a, b, c, d = words(m); n = len(v) - 4; a ^= v[n]; b ^= v[n + 1]; c ^= v[n + 2]; d ^= v[n + 3]\n    for j in range(n - 4, 0, -4):\n        e = D0[a >> 24] ^ D1[d >> 16 & 255] ^ D2[c >> 8 & 255] ^ D3[b & 255] ^ v[j]\n        f = D0[b >> 24] ^ D1[a >> 16 & 255] ^ D2[d >> 8 & 255] ^ D3[c & 255] ^ v[j + 1]\n        g = D0[c >> 24] ^ D1[b >> 16 & 255] ^ D2[a >> 8 & 255] ^ D3[d & 255] ^ v[j + 2]\n        d = D0[d >> 24] ^ D1[c >> 16 & 255] ^ D2[b >> 8 & 255] ^ D3[a & 255] ^ v[j + 3]\n        a = e; b = f; c = g\n    return out(a, b, c, d, IS, v, 0)\ndef xor(a, b): return bytes(x ^ y for x, y in zip(a, b))\ndef cut(b): return [b[i:i + 16] for i in range(0, len(b), 16)]\ndef pad(b): n = 16 - len(b) % 16; return b + bytes([n]) * n\ndef unpad(b):\n    n = b[-1] if b else 0\n    return b[:-n] if 0 < n < 17 and b[-n:] == bytes([n]) * n else None\ndef ecb(w, b): return b''.join(enc(w, x) for x in cut(b))\ndef ecb_d(w, b): v = invkey(w); return b''.join(dec(v, x) for x in cut(b))\ndef cbc(w, iv, b):\n    r = b''; p = iv\n    for x in cut(b): p = enc(w, xor(x, p)); r += p\n    return r\ndef cbc_d(w, iv, b):\n    v = invkey(w); r = b''; p = iv\n    for x in cut(b): r += xor(dec(v, x), p); p = x\n    return r\ndef ctr(w, start, b):\n    r = b''; n = int.from_bytes(start, 'big')\n    for x in cut(b): r += xor(x, enc(w, n.to_bytes(16, 'big'))); n = (n + 1) % 2 ** 128\n    return r\ndef gmul(x, y):\n    z = 0\n    for i in range(127, -1, -1):\n        if x >> i & 1: z ^= y\n        y = y >> 1 ^ (0xe1 << 120 if y & 1 else 0)\n    return z\ndef gcm_tag(w, iv, c, a=b''):\n    h = int.from_bytes(enc(w, b'\\0' * 16), 'big'); s = 0\n    for x in cut(a) + cut(c) + [(len(a) * 8).to_bytes(8, 'big') + (len(c) * 8).to_bytes(8, 'big')]: s = gmul(s ^ int.from_bytes(x + b'\\0' * (16 - len(x)), 'big'), h)\n    return xor(s.to_bytes(16, 'big'), enc(w, iv + bytes([0, 0, 0, 1])))\ndef gcm(w, iv, b): return ctr(w, iv + bytes([0, 0, 0, 2]), b)\n\ntry: b = [bytes.fromhex(x) for x in open(sys.argv[1] if len(sys.argv) > 1 else 'token.txt').read().split()]\nexcept OSError: print('door: cannot open the token'); sys.exit(1)\nexcept ValueError: print('door: the token must contain hex blocks'); sys.exit(1)\nif len(b) < 2 or len([x for x in b if len(x) != 16]): print('door: the token must consist of blocks of 16 bytes'); sys.exit(1)\nm = unpad(cbc_d(expand(bytes.fromhex('23f256592ee512c1f8638db9a9e43b48')), b[0], b''.join(b[1:])))\nif m is None: print('door: bad token'); sys.exit(1)\nt = ''.join([chr(x) if 31 < x < 127 else '?' for x in m])\nprint('the door reads: ' + t)\ni = t.find('role='); role = t[i + 5:].split(';')[0] if i >= 0 else 'none'\nif role == 'admin': print('Welcome, administrator.'); print('THM{encrypted_is_not_protected}')\nelse: print(f'Welcome, {role}. You see the public pages.')\n"
+    },
+    "starter": "def load(name):\n    lines = open(name).read().split()\n    return lines[0], bytes.fromhex(\"\".join(lines[1:]))\n\nnonce1, c1 = load(\"notice.ctr\")\nnonce2, c2 = load(\"letter.ctr\")\nprint(nonce1)\nprint(nonce2)\n\nknown = open(\"notice.txt\").read().encode()     # everybody got this text\n\n# TODO: 1. keystream = c1 XOR known\n#       2. letter    = c2 XOR keystream\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Sixteen Bytes at a Time",
+      "gist": "AES turns a block of fixed size into another one that looks random. One changed letter changes the whole block, and without the key there is no way back.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe what a block cipher does",
+            "See why equal blocks are a problem",
+            "Change an encrypted message without the key",
+            "Choose a mode that protects against this"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**AES** protects your phone, your bank and almost every website. It was chosen in an open competition that ended in the year 2000. Since then, thousands of experts have tried to break it. Nobody has found a practical way."
+        },
+        {
+          "type": "p",
+          "text": "AES is a **block cipher**. It takes 16 bytes and a key and turns them into 16 other bytes. The key has 128, 192 or 256 bits. Inside, the bytes are exchanged, moved and mixed in 10 to 14 rounds."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ aes enc ecb key.txt a.txt\n$ aes enc ecb key.txt b.txt",
+          "caption": "Two texts that differ in one letter"
+        },
+        {
+          "type": "p",
+          "text": "The changed letter is in the first block. This block is completely different, the others are the same. One changed bit on the left changes about half of all bits on the right."
+        },
+        {
+          "type": "p",
+          "text": "How safe are 128 bits? If a billion computers tried a billion keys per second each, they would need about ten thousand billion years."
+        },
+        {
+          "type": "p",
+          "text": "So the cipher is excellent. All problems in this room come from the way it is **used**."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Encrypt `a.txt` and `b.txt` and compare the lines"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many bytes does one block of AES have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0337d4faa9e99b3f8b4ddbf5b57cea9074e9500481dea5bb05b7569bb6a9bb4d",
+              "cc577e20b7ca0ba6f27a384c97f4c1f587a3277786462d80bbd5f426e904dcb2"
+            ]
+          },
+          "hints": [
+            "Each line of the output shows one block. Two hex digits are one byte."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many bits does the key in key.txt have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "87fb9b898504ff0789a5e0668e4ae46a7a3efafd37a8191a57c814c74fc2c8fd"
+            ]
+          },
+          "hints": [
+            "Count the hex digits. Each one has 4 bits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Picture in the Noise",
+      "gist": "If every block is encrypted on its own, equal blocks stay equal. Patterns survive, and in a picture you can see the shape.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Messages are longer than 16 bytes. The simplest idea: cut the message into blocks and encrypt each one on its own. This is **ECB**, electronic codebook."
+        },
+        {
+          "type": "p",
+          "text": "You have already seen the problem: equal blocks give equal results. Like a codebook, where the same word always gets the same number."
+        },
+        {
+          "type": "p",
+          "text": "Somebody encrypted a picture, black dots on a white background. One dot is one block. The file looks like pure noise:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -2 picture.ecb",
+          "caption": "The first two of many lines"
+        },
+        {
+          "type": "p",
+          "text": "But you don't need the key to see which blocks are **equal**. Draw them with `blocks`, 25 signs per line."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "ECB is often the default in programming libraries, because it needs no further setting. In 2013, a stolen password list of a large software company was encrypted this way. Equal passwords had equal blocks, and people could solve them like a crossword puzzle."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Draw the picture with `blocks picture.ecb 25`",
+          "Compare it with `blocks picture.cbc 25`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which word can you read in the picture?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ee3d09e88152e05f3ff8f012bc486fca683a96c526eebdf477140d4c2e5bc31e"
+            ]
+          },
+          "hints": [
+            "Step back a little, or make the window smaller."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many different blocks does picture.ecb contain?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "deea1520f5b2a848610365ff6a28f6c47321bfa5f5cb533603a2d1356e6377d6",
+              "5f9775bcdc77ff035417b96954a4fc516083434f9964d914eb62afdc78986624"
+            ]
+          },
+          "hints": [
+            "One for black and one for white."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Chains Can Be Bent",
+      "gist": "Mixing each block with the one before hides patterns. But somebody who changes a bit in one block also changes the same bit in the next one, without knowing the key.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The solution: before a block is encrypted, it is mixed with the encrypted block before it, using XOR. So equal blocks become different. This is **CBC**, cipher block chaining. The first block has no predecessor. It gets a random start value, the **IV** (initialisation vector). The IV isn't secret, but it must be new and unpredictable for each message."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "plaintext block 2  =  Decrypt(ciphertext block 2)  XOR  ciphertext block 1",
+          "caption": "How CBC decrypts"
+        },
+        {
+          "type": "p",
+          "text": "Read this line again. The attacker can't decrypt. But they can **change ciphertext block 1**. Each bit that they flip there also flips in plaintext block 2."
+        },
+        {
+          "type": "p",
+          "text": "A website keeps the role of its visitors in such an encrypted token:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ door token.txt",
+          "caption": "What the website reads"
+        },
+        {
+          "type": "p",
+          "text": "The programmers thought: it is encrypted, so nobody can change it. The first line of `token.txt` is the IV, the second one is ciphertext block 1. The text \"role=guest;v=001\" is plaintext block 2."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "new_block1 = old_block1 XOR b\"role=guest;v=001\" XOR b\"role=admin;v=001\"",
+          "caption": "The trick: remove what is there, insert what you want"
+        },
+        {
+          "type": "p",
+          "text": "Block 1 itself turns into nonsense. But the website doesn't care about the name."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change the second line of `token.txt` so that the door sees an administrator"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "A program for this: read the lines, change `lines[1]`, print all lines. Save the output as new.txt and run `door new.txt`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the random start value for the first block called? (short form)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5cf7c57d50796d2bc8869dc55e3e32bfc9a37b5216bf1b76365ad81ddc1e100b",
+              "53f83e12d8b630750254851bfaf34eab56f0f3943eb3a0f873808bbf59d8f5e5",
+              "80de4e3fd3314bcde6fe85308c85c7c7b1ad34b4bf496579bacc3e48d059ce91"
+            ]
+          },
+          "hints": [
+            "Two letters."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does the door show to an administrator?",
+          "kind": "flag",
+          "format": "THM{*********_**_***_*********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "58c000486127be534f7319a3687b04d7bffbe34b81aaef3fa6dd4f41ed29a6af"
+            ]
+          },
+          "hints": [
+            "XOR works byte by byte: bytes(a ^ b ^ c for a, b, c in zip(...))."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Never Twice",
+      "gist": "Counter mode makes a stream of random-looking bytes and mixes it with the text. If two messages use the same start value, the stream is the same, and one known text opens the other.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The third way uses AES as a generator of random-looking bytes. It encrypts a counter, 1, 2, 3 …, and mixes the results with the text by XOR. This is **CTR**, counter mode. It is fast, because all blocks can be calculated at the same time."
+        },
+        {
+          "type": "p",
+          "text": "Every message needs its own start value, the **nonce** (\"number used once\"). If the same key and the same nonce are used for two messages, both get the same keystream:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "c1 = text1 XOR stream\nc2 = text2 XOR stream\nc1 XOR text1 = stream          …and with it, you can read c2"
+        },
+        {
+          "type": "p",
+          "text": "You know this mistake. It is the reused one-time pad from the last room."
+        },
+        {
+          "type": "p",
+          "text": "An office sent two messages. The first one went to everybody. You have its text and its encrypted form. The second one was meant for Ada alone:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -1 notice.ctr letter.ctr",
+          "caption": "Compare the first lines, the nonces"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the keystream in the Code Sandbox and read `letter.ctr`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which flag is in the letter to Ada?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "d9ae011f901c2b8778d18b0d124fc000d446e5770028dcfc95a64de845aedd92"
+            ]
+          },
+          "hints": [
+            "Two XORs, one after the other. zip stops at the shorter one."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is a nonce, in three words?",
+          "kind": "answer",
+          "format": "****** **** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "228fbb69c990fef020e4ea48ae5841508fca62a5cfebb7f7c662e2687a8a3169",
+              "84817fc947990907b53518d7b45a0dc727ae7e3aa33ecb70eae9d44bd60dfe8d"
+            ]
+          },
+          "hints": [
+            "The word is a shortened form of it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Secret and Unchanged",
+      "gist": "A modern mode adds a short check value that depends on the key and on every bit. If anything was changed, decryption stops before showing a single letter.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You changed a message without knowing its content. This is the lesson of this room: **encryption alone doesn't protect against changes.**"
+        },
+        {
+          "type": "p",
+          "text": "Modern systems use **authenticated encryption**. The most common form is **GCM**: counter mode plus a **tag** of 16 bytes. The tag depends on the key and on every bit of the message."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ aes dec gcm gcm.key order.gcm",
+          "caption": "An order, encrypted with GCM"
+        },
+        {
+          "type": "p",
+          "text": "Now try to be clever. Change a single digit in the second line, for example with `sed -i '2s/^./0/' order.gcm`, or with nano. Then decrypt again."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Mode",
+            "Hides patterns",
+            "Notices changes",
+            "Use it?"
+          ],
+          "rows": [
+            [
+              "ECB",
+              "no",
+              "no",
+              "never"
+            ],
+            [
+              "CBC",
+              "yes",
+              "no",
+              "only together with a check value"
+            ],
+            [
+              "CTR",
+              "yes",
+              "no",
+              "only together with a check value"
+            ],
+            [
+              "GCM",
+              "yes",
+              "yes",
+              "yes, with a new nonce each time"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In practice, don't put these parts together yourself. Take a library that offers one function to seal and one to open, such as **libsodium**. **ChaCha20-Poly1305** is just as good as AES-GCM."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "GCM forgives a repeated nonce even less than CTR. An attacker could then forge messages. Let the library choose the nonce."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "All ciphers in this room need a shared key. The next room shows how two people can write to each other who have never met."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decrypt `order.gcm`, change one digit in it and decrypt it again"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the number of the order?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9f8bfca323bb68c2778e0457244dac7db92d48a7670000206bf56ce3dc46236b"
+            ]
+          },
+          "hints": [
+            "Decrypt it with the key in gcm.key."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many bytes long is the tag?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f80682dbbbf9f39d1b13d3d2cdcb2909f9f777b63939e639b9673a6fbaa43bda",
+              "91e2bea7ef60577a9352ca7604f76b38c20991dd29401e7d0f44a166c138973a"
+            ]
+          },
+          "hints": [
+            "It is the last line of the file. Two hex digits are one byte."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which of the four modes notices a change by itself?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f95a58e5077b2ed61f9ef80d9f38e7aaf4bc1408068b21261c4103430ca5b08e",
+              "430d1743ba795e4ce54d3c03de13c634cb675593f200bf4a678b28b0b04c2b45"
+            ]
+          },
+          "hints": [
+            "Look at the third column."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You know that \"we use AES\" is only half of the answer. The other half is how.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

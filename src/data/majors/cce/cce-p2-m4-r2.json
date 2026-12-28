@@ -1,0 +1,504 @@
+{
+  "id": "cce-p2-m4-r2",
+  "code": "CCE 16",
+  "title": "Users, Permissions & Processes",
+  "subtitle": "Who may do what, and who is doing it now",
+  "description": "Your programmer can't open the serial port, and the flash script won't start. Learn how Linux decides about rights and how to deal with running programs.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Linux",
+    "Permissions",
+    "Processes"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "flash-station",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to flash-station, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "flash-station\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "group": "root:x:0:\ndialout:x:20:student\nstudent:x:1000:\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "To flash the board:  ./flash.sh\nSomebody changed something. It no longer works.\n",
+          "flash.sh": "#!/bin/bash\n# Writes firmware.bin to the board\necho \"Flashing firmware.bin\"\nflashtool firmware.bin\n",
+          "firmware.bin": "FW\u0001\u0002 v2.3\n",
+          "keys": {
+            "signing.pem": "-----BEGIN PRIVATE KEY-----\n(practice key, not a real one)\n-----END PRIVATE KEY-----\n",
+            "readme.md": "Only the build user may read signing.pem.\n"
+          },
+          "notes.txt": "board 3 is on ttyUSB0\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "dev": {
+        "ttyUSB0": "",
+        "null": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "modes": {
+      "/home/student/flash.sh": "-rw-r--r--",
+      "/home/student/keys/signing.pem": "-rw-rw-rw-"
+    },
+    "tools": {
+      "ps": "import os\nrows = [('root', 1, 'S', '/sbin/init'), ('root', 412, 'S', '/usr/sbin/sshd -D'), ('student', 1502, 'S', '-bash'), ('student', 1733, 'S', 'minicom -D /dev/ttyUSB0 -b 115200'), ('student', 1788, 'R', 'python3 plot.py'), ('student', 1810, 'S', 'nano notes.txt')]\ngone = open(\"/tmp/.gone\").read().split() if os.path.exists(\"/tmp/.gone\") else []\nprint(\"USER         PID STAT COMMAND\")\nfor user, pid, stat, cmd in rows:\n    if str(pid) not in gone:\n        print(user.ljust(9) + str(pid).rjust(7) + \" \" + stat.ljust(4) + \" \" + cmd)\n",
+      "kill": "import os, sys\nrows = [('root', 1, 'S', '/sbin/init'), ('root', 412, 'S', '/usr/sbin/sshd -D'), ('student', 1502, 'S', '-bash'), ('student', 1733, 'S', 'minicom -D /dev/ttyUSB0 -b 115200'), ('student', 1788, 'R', 'python3 plot.py'), ('student', 1810, 'S', 'nano notes.txt')]\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nif not args:\n    print(\"kill: usage: kill [-9] pid ...\")\n    raise SystemExit(1)\ngone = open(\"/tmp/.gone\").read() if os.path.exists(\"/tmp/.gone\") else \"\"\nfor a in args:\n    hit = [r for r in rows if str(r[1]) == a and a not in gone.split()]\n    if not hit:\n        print(\"bash: kill: (\" + a + \") - No such process\")\n        raise SystemExit(1)\n    if hit[0][0] == \"root\":\n        print(\"bash: kill: (\" + a + \") - Operation not permitted\")\n        raise SystemExit(1)\n    gone += a + \"\\n\"\nwith open(\"/tmp/.gone\", \"w\") as f:\n    f.write(gone)\n",
+      "flashtool": "import os\ngone = open(\"/tmp/.gone\").read().split() if os.path.exists(\"/tmp/.gone\") else []\nif \"1733\" not in gone:\n    print(\"flashtool: cannot open /dev/ttyUSB0: Device or resource busy\")\n    print(\"flashtool: another program is using the port\")\n    raise SystemExit(1)\nprint(\"Connecting to /dev/ttyUSB0 ... ok\")\nprint(\"Writing firmware.bin  [####################] 100 %\")\nprint(\"Board says:\", 'THM{port_free_board_flashed}')\n"
+    },
+    "commands": {
+      "ls -l /dev/ttyUSB0": "crw-rw---- 1 root dialout 188, 0 Dec  1 09:14 /dev/ttyUSB0\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Letters, Three Times",
+      "gist": "Every file has rights for its owner, its group and everyone else. Read, write and execute can also be written as the numbers 4, 2 and 1.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read and change file permissions",
+            "Explain why a serial port refuses you",
+            "Find and stop a running program",
+            "Repair a flash station"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@flash-station:~$ ls -l"
+        },
+        {
+          "type": "p",
+          "text": "The first column says who may do what. The first character is the kind (`-` file, `d` folder, `c` device), then come three groups of three:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "-  rw-  r--  r--\n   │    │    └── everyone else: read\n   │    └─────── group: read\n   └──────────── owner: read and write"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letter",
+            "For a file",
+            "For a folder",
+            "Number"
+          ],
+          "rows": [
+            [
+              "r",
+              "read it",
+              "list it",
+              "4"
+            ],
+            [
+              "w",
+              "change it",
+              "create and delete inside",
+              "2"
+            ],
+            [
+              "x",
+              "run it",
+              "go into it",
+              "1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Add the numbers for each group: `rw-r--r--` is 644, and `rwxr-xr-x` is 755."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A script has the rights 644, and you are its owner. Can you run it with `./script.sh`?",
+          "answer": "No. 6 is read and write, without the 1 for execute."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which number stands for `rwxr-x---`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "06dec8e3743e5fe9e838bbaaecd7d5607476cc22319c9cbf27a4ed82b163e5ae"
+            ]
+          },
+          "hints": [
+            "4+2+1, then 4+1, then nothing."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which letter do you need to run a script directly?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1579641fe0fd6002f562bfb831bc55af29bdc95e848527ffa7971bbab5e43ac5"
+            ]
+          },
+          "hints": [
+            "It stands for execute."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "What is `640` in letters? (nine characters)",
+          "kind": "answer",
+          "format": "**-*-----",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "d5ed3257e42045a586ce1cae1aa61532fb9ed08d5df10ac658e1a5cd4fd5e8b5"
+            ]
+          },
+          "hints": [
+            "6 is 4+2, and 4 is read only."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Changing Rights",
+      "gist": "chmod changes the rights, with letters or with numbers. Give each file as little as it needs.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "chmod +x flash.sh        everyone may run it\nchmod u+w notes.txt      the owner may write\nchmod 600 signing.pem    only the owner, read and write"
+        },
+        {
+          "type": "p",
+          "text": "Only the owner and **root**, the administrator, may change the rights of a file. The good rule is called **least privilege**: give each person and each program as little as it needs, and no more."
+        },
+        {
+          "type": "p",
+          "text": "`chmod 777` appears in many forum answers. It lets everyone do everything, so it makes the error message go away together with your protection."
+        },
+        {
+          "type": "p",
+          "text": "Look into the folder `keys`. A private key must be readable by one account only:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@flash-station:~$ ls -l keys"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers with a small foothold search for files with too many rights. A script that root runs and everyone may change is a free ticket to root."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a folder need `x`?",
+          "answer": "Without it you can't go inside, not even to a file whose name you know. `r` alone only shows the list of names."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call the rule to give only the rights that are needed? (two words)",
+          "kind": "answer",
+          "format": "***** *********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39947de9d4e257ac33eccfc24ec917e1ca033785cb1722b1bec5adbbfd6efa64",
+              "7741df83ee2babea1ea448e3913c87292766ae2472e9037385cf4463608e26f4",
+              "e0b9a11299a81be9af3efbd714e7c89e26ce2be8cff7aca56540754207766be1"
+            ]
+          },
+          "hints": [
+            "Privilege is another word for right."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which number do you give a private key, so that only the owner can read and write it?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a79485b1fb37ca55f4f7861b8b66b7506336992474e9b920aa44ac62d2fc5c04"
+            ]
+          },
+          "hints": [
+            "4+2 for the owner, nothing for the rest."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "In the folder `keys`, which file may be changed by everyone at the moment?",
+          "kind": "answer",
+          "format": "*******.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5262557d3811d6d5a768ab8e24047b9d6ff49de9206204cf1b7e37662a13cf8c",
+              "f37e6f7450d52e6c407e8f7e2dff97463b8d34167805c3c33dee7b4a8d3f7a9e"
+            ]
+          },
+          "hints": [
+            "Look for a `w` in the last group of three."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Groups and Devices",
+      "gist": "On Linux a serial port is a file too. Whoever belongs to its group may use it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hardware appears as files in `/dev`. A USB serial adapter is usually called `/dev/ttyUSB0`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@flash-station:~$ ls -l /dev/ttyUSB0\nstudent@flash-station:~$ id"
+        },
+        {
+          "type": "p",
+          "text": "The port belongs to `root` and to the group `dialout`. Everyone else has no rights at all. \"Permission denied\" when you open a serial port therefore nearly always means that your account isn't in that group. The administrator adds you once with `usermod -aG dialout yourname`, and you log in again."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Don't fix it with sudo",
+          "text": "Running every tool as root works, and it also gives every tool the power to break your system."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`rw-rw----` and you are neither the owner nor in the group. What can you do?",
+          "answer": "Nothing. The last three characters are for you, and they are all empty."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which group may use the serial port?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e775143533524bffe78c974038acc35e658893c41bc1fffa02fb8584a1539a6c"
+            ]
+          },
+          "hints": [
+            "It is the second name in the output of `ls -l /dev/ttyUSB0`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Is your account a member of that group? (yes or no)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0a03e9e3bf6abf0ef3f18c42c478cd5b35c0873734ec0584e6bca56776737cde",
+              "bf10669fc4287c0093d0b88404f8480e1a73a14e4d81860f1eb24e2d3c5be4a6"
+            ]
+          },
+          "hints": [
+            "Look at the output of `id`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Port Is Busy",
+      "gist": "First the script won't start, then the port is busy. Fix the rights, find the program that holds the port and end it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A running program is a **process**, and each has a number, the **PID**. `ps aux` lists them all, and `kill PID` asks one to stop. If it doesn't react, `kill -9 PID` ends it without asking. That is the last resort, because the program can't save anything."
+        },
+        {
+          "type": "p",
+          "text": "Now flash the board. Two things are in your way:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "./flash.sh"
+        },
+        {
+          "type": "p",
+          "text": "Read each error message slowly. It names the problem."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Make `flash.sh` runnable with `chmod`",
+          "List the processes with `ps`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "\"Permission denied\" on a script: the x is missing. `chmod +x flash.sh`",
+          "\"Device or resource busy\": some program has opened the port. `ps aux | grep ttyUSB0` shows which one.",
+          "End it with `kill` and its PID, then run `./flash.sh` again."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which program is using the port?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c7feb2e36e6ebf2e5ebf862cabc1f0d35f01351076b62c8171253120e7aa808d"
+            ]
+          },
+          "hints": [
+            "`ps aux | grep ttyUSB0`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is its PID?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6012baa4b9bc2769a78ca3c0ed3d146ce6c66b6c1b1f8df7e93d3a7ba6fdb6a0"
+            ]
+          },
+          "hints": [
+            "It is the number in the second column."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Flash the board. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_****_*****_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4498762e206d00ad4249cb987c832be9a3cd0360be6db55268aa62f048531190"
+            ]
+          },
+          "hints": [
+            "`chmod +x flash.sh`, then `kill` with the PID you found, then `./flash.sh`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Read the Message",
+      "gist": "Permission denied, busy and not found are three different problems with three different cures.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Message",
+            "Meaning",
+            "First step"
+          ],
+          "rows": [
+            [
+              "Permission denied",
+              "the rights don't allow it",
+              "`ls -l`, `id`"
+            ],
+            [
+              "Device or resource busy",
+              "someone else is using it",
+              "`ps aux`"
+            ],
+            [
+              "No such file or directory",
+              "wrong name or wrong place",
+              "`pwd`, `ls`"
+            ],
+            [
+              "command not found",
+              "not installed, or not in the path",
+              "`which`"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is `kill -9` a bad habit?",
+          "answer": "The program has no chance to save its data or to free the port properly. Ask politely first."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How source code becomes a program, step by step, and how to watch it crash."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can say why Linux refuses something, and what to do about it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

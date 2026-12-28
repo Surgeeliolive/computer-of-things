@@ -1,0 +1,508 @@
+{
+  "id": "it-p2-m4-r3",
+  "code": "IT 17",
+  "title": "Python for Sysadmins",
+  "subtitle": "When Bash gets too small",
+  "description": "Use Python for the jobs where a shell script becomes a tangle: read logs and JSON, handle errors, and write a morning report about twenty servers.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Python",
+    "Automation",
+    "JSON"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "srv-admin",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-admin, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-admin\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "inventory.json": "[\n {\n  \"name\": \"srv-01\",\n  \"role\": \"web\",\n  \"agent\": \"3.2.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-02\",\n  \"role\": \"db\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-03\",\n  \"role\": \"mail\",\n  \"agent\": \"3.1.4\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-04\",\n  \"role\": \"files\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-05\",\n  \"role\": \"web\",\n  \"agent\": \"3.2.0\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-06\",\n  \"role\": \"db\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-07\",\n  \"role\": \"mail\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-08\",\n  \"role\": \"files\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-09\",\n  \"role\": \"web\",\n  \"agent\": \"3.2.1\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-10\",\n  \"role\": \"db\",\n  \"agent\": \"3.0.9\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-11\",\n  \"role\": \"mail\",\n  \"agent\": \"3.2.1\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-12\",\n  \"role\": \"files\",\n  \"agent\": \"3.2.1\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-13\",\n  \"role\": \"web\",\n  \"agent\": \"3.1.4\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-14\",\n  \"role\": \"db\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-15\",\n  \"role\": \"mail\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-16\",\n  \"role\": \"files\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"nina\"\n },\n {\n  \"name\": \"srv-17\",\n  \"role\": \"web\",\n  \"agent\": \"3.10.0\",\n  \"owner\": \"lea\"\n },\n {\n  \"name\": \"srv-18\",\n  \"role\": \"db\",\n  \"agent\": \"2.9.9\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-19\",\n  \"role\": \"mail\",\n  \"agent\": \"3.2.1\",\n  \"owner\": \"tom\"\n },\n {\n  \"name\": \"srv-20\",\n  \"role\": \"files\",\n  \"agent\": \"3.2.1\",\n  \"owner\": \"lea\"\n }\n]\n",
+          "disks.txt": "srv-01;/;69%\nsrv-02;/;56%\nsrv-03;/;28%\nsrv-04;/;80%\nsrv-05;/;97%\nsrv-06;/;71%\nsrv-07;/;56%\nsrv-08;ERROR timeout\nsrv-09;/;71%\nsrv-10;/;93%\nsrv-11;/;24%\nsrv-12;/;59%\nsrv-13;/;71%\nsrv-14;/;85%\nsrv-15;/;66%\nsrv-16;/;99%\nsrv-17;/;53%\nsrv-18;/;20%\nsrv-19;/;63%\nsrv-20;/;33%\n",
+          "task.txt": "The morning report answers four questions:\n 1  How many servers have a disk that is 90 % full or more?\n 2  How many servers run an agent older than 3.2.0?\n 3  Which server has both problems?\n 4  Which server did not answer the disk check?\nHand it in with:  report\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Morning report':\n    print('Morning report')\nfor ask, want in [('Servers with a disk of 90 % or more?', '3'), ('Servers with an agent older than 3.2.0?', '4'), ('The server with both problems?', 'srv-10'), ('The server that did not answer?', 'srv-08')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{twenty_servers_before_coffee}')\n"
+    },
+    "starter": "import json\n\nservers = json.load(open(\"inventory.json\"))\n\nusage = {}\nfor line in open(\"disks.txt\"):\n    # srv-01;/;63%      but one line looks different\n    parts = line.strip().split(\";\")\n    # TODO: put the number into usage[name], skip lines you can't read\n\nfor s in servers:\n    # TODO: print servers with a disk of 90 % or more\n    pass\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Bash or Python?",
+      "gist": "Use the shell to connect programs, and Python as soon as you need structure, calculations or good error handling.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Decide between Bash and Python",
+            "Read text files and JSON",
+            "Catch errors without hiding them",
+            "Compare version numbers correctly"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Both have their place:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Take Bash when",
+            "Take Python when"
+          ],
+          "rows": [
+            [
+              "you mostly start other programs",
+              "you calculate, group or compare"
+            ],
+            [
+              "it stays below 30 lines",
+              "you need lists and dictionaries"
+            ],
+            [
+              "the data is lines of text",
+              "the data is JSON, or comes from an API"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Reading a file line by line looks like this:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "errors = 0\nwith open(\"/var/log/app.log\") as f:\n    for line in f:\n        if \"ERROR\" in line:\n            errors += 1\nprint(errors)"
+        },
+        {
+          "type": "p",
+          "text": "`with` closes the file again, even if something goes wrong in between."
+        },
+        {
+          "type": "p",
+          "text": "The dictionary is the administrator's best friend. It counts anything:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "count = {}\nfor line in open(\"access.log\"):\n    ip = line.split()[0]\n    count[ip] = count.get(ip, 0) + 1\nfor ip, n in sorted(count.items(), key=lambda pair: pair[1], reverse=True)[:5]:\n    print(n, ip)"
+        },
+        {
+          "type": "p",
+          "text": "Those are the five busiest visitors, in seven lines."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `count.get(ip, 0)` do that `count[ip]` doesn't?",
+          "answer": "If the address isn't in the dictionary yet, it gives 0 instead of stopping with a KeyError."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which Python type counts things per name, like the example with the visitors?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "710b091e5711a02eb539536aad61537597533db288f673ba547a806dba25fe6e",
+              "339e74689ea11ab1e64da378fc6817e3b5ae60ad2038574cbf1deca46b85d57f",
+              "e71fdc344145010812e13086c4d2044c61df861ee64bf41fb2b0d934c8af916d"
+            ]
+          },
+          "hints": [
+            "Its curly brackets give it away: `{}`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "`line` holds `10.0.0.7 GET /index.html 200`. What is `line.split()[3]`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59d88d1a889f01ee78aa269cd1b5d4451cdfec8a87dabb500125a792c48004ea"
+            ]
+          },
+          "hints": [
+            "Python counts from 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "JSON and Friends",
+      "gist": "JSON turns into lists and dictionaries with a single call. From there you go down step by step, by position or by key.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Programs like to exchange data as **JSON**. Python turns it into lists and dictionaries:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "import json\nservers = json.load(open(\"inventory.json\"))\nprint(len(servers))          # it is a list\nprint(servers[0][\"name\"])    # each entry is a dictionary"
+        },
+        {
+          "type": "p",
+          "text": "`load` reads from a file, `loads` from a text. `dump` and `dumps` go the other way."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-admin:~$ head -12 inventory.json"
+        },
+        {
+          "type": "p",
+          "text": "Filtering a list fits into one line, a **list comprehension**:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "web = [s[\"name\"] for s in servers if s[\"role\"] == \"web\"]"
+        },
+        {
+          "type": "p",
+          "text": "Read it from the middle: for every `s` in the list, if its role is web, take the name."
+        },
+        {
+          "type": "p",
+          "text": "Other formats have their own modules in Python: `csv` for tables, `configparser` for ini files, `sqlite3` for small databases. This sandbox has only the basic ones, so here you split simple tables yourself with `split(\";\")`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What do you get from `servers[0][\"agent\"]`, and what from `servers[\"agent\"]`?",
+          "answer": "The first gives the version of the first server. The second stops with a TypeError, because a list wants a number, not a name."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many servers have the role web?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1d1cf0ba371807f6c513e5ded7b9ac460e260691ea36eba51bfd0b2a70a6296f"
+            ]
+          },
+          "hints": [
+            "Use the list comprehension and `len()`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which function turns a JSON **text** into Python data? (json. …)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a75882f7bc9907df75083f0d509fd6578c8c23a35158924157dae72f67c08c1f",
+              "f68b2a6b9de37667827a8b9a189accb63fd2de3feff0f19db6e3ca6674987da9"
+            ]
+          },
+          "hints": [
+            "One letter more than the one for files. The s stands for \"string\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "When Something Goes Wrong",
+      "gist": "Expect errors, catch only the ones you know, and say what happened. A script that hides errors is worse than one that stops.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Somewhere a line is broken, a server is off, a file is missing. Python raises an **exception** and stops. You decide what to do with it:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "try:\n    percent = int(text.strip(\"%\"))\nexcept ValueError:\n    print(\"can't read:\", text)\n    continue"
+        },
+        {
+          "type": "p",
+          "text": "Catch only what you expect. A bare `except:` that catches everything also hides typing mistakes in your own code."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Exception",
+            "Happens when"
+          ],
+          "rows": [
+            [
+              "`FileNotFoundError`",
+              "the file isn't there"
+            ],
+            [
+              "`ValueError`",
+              "the text isn't a number"
+            ],
+            [
+              "`KeyError`",
+              "the dictionary doesn't know the name"
+            ],
+            [
+              "`IndexError`",
+              "the list is shorter than you thought"
+            ],
+            [
+              "`PermissionError`",
+              "you are not allowed to"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Tell the world outside how it went: `sys.exit(1)` ends the program with an exit code, so that cron or a monitoring system notices."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Version numbers are not text",
+          "text": "`\"3.10.0\" < \"3.2.0\"` is **True** for Python, because it compares letter by letter. Split them into numbers first: `tuple(int(x) for x in \"3.10.0\".split(\".\"))`. Then 10 is larger than 2."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A script contains `except: pass`. Why do experienced colleagues frown?",
+          "answer": "It swallows every error silently. The backup fails for months, and nobody finds out until the day it is needed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which exception do you get from `int(\"timeout\")`?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b34d58e60dc35f49d069982ddae411ebfe2b57fedc5270edaf73da81b9e895ac"
+            ]
+          },
+          "hints": [
+            "The text has the wrong value for a number."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Is `\"3.10.0\" < \"3.9.0\"` True or False in Python?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6839f7a1ed29fc70acc3feebb6206e2277597760b1bf3e81db264c9ac8b4a2d3"
+            ]
+          },
+          "hints": [
+            "Compare letter by letter: the third character decides."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Morning Report",
+      "gist": "Join two sources by the server name, skip the line that can't be read, and compare versions as numbers.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two files arrive every morning: the inventory as JSON and the disk check as text."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-admin:~$ cat task.txt\nstudent@srv-admin:~$ head -9 disks.txt"
+        },
+        {
+          "type": "p",
+          "text": "Open the Code Sandbox. The beginning is already there. Fill in the two places marked TODO, then add the question about the versions."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `task.txt`",
+          "Look at `disks.txt`",
+          "Hand in your numbers with `report`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`if len(parts) == 3: usage[parts[0]] = int(parts[2].strip(\"%\"))`, otherwise print the line: that is the server that didn't answer.",
+          "`full = [s[\"name\"] for s in servers if usage.get(s[\"name\"], 0) >= 90]`",
+          "`def v(text): return tuple(int(x) for x in text.split(\".\"))` and then `v(s[\"agent\"]) < v(\"3.2.0\")`",
+          "The server in both lists is the answer to the third question."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many servers run an agent that is older than 3.2.0?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f35b1203d04db783c09458e758c14224bacdd1de7cfcf8c0d1e533d1c4f5970"
+            ]
+          },
+          "hints": [
+            "If you get more, you probably compared text. 3.10.0 is newer than 3.2.0."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Hand in the report. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_*******_******_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3ea5c96ca4d0caed4bb712e70656e16f2ff618381cabc4a33bbead9c31079a07"
+            ]
+          },
+          "hints": [
+            "Four answers: two numbers and two server names.",
+            "The server that didn't answer has a line with \"timeout\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Scripts You Can Trust",
+      "gist": "A good script can run twice without harm, shows first what it would do, and gets its secrets from outside.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A script that changes a hundred servers can also break a hundred servers. Four rules:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Running it twice does no harm.** \"Add this line\" is bad: after two runs it is there twice. \"Make sure the line is there\" is good. This property is called **idempotent**.",
+            "**A dry run first.** With an option such as `--dry-run` the script only says what it would do.",
+            "**Start small.** One server, then five, then all.",
+            "**Keep it in Git**, with a note why it changed."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "wanted = \"PermitRootLogin no\"\ntext = open(path).read()\nif wanted not in text.split(\"\\n\"):\n    open(path, \"a\").write(wanted + \"\\n\")",
+          "caption": "make sure, instead of just add"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "An API key inside a script travels with it: into Git, into backups, into chats. Read it from an environment variable, `os.environ[\"API_KEY\"]`, or from a secret store. If a key was ever committed, replace it. Deleting the line isn't enough, the history still has it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does `os.environ[\"API_KEY\"]` stop the program when the variable is missing, and why is that good?",
+          "answer": "It raises a KeyError at the start. That is better than running for ten minutes and then failing halfway."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How professionals find faults, whatever the system."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call an operation that has the same result however often you run it?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "719934cdc695806f468034cd09be1fd86a5664a99ea1fb1de720cf34ac5cc1cb",
+              "aa90e7ab219cf0d5e4cf1a06742b0f19fb937149ca464f9f390f0700698c7342",
+              "49c3785f421f4733bdc7a553371727a7507e073de65a3c8bc7b63ba2b1d6d5af"
+            ]
+          },
+          "hints": [
+            "It is printed in bold in the first rule."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which option do many scripts offer to show only what they would do?",
+          "kind": "answer",
+          "format": "--***-***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7e8ddf38e70254b942c1872380dcc99fc36911a77258f4f8980a5058a9789a73"
+            ]
+          },
+          "hints": [
+            "Like a rehearsal without water."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "My report copes with a broken line and compares versions correctly.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

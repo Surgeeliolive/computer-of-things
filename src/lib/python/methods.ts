@@ -22,18 +22,23 @@ import type { Runtime } from './runtime'
 import {
   PyBuiltin,
   PyBytes,
+  PyClass,
   PyDict,
   PyDictView,
   PyExc,
   PyFunction,
+  PyInstance,
   PyIterator,
   PyList,
   PyModule,
   PyObject,
   PySet,
+  PySuper,
   PyTuple,
+  bindAttr,
   pyEquals,
   reprOf,
+  strOf,
   truthy,
   typeName,
   type NativeFn,
@@ -845,6 +850,33 @@ function typeAttr(t: string, name: string, rt: Runtime): PyValue | undefined {
 }
 
 export function getAttr(obj: PyValue, name: string, rt: Runtime): PyValue {
+  if (obj instanceof PyInstance) {
+    const v = obj.attrs.get(name)
+    if (v !== undefined) return v
+    const shared = obj.cls.find(name)
+    if (shared !== undefined) return bindAttr(shared, obj)
+    if (name === '__class__') return obj.cls
+    if (name === '__dict__') {
+      const d = new PyDict()
+      for (const [k, x] of obj.attrs) d.set(k, x)
+      return d
+    }
+    err('AttributeError', `'${obj.cls.name}' object has no attribute '${name}'`)
+  }
+  if (obj instanceof PyClass) {
+    const v = obj.find(name)
+    if (v !== undefined) return bindAttr(v, obj)
+    if (name === '__name__') return obj.name
+    err('AttributeError', `type object '${obj.name}' has no attribute '${name}'`)
+  }
+  if (obj instanceof PySuper) {
+    const v = obj.self.cls.find(name, obj.owner)
+    if (v !== undefined) return bindAttr(v, obj.self)
+    const self = obj.self
+    if (name === '__init__') return new PyBuiltin(name, (a) => (self instanceof PyExc && (self.args = a), null))
+    if (name === '__str__' && self instanceof PyExc) return new PyBuiltin(name, () => strOf(new PyExc(self.type, self.args)))
+    err('AttributeError', `'super' object has no attribute '${name}'`)
+  }
   if (obj instanceof PyModule) {
     const v = obj.attrs.get(name)
     if (v === undefined) err('AttributeError', `module '${obj.name}' has no attribute '${name}'`)
@@ -855,7 +887,13 @@ export function getAttr(obj: PyValue, name: string, rt: Runtime): PyValue {
     if (v === undefined) err('AttributeError', `'${obj.className}' object has no attribute '${name}'`)
     return v
   }
-  if (obj instanceof PyExc && name === 'args') return new PyTuple(obj.args)
+  if (obj instanceof PyExc) {
+    if (name === 'args') return new PyTuple(obj.args)
+    const own = obj.attrs.get(name)
+    if (own !== undefined) return own
+    const shared = obj.cls?.find(name)
+    if (shared !== undefined) return bindAttr(shared, obj)
+  }
   if (obj instanceof PyBuiltin && obj.typeName) {
     const v = typeAttr(obj.typeName, name, rt)
     if (v !== undefined) return v
@@ -873,7 +911,20 @@ export function getAttr(obj: PyValue, name: string, rt: Runtime): PyValue {
 }
 
 export function setAttr(obj: PyValue, name: string, value: PyValue): void {
-  if (obj instanceof PyModule || obj instanceof PyObject) {
+  if (obj instanceof PyInstance) {
+    const shared = obj.cls.find(name)
+    if (shared instanceof PyObject && shared.className === 'property') {
+      const setter = shared.attrs.get('fset')
+      if (!setter) err('AttributeError', `property '${name}' of '${obj.cls.name}' object has no setter`)
+      obj.cls.rt.call(setter, [obj, value])
+    } else obj.attrs.set(name, value)
+    return
+  }
+  if (obj instanceof PyClass) {
+    obj.attrs.set(name, value)
+    return
+  }
+  if (obj instanceof PyModule || obj instanceof PyObject || obj instanceof PyExc) {
     obj.attrs.set(name, value)
     return
   }
@@ -884,6 +935,8 @@ export function setAttr(obj: PyValue, name: string, value: PyValue): void {
 }
 
 export function dirOf(obj: PyValue): string[] {
+  if (obj instanceof PyInstance) return [...new Set([...obj.attrs.keys(), ...obj.cls.mro().flatMap((c) => [...c.attrs.keys()])])].filter((k) => !k.startsWith('__')).sort()
+  if (obj instanceof PyClass) return [...new Set(obj.mro().flatMap((c) => [...c.attrs.keys()]))].filter((k) => !k.startsWith('__')).sort()
   if (obj instanceof PyModule || obj instanceof PyObject) return [...obj.attrs.keys()].filter((k) => !k.startsWith('__')).sort()
   if (obj instanceof PyBuiltin && obj.typeName) return (METHOD_NAMES[obj.typeName] ?? []).slice().sort()
   const t = typeof obj === 'boolean' ? 'int' : typeName(obj)

@@ -1,0 +1,533 @@
+{
+  "id": "cs-p3-m4-r1",
+  "code": "CS 32",
+  "title": "Socket Programming",
+  "subtitle": "Two programs, one connection",
+  "description": "Every chat, game and website stands on the same small interface: the socket. Learn how a connection is opened, why a message can arrive in pieces, and how to put the pieces together safely.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Networking",
+    "Python",
+    "TCP"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "socket-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to socket-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "socket-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "server.py     a very small chat server (to read, networking is not available in the Code Sandbox)\nchunks.txt    what recv() returned, one line in hex per call\nevil.txt      the first bytes of another client\nchat.pcap     the same conversation, captured on the network\n",
+          "server.py": "import socket\n\nserver = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nserver.bind((\"0.0.0.0\", 7000))\nserver.listen(128)\n\nwhile True:\n    conn, address = server.accept()\n    data = conn.recv(1024)\n    print(address, \"says\", data)\n    conn.sendall(b\"OK\")\n    conn.close()\n",
+          "chunks.txt": "000948\n454c4c4f206d696100094a4f494e20236c6162003a\n534159\n207468652070617373776f7264206f6620746865207765656b2069732054484d7b6d\n6573736167\n65735f6e6565645f626f72646572737d002a534159206e6f626f64792073\n686f756c642073656e642070617373776f72647320696e206120636861\n7400\n03425945\n",
+          "evil.txt": "fff06869\n",
+          "chat.pcap": "{\"pcap\": 1, \"macs\": {\"10.0.6.31\": \"02:42:0a:00:06:1f\", \"10.0.6.20\": \"02:42:0a:00:06:14\"}}\n[0.05,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"S\"]\n[0.07,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"SA\"]\n[0.0703,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"A\"]\n[0.1103,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",3]\n[0.1203,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.1603,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",21]\n[0.1703,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.2103,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",3]\n[0.2203,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.2603,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",34]\n[0.2703,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.3103,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",5]\n[0.3203,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.3603,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",30]\n[0.3703,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.4103,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",29]\n[0.4203,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.4603,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",2]\n[0.4703,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.5103,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"PA\",4]\n[0.5203,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"A\"]\n[0.5303,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"FA\"]\n[0.5503,\"TCP\",\"10.0.6.20\",\"10.0.6.31\",7000,51544,\"FA\"]\n[0.5506,\"TCP\",\"10.0.6.31\",\"10.0.6.20\",51544,7000,\"A\"]\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "ss -tan": "Netid State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process\ntcp   LISTEN  0       128     0.0.0.0:22           0.0.0.0:*          sshd\ntcp   LISTEN  0       511     0.0.0.0:7000         0.0.0.0:*          chatd\ntcp   LISTEN  0       80      127.0.0.1:3306       0.0.0.0:*          mariadbd\ntcp   ESTAB   0       0       10.0.6.20:7000       10.0.6.31:51544    chatd\ntcp   ESTAB   0       0       10.0.6.20:7000       10.0.6.31:51550    chatd\ntcp   ESTAB   0       0       10.0.6.20:7000       10.0.6.44:40112    chatd\n",
+      "ss -tln": "Netid State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process\ntcp   LISTEN  0       128     0.0.0.0:22           0.0.0.0:*          sshd\ntcp   LISTEN  0       511     0.0.0.0:7000         0.0.0.0:*          chatd\ntcp   LISTEN  0       80      127.0.0.1:3306       0.0.0.0:*          mariadbd\n"
+    },
+    "tools": {
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n"
+    },
+    "starter": "buffer = b\"\"\n\nfor line in open(\"chunks.txt\"):\n    buffer += bytes.fromhex(line.strip())        # one recv()\n\n    # A message is complete when the buffer holds\n    #   2 bytes for the length (big-endian) and that many bytes of text.\n    # TODO: while the buffer holds at least one complete message,\n    #       cut it off the front and print it.\n\nprint(\"left over:\", len(buffer), \"bytes\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Address and Door",
+      "gist": "An IP address leads to a computer, a port number to a program on it. Two such pairs together identify one connection.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the steps of a server and a client",
+            "Read the list of open sockets",
+            "Rebuild messages from a stream of bytes",
+            "Protect a server against greedy clients"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **socket** is the end point of a connection, seen from a program. You write into it as into a file, and the bytes come out at another program, maybe on the other side of the world."
+        },
+        {
+          "type": "p",
+          "text": "To reach a program, you need two numbers: the **IP address** of the computer and the **port** of the program."
+        },
+        {
+          "type": "p",
+          "text": "Servers use fixed ports: 443 for HTTPS, 22 for SSH. Clients get a random free one from their system, such as 51544."
+        },
+        {
+          "type": "p",
+          "text": "So a server can talk to thousands of clients on one port. A connection is identified by **four** values together: address and port of both sides."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "TCP",
+            "UDP"
+          ],
+          "rows": [
+            [
+              "Style",
+              "a phone call",
+              "postcards"
+            ],
+            [
+              "Order and arrival",
+              "guaranteed",
+              "not guaranteed"
+            ],
+            [
+              "What the program sees",
+              "a stream of bytes",
+              "single packets"
+            ],
+            [
+              "Used for",
+              "web, mail, files",
+              "games, calls, DNS"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ss -tan",
+          "caption": "Open sockets on a chat server"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "One laptop has two connections to the same server and the same port. How are the answers kept apart?",
+          "answer": "By the port on the side of the laptop. It is different for each connection."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many clients (connections) does the chat server have at the moment?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d190487e4915187e864757577266fdcf1b581a063ad041f01f5dc91c55a7e13d",
+              "d52774e964782660d6f0c5d7bce36027018159ce9c88615800f7b0cc1b28f4e6"
+            ]
+          },
+          "hints": [
+            "Count the lines with ESTAB."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many values identify a TCP connection?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "172882c5dcc40ab52176dbd23478ca66d45091bfbccdeb06e39dbf2b754a883d",
+              "5f760022ac362a216e7ffeefc4070b9ae658bc16d984c231503aeb1e2aa69aec"
+            ]
+          },
+          "hints": [
+            "Address and port, on both sides."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Life of a Server",
+      "gist": "A server reserves its port, waits for a client and gets a new socket for each one. A client only has to connect.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The calls have the same names in almost every language:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Server                          Client\nsocket()                        socket()\nbind(address, port)\nlisten()\naccept()  ← waits ─────────     connect(address, port)\nrecv() / send()   ←────────→    send() / recv()\nclose()                         close()"
+        },
+        {
+          "type": "p",
+          "text": "**accept** waits until somebody connects. Then it returns a **new** socket for this one client. The original socket goes on listening."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat server.py",
+          "caption": "A server in fifteen lines"
+        },
+        {
+          "type": "p",
+          "text": "This server has a weakness: it serves one client at a time. While it waits for the bytes of one, all others wait too. Real servers use a thread for each client, or one loop that watches thousands of sockets."
+        },
+        {
+          "type": "p",
+          "text": "Look at the address in `bind`. **0.0.0.0** means \"on all network cards, for everybody\". **127.0.0.1** means \"only from this computer\"."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Databases that listen on 0.0.0.0 by mistake are found within hours by scanners on the internet. Bind to 127.0.0.1 unless others really need the service. `ss -tln` shows what your computer offers."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the addresses in `ss -tln`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which program on this server can only be reached from the server itself?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7c62dc98223a1ce5365aa6ac284ec8ecff01ee3e8d16eca435dafda212d85431",
+              "9f4c89986b8b93d074a40b4d8814a401627347b77a25ca56ec2fe27c2a26d8e1"
+            ]
+          },
+          "hints": [
+            "Look for 127.0.0.1."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which call returns a new socket for each client?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "caf9c541a8f49be4b714ecf2152392173ad076a5e8f9c365d46dbc0447d23fb7"
+            ]
+          },
+          "hints": [
+            "It waits, and then it says \"yes\" to the visitor."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "A Stream Has No Messages",
+      "gist": "TCP delivers all bytes in the right order, but it doesn't keep the borders between them. The sender must mark where a message ends.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Here is the mistake that almost everybody makes once. You send \"HELLO\" and then \"BYE\". The other side calls recv() twice. What does it get?"
+        },
+        {
+          "type": "p",
+          "text": "Maybe \"HELLO\" and \"BYE\". Maybe \"HELLOBYE\". Maybe \"HEL\" and \"LOBYE\". TCP is a **stream**. It promises the order of the bytes, nothing about their portions."
+        },
+        {
+          "type": "p",
+          "text": "In tests on one computer, it usually works. Over a real network, it breaks."
+        },
+        {
+          "type": "p",
+          "text": "So the program itself must mark the borders. Two ways are common:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Delimiter**: each message ends with a special character, such as a line break. The character must not occur inside a message.",
+            "**Length first**: a number of fixed size says how many bytes follow."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "00 05 48 45 4c 4c 4f     00 03 42 59 45\n└ 5 ┘ H  E  L  L  O      └ 3 ┘ B  Y  E",
+          "caption": "Length first, with two bytes"
+        },
+        {
+          "type": "p",
+          "text": "Numbers with several bytes need an agreement about the order. On the network, the highest byte comes first: **big-endian**, also called network byte order."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "HTTP uses both ways. Where?",
+          "answer": "The header lines end with a line break. The body has a length, given in the header Content-Length."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "The length field contains the bytes 01 2c. How many bytes follow?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dd7edfebbe06fa6def9291dbaf12bfb492dbd9d9ef3e185b215fdcb577e7791b"
+            ]
+          },
+          "hints": [
+            "0x01 × 256 + 0x2c."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the byte order on the network called?",
+          "kind": "answer",
+          "format": "***-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8832cda21144c72550c906123ae2bafdd1423fa3651b0b231d38bb9c809d0bda",
+              "2e71cda0a06e7c1fc4c616c300f68a8bda92dc52e0e0861503b2282d66e43810"
+            ]
+          },
+          "hints": [
+            "The big end comes first."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Put the Pieces Together",
+      "gist": "Collect everything in a buffer. As long as it holds a complete message, cut that message off the front, and keep the rest for later.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The file `chunks.txt` shows what recv() returned on the chat server, one line per call. The pieces have nothing to do with the messages."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat chunks.txt",
+          "caption": "Nine calls, five messages"
+        },
+        {
+          "type": "p",
+          "text": "The recipe is always the same:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Add the new bytes to a **buffer**.",
+            "Are at least 2 bytes there? Then read the length n.",
+            "Are at least 2 + n bytes there? Then cut the message off and go back to step 2.",
+            "Otherwise wait for the next recv()."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "n = int.from_bytes(buffer[:2], \"big\")\nmessage = buffer[2:2 + n]\nbuffer = buffer[2 + n:]",
+          "caption": "Useful parts"
+        },
+        {
+          "type": "p",
+          "text": "In the capture you can see the same thing from outside: `tshark -r chat.pcap` lists the packets with their sizes."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete the loop in the Code Sandbox so that it prints the messages from `chunks.txt`",
+          "Count the packets with data in `chat.pcap`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`while len(buffer) >= 2 and len(buffer) >= 2 + int.from_bytes(buffer[:2], \"big\"):`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which flag did somebody send in the chat?",
+          "kind": "flag",
+          "format": "THM{********_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "99aaff4b30cd6e6aa0d7b1feaa6394aa4d711fa38c927acddc1b5047f2eaad84"
+            ]
+          },
+          "hints": [
+            "Use a while loop, not an if. One recv() can bring more than one message."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many bytes does the longest message have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "50983ab4d499c41c0c3146fdb14aa8c2a19f362f5dffc93fa5fdefe66ad30d11"
+            ]
+          },
+          "hints": [
+            "Print n for each message."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "In how many packets with data did the five messages travel?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95cb6a3ec1b4a0868e0c0e0f8a88f15035f5b74476b977f6a095598da3999fbf"
+            ]
+          },
+          "hints": [
+            "Filter for a length greater than 0, or for the PSH flag."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Never Trust the Length",
+      "gist": "A client can announce any size and send nothing, or send one byte per minute. Limits and time-outs keep a server alive.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your parser is correct now. It isn't safe yet. Look at another client:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat evil.txt",
+          "caption": "The first bytes"
+        },
+        {
+          "type": "p",
+          "text": "It announces a huge message and sends two bytes. A naive server reserves the memory and waits. With a length field of four bytes, a client could ask for 4 GB, and a hundred clients end the server."
+        },
+        {
+          "type": "p",
+          "text": "Four rules for everything that listens:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Limit the size.** A chat message never needs more than, say, 2,000 bytes. If more is announced, close the connection.",
+            "**Set a time-out.** `conn.settimeout(10)` ends the waiting. Without it, a client can keep a connection open forever by sending one byte per minute.",
+            "**Limit the number** of connections, in total and per address.",
+            "**Expect errors.** A client can vanish at any moment. recv() returns empty bytes when the other side has closed."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The missing check of a length field caused **Heartbleed** in 2014. A client said \"send me back these 64,000 bytes\", but sent only one. The server answered with whatever was next to it in memory: passwords and private keys."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The most successful protocol on top of TCP is made of plain text. In the next room you speak HTTP by hand."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many bytes does the client in `evil.txt` announce?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "97257475c13b5692bab235ec36bffc55e15a28e96700d84094a68d6c65ae6fb2"
+            ]
+          },
+          "hints": [
+            "The first two bytes are the length, big-endian."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What does recv() return when the other side has closed the connection: an error or empty bytes?",
+          "kind": "answer",
+          "format": "***** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "25a20aa82bd0e7a91f3042cb08a4919151107b91ea1fcc7d569bcdf2386899a4",
+              "0538a17bdd359e95cf89174f2277f5b36311cc27404e6186729dbb2f82aa49a4",
+              "ab2161e220690d6ed9db4bf14004c33caaef84ed515439c1caae544a59a39655",
+              "db513c6fbbd5f7f125be0cf2a5e05992e0fb1a5988acc196ead54fdeb76dd6a1",
+              "f547c967f2f0e632220d47b144f8889725bc8d2d8ea0ef52450e325815875d75"
+            ]
+          },
+          "hints": [
+            "Read rule number 4."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know what a socket does, and you never confuse a stream with messages again.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

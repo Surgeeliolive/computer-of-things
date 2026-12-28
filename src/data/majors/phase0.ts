@@ -10,7 +10,6 @@ export const PHASE0: CurriculumPhase = {
   subtitle: 'The shared first step: switches, memory, operating systems and networks',
   level: 'Foundation',
   weeks: 1,
-  tier: 'free',
   outcomes: [
     'Explain how transistors become bits, bytes, numbers and text',
     'Describe what the CPU, RAM and storage each do, and how an SSD differs from a hard disk',

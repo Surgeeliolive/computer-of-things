@@ -4,7 +4,6 @@ import type { SourceId } from '../data/majors/sources'
 
 export type TrackId = 'cce' | 'cs' | 'it'
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Insane'
-export type Tier = 'free' | 'pro'
 export type Pace = 'fast' | 'standard' | 'relaxed'
 export type RoomKind = 'walkthrough' | 'challenge' | 'capstone'
 
@@ -46,8 +45,6 @@ export interface CurriculumPhase {
   level: 'Foundation' | 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Extreme'
   /** Length at the standard (2-year) pace. */
   weeks: number
-  /** Decides every room in the phase: Free and Pro content never share one. */
-  tier: Tier
   outcomes: string[]
   certs?: string[]
   capstone: string
@@ -88,7 +85,7 @@ export type Block =
   | { type: 'table'; headers: string[]; rows: string[][] }
   /** "By the end you'll be able to...", at the top of a room. */
   | { type: 'outcomes'; items: string[] }
-  /** A question to answer in your head, then reveal. Costs no moves and earns no XP. */
+  /** A question to answer in your head, then reveal. Earns no XP. */
   | { type: 'selfcheck'; prompt: string; answer: string }
   /** The same topic as each major sees it. Only the majors in this build are shown. */
   | { type: 'perspectives'; views: Record<TrackId, string> }
@@ -121,7 +118,7 @@ export interface Task {
   blocks: Block[]
   /** Shows the green "Launch Lab Exercise" button with these objectives. */
   lab?: { objectives: string[] }
-  /** Pro Mentor step-by-step walkthrough. */
+  /** Step-by-step walkthrough. */
   walkthrough?: Walkthrough
   questions: Question[]
 }
@@ -143,9 +140,38 @@ export interface PortSpec {
   proto: 'tcp' | 'udp'
   service: string
   version?: string
+  /** Listens on 127.0.0.1 only, so other machines can't see it. */
+  local?: boolean
 }
 
-export interface SshSpec {
+/** What a lab machine can do beyond the usual commands. */
+export interface MachineSpec {
+  /**
+   * Exact command lines and what they print, for programs the terminal doesn't have. An output that starts
+   * with "[exit 1]" on its own line sets the exit code.
+   */
+  commands?: Record<string, string>
+  /** A Windows machine: the prompt looks like PowerShell's, and capital letters in `commands` don't matter. */
+  windows?: boolean
+  /** Programs written in Python for this lab, by command name. Learners can run them, not read them. */
+  tools?: Record<string, string>
+  /** Other accounts on the machine, for `su`. */
+  accounts?: Record<string, { password?: string; home?: string; denied?: string[] }>
+  /** What `sudo -l` shows, such as "(root) NOPASSWD: /usr/bin/find". */
+  sudo?: string[]
+  /** Permission bits for single files, such as "-rwsr-xr-x". */
+  modes?: Record<string, string>
+  /** Path to "user" or "user:group", for a whole folder tree. */
+  owners?: Record<string, string>
+  /** Files that look bigger than they are (path to bytes), for `ls -l`, `du` and `find -size`. */
+  sizes?: Record<string, number>
+  /** How many days ago a file was last changed, for `ls -l`, `stat` and `find -mtime`. */
+  ages?: Record<string, number>
+  /** Command lines root runs after everything the learner does, as cron would every minute. */
+  cron?: string[]
+}
+
+export interface SshSpec extends MachineSpec {
   users: Record<string, { password: string; home: string }>
   motd?: string
   filesystem: DirJson
@@ -160,6 +186,12 @@ export interface HostSpec {
   ports: PortSpec[]
   /** port -> path -> response */
   http?: Record<string, Record<string, HttpResponseSpec>>
+  /** Only reachable from other machines in the lab, not from the learner's own. */
+  internal?: boolean
+  /** Routers on the way there, for `traceroute`: "203.0.113.1" or "name (203.0.113.1)". */
+  hops?: string[]
+  /** Answers of its own when this host is asked directly (`dig @host`): an outdated name server or a fake one. */
+  dns?: Record<string, Record<string, string[]>>
   ssh?: SshSpec
 }
 
@@ -167,9 +199,13 @@ export interface NetworkSpec {
   localIp: string
   gateway: string
   hosts: HostSpec[]
+  /** The learner's own machine, when something listens on it. */
+  self?: HostSpec
+  /** DNS records: name, then type, then the values. AXFR holds the lines of an open zone transfer, TTL the lifetime, RRSIG the signatures. */
+  dns?: Record<string, Record<string, string[]>>
 }
 
-export interface LabSpec {
+export interface LabSpec extends MachineSpec {
   hostname: string
   user: string
   home: string

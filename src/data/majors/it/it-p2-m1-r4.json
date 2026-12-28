@@ -1,0 +1,546 @@
+{
+  "id": "it-p2-m1-r4",
+  "code": "IT 6",
+  "title": "Drivers, Updates & Backups",
+  "subtitle": "Keep it running",
+  "description": "Choose the right driver, roll out updates without breaking the office, and bring back lost files from a set of backups, one of which is damaged.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Updates",
+    "Backups",
+    "Drivers"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "backup-01",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to backup-01, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "backup-01\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "request.txt": "From: Mr Lund\nOn 3 December somebody set all prices to zero.\nPlease bring back the folder \"data\" as it was on the evening of 2 December.\n\nThe archives are in /backup. Unpack them into a new folder and check it with:  verify FOLDER\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "backup": {
+        "full-2026-11-29.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL2N1c3RvbWVycy5jc3YiLCAiY29udGVudCI6ICJpZCxuYW1lXG4xLEJha2VyeSBMdW5kXG4iLCAibW9kZSI6ICItcnctci0tci0tIiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL3ByaWNlcy5jc3YiLCAiY29udGVudCI6ICJpdGVtLHByaWNlXG5icmVhZCwyLjgwXG5yb2xscywwLjQ1XG4iLCAibW9kZSI6ICItcnctci0tci0tIiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL25vdGVzLnR4dCIsICJjb250ZW50IjogIk9yZGVyIGZsb3VyIG9uIE1vbmRheS5cbiIsICJtb2RlIjogIi1ydy1yLS1yLS0iLCAibXRpbWUiOiAxNzk2MTE5MjAwMDAwfV0=\n",
+        "inc-2026-11-30.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL2N1c3RvbWVycy5jc3YiLCAiY29udGVudCI6ICJpZCxuYW1lXG4xLEJha2VyeSBMdW5kXG4yLENhZmUgTm9yZFxuIiwgIm1vZGUiOiAiLXJ3LXItLXItLSIsICJtdGltZSI6IDE3OTYxMTkyMDAwMDB9XQ==\n",
+        "inc-2026-12-01.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL29yZGVycy5jc3YiLCAiY29udGVudCI6ICJvcmRlcixpdGVtLGNvdW50XG41MDEscm9sbHMsNDBcbiIsICJtb2RlIjogIi1ydy1yLS1yLS0iLCAibXRpbWUiOiAxNzk2MTE5MjAwMDAwfSwgeyJwYXRoIjogImRhdGEvbm90ZXMudHh0IiwgImNvbnRlbnQiOiAiT3JkZXIgZmxvdXIgb24gTW9uZGF5LlxuQ2FsbCBDYWZlIE5vcmQuXG4iLCAibW9kZSI6ICItcnctci0tci0tIiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH1d\n",
+        "inc-2026-12-02.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL3ByaWNlcy5jc3YiLCAiY29udGVudCI6ICJpdGVtLHByaWNlXG5icmVhZCwyLjkwXG5yb2xscywwLjUwXG4iLCAibW9kZSI6ICItcnctci0tci0tIiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL29yZGVycy5jc3YiLCAiY29udGVudCI6ICJvcmRlcixpdGVtLGNvdW50XG41MDEscm9sbHMsNDBcbjUwMixicmVhZCwxMlxuIiwgIm1vZGUiOiAiLXJ3LXItLXItLSIsICJtdGltZSI6IDE3OTYxMTkyMDAwMDB9XQ==\n",
+        "inc-2026-12-03.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL3ByaWNlcy5jc3YiLCAiY29udGVudCI6ICJpdGVtLHByaWNlXG5icmVhZCwwLjAwXG5yb2xscywwLjAwXG4iLCAibW9kZSI6ICItcnctci0tc\n",
+        "inc-2026-12-04.tar.gz": "\u001ftar\nW3sicGF0aCI6ICJkYXRhIiwgImNvbnRlbnQiOiBudWxsLCAibW9kZSI6ICJkcnd4ci14ci14IiwgIm10aW1lIjogMTc5NjExOTIwMDAwMH0sIHsicGF0aCI6ICJkYXRhL29yZGVycy5jc3YiLCAiY29udGVudCI6ICJvcmRlcixpdGVtLGNvdW50XG41MDEscm9sbHMsNDBcbjUwMixicmVhZCwxMlxuNTAzLGJyZWFkLDNcbiIsICJtb2RlIjogIi1ydy1yLS1yLS0iLCAibXRpbWUiOiAxNzk2MTE5MjAwMDAwfV0=\n",
+        "SHA256SUMS": "9687d41f5abb7b70d966079a76fe0399894a2e6d7399110d9a3a2334e4e2d79d  full-2026-11-29.tar.gz\n9a842300bce683d1d1d02b299cac33f7dee1f0ff8d9bdf29601b75cd9d40c657  inc-2026-11-30.tar.gz\nab73e0d580d061c7010ec392a0c1a48beefaba0b3514c54a24112329d3696957  inc-2026-12-01.tar.gz\n1bd4f531879e8f714247be6112115885f604a2dae70d1ddb80304d8cbf89dfc6  inc-2026-12-02.tar.gz\n40778a72dbd2e8272329f9147ea3bee9cd3569aeb18a7c98fb7cf5a360dcb0f3  inc-2026-12-03.tar.gz\n90e2801aa8f79d4fa3c6b1d872d07fae97072735167fac821a5614369dbfbdd3  inc-2026-12-04.tar.gz\n",
+        "README.txt": "Sunday 22:00   full-DATE.tar.gz   everything\nother days     inc-DATE.tar.gz    only what changed since the evening before\n"
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "verify": "import hashlib, os, sys\nwant = {'data/customers.csv': '79b7d0e48d11cc560b755131c9e804474c8272e6d0f87d4ec5cf311040d06974', 'data/prices.csv': '2c88dc4ff97f6a78f3dc962a5ac4c94039fec493992d60ef6f079685279d8399', 'data/notes.txt': '323e04d62328d4c1dc4e832566fc45a30b98c39a886ac6c69af849d0933a64e5', 'data/orders.csv': 'd060fd55e925362cd72ffa3b867347b34008b6705f2cd0fef367049d02e68638'}\nbase = sys.argv[1] if len(sys.argv) > 1 else \"restore\"\nif not os.path.isdir(base):\n    print(\"usage: verify FOLDER   (the folder you unpacked the archives into)\")\n    raise SystemExit(1)\nbad = 0\nfor name in sorted(want):\n    path = base + \"/\" + name\n    ok = os.path.exists(path) and hashlib.sha256(open(path).read().encode()).hexdigest() == want[name]\n    print((\"ok        \" if ok else \"missing   \" if not os.path.exists(path) else \"not as on the evening of 2 December   \") + name)\n    bad += not ok\nprint(\"THM{a_backup_is_only_real_after_a_restore}\" if not bad else str(bad) + \" file(s) still wrong. Unpack from the oldest to the newest archive you need, and no further.\")\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Drivers",
+      "gist": "A driver translates between the system and one device. Take it from the system's own updates or from the maker, and go back to the previous one if it causes trouble.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Choose and roll back drivers",
+            "Roll out updates in stages",
+            "Tell full, incremental and differential backups apart",
+            "Check and restore a backup"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Windows doesn't know how your printer or graphics chip works inside. A **driver** translates. It runs very close to the core of the system, so a bad driver can take the whole PC down."
+        },
+        {
+          "type": "p",
+          "text": "Where to get one, in this order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Windows Update**: tested and signed, enough for most devices.",
+            "The **maker of the PC**: right for this very model.",
+            "The **maker of the chip**: newest, useful for graphics cards."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Never from a \"driver finder\" website or a pop-up. Those programs often bring advertising or worse."
+        },
+        {
+          "type": "p",
+          "text": "In the **Device Manager** a yellow triangle marks devices with a problem. If a new version causes trouble, open the device, choose the tab *Driver* and click **Roll Back Driver**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers bring old, signed drivers with known holes to switch off virus protection. Windows keeps a list of vulnerable drivers and blocks them. Leave that switched on."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Since this morning a notebook has no sound. Yesterday evening updates were installed. What do you try first?",
+          "answer": "Roll back the sound driver. The time fits, and it takes one minute."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What marks a device with a problem in the Device Manager? (colour and shape)",
+          "kind": "answer",
+          "format": "****** ********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ad4ff8881a30cb163821d33bcc6c096807fbe5ea860fb5b7451912f53a0f48ee",
+              "e60be42b6b15639132706d83cd677888392cb588d802bece7de7f5fa321d003c"
+            ]
+          },
+          "hints": [
+            "Like a warning sign on the road."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which button brings back the previous version?",
+          "kind": "answer",
+          "format": "**** **** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7550d6ee4e002212bda8bdf14ed327adfa2b1cef36640cf5501facf47aed4083",
+              "978089ffef99f48ae2be89844b9b2b9d82c6a8d358f7a0b3dc73b0313f79103a",
+              "94ebbaeb209cb4b17b190baa4d1d6a0f585b49581332c2e6453f6cf6b76917b7",
+              "7fa847e4f58f91e39db82aafa220a29b78d38d12cd7d9297831b5ff50f807fe0"
+            ]
+          },
+          "hints": [
+            "You find it on the tab \"Driver\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Updates Without Surprises",
+      "gist": "Security holes are attacked soon after they become known, but an update can also break something. A small group goes first, and the rest follows within days.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Microsoft publishes updates on the second Tuesday of each month, called **Patch Tuesday**. From that evening on, attackers compare the old and the new version to find the closed hole. The race is on."
+        },
+        {
+          "type": "p",
+          "text": "On the other hand an update may break an important program. The usual answer is a **ring** model:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Ring",
+            "Who",
+            "When"
+          ],
+          "rows": [
+            [
+              "0",
+              "the IT team",
+              "the same day"
+            ],
+            [
+              "1",
+              "a **pilot group** from each department",
+              "after 1–2 days"
+            ],
+            [
+              "2",
+              "everybody",
+              "after 5–7 days"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A hole that is already being attacked doesn't wait for the rings. It is closed at once."
+        },
+        {
+          "type": "p",
+          "text": "Keep a list of what is installed. You can't update what you don't know about, and that includes the router, the printers and the camera at the door."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A PC in the workshop controls a machine and may not be updated, says the maker. What do you do?",
+          "answer": "Separate it: its own network, no internet, no mail, only the connections it really needs. And write the exception down, with a date to look at it again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In 2026, 1 December is a Tuesday. On which day of the month is Patch Tuesday?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e2bca86158a96f3946806a5a8a476ee1271adfe495c806fef3c05083db30a03a",
+              "70b8c24f6c583514f852588379489099f8c755f61b2c3293b9a8e315e0ba5600",
+              "7640495788899c5d5b3b44eb223a154ca4840a2eaa79ec3e505d80a76e7fd030",
+              "098117b6181ecdc9fb8db5795cda2e7c46482837fc754a856cdd01146cfa591f",
+              "092907fcd4fd6fc05094784d3574f6b92185f38c1b9c0f54b5887e1079559ef1"
+            ]
+          },
+          "hints": [
+            "Count one week on."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What do you call the small group that gets an update before everybody else?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5a4160bee42c5cc5b797b1f8a67a9c08ef9438bdbfa0ee0cab1cc475e5883314",
+              "71ea1ae6dd809487f7131d83b06081c6a122ffe64fa92dcaaa59ac140f6d6898",
+              "b988b087bb7b8feec925fc0e2a015cbcf7ded323c19661f4f676f72522e4816c"
+            ]
+          },
+          "hints": [
+            "The one who flies ahead."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Backups That Work",
+      "gist": "Keep several copies, on different kinds of storage, one of them far away. The kind of backup decides how much you need for a restore.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **3-2-1 rule**: at least **3** copies of the data, on **2** different kinds of storage, **1** of them in another place. Today a copy is added that nobody can change or delete, not even the administrator."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kind",
+            "Saves",
+            "Restore needs"
+          ],
+          "rows": [
+            [
+              "Full",
+              "everything",
+              "that one archive"
+            ],
+            [
+              "Incremental",
+              "changes since the **last backup**",
+              "the full one and **all** increments, in order"
+            ],
+            [
+              "Differential",
+              "changes since the **last full** backup",
+              "the full one and the **latest** differential"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two numbers tell you whether a plan is good enough:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**RPO**, recovery point objective: how much work may be lost? With one backup per night it is up to 24 hours.",
+            "**RTO**, recovery time objective: how long may the restore take?"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Ransomware looks for backups first and encrypts them too. A drive that is always connected is not a backup. Keep one copy offline or locked against changes."
+        },
+        {
+          "type": "p",
+          "text": "A synchronised folder isn't a backup either. If you delete a file, it disappears everywhere within seconds."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A company has made backups for three years, and the program always reported success. When the server died, the archives were empty. What was missing?",
+          "answer": "A test restore. Only a restore shows whether a backup works. Do one every few months."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "The backup runs at 22:00. The drive dies at 16:00 the next day. How many hours of work are lost?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4420ab3c30c6c841414e79e2935b21ee0aa164835622e10203fa4ddf36c27a55",
+              "ca4988e300b11b77704c8fbcdc7d906d21e943403586af8c96bb330153f5e3d9"
+            ]
+          },
+          "hints": [
+            "From 22:00 to midnight, and then on to 16:00."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Full backup on Sunday, a differential every other night. The drive dies on Thursday at noon. How many archives do you need?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59c3d88cf63356afb190b0c6c859cdbd5d25aecfa2e46d3a85cece3ae7316190",
+              "a2b35c147fb79f7bc969cdb6d91f542de942425866399dce157a434727672bfc"
+            ]
+          },
+          "hints": [
+            "The full one, and only the latest of the others."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Prices at Zero",
+      "gist": "Check the archives before you trust them. Then unpack the full one and the increments up to the wanted evening into a new folder, from old to new.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@backup-01:~$ cat request.txt\nstudent@backup-01:~$ cat /backup/README.txt\nstudent@backup-01:~$ ls -l /backup"
+        },
+        {
+          "type": "p",
+          "text": "The file `SHA256SUMS` holds a fingerprint of each archive from the evening it was made. `sha256sum -c` calculates them again and compares."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "cd /backup; sha256sum -c SHA256SUMS       check all archives\ntar -tzf ARCHIVE                          list the contents\ntar -xzf ARCHIVE -C FOLDER                unpack into FOLDER",
+          "caption": "useful commands"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `request.txt`",
+          "Check the archives with `sha256sum`",
+          "Unpack the right archives with `tar`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`mkdir ~/restore`, then `tar -xzf /backup/full-2026-11-29.tar.gz -C ~/restore`",
+          "Continue with the increments in the order of their dates. Which one is the last you need?",
+          "`verify ~/restore` tells you which files are not right yet."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which archive is damaged? (file name)",
+          "kind": "answer",
+          "format": "***-****-**-**.***.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "44fa649ed9e4841697bb76c871d8bfb35ad41d87b88da831796a0eb8e7a9f4b9",
+              "d01782c556c8fb2e2ed49e0694494bec87eae6023131f5133c01a18370ec7a1c"
+            ]
+          },
+          "hints": [
+            "`cd /backup; sha256sum -c SHA256SUMS`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many archives do you have to unpack for the evening of 2 December?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b1d008d6748a2a1a09a6c52b9505d285c6b2e396192a4a3b60544f850c2fc70c",
+              "318bf6642808ec907dfc3dc4dd48653d38a1796461bcfa13fa84b43b051b5a0f"
+            ]
+          },
+          "hints": [
+            "The full one and all increments up to that day."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Restore the folder and check it. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*_******_**_****_****_*****_*_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "6f00cf655a6ae516063f65ebca474fa22c374801ac54b5191b07a9a24689894e"
+            ]
+          },
+          "hints": [
+            "Unpack in the order of the dates. A newer archive overwrites older files.",
+            "Stop before the third of December, because that is when the prices were lost."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Phones and Tablets",
+      "gist": "Phones hold company mail and access codes, so they are managed like PCs: lock, updates, encryption, and a way to erase them from a distance.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A phone in a taxi can hold the company's mail, its calendar and the second factor for every login. So phones and tablets are managed too, with software called **MDM**, mobile device management. It can"
+        },
+        {
+          "type": "list",
+          "items": [
+            "demand a screen lock and encryption,",
+            "show which phones miss updates,",
+            "install company apps, and keep company data apart from private data,",
+            "delete a lost phone from a distance: a **remote wipe**."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For phones the same rules apply: apps only from the official store, updates at once, and no \"jailbreak\", because it removes the very walls that protect the data."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Problem",
+            "First steps"
+          ],
+          "rows": [
+            [
+              "Battery empty by noon",
+              "look at the battery usage per app, brightness, age of the battery"
+            ],
+            [
+              "No mobile data",
+              "flight mode off, restart, check the provider's settings"
+            ],
+            [
+              "App crashes",
+              "update it, restart, clear its cache, reinstall"
+            ],
+            [
+              "Doesn't charge",
+              "another cable and charger, clean the socket carefully"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "An employee uses a private phone for company mail and leaves. May you delete the whole phone?",
+          "answer": "No. With MDM you remove only the separate work area. Private photos are none of the company's business."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "A full morning at the help desk, alone."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the short name of the software that manages phones and tablets?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "67b509c9cd8aad663e0655140ae53185e249cdab69df4e23011123240e585316",
+              "e63b892343d1c578058c100655a47d92c8e8f855b4a21c5b3e780df3a9deed56"
+            ]
+          },
+          "hints": [
+            "Mobile …"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "A phone with company mail was stolen. What do you start from the management console?",
+          "kind": "answer",
+          "format": "****** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3ea8664a6dc673816e6a8b3785c8c1f2530e4dbc02cb62081f8903ffffda7152",
+              "bb1bd4037fc5c46a9b54a6ab62f2e04aef6747c2735488220d9132f0be53f899",
+              "736a1c969cfe3c83592453a162047cc2d8972414660c70d9f095579347117c1a",
+              "7d79245115d97467d9754a894b4b6eb5c3eafaba20e75e8451bd058e60326f03"
+            ]
+          },
+          "hints": [
+            "It deletes the data from a distance."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I restored a folder from several archives and checked the result.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "id": "cs-p2-m2-r1",
+  "code": "CS 8",
+  "title": "Logic & Proof Techniques",
+  "subtitle": "Statements that are true, and how to be sure",
+  "description": "Programs are full of conditions, and a proof is the only test that covers every case. Learn to handle if and then, to turn statements around, and to find the one example that breaks a claim.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Mathematics",
+    "Logic",
+    "Proofs"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "proof-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to proof-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "proof-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "case.txt": "Someone switched off the backup. It was exactly one of the five.\n\nAna:  It was Ben or Dia.\nBen:  It was not me.\nCem:  It was Ana or Eli.\nDia:  It was not Cem.\nEli:  It was Cem or Dia.\n\nThe camera shows: exactly four of the five statements are true.\nCheck your result with:  solve\n",
+          "claims.txt": "Claim 1:  n*n + n + 41 is a prime number for every n = 0, 1, 2, 3, ...\nClaim 2:  1 + 2 + 3 + ... + n = n*(n + 1)/2 for every n\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "solve": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'The case of the missing backup':\n    print('The case of the missing backup')\nfor ask, want in [('Who did it?', 'Dia'), ('Who did not tell the truth?', 'Cem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{exactly_four_told_the_truth}')\n"
+    },
+    "starter": "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n# Claim 1: is n*n + n + 41 always prime?\nn = 0\nwhile is_prime(n * n + n + 41):\n    n += 1\nprint(\"The claim is false for n =\", n)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "If … Then",
+      "gist": "\"If A then B\" is broken in one case only: A holds and B doesn't. When A doesn't hold, nothing was promised, so nothing is broken.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Judge statements with if and then",
+            "Turn a statement around without changing its meaning",
+            "Disprove a claim with one example",
+            "Name the common ways to prove something"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **statement** is a sentence that is either true or false. \"7 is a prime number\" is one, and \"close the door\" isn't."
+        },
+        {
+          "type": "p",
+          "text": "The most important connection is the **implication**, A → B: \"if A, then B\"."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "A",
+            "B",
+            "A → B"
+          ],
+          "rows": [
+            [
+              "true",
+              "true",
+              "true"
+            ],
+            [
+              "true",
+              "false",
+              "**false**"
+            ],
+            [
+              "false",
+              "true",
+              "true"
+            ],
+            [
+              "false",
+              "false",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The last two rows surprise most people. \"If it rains, I take the bus\" is a promise about rain. If the sun shines, I can do whatever I like and I haven't lied."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"If you are an admin, you may delete.\" Someone who isn't an admin deletes a file. Is the rule broken?",
+          "answer": "No, the rule says nothing about others. That is why rules need the other direction too: \"you may delete **only if** you are an admin\"."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "For which values is A → B false? Write two letters for A and B, T for true and F for false.",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d3e24e5e5486f05176f4898fa6da6f8790e36f4f6078f3ef7ffe00f008b1405"
+            ]
+          },
+          "hints": [
+            "The promise is broken: A happened, but B didn't."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "\"If 5 is even, then the moon is made of cheese.\" Is this implication true or false?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "809db6c484f3d98693a3ec4fc927db077bda24adfdc93db6d699a13ae2ce2daf",
+              "3a22d48cf2a763201cd17e31c29537cc065a9eb276822e8b0710951685c0a7a5"
+            ]
+          },
+          "hints": [
+            "5 isn't even. What does the table say when A is false?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Turning Statements Around",
+      "gist": "Turn a statement around and deny both sides, and it says the same as before. Only turning it around is a different claim, and mixing them up is the most common mistake in reasoning.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Take \"If it is a dog, it has four legs\"."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Name",
+            "Statement",
+            "Same meaning?"
+          ],
+          "rows": [
+            [
+              "original",
+              "dog → four legs",
+              ""
+            ],
+            [
+              "**contrapositive**",
+              "not four legs → not a dog",
+              "**yes**"
+            ],
+            [
+              "converse",
+              "four legs → dog",
+              "no"
+            ],
+            [
+              "inverse",
+              "not a dog → not four legs",
+              "no"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The converse is where people go wrong. \"Attackers use this tool\" does not mean \"whoever uses this tool is an attacker\"."
+        },
+        {
+          "type": "p",
+          "text": "**De Morgan** helps with \"and\" and \"or\": not (A and B) is (not A) or (not B). Not (A or B) is (not A) and (not B)."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "\"All alarms last month were false\" doesn't mean \"this alarm is false\". And \"the scanner found nothing\" doesn't mean \"there is nothing\". Both turn a statement around that can't be turned."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"If the server is patched, the exploit fails.\" The exploit failed. Is the server patched?",
+          "answer": "You don't know. It may have failed for another reason. The other direction is certain: if the exploit works, the server isn't patched."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call \"not B → not A\", which has the same meaning as \"A → B\"?",
+          "kind": "answer",
+          "format": "**************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fa64d44382dbee408d8929d33845847d043a7f600b99254877987f116b38745f",
+              "ba5c27bb2542232c98ff4b23a2524710df23b16a687c31854699922c9817d480"
+            ]
+          },
+          "hints": [
+            "It is the second row of the table."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "\"If the light is on, someone is home.\" Nobody is home. What do you know about the light? It is ...",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6503d0783271ec1d700099decee5ff5ebee4155871b680883b267eed2cac96e8",
+              "dd06aa63ccaa2a1766ebd8691c8589d41dc44baac25ffc3ca0c88b490977f54b"
+            ]
+          },
+          "hints": [
+            "Use the contrapositive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "All, Some and the Counterexample",
+      "gist": "To prove \"for all\" you need an argument for every case. To disprove it, one counterexample is enough.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two more words appear in nearly every claim:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**∀** \"for all\": every number, every user, every input.",
+            "**∃** \"there exists\": at least one."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Their opposites change places. The opposite of \"all doors are locked\" is not \"all doors are open\", but \"**there is** a door that is open\". One is enough."
+        },
+        {
+          "type": "p",
+          "text": "So a \"for all\" claim falls with a single **counterexample**. Look at claim 1:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@proof-lab:~$ cat claims.txt"
+        },
+        {
+          "type": "p",
+          "text": "For n = 0 you get 41, for n = 1 you get 43, for n = 2 it is 47: all primes. It goes well for a long time. Run the program in the Code Sandbox to see where it ends."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You tested a function with 1,000 inputs, and all were fine. Is it proven correct?",
+          "answer": "No. Claim 1 holds for the first 40 values and is still false. Tests can show that there is a bug, but never that there is none."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `claims.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The Code Sandbox tries n = 0, 1, 2 and so on until the result is no prime number."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the smallest n for which claim 1 is false?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "265ca51c1f75adb429338f4836ed7633d68ca03b1adc1448851e59a8e13e1d97"
+            ]
+          },
+          "hints": [
+            "Press Run in the Code Sandbox."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many counterexamples do you need to disprove a \"for all\" claim?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8904421694d6b89e17469dd765aa63a9cdb2ba3cbf53921b3f30b86438154713",
+              "cd6d2f17294aeb02f47c297a4cd8caf873dab9c644f18ecbfb5d956a8db16ac2"
+            ]
+          },
+          "hints": [
+            "One black swan is enough to show that not all swans are white."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Four Ways to Prove",
+      "gist": "There are four ways: go straight from the assumption to the goal, prove the turned-around statement, assume the opposite until something breaks, or climb from each number to the next.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Idea"
+          ],
+          "rows": [
+            [
+              "Direct",
+              "start from A, and conclude step by step until you reach B"
+            ],
+            [
+              "Contrapositive",
+              "show \"not B → not A\" instead"
+            ],
+            [
+              "Contradiction",
+              "assume that the claim is false, and reach something impossible"
+            ],
+            [
+              "Induction",
+              "show it for the first number, and that each one passes it on to the next"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Induction** works like dominoes. You need two things: the first stone falls (**base case**), and each falling stone pushes the next one (**induction step**). Then all of them fall."
+        },
+        {
+          "type": "p",
+          "text": "Claim 2 is a classic: 1 + 2 + … + n = n(n + 1) / 2."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Base case   n = 1:    1 = 1 × 2 / 2      correct\nStep        Assume it holds for n. Then for n + 1:\n            n(n+1)/2 + (n+1)  =  (n+1)(n+2)/2      the same formula, one further"
+        },
+        {
+          "type": "p",
+          "text": "Recursion is induction as a program: a base case, and a step that relies on the smaller case."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone proves the induction step but forgets the base case. What is missing?",
+          "answer": "The first push. Every domino would knock over the next one, but none of them ever falls."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is 1 + 2 + 3 + … + 100?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "572d2a6d9dbf10458c37abaa1b22dfe65eb259e8aab99a269ba3fb7f56552757"
+            ]
+          },
+          "hints": [
+            "Use the formula of claim 2 with n = 100."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "You assume the opposite and reach something impossible. What is this method called?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9f9ef04eaaa2bd6b70c902153ed2161fc438f72c48c46cec441ce4fe86612504",
+              "f6c31368d905793c5eb1c5dcf4a7abde17e225a69f79aa6be05e6238ed3c5d39"
+            ]
+          },
+          "hints": [
+            "Two statements contradict each other."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Case of the Missing Backup",
+      "gist": "Five people make a statement, and exactly four of them are right. Try each person as the culprit and count how many statements would hold.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@proof-lab:~$ cat case.txt"
+        },
+        {
+          "type": "p",
+          "text": "There are only five possibilities, so you can check each of them. Suppose it was Ana: which statements are true then? Count them. Do that for all five, and only one person fits."
+        },
+        {
+          "type": "p",
+          "text": "You can also let Python count. For one person a line looks like this:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "culprit = \"Ana\"\nstatements = [culprit in (\"Ben\", \"Dia\"), culprit != \"Ben\", culprit in (\"Ana\", \"Eli\")]\nprint(culprit, sum(statements))      # True counts as 1"
+        },
+        {
+          "type": "p",
+          "text": "Two statements are missing in that list, and you need a loop over all five names. Then give your result to `solve`."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Sets and counting: how many passwords are there, and how soon do two of them collide?"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `case.txt`",
+          "Hand in your result with `solve`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Add `culprit != \"Cem\"` and `culprit in (\"Cem\", \"Dia\")`, and loop over the five names.",
+          "Only one name reaches exactly four true statements.",
+          "The one statement that is false for this name belongs to the person who didn't tell the truth."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Who switched off the backup?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "483d41db7fbc176b53542fddee21b91a72888fbd1b86bbfc1db73c0c8921140a"
+            ]
+          },
+          "hints": [
+            "Look for the person with exactly four true statements."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Hand in both names. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*******_****_****_***_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "dee0a867fdb0caf25461bc801e02996e2e9bcbcb532529da4904753ffc95ca71"
+            ]
+          },
+          "hints": [
+            "Go through the five statements once more, now that you know who it was."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can turn a statement around without changing its meaning.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,447 @@
+{
+  "id": "cce-p2-m2-r3",
+  "code": "CCE 9",
+  "title": "Sequential Logic: Latches, Flip-Flops & Counters",
+  "subtitle": "How a circuit remembers",
+  "description": "Feed an output back into the input and a circuit can store a bit. From there it is a short way to registers, counters and the clock that keeps a whole chip in step.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Digital logic",
+    "Flip-flops",
+    "Counters"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "clock-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to clock-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "clock-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "wave.txt     two signals, one line per moment: the clock and the data input D\ncounter.log  a decade counter, one line per clock pulse\n",
+          "wave.txt": "clk d\n0 0\n0 0\n1 0\n1 0\n1 0\n0 1\n0 1\n0 1\n1 1\n1 0\n0 1\n0 0\n0 0\n1 0\n1 0\n0 1\n0 0\n0 1\n1 1\n1 1\n0 0\n0 0\n0 0\n1 0\n1 1\n1 1\n0 0\n0 0\n0 1\n1 1\n0 1\n0 0\n1 0\n0 0\n0 0\n0 0\n1 0\n1 1\n1 0\n0 0\n0 1\n0 0\n1 0\n1 1\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n1 0\n1 0\n1 1\n0 1\n0 0\n1 0\n1 0\n1 1\n0 1\n0 1\n1 1\n1 0\n1 1\n0 0\n0 0\n1 0\n0 0\n0 0\n1 0\n0 1\n0 0\n0 0\n1 0\n1 1\n1 0\n0 0\n0 0\n0 0\n1 0\n1 0\n1 1\n0 0\n0 1\n1 1\n1 0\n1 1\n0 1\n0 1\n0 0\n1 0\n1 0\n1 1\n0 0\n0 0\n1 0\n1 1\n1 0\n0 0\n0 0\n0 1\n1 1\n0 0\n0 1\n1 1\n1 1\n0 1\n0 0\n1 0\n1 1\n1 0\n0 1\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n1 0\n1 1\n0 1\n0 1\n1 1\n1 0\n1 1\n0 1\n0 1\n1 1\n1 1\n1 0\n0 0\n0 1\n1 1\n1 0\n1 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n1 0\n0 1\n0 1\n1 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n0 0\n0 0\n1 0\n1 1\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n1 0\n0 1\n0 1\n0 1\n1 1\n1 0\n1 0\n0 1\n0 1\n1 1\n1 0\n0 1\n0 1\n1 1\n1 1\n1 0\n0 1\n0 1\n1 1\n1 1\n1 0\n0 0\n0 1\n0 0\n1 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n1 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n0 1\n1 1\n0 1\n0 1\n1 1\n1 1\n1 0\n0 1\n0 0\n1 0\n0 1\n0 0\n1 0\n0 1\n0 1\n1 1\n0 0\n0 1\n1 1\n1 0\n1 0\n0 0\n0 0\n0 0\n1 0\n1 1\n1 0\n0 1\n0 1\n1 1\n0 0\n0 1\n1 1\n1 0\n0 1\n0 1\n0 0\n1 0\n1 0\n0 0\n0 1\n0 0\n1 0\n1 0\n1 1\n0 0\n0 1\n0 0\n1 0\n1 1\n1 0\n0 0\n0 1\n1 1\n1 1\n1 1\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 1\n0 0\n0 1\n0 0\n1 0\n1 0\n0 1\n0 0\n1 0\n1 1\n0 0\n0 1\n0 1\n1 1\n0 0\n0 1\n0 0\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n1 0\n0 0\n0 0\n0 0\n1 0\n0 1\n0 1\n1 1\n1 0\n1 1\n0 1\n0 0\n0 1\n1 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n1 0\n0 0\n0 0\n0 1\n1 1\n1 1\n1 0\n0 0\n0 1\n1 1\n1 0\n1 0\n0 0\n0 1\n0 0\n1 0\n1 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 1\n0 1\n1 1\n1 0\n0 1\n0 1\n0 0\n1 0\n1 1\n0 1\n0 1\n1 1\n0 1\n0 1\n1 1\n1 1\n1 0\n0 1\n0 1\n1 1\n1 1\n1 1\n0 1\n0 0\n0 1\n1 1\n0 0\n0 0\n0 0\n1 0\n1 0\n1 0\n0 1\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n0 1\n1 1\n1 1\n0 0\n0 1\n0 0\n1 0\n1 1\n0 1\n0 1\n1 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 0\n1 1\n0 1\n0 1\n1 1\n1 0\n1 1\n0 1\n0 0\n1 0\n1 1\n0 1\n0 0\n0 0\n1 0\n0 0\n0 0\n0 1\n1 1\n0 0\n0 0\n1 0\n1 0\n1 0\n0 0\n0 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 0\n0 0\n0 1\n1 1\n0 0\n0 0\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 1\n0 1\n1 1\n1 0\n1 1\n0 0\n0 0\n0 1\n1 1\n0 0\n0 0\n0 0\n1 0\n1 1\n0 1\n0 1\n1 1\n0 0\n0 0\n1 0\n1 0\n0 1\n0 0\n1 0\n1 0\n0 0\n0 0\n1 0\n0 1\n0 1\n1 1\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 0\n1 0\n1 1\n0 1\n0 0\n0 1\n1 1\n1 1\n0 1\n0 0\n0 0\n1 0\n1 0\n0 1\n0 0\n0 0\n1 0\n0 0\n0 0\n1 0\n0 0\n0 1\n0 0\n1 0\n1 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 1\n1 1\n1 0\n0 1\n0 0\n0 0\n1 0\n0 0\n0 0\n1 0\n1 1\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n1 0\n0 1\n0 0\n0 0\n1 0\n1 1\n1 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 0\n1 0\n1 1\n1 1\n0 1\n0 0\n0 1\n1 1\n0 1\n0 0\n1 0\n1 1\n0 1\n0 1\n0 1\n1 1\n0 1\n0 0\n0 1\n1 1\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 0\n0 1\n1 1\n0 0\n0 1\n1 1\n1 0\n0 0\n0 0\n1 0\n1 0\n1 0\n0 1\n0 0\n0 1\n1 1\n1 0\n0 0\n0 0\n0 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n1 0\n0 1\n0 0\n0 0\n1 0\n1 1\n0 0\n0 1\n1 1\n0 0\n0 1\n0 0\n1 0\n1 1\n1 0\n0 1\n0 0\n0 0\n1 0\n1 1\n1 0\n0 0\n0 1\n1 1\n0 0\n0 0\n0 1\n1 1\n1 0\n1 0\n0 0\n0 0\n1 0\n1 1\n0 0\n0 1\n1 1\n1 1\n1 1\n0 1\n0 1\n0 0\n1 0\n1 1\n1 0\n0 1\n0 0\n1 0\n0 0\n0 1\n1 1\n1 1\n1 1\n0 1\n0 1\n0 0\n1 0\n1 0\n1 1\n0 1\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n1 1\n0 0\n0 1\n1 1\n1 0\n0 1\n0 0\n1 0\n1 0\n0 0\n0 0\n0 0\n1 0\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n0 0\n0 1\n1 1\n0 0\n0 1\n0 0\n1 0\n0 0\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n1 1\n0 1\n0 0\n1 0\n0 1\n0 1\n0 1\n1 1\n0 1\n0 0\n1 0\n1 0\n0 0\n0 0\n1 0\n1 0\n1 0\n0 1\n0 1\n1 1\n0 0\n0 0\n0 0\n1 0\n1 1\n0 0\n0 1\n1 1\n0 0\n0 0\n0 1\n1 1\n1 0\n1 1\n0 0\n0 0\n0 0\n1 0\n0 0\n0 0\n0 1\n1 1\n0 1\n0 1\n1 1\n0 0\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n0 0\n1 0\n0 1\n0 0\n1 0\n1 0\n0 1\n0 1\n0 1\n1 1\n1 1\n1 0\n0 1\n0 0\n0 1\n1 1\n0 1\n0 1\n0 0\n1 0\n0 0\n0 1\n0 0\n1 0\n0 0\n0 1\n0 1\n1 1\n1 0\n1 0\n0 1\n0 1\n0 1\n1 1\n1 1\n0 1\n0 1\n1 1\n1 0\n0 0\n0 0\n1 0\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 0\n1 0\n0 0\n0 0\n0 1\n1 1\n1 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 0\n0 0\n0 0\n0 1\n1 1\n1 0\n1 1\n0 0\n0 1\n0 0\n1 0\n1 0\n0 1\n0 1\n1 1\n0 1\n0 1\n1 1\n1 0\n0 0\n0 1\n0 0\n1 0\n1 1\n1 1\n0 0\n0 1\n0 0\n1 0\n0 1\n0 1\n1 1\n1 0\n1 0\n0 1\n0 1\n0 0\n1 0\n0 0\n0 0\n0 1\n1 1\n1 0\n1 0\n0 1\n0 0\n1 0\n1 1\n1 0\n0 1\n0 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 0\n0 0\n0 0\n1 0\n0 1\n0 0\n0 0\n1 0\n1 1\n1 0\n0 1\n0 1\n0 1\n1 1\n0 0\n0 0\n0 0\n1 0\n1 0\n0 0\n0 0\n0 0\n1 0\n1 0\n1 1\n0 1\n0 1\n0 0\n1 0\n1 1\n0 0\n0 0\n0 1\n1 1\n0 0\n0 1\n1 1\n0 0\n0 1\n0 0\n1 0\n0 0\n0 0\n1 0\n1 1\n1 1\n0 1\n0 0\n0 1\n1 1\n0 1\n0 1\n1 1\n0 0\n0 0\n0 1\n1 1\n0 0\n0 0\n0 0\n1 0\n0 1\n0 1\n1 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n0 0\n0 0\n1 0\n0 1\n0 0\n1 0\n0 1\n0 1\n1 1\n0 1\n0 1\n0 0\n1 0\n0 0\n0 0\n0 1\n1 1\n1 1\n1 0\n0 1\n0 1\n0 0\n1 0\n0 1\n0 1\n0 1\n1 1\n1 0\n1 1\n0 1\n0 1\n1 1\n1 0\n0 1\n0 1\n1 1\n0 1\n0 1\n1 1\n1 1\n0 0\n0 1\n0 1\n1 1\n1 1\n0 1\n0 0\n1 0\n1 1\n1 1\n0 1\n0 0\n0 1\n1 1\n1 1\n1 0\n",
+          "counter.log": "pulse   1 count  0\npulse   2 count  1\npulse   3 count  2\npulse   4 count  3\npulse   5 count  4\npulse   6 count  5\npulse   7 count  6\npulse   8 count  7\npulse   9 count  8\npulse  10 count  9\npulse  11 count 10\npulse  12 count 11\npulse  13 count  0\npulse  14 count  1\npulse  15 count  2\npulse  16 count  3\npulse  17 count  4\npulse  18 count  5\npulse  19 count  6\npulse  20 count  7\npulse  21 count  8\npulse  22 count  9\npulse  23 count 10\npulse  24 count 11\npulse  25 count  0\npulse  26 count  1\npulse  27 count  2\npulse  28 count  3\npulse  29 count  4\npulse  30 count  5\npulse  31 count  6\npulse  32 count  7\npulse  33 count  8\npulse  34 count  9\npulse  35 count 10\npulse  36 count 11\npulse  37 count  0\npulse  38 count  1\npulse  39 count  2\npulse  40 count  3\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "# A D flip-flop: Q takes the value of D when the clock goes from 0 to 1.\nbits = \"\"\nq = 0\nlast = 0\nfor line in open(\"wave.txt\").read().split(\"\\n\")[1:]:\n    if line == \"\":\n        continue\n    clk, d = line.split()\n    clk = int(clk)\n    # TODO: if this is a rising edge, store d in q and add it to bits\n    last = clk\n\nprint(len(bits), \"bits\")\ntext = \"\"\nfor i in range(0, len(bits), 8):\n    text += chr(int(bits[i:i + 8], 2))\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Loop That Remembers",
+      "gist": "Two gates that feed each other hold their state. One input sets the bit, the other one resets it, and in between the circuit remembers.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how two gates store a bit",
+            "Tell a latch from a flip-flop",
+            "Work out the values of a counter",
+            "Simulate a flip-flop on a recorded signal"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Take two NOR gates and connect the output of each to an input of the other. This is an **SR latch**, and it has two stable states."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "S",
+            "R",
+            "Q"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "becomes 1 (set)"
+            ],
+            [
+              "0",
+              "1",
+              "becomes 0 (reset)"
+            ],
+            [
+              "0",
+              "0",
+              "**stays as it was**"
+            ],
+            [
+              "1",
+              "1",
+              "forbidden"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The third row is the interesting one. With both inputs at 0 the output can be 0 or 1. It depends on what happened before: the circuit has a memory. That is what **sequential** means."
+        },
+        {
+          "type": "p",
+          "text": "Fast memory inside processors, SRAM, is made of loops like this, millions of them. Without power the loop falls apart, and the content is gone."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Q is 1. Now S = 0 and R = 0. What is Q? And after a short 1 on R?",
+          "answer": "It stays 1, because nothing tells it to change. After the pulse on R it is 0, and it stays 0."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which two inputs at the same time are forbidden for an SR latch? Write S and R as two digits.",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e70ede5e8de296e6dbccb28b5f340d9668a05d1e80642a8c2407a39ab8f6f2c2",
+              "c6ece9ce17e71ea0e570aec0bd31179c02364a27b91b51457c54876302907bf9"
+            ]
+          },
+          "hints": [
+            "Setting and resetting at once makes no sense."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call a circuit whose output also depends on the past?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "32186eb8cf2b7209595d69f9d038c3be83f9a08a8896a0d8527e9933a95c86da",
+              "c87e273b57735d7d61e47ba5c574bf908ea06bed6895923bae157c222a900355",
+              "8bf39797495f22705e497c28c62bbb0358e8086c32bec8189079d7b6db22c961"
+            ]
+          },
+          "hints": [
+            "The word describes a sequence of events."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Latch or Flip-Flop?",
+      "gist": "A latch follows its input as long as the clock is high. A flip-flop looks only once, at the moment the clock rises.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A chip has millions of memory bits, and they must all change at the same moment. A **clock** gives the beat: 0, 1, 0, 1, millions of times a second."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A **D latch** is transparent while the clock is 1. If D changes in that time, Q changes too.",
+            "A **D flip-flop** takes a snapshot at the **rising edge**, the moment from 0 to 1. Whatever D does afterwards doesn't matter until the next edge."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "clk   ___┌──┐__┌──┐__┌──┐__\nD     _┌────┐___┌─┐_____\nQ     ___┌─────┐___________     (flip-flop: looks only at each ↑)"
+        },
+        {
+          "type": "p",
+          "text": "Flip-flops are easier to reason about, so nearly every digital design uses them. Eight side by side with the same clock are a **register**: it stores a byte."
+        },
+        {
+          "type": "h",
+          "text": "The snapshot must be sharp"
+        },
+        {
+          "type": "p",
+          "text": "D has to be steady for a moment before the edge (**setup time**) and after it (**hold time**). If it changes right at the edge, the flip-flop can hang between 0 and 1 for a while. This is called **metastability**, and it causes faults that appear once a week and never when you look."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A very short extra clock pulse, or one that comes too early, violates the setup time on purpose. The chip then skips or garbles a step. Good security chips watch their own clock for that reason."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "D changes three times while the clock is 1. How often does a flip-flop change?",
+          "answer": "Not at all. It looked at the rising edge, and it waits for the next one."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "At which moment does a D flip-flop store its input? (two words)",
+          "kind": "answer",
+          "format": "****** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "35a092a6da6be6a21e0834eed30cec7322a2b8e852151bfc30caf03fc2e2aec9",
+              "4068d30888caec640f4b0752a695b913223632e972e0b52247e4298c5022a2f7",
+              "ed33cab6f8b368730837238c3c4d7d5c3172bfebee4ca153b903d891b9462eb5",
+              "d68e5e019f00af203ef37a8cce48f1b64169df921c00ccc669851bc624585feb"
+            ]
+          },
+          "hints": [
+            "The clock goes from 0 to 1."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the time called during which D has to be steady before the edge? (two words)",
+          "kind": "answer",
+          "format": "***** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "84ddb1e5276b30ace4134348b254b9eb96368da2d15411849df0703eeea290f9",
+              "19ef7902a293b75f4170ebe9638cb3ea0d8392efef1261275865b5f3a411c7ea"
+            ]
+          },
+          "hints": [
+            "You set up everything before the photo."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How many flip-flops does a 16-bit register need?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bee20deb56131630e2a540e9ec9cd12ec1aa8c37661f98f80685267f0fdc49c1"
+            ]
+          },
+          "hints": [
+            "One for each bit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Counters",
+      "gist": "Flip-flops that turn around at each pulse divide the clock by two. Several in a row count in binary.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Connect the inverted output of a flip-flop to its own D input. At each rising edge it turns around: 0, 1, 0, 1. The output has **half** the frequency of the clock. A second one behind it halves again."
+        },
+        {
+          "type": "p",
+          "text": "With n flip-flops you get a counter from 0 to 2ⁿ − 1. A quartz watch uses this: its crystal swings 32,768 times a second, and 15 flip-flops divide that down to exactly one pulse per second."
+        },
+        {
+          "type": "p",
+          "text": "A counter can also start over earlier. A **decade counter** has four flip-flops and goes from 0 to 9, then back to 0. It is called modulo 10."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@clock-lab:~$ head -4 counter.log"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A clock of 16 MHz has to become 1 MHz. How many flip-flops divide it down?",
+          "answer": "Four: 16, 8, 4, 2, 1. Each one halves the frequency."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the highest number that a counter with 5 flip-flops reaches?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "757a9a5c4c1244569b310770bd2618aea5005e5e1060b517886e8eb49420edf6"
+            ]
+          },
+          "hints": [
+            "2 to the power of 5 values, starting from 0."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many flip-flops divide 32,768 pulses down to 1?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ed81f220c22916f594c816de2e0086295a05453542b00c8e76c7c98d5d8f17ff"
+            ]
+          },
+          "hints": [
+            "2 to the power of 15 is 32,768."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "`counter.log` comes from a counter that should start over after 9. At which number does it really start over?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "295541b7288672cb8fd1a09e2fd8dbbe456c8c57b41f8bc8d1129012db3bd4bf",
+              "4b63f01f03aaac0cbbceb57a0c5a9b78881751ab328775ca1128a62eb9fc1347",
+              "26f8c5b4c4845d38c7b35e2a60619d93ab27301c6f20a563d08faa16c2fea86a"
+            ]
+          },
+          "hints": [
+            "Look for the line after which the count is 0 again.",
+            "The highest count is one less than the number of states."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Be the Flip-Flop",
+      "gist": "A recording has a clock and a data line full of glitches. Keep only the values at the rising edges, and eight bits at a time they become text.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`wave.txt` is a recording of two wires, one line per moment. The data line D jumps around between the clock edges. A latch would be confused, and a flip-flop is not."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@clock-lab:~$ head -6 wave.txt"
+        },
+        {
+          "type": "p",
+          "text": "The program in the Code Sandbox reads the file. The heart of the flip-flop is missing: at a **rising edge**, store `d` in `q` and add it to `bits`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `wave.txt`",
+          "Read `counter.log`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "A rising edge is where `last` is 0 and `clk` is 1.",
+          "Replace the TODO with: `if last == 0 and clk == 1:` and, indented below, `q = d` and `bits += d`.",
+          "The program counts the bits. The number has to be a multiple of 8."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many rising edges does the recording have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1dad71fd0f0197aa042a3b14bcfbee2a09138dcf8eaeb02c4914c4539c0c3a27"
+            ]
+          },
+          "hints": [
+            "The finished program prints the number of bits. Each rising edge gives one bit."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does the flip-flop store? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{****_**_***_******_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "919b7e92d30720bdcb6d12b5a3354b17aa11f8e8916c22829e9ebcb6f6560b54"
+            ]
+          },
+          "hints": [
+            "Compare the previous clock value with the present one.",
+            "`if last == 0 and clk == 1:` then add `d` to `bits`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Everything in Step",
+      "gist": "Between two clock edges the logic calculates, and at the edge the registers store the result. That rhythm is how every processor works.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "register → logic calculates → register → logic calculates → register\n   ↑ edge                        ↑ edge                        ↑ edge"
+        },
+        {
+          "type": "p",
+          "text": "The logic from the last room has one clock period to finish. If the longest path needs 5 ns, the clock can't be faster than 200 MHz."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What happens if you clock a chip faster than its longest path allows?",
+          "answer": "The registers take their snapshot before the result is ready, and store something wrong. That is why overclocked computers crash."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Registers plus logic make machines that follow a plan: finite state machines."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can say what happens at a rising edge, and what doesn't.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

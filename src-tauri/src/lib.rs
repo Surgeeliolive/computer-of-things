@@ -25,7 +25,7 @@ pub fn run() {
         )
         // Lets the AI Tutor call OpenAI / Claude / Ollama from Rust, so no CORS issues.
         .plugin(tauri_plugin_http::init())
-        // Opens external links (video fallbacks, store page) in the default browser.
+        // Opens external links (videos, sources, GitHub) in the default browser.
         .plugin(tauri_plugin_opener::init())
         .run(tauri::generate_context!())
         .expect("error while running Computer of Things");

@@ -1,0 +1,601 @@
+{
+  "id": "cce-p4-m2-r4",
+  "code": "CCE 42",
+  "title": "USB Internals",
+  "subtitle": "What a stick says about itself",
+  "description": "Follow what happens in the first second after plugging in a USB device, read its description byte by byte, and unmask a memory stick that is more than that.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "USB",
+    "Descriptors",
+    "BadUSB"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "usb-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to usb-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "usb-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "device.hex": "12 01 00 02 00 00 00 40 d0 16 4a 0b 00 01 01 02 03 01\n",
+          "string.hex": "34 03 54 00 48 00 4d 00 7b 00 69 00 5f 00 61 00 6d 00 5f 00 61 00 6c 00 73 00 6f 00 5f 00 61 00 5f 00 6b 00 65 00 79 00 62 00 6f 00 61 00 72 00 64 00 7d 00\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "lsusb": "Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub\nBus 001 Device 004: ID 046d:c31c Logitech, Inc. Keyboard K120\nBus 001 Device 007: ID 16d0:0b4a MCS PromoStick\nBus 001 Device 006: ID 0951:1666 Kingston Technology DataTraveler 100 G3\nBus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\n",
+      "lsusb -v -d 16d0:0b4a": "\nBus 001 Device 007: ID 16d0:0b4a MCS PromoStick\nDevice Descriptor:\n  bLength                18\n  bDescriptorType         1\n  bcdUSB               2.00\n  bDeviceClass            0 [defined at Interface level]\n  bMaxPacketSize0        64\n  idVendor           0x16d0 MCS\n  idProduct          0x0b4a PromoStick\n  iManufacturer           1\n  iProduct                2\n  iSerial                 3\n  bNumConfigurations      1\n  Configuration Descriptor:\n    bNumInterfaces          2\n    MaxPower              200mA\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        0\n      bNumEndpoints           2\n      bInterfaceClass         8 Mass Storage\n      bInterfaceSubClass      6\n      bInterfaceProtocol      80\n      Endpoint Descriptor:\n        bEndpointAddress     0x81  EP 1 IN\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n      Endpoint Descriptor:\n        bEndpointAddress     0x02  EP 2 OUT\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        1\n      bNumEndpoints           1\n      bInterfaceClass         3 Human Interface Device\n      bInterfaceSubClass      1\n      bInterfaceProtocol      1\n      Endpoint Descriptor:\n        bEndpointAddress     0x83  EP 3 IN\n        Transfer Type            Interrupt\n        wMaxPacketSize     0x0008\n",
+      "lsusb -v -d 0951:1666": "\nBus 001 Device 006: ID 0951:1666 Kingston Technology DataTraveler 100 G3\nDevice Descriptor:\n  bLength                18\n  bDescriptorType         1\n  bcdUSB               2.00\n  bDeviceClass            0 [defined at Interface level]\n  bMaxPacketSize0        64\n  idVendor           0x0951 Kingston Technology\n  idProduct          0x1666 DataTraveler 100 G3\n  iManufacturer           1\n  iProduct                2\n  iSerial                 3\n  bNumConfigurations      1\n  Configuration Descriptor:\n    bNumInterfaces          1\n    MaxPower              300mA\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        0\n      bNumEndpoints           2\n      bInterfaceClass         8 Mass Storage\n      bInterfaceSubClass      6\n      bInterfaceProtocol      80\n      Endpoint Descriptor:\n        bEndpointAddress     0x81  EP 1 IN\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n      Endpoint Descriptor:\n        bEndpointAddress     0x02  EP 2 OUT\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n",
+      "dmesg": "[ 8120.113201] usb 1-3: new high-speed USB device number 7 using xhci_hcd\n[ 8120.262118] usb 1-3: New USB device found, idVendor=16d0, idProduct=0b4a\n[ 8120.262121] usb 1-3: Product: PromoStick\n[ 8120.263004] usb-storage 1-3:1.0: USB Mass Storage device detected\n[ 8120.264417] input: MCS PromoStick as /devices/pci0000:00/usb1/1-3/1-3:1.1/input/input23\n[ 8120.264590] hid-generic 0003:16D0:0B4A.0009: input: USB HID v1.11 Keyboard [MCS PromoStick] on usb-0000:00:14.0-3/input1\n",
+      "sudo dmesg": "[ 8120.113201] usb 1-3: new high-speed USB device number 7 using xhci_hcd\n[ 8120.262118] usb 1-3: New USB device found, idVendor=16d0, idProduct=0b4a\n[ 8120.262121] usb 1-3: Product: PromoStick\n[ 8120.263004] usb-storage 1-3:1.0: USB Mass Storage device detected\n[ 8120.264417] input: MCS PromoStick as /devices/pci0000:00/usb1/1-3/1-3:1.1/input/input23\n[ 8120.264590] hid-generic 0003:16D0:0B4A.0009: input: USB HID v1.11 Keyboard [MCS PromoStick] on usb-0000:00:14.0-3/input1\n",
+      "sudo lsusb -v -d 16d0:0b4a": "\nBus 001 Device 007: ID 16d0:0b4a MCS PromoStick\nDevice Descriptor:\n  bLength                18\n  bDescriptorType         1\n  bcdUSB               2.00\n  bDeviceClass            0 [defined at Interface level]\n  bMaxPacketSize0        64\n  idVendor           0x16d0 MCS\n  idProduct          0x0b4a PromoStick\n  iManufacturer           1\n  iProduct                2\n  iSerial                 3\n  bNumConfigurations      1\n  Configuration Descriptor:\n    bNumInterfaces          2\n    MaxPower              200mA\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        0\n      bNumEndpoints           2\n      bInterfaceClass         8 Mass Storage\n      bInterfaceSubClass      6\n      bInterfaceProtocol      80\n      Endpoint Descriptor:\n        bEndpointAddress     0x81  EP 1 IN\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n      Endpoint Descriptor:\n        bEndpointAddress     0x02  EP 2 OUT\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        1\n      bNumEndpoints           1\n      bInterfaceClass         3 Human Interface Device\n      bInterfaceSubClass      1\n      bInterfaceProtocol      1\n      Endpoint Descriptor:\n        bEndpointAddress     0x83  EP 3 IN\n        Transfer Type            Interrupt\n        wMaxPacketSize     0x0008\n",
+      "sudo lsusb -v -d 0951:1666": "\nBus 001 Device 006: ID 0951:1666 Kingston Technology DataTraveler 100 G3\nDevice Descriptor:\n  bLength                18\n  bDescriptorType         1\n  bcdUSB               2.00\n  bDeviceClass            0 [defined at Interface level]\n  bMaxPacketSize0        64\n  idVendor           0x0951 Kingston Technology\n  idProduct          0x1666 DataTraveler 100 G3\n  iManufacturer           1\n  iProduct                2\n  iSerial                 3\n  bNumConfigurations      1\n  Configuration Descriptor:\n    bNumInterfaces          1\n    MaxPower              300mA\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        0\n      bNumEndpoints           2\n      bInterfaceClass         8 Mass Storage\n      bInterfaceSubClass      6\n      bInterfaceProtocol      80\n      Endpoint Descriptor:\n        bEndpointAddress     0x81  EP 1 IN\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n      Endpoint Descriptor:\n        bEndpointAddress     0x02  EP 2 OUT\n        Transfer Type            Bulk\n        wMaxPacketSize     0x0200\n"
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Computer Asks, the Device Answers",
+      "gist": "A device never speaks without being asked. After plugging in, the computer gives it a number and asks for a self-description, then loads the fitting driver.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe what happens when a device is plugged in",
+            "Read a device descriptor byte by byte",
+            "Assign class codes and transfer types",
+            "Recognise a device that pretends to be something else"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "USB looks like a cable, but it is a small network with a strict rule: the **host** (your computer) asks, devices only answer. Even a mouse waits until it is asked whether it has moved."
+        },
+        {
+          "type": "p",
+          "text": "In the first second after plugging in, the **enumeration** happens:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The host sees that a resistor in the device pulls up a data line. This also tells it the speed.",
+            "It resets the device and talks to it at address 0.",
+            "It assigns a free **address** from 1 to 127.",
+            "It asks for the **descriptors**, the self-description: who are you, what can you do?",
+            "It loads the driver that fits."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ lsusb"
+        },
+        {
+          "type": "p",
+          "text": "Every device has two numbers in the form `vendor:product`. The vendor number is assigned by the USB organisation, the product number by the maker."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How many devices can one host controller address at most, including hubs?",
+          "answer": "127. Address 0 is reserved for newcomers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Who starts every transfer on USB?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f46e12a5c6db91549dcd2adf2d040517517c3cc939c9c79d448042ad37124dc",
+              "a74c341fdec710c3b076343ae4de79fa8894f511b43501b8397f784acb7d0153",
+              "5e539bcb2831b20607ed3735f0047efb1ca935cf77c9963b88326869f381afe9",
+              "a1f3afb6fedd0bbcae1296d7c20352086d552e6c20c2f31b3692ecf9f851a5c3"
+            ]
+          },
+          "hints": [
+            "Devices only answer."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the process after plugging in called, in which the device gets its address and is asked for its description?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a6d2799c6e5596cfa62a37f2f62a0590cac3b474dec8b962f221e7420c71e1a4",
+              "fe2f5f095f41a8fd279e2ed4f7da6e62beb319edc7b5612ae68fdc056a7d787a"
+            ]
+          },
+          "hints": [
+            "Like counting through."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Eighteen Bytes of Truth",
+      "gist": "The first description has a fixed form with 18 bytes. Two-byte numbers are written with the small byte first.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **device descriptor** always has 18 bytes:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Byte",
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "0",
+              "bLength",
+              "18 (`12`)"
+            ],
+            [
+              "1",
+              "bDescriptorType",
+              "1 = device"
+            ],
+            [
+              "2–3",
+              "bcdUSB",
+              "USB version"
+            ],
+            [
+              "4–6",
+              "class, subclass, protocol",
+              "0 = see the interfaces"
+            ],
+            [
+              "7",
+              "bMaxPacketSize0",
+              "usually 64 (`40`)"
+            ],
+            [
+              "8–9",
+              "**idVendor**",
+              "who made it"
+            ],
+            [
+              "10–11",
+              "**idProduct**",
+              "which product"
+            ],
+            [
+              "12–13",
+              "bcdDevice",
+              "version of the device"
+            ],
+            [
+              "14–16",
+              "numbers of the texts",
+              "maker, product, serial number"
+            ],
+            [
+              "17",
+              "bNumConfigurations",
+              "usually 1"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat device.hex"
+        },
+        {
+          "type": "p",
+          "text": "Numbers with two bytes are **little-endian**, so `d0 16` means `16d0`."
+        },
+        {
+          "type": "p",
+          "text": "A device has at least one **configuration**, this has **interfaces** (functions), and an interface has **endpoints** (the actual data channels). A webcam has one interface for the picture and one for the microphone."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The first two bytes are always length and type. Why is that clever?",
+          "answer": "A program can skip descriptors that it doesn't know. It just jumps ahead by the length."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the product number of the device in `device.hex`? (four hexadecimal digits in the usual order)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "42493723f253980e4a69a7cf0fa93c32704e7e2d71383163786d0b5698eaf30d",
+              "afd076f13052b19d0fa17c460683595441faa4689e3952e5975fab756b71bf9b"
+            ]
+          },
+          "hints": [
+            "Bytes 10 and 11, small byte first."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the total length of a device descriptor in bytes?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5c05ea0c7ddcb5f80171b5d0ba85f98b8e907f894e000e27df866a5b7918303d",
+              "35fef9835b4c0f816dc0b057cbc536522c01091bd047cbef337c9aa20732c192"
+            ]
+          },
+          "hints": [
+            "Byte 0 says it, in hexadecimal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Classes and Channels",
+      "gist": "A class code tells the system which standard driver fits. The four transfer types are made for different needs: control, amount, rhythm and quick reaction.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "For common devices nobody has to install a driver, because there are **classes** with fixed rules:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Code",
+            "Class"
+          ],
+          "rows": [
+            [
+              "1",
+              "audio"
+            ],
+            [
+              "3",
+              "**HID**: keyboard, mouse, gamepad"
+            ],
+            [
+              "8",
+              "mass storage: sticks, disks"
+            ],
+            [
+              "9",
+              "hub"
+            ],
+            [
+              "14",
+              "video"
+            ],
+            [
+              "255",
+              "maker's own, needs a special driver"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There are four kinds of transfer:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "For",
+            "Promise"
+          ],
+          "rows": [
+            [
+              "Control",
+              "settings, enumeration",
+              "always arrives"
+            ],
+            [
+              "Bulk",
+              "files, printers",
+              "always arrives, but no fixed time"
+            ],
+            [
+              "Interrupt",
+              "keyboard, mouse",
+              "asked regularly, quick reaction"
+            ],
+            [
+              "Isochronous",
+              "sound, video",
+              "fixed rhythm, errors are ignored"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Interrupt\" is a misleading name. The host asks regularly here, too, for example every 8 milliseconds."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ lsusb -v -d 0951:1666"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why are errors ignored with isochronous transfers?",
+          "answer": "A lost piece of music from a moment ago would come too late anyway. A tiny crackle is better than a pause."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which class code belongs to keyboards and mice?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "2b5039cfaa7001461c2df9e7382c1387f3434babce0a8fb183c58c7f7751ea2e",
+              "acbc06f5cbbec1b9c63e7886656224983e55d906bd391f09c25879ba4c425369"
+            ]
+          },
+          "hints": [
+            "HID."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which transfer type does a memory stick use for files?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "33818076bfccc49f8ac83b75eab1d49cfde447b65278bce85e7e1bf8476b762a",
+              "b4c1cb78c4c95c38c63b1748aeee9dcc74108c44913b62baab5231cf25309a38"
+            ]
+          },
+          "hints": [
+            "Look at the endpoints of the Kingston stick."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Gift From the Trade Fair",
+      "gist": "Compare the description of the gift with that of an ordinary stick and count what it offers. A storage device needs only the first of them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A colleague brought a free memory stick from a trade fair and plugged it into the isolated test computer. A black window opened for a moment. Then everything looked normal."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo dmesg\n$ lsusb -v -d 16d0:0b4a"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare both sticks with `lsusb`",
+          "Decode the text in `string.hex`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "How many interfaces does each stick have? Which classes?",
+          "A text descriptor consists of the length, the type `03` and the text with **two bytes per character** (UTF-16).",
+          "Leave out the first two bytes, remove the zeros and convert the rest: `cut -d ' ' -f 3- string.hex | sed 's/ 00//g' | xxd -r -p`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many interfaces does the PromoStick have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cca9c0fe838c9a85e19cf16d9cf1c415c93eff051a3e7ca94cb931f26f2564af",
+              "7ad343cacd55eacea1c14db89f2de4aa2e6fcdf5713d13feb32ed99933f453c2"
+            ]
+          },
+          "hints": [
+            "`bNumInterfaces`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does the second interface pretend to be?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6429a00f10bf399ceef127ff54ef7bb7e7301294de326156472a673be82a4942",
+              "1e136237fbdcff378df827a3e1548a1a1cd393e0aff46f7a65a59c7a7a44b8ea",
+              "1e9176a1d7021ab6b9699cdb0a13073f7b326c54d452739423275a4ce1f78ceb",
+              "de8ad8dde5837b4ee15b9ad3bb7c1304de6b37ce3893e18a23cff2304b71b88a"
+            ]
+          },
+          "hints": [
+            "Class 3, protocol 1. The kernel log says it in plain words."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What text is in the third descriptor, `string.hex` (a flag)?",
+          "kind": "flag",
+          "format": "THM{*_**_****_*_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "98624c19cc99321fd6a3fd09583e4f64e476f41128e2026229b25e2423d9c2a7"
+            ]
+          },
+          "hints": [
+            "Every second byte is zero."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Trust Me, I'm a Keyboard",
+      "gist": "A computer believes everything a device says about itself. A stick can secretly type, faster than any human, and virus scanners don't look at key presses.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your computer asks \"Who are you?\" and believes the answer. That is the weakness. Researchers called it **BadUSB** in 2014. A stick with a changed firmware, or one built for the purpose, registers as a keyboard as well and types commands within two seconds. For the computer it is you who is typing."
+        },
+        {
+          "type": "p",
+          "text": "A virus scanner finds nothing, because there is no infected file. There are only key presses."
+        },
+        {
+          "type": "p",
+          "text": "What helps:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Measure",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "don't plug in found or given devices",
+              "free and best"
+            ],
+            [
+              "allow only known devices (for example with USBGuard)",
+              "a new keyboard has to be approved"
+            ],
+            [
+              "lock the screen when you leave",
+              "typed commands go nowhere"
+            ],
+            [
+              "charge only with your own power supply",
+              "foreign sockets can carry data, too"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers leave sticks in car parks and send them by post. In a well-known study from 2016 people plugged in almost half of the sticks that had been dropped on a campus. The label \"Salaries 2026\" is usually enough."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your company wants to forbid all USB devices. Practical?",
+          "answer": "Keyboards, headsets and cameras need USB. Better: allow certain classes and known devices, and block storage and new keyboards."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Security from the ground up, for engineers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the attack called in which a USB device pretends to be a keyboard?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "477f16e8450e63a17697650c8e68d5ac9960899f9fc0ef00eb8267b3cb582c39",
+              "664c43fd27d118cd3603e0ae6d99c5bcc6eafe0d81c5e9c112a25686b3eaf41a",
+              "e4ee8e6088e41ffda338dab16fccad3394a9a817477b9b0a0d94ebf102043fa7",
+              "1f56a0e763bbf33e3c3f4d4deed6419f031017e2fa887598224c73b3c60c9495",
+              "45f2cd8924e2908d9d7ac8586a439847fa234d54dab3df80c6a96b11d8910f85"
+            ]
+          },
+          "hints": [
+            "It has been known under this name since 2014."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Does a virus scanner find the attack by checking the files on the stick? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "702be32d98aa9eab941455e9d795a63f01532909683b375311739159610a1d6c"
+            ]
+          },
+          "hints": [
+            "What does the attack consist of?"
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I unmasked a stick that types.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

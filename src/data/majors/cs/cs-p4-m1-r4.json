@@ -1,0 +1,504 @@
+{
+  "id": "cs-p4-m1-r4",
+  "code": "CS 43",
+  "title": "Ethics, the Law & Responsible Disclosure",
+  "subtitle": "You found a hole. Now what?",
+  "description": "The same knowledge can protect people or bring you to court. The difference is permission. Learn the rules, read the scope of a real-looking programme, and write a report that gets a thank-you.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Security",
+    "Ethics",
+    "Law"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "ethics-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to ethics-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "ethics-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "scope.txt      the rules of a bug bounty programme\nhosts.txt      ten names that somebody wants to test\nreport.txt     a draft that must not be sent like this\nreview FILE    checks a report\n",
+          "scope.txt": "Bug bounty programme of shop.example\n\nIN SCOPE\n  *.shop.example\n\nOUT OF SCOPE\n  pay.shop.example      (belongs to our payment company)\n  everything that does not end in .shop.example\n\nNOT ALLOWED\n  - attacks that slow down or stop our services\n  - phishing or phone calls to our staff\n  - reading, changing or keeping data of customers\n  If you see personal data, stop and tell us.\n\nREWARD   50 to 3000 euros, depending on the effect\nANSWER   within 5 working days\n",
+          "hosts.txt": "www.shop.example\napi.shop.example\npay.shop.example\nblog.shop.example\nshop.example.org\ncdn.partner.example\ntest.shop.example\nmail.partner.example\nshop-example.net\nimg.shop.example\n",
+          "report.txt": "Summary: i hacked your site\nAffected:\nSteps: just look at invoice 1002, it is from mora.lind@mail.example, she bought a lamp\nImpact: very bad!!! pay me 5000 euros or i publish everything tomorrow\nContact:\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.0.9.5",
+          "hostname": "www.shop.example",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>shop.example</h1>\n"
+              },
+              "/.well-known/security.txt": {
+                "contentType": "text/plain",
+                "body": "Contact: mailto:security@shop.example\nExpires: 2027-06-30T22:00:00Z\nPreferred-Languages: en, de\nPolicy: https://www.shop.example/bug-bounty\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tools": {
+      "review": "import re, sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'report.txt').read()\nexcept OSError: print('review: cannot open the report'); sys.exit(1)\npart = {}\nfor l in t.split('\\n'):\n    m = re.match(r'(Summary|Affected|Steps|Impact|Contact):(.*)', l)\n    if m: last = m.group(1); part[last] = m.group(2).strip()\n    elif l.strip() and part: part[last] += ' ' + l.strip()\nbad = []\nfor k in ('Summary', 'Affected', 'Steps', 'Impact', 'Contact'):\n    if len(part.get(k, '')) < (8 if k == 'Contact' else 15): bad.append(f'{k}: missing or too short.')\nlow = t.lower()\nif 'lind' in low or 'lamp' in low: bad.append('The report contains personal data of a customer. Leave it out.')\nif re.search(r'pay me|or i |publish|bitcoin', low): bad.append('Money in exchange for silence is blackmail. Remove every threat and demand.')\nif '.shop.example' not in part.get('Affected', ''): bad.append('Affected: name the host, for example www.shop.example.')\nif len(re.findall(r'\\b\\d\\.', part.get('Steps', ''))) < 3: bad.append('Steps: number them (1. 2. 3.), so that somebody else can repeat it.')\nif 'hacked' in low or '!!' in t: bad.append('Stay polite and precise.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Thank you for this clear report. We have repaired the problem.'); print('THM{permission_first_then_tools}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Line",
+      "gist": "The tools are the same on both sides of the law. What makes the difference is whether the owner has allowed the test beforehand.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Say what makes a security test legal",
+            "Read the scope of a programme",
+            "Find out whom to contact",
+            "Write a report that helps"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A locksmith can open your door. That is a service if you called them, and a crime if you didn't. The tools are the same."
+        },
+        {
+          "type": "p",
+          "text": "In computing it is exactly like that. Testing the security of a system is allowed if the owner has given you **permission** beforehand. Best in writing, with a clear description of what you may do."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Permission",
+            "Intention"
+          ],
+          "rows": [
+            [
+              "White hat",
+              "yes",
+              "to help"
+            ],
+            [
+              "Grey hat",
+              "no",
+              "often good, but still illegal in many countries"
+            ],
+            [
+              "Black hat",
+              "no",
+              "harm or profit"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"I only wanted to show them how insecure they are\" isn't permission. The company sees strange accesses at night, calls the police and shuts down its systems. The damage is real, even if you meant well."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "The rule of this app",
+          "text": "Use what you learn here only on systems that belong to you, or where the owner has clearly allowed it. The labs in this app are made for you. Try everything there."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A friend says: \"Try to get into my account, I bet you can't!\" Is that permission?",
+          "answer": "Not for the service. The account belongs to your friend, but the servers belong to a company. It must agree."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What turns a break-in into a legal security test?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a67e619b5bc746bde40002967a2aa238efdad35e3ca1274db3898c8eea7c412a",
+              "3e2b78b2571fd07cd33076a85c375ade22c32a57325a2bfde20f501965f9d156",
+              "c9235df0b669a7f0c388cf2a80f5bec9f07dab226c21f130eec54fd86f8aec26",
+              "0ae04659255d0817536968b238ac9fb62dc6e889212b708d40ce52f243d896f7"
+            ]
+          },
+          "hints": [
+            "The owner must give it to you before you begin."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "You find an open door in a company's system without permission and only want to help. Which colour does your hat have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b70fb36b9c720b224280c0a8741af2d3e0ae4757ad28a7dbbefb8f21b3ad96d5",
+              "47cf6f4e14e8c67d032675997fcd78f67acd3e9817aa65a924b5f027550cb1ac",
+              "e04d1a439c48c4303216dca32fc0d52cde939ba6ed82e7d9154311bbde1dcf08",
+              "4016d5389c4a675a074f691efd012564cb84887d2bbcf624971f80feb1c7a455"
+            ]
+          },
+          "hints": [
+            "Between white and black."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What the Law Says",
+      "gist": "Most countries punish access to a system without the right to it, even if nothing breaks. Companies also have duties when personal data gets out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The details differ from country to country. The core is almost the same everywhere: **access to a computer system without authorisation is a crime**, even if you change nothing."
+        },
+        {
+          "type": "list",
+          "items": [
+            "In the United Kingdom, this is the **Computer Misuse Act** of 1990.",
+            "In the United States, it is the **Computer Fraud and Abuse Act**, the CFAA.",
+            "Most countries of Europe follow the **Budapest Convention** on cybercrime."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Some countries also restrict tools that are mainly made for break-ins. And preparing an attack can be enough, even if it fails."
+        },
+        {
+          "type": "p",
+          "text": "The other side has duties too. Under the European **GDPR**, a company that loses personal data must tell the authority within **72 hours** after noticing it, unless there is no real risk for the people. If the risk for them is high, it must tell them as well."
+        },
+        {
+          "type": "p",
+          "text": "And you? If you see personal data during a test: stop, save nothing, report it."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "This is general knowledge, not legal advice. The laws of your own country count. For real assignments, there are contracts, and lawyers who write them."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Within how many hours must a company in the EU normally report a loss of personal data to the authority?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ad81e86c338939c12628361d6a2840fe9bd5bce7613afaaae48579c5b7161bf8"
+            ]
+          },
+          "hints": [
+            "It is three days."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Is access without permission a crime even if nothing is damaged? (yes/no)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b56ddbe617d23662f29dfaaea60089cd5c82d0a3b540bd2795664606293df156"
+            ]
+          },
+          "hints": [
+            "Read the first paragraph again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Read the Scope",
+      "gist": "A bug bounty programme invites you to test, but only the systems it names, and only with the methods it lists. Check each target before you touch it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Many companies invite researchers with a **bug bounty programme**: whoever finds a hole and follows the rules gets a reward. The programme is the permission, and its most important part is the **scope**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat scope.txt",
+          "caption": "The rules of shop.example"
+        },
+        {
+          "type": "p",
+          "text": "Read such rules twice. Names are tricky: `shop.example.org` and `shop-example.net` belong to somebody else. The star in `*.shop.example` only covers names that **end** in .shop.example."
+        },
+        {
+          "type": "p",
+          "text": "Even an allowed host can lead to a forbidden one. The payment page looks like a part of the shop, but it belongs to another company. That company hasn't agreed to anything."
+        },
+        {
+          "type": "p",
+          "text": "If you aren't sure, ask. An email costs nothing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the names in `hosts.txt` with `scope.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep '\\.shop\\.example$' hosts.txt | grep -v '^pay'`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many of the ten hosts may you test?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a620bbe7bfba34e7ad7097086e7277df4ca14145f979b125aa52aadfdfe30611"
+            ]
+          },
+          "hints": [
+            "The name must end in .shop.example, and one of these is excluded."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "You want to test how much load the shop can take. Is that allowed? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "384c6d32f0d8fe12d56e1f78915ff3738072f8b421cc410feadaf3c9f9e66c49"
+            ]
+          },
+          "hints": [
+            "Read the part NOT ALLOWED."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Whom Do You Tell?",
+      "gist": "Many websites have a small text file at a fixed place that says how to report problems. Give the owner time before you speak about it in public.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You found something. If there is no programme, look for a contact. There is a standard for this: a file called **security.txt**, always at the same place:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://www.shop.example/.well-known/security.txt",
+          "caption": "The mailbox for security problems"
+        },
+        {
+          "type": "p",
+          "text": "If it is missing, look in the imprint, or write to the national **CERT**, a team that passes on such reports."
+        },
+        {
+          "type": "p",
+          "text": "Then comes **coordinated disclosure**, also called responsible disclosure:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "You tell only the owner, with all details.",
+            "You agree on a date. **90 days** are common.",
+            "The owner repairs the problem and informs the customers.",
+            "After that, you may publish what you found, so that others learn from it."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The deadline is important for both sides. Without it, some companies would never repair anything. Publishing at once, without a warning, is called **full disclosure**. It puts all users in danger until the repair is there."
+        },
+        {
+          "type": "p",
+          "text": "Well-known weaknesses get a number, such as CVE-2014-0160. **CVE** is a public list, so that everybody talks about the same thing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the file `security.txt` of the shop with `curl`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "To which address should you write?",
+          "kind": "answer",
+          "format": "********@****.*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e8c4b0d62d4cd335e9c8024e91235f569e1de74bc1bc340f1b94ccde6563aecb",
+              "2448f325da0ba640dda42fa9f92354f26e95f4a9f7788542854d83f12b1bef6f"
+            ]
+          },
+          "hints": [
+            "Look for the line Contact."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many days does an owner usually get before details are published?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e340a9c5c59c8ca5a08a6594b1eed6f7b0d99ec24fe3e3e316478885c2192dab"
+            ]
+          },
+          "hints": [
+            "About three months."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "A Report That Helps",
+      "gist": "Say what is affected, how to repeat it and why it matters. Leave out threats, demands and other people's data.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The best discovery is worthless if nobody understands it. Somebody wrote this draft at three in the morning:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat report.txt",
+          "caption": "Please don't send this"
+        },
+        {
+          "type": "p",
+          "text": "Almost everything about it is wrong. It threatens, it demands money, and it passes on personal data of a customer. The demand turns a helpful discovery into **blackmail**."
+        },
+        {
+          "type": "p",
+          "text": "A good report has five parts:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Summary**: one sentence that everybody understands",
+            "**Affected**: which host, which page",
+            "**Steps**: numbered, so that somebody else can repeat it. Use a test account.",
+            "**Impact**: what could a bad person do with it?",
+            "**Contact**: how to reach you"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Write it anew. `review report.txt` tells you what is still wrong."
+        },
+        {
+          "type": "p",
+          "text": "In real life, you often wait a long time for an answer. Stay polite. Many friendships and quite a few jobs began with a good report."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Rules come first, and you know them now. The next module opens the toolbox of cryptography."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Rewrite `report.txt` until `review report.txt` says thank you"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Keep the five words with a colon at the beginning of the lines. Number the steps with 1. 2. 3. Leave out the name of the customer."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag do you get for a good report?",
+          "kind": "flag",
+          "format": "THM{**********_*****_****_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "906d9bfdae397e7dbde935e32553cb38d2526c41b678e8cf0d6416083007fe13"
+            ]
+          },
+          "hints": [
+            "`review` lists every problem. Repair them one after the other."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "You know where the line is, and how to stay on the right side of it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "id": "cs-p3-m3-r2",
+  "code": "CS 29",
+  "title": "Virtual Memory & Paging",
+  "subtitle": "The great illusion",
+  "description": "Every process believes it owns the whole memory. The truth is a table with millions of small pieces. Translate addresses yourself, watch pages come and go, and read the memory map of a real process.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Operating systems",
+    "Memory",
+    "Linux"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "vm-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to vm-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "vm-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "refs.txt          the order in which a program uses its pages\npager             plays page replacement: pager fifo 3 refs.txt\npagetable.txt     PAGE FRAME, one line per page (page size: 8 bytes)\nram.txt           the physical memory, one number per byte\n/proc/3120/maps   the memory map of a running program\n",
+          "refs.txt": "1 2 3 4 1 2 5 1 2 3 4 5\n",
+          "pagetable.txt": "0 17\n1 6\n2 3\n3 20\n4 19\n5 7\n6 1\n7 26\n8 4\n9 8\n10 31\n11 22\n",
+          "ram.txt": "95\n111\n100\n123\n79\n54\n53\n42\n104\n97\n110\n100\n44\n32\n98\n121\n36\n119\n84\n54\n98\n61\n104\n106\n97\n108\n107\n101\n100\n32\n116\n104\n116\n101\n58\n32\n84\n72\n77\n123\n113\n99\n80\n111\n65\n89\n123\n36\n101\n46\n32\n89\n111\n117\n32\n119\n97\n98\n108\n101\n32\n98\n121\n32\n112\n97\n103\n101\n115\n95\n105\n110\n109\n48\n57\n79\n74\n97\n103\n74\n62\n42\n125\n55\n69\n114\n95\n71\n73\n91\n105\n68\n122\n38\n50\n52\n108\n44\n65\n84\n106\n35\n43\n49\n53\n88\n93\n33\n109\n124\n38\n47\n116\n107\n42\n87\n41\n80\n109\n94\n56\n102\n71\n43\n96\n63\n64\n50\n62\n89\n101\n101\n82\n120\n116\n106\n87\n101\n108\n108\n32\n100\n111\n110\n75\n80\n48\n34\n95\n93\n99\n74\n101\n32\n112\n97\n103\n101\n32\n116\n114\n111\n117\n103\n104\n32\n116\n104\n73\n57\n44\n77\n107\n121\n58\n38\n101\n125\n32\n32\n32\n32\n32\n32\n87\n54\n56\n107\n41\n67\n82\n45\n62\n121\n84\n108\n123\n93\n48\n44\n103\n51\n114\n96\n53\n86\n85\n116\n116\n101\n32\n98\n121\n32\n98\n121\n120\n72\n44\n94\n47\n103\n109\n78\n106\n50\n109\n56\n103\n44\n67\n50\n51\n101\n62\n89\n101\n60\n86\n51\n95\n111\n123\n82\n124\n91\n62\n76\n95\n100\n105\n115\n103\n117\n105\n115\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "proc": {
+        "3120": {
+          "maps": "55d0c8a00000-55d0c8a21000 r--p /usr/bin/updater\n55d0c8a21000-55d0c8b10000 r-xp /usr/bin/updater\n55d0c8b10000-55d0c8b14000 rw-p /usr/bin/updater\n55d0c9e40000-55d0c9e61000 rw-p [heap]\n7f3a0c000000-7f3a0c190000 r-xp /usr/lib/x86_64-linux-gnu/libc.so.6\n7f3a0c190000-7f3a0c196000 rw-p /usr/lib/x86_64-linux-gnu/libc.so.6\n7f3a10000000-7f3a10004000 rwxp\n7ffd3a5d0000-7ffd3a5f1000 rw-p [stack]\n",
+          "status": "Name:\tupdater\nPid:\t3120\nVmSize:\t  182432 kB\nVmRSS:\t    9216 kB\n"
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "pager": "import sys\n\ndef play(policy, size, refs):\n    mem = []; used = {}; out = []; faults = 0\n    for i, p in enumerate(refs):\n        hit = p in mem\n        if not hit:\n            faults += 1\n            if len(mem) == size:\n                if policy == 'fifo': v = mem[0]\n                elif policy == 'lru': v = min(mem, key=lambda x: used[x])\n                else: v = max(mem, key=lambda x: refs[i + 1:].index(x) if x in refs[i + 1:] else 10 ** 6)\n                mem.remove(v)\n            mem.append(p)\n        used[p] = i; out.append((p, mem[:], hit))\n    return faults, out\n\na = sys.argv[1:]\nif len(a) != 3 or a[0] not in ('fifo', 'lru', 'opt') or not a[1].isdigit(): print('usage: pager fifo|lru|opt FRAMES FILE'); sys.exit(1)\ntry: refs = [int(x) for x in open(a[2]).read().split()]\nexcept OSError: print('pager: cannot open ' + a[2]); sys.exit(1)\nfaults, out = play(a[0], int(a[1]), refs)\nfor p, mem, hit in out: print(f'page {p}   {\"hit  \" if hit else \"FAULT\"}   in memory: {\" \".join(str(x) for x in mem)}')\nprint(f'{faults} page faults')\n"
+    },
+    "starter": "SIZE = 8\ntable = {}\nfor line in open(\"pagetable.txt\"):\n    page, frame = line.split()\n    table[int(page)] = int(frame)\nram = [int(x) for x in open(\"ram.txt\").read().split()]\n\ndef load(address):\n    page = 0        # TODO: which page is this address in?\n    offset = 0      # TODO: how far into the page?\n    return ram[table[page] * SIZE + offset]\n\ntext = \"\"\nfor address in range(len(table) * SIZE):\n    text += chr(load(address))\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Everybody Starts at Home",
+      "gist": "Programs use virtual addresses. The processor translates each one into a real place, so processes can't see or disturb each other.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Split an address into page and offset",
+            "Translate virtual addresses with a page table",
+            "Compare ways of choosing a page to remove",
+            "Read the memory map of a process"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two programs can both use the address 0x401000 at the same time and find different things there. How?"
+        },
+        {
+          "type": "p",
+          "text": "The addresses a program sees are **virtual**. On every access, a unit in the processor, the **MMU**, translates them into **physical** addresses, the real places in the memory chips. Each process has its own translation."
+        },
+        {
+          "type": "p",
+          "text": "This gives three things at once:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Protection**: a process can't even name an address that belongs to somebody else.",
+            "**Simplicity**: every program can be built as if it were alone.",
+            "**Freedom**: the system can put data anywhere, or keep it on the disk until it is needed."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Translating every single byte would need an enormous table. So memory is divided into **pages**, usually 4,096 bytes (4 KB) each. A place for a page in physical memory is called a **frame**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program tries to read an address that has no translation. What happens?",
+          "answer": "The processor raises an exception, and the system ends the program: \"Segmentation fault\"."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which part of the processor translates the addresses? Give the abbreviation.",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ba8dc6b26853963b0d6e916ffbedcbf19235edf0051c44336fd6929511ee93ce"
+            ]
+          },
+          "hints": [
+            "It stands for memory management unit."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A program needs 10,000 bytes. How many pages of 4,096 bytes are that?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58e54549a93b72f67e150d50c001a7b787082ed92ec0eadb7d778ba6a795554e",
+              "d2e71ec72e81d643c0fd7a99dc13d8007ced37a43d11c4867e7d43a5d40dfa7d"
+            ]
+          },
+          "hints": [
+            "Two pages are 8,192 bytes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Page Number and Offset",
+      "gist": "The lower bits of an address say where inside the page, the upper bits say which page. Only the upper part is translated.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "With pages of 4,096 = 2¹² bytes, the lower **12 bits** of an address are the **offset**: the place inside the page. The rest is the **page number**."
+        },
+        {
+          "type": "p",
+          "text": "In hexadecimal that is easy to see. One hex digit has 4 bits, so the last three digits are the offset:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "virtual address   0x 5 A3F\n                     │  └── offset 0xA3F\n                     └───── page 5\npage table:  page 5 → frame 9\nphysical address  0x 9 A3F"
+        },
+        {
+          "type": "p",
+          "text": "The offset doesn't change. Only the page number is replaced."
+        },
+        {
+          "type": "p",
+          "text": "Each entry of the **page table** also has a few flags: is the page present? May it be written? May it be executed? May a normal program use it, or only the kernel?"
+        },
+        {
+          "type": "p",
+          "text": "A flat table for a 64-bit address space would be gigantic. So it is a **tree** with four levels, and empty branches don't exist at all. The price: one access needs four extra looks into memory. A small cache in the processor, the **TLB**, remembers the latest translations and catches about 99 percent of them."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why can shared libraries save memory?",
+          "answer": "The page tables of many processes point to the same frames. The code of libc is in memory only once."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Pages have 4,096 bytes. What is the page number of the address 0x7C2B4?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "44f67459cd004f5bcf9be9be9ac3ad60687376247c6ccb91cf8b5cc46478fd65",
+              "5e30a3bba1ea239024ada5b8695a1e8afeee2f392163fb96bde9fad2a2c28db3"
+            ]
+          },
+          "hints": [
+            "Take away the last three hex digits."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "The page table says page 3 → frame 0xB. Which physical address belongs to the virtual address 0x3F10?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e89eda0aab64173e02612ad5ba8e525943323d38b887ef31f8f25f6f164227b2",
+              "62884071bac30b075d95faec1bb830886b29d631902f4ba98ff7f6bd8e8175a3"
+            ]
+          },
+          "hints": [
+            "The last three digits stay."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What is the name of the cache for translations?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "df6b9824d95f625756e5086d5e4a7fe35534ca09f3a960abceb3f0c96d5d94e9",
+              "ac0ef47b417194aa1018c403ed219fc30945af91f5cd3ae7a65a2dd3ddffb7ce"
+            ]
+          },
+          "hints": [
+            "Three letters, in the text above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Be the MMU",
+      "gist": "The page number is the address divided by the page size, and the offset is the remainder. The table then says which frame to use.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now you do the translation. To keep the numbers small, a page in this lab has only **8 bytes**."
+        },
+        {
+          "type": "p",
+          "text": "The file `ram.txt` is the physical memory: 256 bytes, one number per line. The pages of a text are spread over it at random. `pagetable.txt` tells you where each page is."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 pagetable.txt",
+          "caption": "Page and frame"
+        },
+        {
+          "type": "p",
+          "text": "In the Code Sandbox, two lines are missing. Division and remainder are all you need:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "address = 21\npage = address // 8        # 2\noffset = address % 8       # 5",
+          "caption": "For a page size of 8"
+        },
+        {
+          "type": "p",
+          "text": "In hardware, this costs nothing. If the size is a power of two, dividing just means \"take the upper bits\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete `load` in the Code Sandbox and read the text from `ram.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which flag is in the text?",
+          "kind": "flag",
+          "format": "THM{*****_**_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8465fabf1c65022c98f36620db77ae035df23bf9096540e42327b8e5dedae9b0"
+            ]
+          },
+          "hints": [
+            "page = address // SIZE, offset = address % SIZE."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In which frame is page 0?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3aed43b47cf6921a0bc62930e2c4c0cc6958eb056345d889d773762b67fe74e4"
+            ]
+          },
+          "hints": [
+            "It is the first line of the page table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "When Memory Runs Out",
+      "gist": "A page that isn't in memory causes a fault, and the system fetches it. If all places are taken, it must choose a page to throw out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The system doesn't load a program completely. It marks all pages as \"not present\" and fetches each one at its first use. This is **demand paging**. Such an access causes a **page fault**. Despite its name, it is quite normal."
+        },
+        {
+          "type": "p",
+          "text": "If no frame is free, a page must leave. If it was changed, it is written to the disk first (**swap**). The big question: which one?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**FIFO**: the one that has been there longest.",
+            "**LRU**: the one that hasn't been used for the longest time.",
+            "**OPT**: the one that will be needed latest. Nobody can know that, but it shows how good a method could be."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ pager fifo 3 refs.txt",
+          "caption": "Three frames, first in, first out"
+        },
+        {
+          "type": "p",
+          "text": "One would think that more memory always helps. Try FIFO with 3 and with 4 frames. The surprise has a name: **Belady's anomaly**."
+        },
+        {
+          "type": "p",
+          "text": "Real systems use an approximation of LRU. If there are far too few frames, the computer only moves pages back and forth and does no real work any more. That is **thrashing**."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `pager fifo 3 refs.txt` and `pager fifo 4 refs.txt`",
+          "Compare with `lru` and `opt`, for example `pager lru 4 refs.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many page faults does FIFO cause with 4 frames?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7ccfc6e68445f97cf53a04082a1d458a59f08c35a6fe081945b72936e9253ed9"
+            ]
+          },
+          "hints": [
+            "`pager fifo 4 refs.txt`, last line."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "And the unreachable ideal, OPT, with 3 frames?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f09bd8c1633ce23529efa785741fda8fb30d8019ece926948e6ff931d04380f4"
+            ]
+          },
+          "hints": [
+            "`pager opt 3 refs.txt`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Map of a Process",
+      "gist": "The kernel lists all memory areas of a process with their permissions. An area that is both writable and executable deserves a second look.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Linux shows the memory map of each process in `/proc/PID/maps`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat /proc/3120/maps",
+          "caption": "The program \"updater\", process 3120"
+        },
+        {
+          "type": "p",
+          "text": "Each line has a range of addresses, the permissions and the file behind it. The permissions are r (read), w (write), x (execute) and p (private)."
+        },
+        {
+          "type": "p",
+          "text": "You recognise what you know: code is r-x, data is rw-. Heap and stack have names in brackets."
+        },
+        {
+          "type": "p",
+          "text": "One line breaks the rule. It is writable **and** executable, and there is no file behind it. Some programs need this: a **just-in-time compiler**, as in a browser, writes machine code and runs it. An update program has no reason for it."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Malicious code that was slipped into a running process often sits in exactly such an area. Memory forensics tools look for \"rwx without a file\" first. The random start addresses you see here come from **ASLR**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "fork() copies a process with 2 GB of memory in less than a millisecond. How?",
+          "answer": "Copy on write. Both share all frames, marked as read-only. Only when one of them writes, the system copies that single page."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have seen what the kernel does for memory. Next, you listen to the conversation between a program and the kernel."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the strange line in `/proc/3120/maps`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "At which address does the suspicious area start?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7d439cf7d143d2cf1979ee11415d053eca5da573c805f555e9fe35dec65842f1",
+              "9c8c4854af9bb64b4d889d6b250fe8d204336160a5a5ba08964826649d62f598"
+            ]
+          },
+          "hints": [
+            "Search for the three permissions together."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many pages of 4 KB does it have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f110ae6d6a52abd821a69e5428807be5e7c94f59e41c73c0dda1b3d08746f99",
+              "87297ef09bbb11c7ea8c4a20df40006541e95575a14e86018844fc78a74a7af3"
+            ]
+          },
+          "hints": [
+            "End minus start is 0x4000. One page is 0x1000."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can translate an address by hand, and you know why your program is never alone in memory.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

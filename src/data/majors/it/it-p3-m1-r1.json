@@ -1,0 +1,533 @@
+{
+  "id": "it-p3-m1-r1",
+  "code": "IT 20",
+  "title": "Subnetting & CIDR",
+  "subtitle": "Cut a network into the right pieces",
+  "description": "Every network has a size, and somebody has to choose it. Learn to read the number after the slash, find the borders of any network in your head, and plan one for a real office.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "IPv4",
+    "Subnetting",
+    "CIDR"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "subnet-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to subnet-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "subnet-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "ipcalc ADDRESS/PREFIX   shows the borders of a network\nplanner                 checks your plan for the new office\nrules.txt               firewall rules of the old office\n",
+          "rules.txt": "# rule  source           destination   port   note\n10      10.20.16.0/21    any           3389   support team\n20      10.20.0.0/19     any           22     administrators\n30      10.20.40.0/22    any           443    guests\n40      10.20.8.0/22     10.20.30.0/24 5432   web servers to database\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "ipcalc": "import sys\ndef die(): print('usage: ipcalc ADDRESS/PREFIX      example: ipcalc 192.168.1.10/24'); raise SystemExit(1)\nif len(sys.argv) != 2 or '/' not in sys.argv[1]: die()\na, p = sys.argv[1].split('/')\no = a.split('.')\nif len(o) != 4 or not all(x.isdigit() and int(x) < 256 for x in o) or not p.isdigit() or int(p) > 32: die()\np = int(p); n = 0\nfor x in o: n = n * 256 + int(x)\nm = (0xffffffff << (32 - p)) & 0xffffffff\ndef dot(v): return '.'.join(str(v >> k & 255) for k in (24, 16, 8, 0))\ndef b(v):\n    s = format(v, '032b')\n    s = s[:p] + ' ' + s[p:]\n    out, c = '', 0\n    for ch in s:\n        if ch != ' ':\n            if c and c % 8 == 0: out += '.'\n            c += 1\n        out += ch\n    return out\nnet, bc = n & m, (n & m) | (m ^ 0xffffffff)\ndef row(k, v, x=None): print(f'{k:<11}{v:<21}' + (b(x) if x is not None else ''))\nrow('Address:', dot(n), n); row('Netmask:', f'{dot(m)} = {p}', m); print('=>')\nrow('Network:', f'{dot(net)}/{p}', net)\nif p < 31: row('HostMin:', dot(net + 1), net + 1); row('HostMax:', dot(bc - 1), bc - 1)\nrow('Broadcast:', dot(bc), bc); print(f\"Hosts/Net: {max(2 ** (32 - p) - 2, 0) if p < 31 else 2 ** (32 - p)}\")\n",
+      "planner": "def ip(s):\n    n = 0\n    for x in s.split('.'): n = n * 256 + int(x)\n    return n\ndef dot(v): return '.'.join(str(v >> k & 255) for k in (24, 16, 8, 0))\nimport re\nprint('Your range: 192.168.40.0/24. Give each group the smallest network that fits, the biggest group first.')\nused = []\nfor name, need in (('Sales', 100), ('IT', 50), ('Phones', 25), ('Router link', 2)):\n    while True:\n        s = input(f'{name}, {need} devices: ').strip()\n        if not re.fullmatch(r'\\d+(\\.\\d+){3}/\\d+', s): print('  Write it like 192.168.40.0/24.'); continue\n        a, p = s.split('/'); a = ip(a); p = int(p); size = 2 ** (32 - p) if p <= 32 else 1\n        if a % size: print(f'  /{p} networks have {size} addresses, so they start at a multiple of {size}. The one around it is {dot(a - a % size)}/{p}.'); continue\n        if a < ip('192.168.40.0') or a + size > ip('192.168.41.0'): print('  This is outside your range.'); continue\n        if size - 2 < need: print(f'  Too small: only {max(size - 2, 0)} usable addresses.'); continue\n        if size // 2 - 2 >= need: print(f'  It works, but half the size is enough. Save the addresses.'); continue\n        hit = [n for n, b, e in used if a < e and b < a + size]\n        if hit: print(f'  It overlaps with {hit[0]}.'); continue\n        used.append((name, a, a + size)); print(f'  good: {dot(a + 1)} to {dot(a + size - 2)}'); break\nprint('The plan works.', 'THM{every_block_has_a_size}')\n"
+    },
+    "starter": "# Are two addresses in the same network?\ndef number(ip):\n    a, b, c, d = [int(x) for x in ip.split(\".\")]\n    return a << 24 | b << 16 | c << 8 | d\n\ndef same_network(ip1, ip2, prefix):\n    mask = (0xffffffff << (32 - prefix)) & 0xffffffff\n    return number(ip1) & mask == number(ip2) & mask\n\nprint(same_network(\"192.168.1.10\", \"192.168.1.200\", 24))\nprint(same_network(\"192.168.1.10\", \"192.168.1.200\", 25))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "An Address Has Two Parts",
+      "gist": "The first bits of an address name the network, the rest name the device. The number after the slash says how many bits belong to the network.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read a prefix and its mask",
+            "Find the first and last address of any network",
+            "Decide whether two devices are neighbours",
+            "Plan networks of different sizes without waste"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "An IPv4 address has 32 bits, written as four numbers from 0 to 255. The front part says **which network**, the back part says **which device** in it. The border is given in one of two ways:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "as a **prefix**: `192.168.1.10/24` means that the first 24 bits belong to the network,",
+            "as a **subnet mask**: `255.255.255.0` says the same. Every 1 bit marks a network bit."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Writing networks with a slash is called **CIDR**. The fewer bits belong to the network, the more devices fit into it:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Prefix",
+            "Mask",
+            "Addresses",
+            "Usable"
+          ],
+          "rows": [
+            [
+              "`/24`",
+              "255.255.255.0",
+              "256",
+              "254"
+            ],
+            [
+              "`/25`",
+              "255.255.255.128",
+              "128",
+              "126"
+            ],
+            [
+              "`/27`",
+              "255.255.255.224",
+              "32",
+              "30"
+            ],
+            [
+              "`/28`",
+              "255.255.255.240",
+              "16",
+              "14"
+            ],
+            [
+              "`/30`",
+              "255.255.255.252",
+              "4",
+              "2"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each step halves the size. Two addresses are always missing at the end: the **first** one is the name of the network itself, and the **last** one is the **broadcast** address that reaches everybody."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ipcalc 192.168.1.10/24",
+          "caption": "Look at one network bit by bit"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "One row is missing between /25 and /27. How many usable addresses does it have?",
+          "answer": "/26 has 64 addresses, so 62 are usable."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the mask of a /26 network, written with dots?",
+          "kind": "answer",
+          "format": "***.***.***.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5e6e2e9c1dadf9d01316ddf72e4154740b583ed996acc70b98e2f90d50bdcbc7"
+            ]
+          },
+          "hints": [
+            "The last number lies between 128 and 224. Two bits are set: 128 + 64."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many devices fit into a /22 network?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "78c0196fdc9b61f8de2fbb926b9fe522f870ba626a15b03dfc79c2753191bb08"
+            ]
+          },
+          "hints": [
+            "32 − 22 = 10 bits are left for devices. Take 2 to the power of 10, minus two."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Block Trick",
+      "gist": "Subtract the last mask number from 256. The result is the block size, and every network starts at a multiple of it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You don't need binary numbers for this. Take `192.168.5.140/26`:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The mask ends in 192. The **block size** is 256 − 192 = **64**.",
+            "Networks start at the multiples of 64: 0, 64, **128**, 192.",
+            "140 lies between 128 and 192. So the network is `192.168.5.128/26`.",
+            "The next network starts at 192, so the broadcast address is one less: `192.168.5.191`.",
+            "Devices get everything in between: `.129` to `.190`."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "If the prefix is smaller than 24, do the same with the third number. `10.1.77.5/20` has the mask 255.255.240.0, block size 16: 0, 16, 32, 48, **64**, 80. The network is `10.1.64.0/20` and it ends at `10.1.79.255`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ipcalc 192.168.5.140/26",
+          "caption": "Check your result"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A device has the address 10.0.0.64/26. What is wrong?",
+          "answer": "64 is a multiple of the block size. This is the name of the network, no device may use it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which network is `192.168.5.77/27`? Give the network address.",
+          "kind": "answer",
+          "format": "***.***.*.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0d83e045c767fa1084db95011f92c277fa5aa6842306f8c81d25f655b4e33082",
+              "51c569e895243f4c9f5a271ba06dcdf1449e5eb07282bd9b3a803e1852bdfd93"
+            ]
+          },
+          "hints": [
+            "256 − 224 is the block size. Which multiple comes just below 77?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the broadcast address of the same network?",
+          "kind": "answer",
+          "format": "***.***.*.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4c9d7792f96dbe82000a69ad5ddca199714dc1a25b912c502e27cbe9c83696ce"
+            ]
+          },
+          "hints": [
+            "One less than the start of the next network."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Neighbours or Not?",
+      "gist": "A device compares the network part of its own address with the target. Same network means direct delivery, otherwise the packet goes to the gateway.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before a device sends a packet, it asks one question: **is the target in my network?** It cuts both addresses at its own mask and compares the front parts."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Yes**: it delivers the packet directly.",
+            "**No**: it hands the packet to the **default gateway**, the router."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "That is why a wrong mask gives strange errors. A PC with `10.1.4.20` and the mask 255.0.0.0 believes that all of `10.x.x.x` is next door. It never asks the router, and half of the company can't be reached. The other half works fine."
+        },
+        {
+          "type": "p",
+          "text": "The computer does it with a logical AND, and so does this program in the Code Sandbox:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "mask = (0xffffffff << (32 - prefix)) & 0xffffffff\nnumber(ip1) & mask == number(ip2) & mask"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A PC reaches its neighbours but nothing outside. Which two settings do you check?",
+          "answer": "The default gateway and the mask. The gateway itself must be in the PC's own network."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Use `same_network` in the Code Sandbox to check pairs of addresses"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Are `10.1.4.130` and `10.1.4.120` in the same /25 network? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e953775272dbfaa500d36c5e71fc51d87a80a4d4362ac170331654967e23c430"
+            ]
+          },
+          "hints": [
+            "A /25 cuts the last number at 128."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A PC has the address 172.16.9.200 and the mask 255.255.252.0. What is the lowest address a device in its network can have?",
+          "kind": "answer",
+          "format": "***.**.*.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3dd2728b54dee78c20b3563a56f7c0d6aa4de54f407de3441e21271e873415d8"
+            ]
+          },
+          "hints": [
+            "Block size 4 in the third number. Which multiple of 4 lies just below 9?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: A Plan for the New Office",
+      "gist": "Start with the biggest group and give each one the smallest network that fits. The next network starts where the last one ended.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The new office gets `192.168.40.0/24`, and four groups need their own network. With equal pieces, the 100 people in Sales wouldn't fit. So you cut pieces of **different sizes**. This is called **VLSM**, variable length subnet masking."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Group",
+            "Devices"
+          ],
+          "rows": [
+            [
+              "Sales",
+              "100"
+            ],
+            [
+              "IT",
+              "50"
+            ],
+            [
+              "Phones",
+              "25"
+            ],
+            [
+              "Link between two routers",
+              "2"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two rules avoid all trouble: **the biggest first**, and each network starts **at a multiple of its own size**. If you follow the first rule, the second one comes for free."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Give each group a network and let `planner` check them"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Sales needs 100 addresses. A /26 has only 62, a /25 has 126. Take `192.168.40.0/25`. It ends at .127.",
+          "The next one starts at .128. 50 devices fit into 62 addresses: `192.168.40.128/26`. It ends at .191.",
+          "25 phones fit into 30 addresses, so take a /27 at .192. The link needs only a /30, which starts at .224."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which network do the phones get? (with prefix)",
+          "kind": "answer",
+          "format": "***.***.**.***/**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "94647d7b7407dc6d7b26c6c518e68806e87298fe4afce42663823dc338e7ae11"
+            ]
+          },
+          "hints": [
+            "The first two networks end at .191. 25 devices need 32 addresses."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does `planner` print when the plan works?",
+          "kind": "flag",
+          "format": "THM{*****_*****_***_*_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "109145ddf1ce01ccb09c485a705aaf0741bb77225a3ea84cc471287d5dbaf16d"
+            ]
+          },
+          "hints": [
+            "It asks for the four networks one after the other."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What is the first address after your last network, where the next one could start?",
+          "kind": "answer",
+          "format": "***.***.**.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7c1b0288faf259078d0a112faafa517f81b92f9a9fe03fd697ecfcf4b904d407"
+            ]
+          },
+          "hints": [
+            "The link takes four addresses, beginning with .224."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Big Networks in Small Rules",
+      "gist": "A shorter prefix covers more. One line can stand for many networks, which keeps routers fast and makes sloppy firewall rules dangerous.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "It also works the other way round. Four networks in a row, `10.8.0.0/24` to `10.8.3.0/24`, can be written as **one** bigger one. Routers love this, because one entry replaces four. It is called **summarising**."
+        },
+        {
+          "type": "p",
+          "text": "Some ranges never appear on the internet. Everybody may use them inside (**private addresses**, RFC 1918):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Range",
+            "From, to"
+          ],
+          "rows": [
+            [
+              "`10.0.0.0/8`",
+              "10.0.0.0 to 10.255.255.255"
+            ],
+            [
+              "`172.16.0.0/12`",
+              "172.16.0.0 to 172.31.255.255"
+            ],
+            [
+              "`192.168.0.0/16`",
+              "192.168.0.0 to 192.168.255.255"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Firewall rules use the same notation. `0.0.0.0/0` means **everybody**, `/32` means exactly one address."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat rules.txt",
+          "caption": "The rules of the old office"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Rules are often written one size too big, \"just to be safe\". The opposite is true. Read each prefix and ask which addresses it covers, not which ones its author had in mind."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check the sources in `rules.txt` with `ipcalc`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "With which prefix do you write 10.8.0.0/24 to 10.8.3.0/24 as one network?",
+          "kind": "answer",
+          "format": "/**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d941d499997f5638a8d13275fa377f9276d536bad0a4c755d79ba329e618733d",
+              "b1aa886c72e15b7883efa16b83b3020d72706ef1cda0e8f996e48c71f3c8133b"
+            ]
+          },
+          "hints": [
+            "Four networks instead of one: two bits fewer."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "The database server has the address 10.20.30.15. It should never open connections to other servers. Which rule allows it anyway? (number of the rule)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "83a915a3ed928ac9a51d3c8c3247d5da72ce4882d8c4e6dcec9d641eb919353d"
+            ]
+          },
+          "hints": [
+            "Look at the source networks and find the one that reaches beyond 10.20.30.15."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can cut any network in your head and spot a rule that is too wide.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

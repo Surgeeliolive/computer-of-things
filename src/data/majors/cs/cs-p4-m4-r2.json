@@ -1,0 +1,313 @@
+{
+  "id": "cs-p4-m4-r2",
+  "code": "CS 54",
+  "title": "Cookies, Sessions & Tokens",
+  "subtitle": "The token that says who you are",
+  "description": "After you log in, one small string travels with every request and proves it is you. If a server builds that string carelessly, you can rewrite it. Decode one, crack its secret, and promote yourself to administrator.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Web",
+    "Authentication",
+    "JWT"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "token-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to token-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "token-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "token.txt     a token that the server gave to Mia\nwords.txt     ten common passwords\nvault FILE    the archive: reads a token and checks its signature\n\nA JWT has three parts, separated by dots: header.payload.signature.\nThe first two are base64url. The third is HMAC-SHA256 over the first two, with a secret.\n",
+          "token.txt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoibWlhIiwicm9sZSI6InVzZXIiLCJpZCI6MTAyMX0.h9i_C33XAqePWWNvUTGxzyYqEBMrsmtPnAlsMdQNcSQ\n",
+          "words.txt": "dragon\nfootball\nletmein\nsummer\nshadow\nmaster\nbaseball\nsuperman\ntrustno1\nwelcome\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "vault": "import sys, json\nimport hashlib, base64, json\ndef _h256(k, m):\n    k = k if len(k) <= 64 else hashlib.sha256(k).digest()\n    k = k + b\"\\0\" * (64 - len(k))\n    return hashlib.sha256(bytes(x ^ 0x5c for x in k) + hashlib.sha256(bytes(x ^ 0x36 for x in k) + m).digest()).digest()\ndef ub(s): return base64.urlsafe_b64decode(s + \"=\" * (-len(s) % 4))\ndef jb(b): return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\ndef sign(header, payload, secret):\n    h = jb(json.dumps(header, separators=(\",\", \":\")).encode()); p = jb(json.dumps(payload, separators=(\",\", \":\")).encode())\n    return h + \".\" + p + \".\" + jb(_h256(secret.encode(), (h + \".\" + p).encode()))\ndef check(tok, secret):\n    h, p, s = tok.split(\".\")\n    if json.loads(ub(h)).get(\"alg\") == \"none\": return json.loads(ub(p)), True\n    return json.loads(ub(p)), jb(_h256(secret.encode(), (h + \".\" + p).encode())) == s\n\ntry: tok = open(sys.argv[1] if len(sys.argv) > 1 else 'token.txt').read().strip()\nexcept OSError: print('vault: cannot open the token'); sys.exit(1)\ntry: payload, ok = check(tok, 'summer')\nexcept Exception: print('vault: this is not a valid token'); sys.exit(1)\nif not ok: print('vault: the signature does not fit. The token was changed.'); sys.exit(1)\nprint('welcome, ' + str(payload.get('user')) + ', role ' + str(payload.get('role')))\nif payload.get('role') == 'admin': print('THM{a_signature_only_works_with_the_key}')\nelse: print('the archive is only for administrators.')\n"
+    },
+    "starter": "import base64, hashlib, json\n\ndef ub(s):\n    return base64.urlsafe_b64decode(s + \"=\" * (-len(s) % 4))\n\ndef jb(b):\n    return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\n\ndef hmac_sha256(key, message):\n    key = key + b\"\\0\" * (64 - len(key))\n    inner = hashlib.sha256(bytes(k ^ 0x36 for k in key) + message).digest()\n    return hashlib.sha256(bytes(k ^ 0x5c for k in key) + inner).digest()\n\ntoken = open(\"token.txt\").read().strip()\nheader, payload, signature = token.split(\".\")\nprint(\"header: \", ub(header).decode())\nprint(\"payload:\", ub(payload).decode())\n\n# TODO 1: try every word in words.txt as the secret.\n#         The right one gives jb(hmac_sha256(word, (header + \".\" + payload).encode())) == signature.\n\n# TODO 2: change the payload so that role is \"admin\", keep the same header,\n#         sign it with the secret you found, and print the three parts joined by dots.\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Parts, One Dot Between Each",
+      "gist": "A token carries its own data in the open and a signature at the end. Anybody can read the data. Only the holder of the key can make a valid signature.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read the parts of a JSON Web Token",
+            "Explain what the signature protects and what it does not",
+            "Crack a weak signing secret with a wordlist",
+            "Forge a token and raise your own rights"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "HTTP forgets you after every request. So after you log in, the server gives you a token, and your browser sends it with every request. The most common kind is the **JWT**, a JSON Web Token. It has three parts joined by dots:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "eyJhbGci...  .  eyJ1c2Vy...  .  9X6kVMMZ...\n   header          payload        signature"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **header** says how it is signed, for example `{\"alg\":\"HS256\"}`.",
+            "The **payload** holds the data: who you are, your role, when it expires.",
+            "The **signature** is HMAC-SHA256 over the first two parts, made with a secret that only the server knows."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The first two parts are only **base64url**, not encryption. Anybody can read them."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cut -d . -f 2 token.txt | base64 -d 2>/dev/null; echo",
+          "caption": "See what is inside"
+        },
+        {
+          "type": "p",
+          "text": "So never put a secret in a token. And here is the key idea for this room: the data is not protected from **reading**. It is protected from **changing**, by the signature. Change one letter of the payload, and the signature no longer fits."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decode the payload of `token.txt` in the Code Sandbox or with `base64 -d`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which id does the token carry in its payload?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "08d006641231d9f01a6b45567d1326375f1f7fcab545790de12fb428198a294c"
+            ]
+          },
+          "hints": [
+            "Decode the middle part and read the field id."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which part of a JWT is base64url, not encrypted?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fb6072e9395eace97a660d1a979b4a803402bef1f0eae8bd8296a47d63190ca2",
+              "410449af5863921a22ef4a1020218cce8b746628efbef9c93add18ecbf394550",
+              "313ce1d5dc67a4878416b4ed98a2f482b9e8c4c6ba497bcca6287a83b14ceed1",
+              "022e17d5665e675cafc75096e304c5003a3c3d1067d30d6e10f82a70d9eb3281",
+              "79925dc133d8b481e311213ac29cc7a8196acaf948f18ff9fc3ab5355f8fa8fb"
+            ]
+          },
+          "hints": [
+            "It is the part that holds the data. You just read it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "When the Secret Is Weak",
+      "gist": "If the signing key is a common word, anybody can try words until the signature matches. Then they can sign tokens the server will trust.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Changing the payload is useless without a valid signature, and the signature needs the secret. The server keeps it. But servers are set up by people, and people choose secrets like `secret`, `password` or the name of the app."
+        },
+        {
+          "type": "p",
+          "text": "If the secret is a word, you can **crack** it offline. You have a token, so you have a known message and a known signature. Try each word of a list as the key, and check whether the signature comes out the same:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "mine = jb(hmac_sha256(word.encode(), (header + \".\" + payload).encode()))\nif mine == signature:\n    print(\"the secret is\", word)",
+          "caption": "For each candidate"
+        },
+        {
+          "type": "p",
+          "text": "No request to the server, no limit on attempts, as fast as your computer can hash. Real attackers use lists of millions of words."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the secret of `token.txt` with `words.txt` in the Code Sandbox"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the signing secret?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7b22a2910397c65721b46f6fa97eb7e2e57e3851ad59f4b4a95ffdb29ad006e"
+            ]
+          },
+          "hints": [
+            "Try each word in words.txt and compare the signature."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Does cracking the secret need any request to the server? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f180bcdcf2f0d199b707369f17a083a317cd6719e81db562ce3438c8b1f86d02"
+            ]
+          },
+          "hints": [
+            "You have the token already. Everything happens on your own computer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Promote Yourself",
+      "gist": "With the secret, you can build a new token with any data you like, and the server will trust it. Change the role and open the archive.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now you have everything. Build a new token:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Keep the header.",
+            "Change the payload so that `role` is `\"admin\"`.",
+            "Sign the two parts with the secret you found.",
+            "Join them with dots."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The archive tool `vault` checks the signature with the real secret. If it fits and the role is admin, it opens."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ vault my-token.txt",
+          "caption": "Try your forged token"
+        },
+        {
+          "type": "p",
+          "text": "This whole attack exists because the server trusted the token to carry the truth. The fix is simple: a long, random secret that no wordlist contains, and a check that the algorithm is really HS256. Some servers accepted a token that said `\"alg\":\"none\"` and skipped the signature entirely. Never let the token choose how it is checked."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "A token proves who you are. The next room is about which sites are even allowed to use it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Build an admin token in the Code Sandbox, save it, and open the `vault`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Reuse the functions from the last task. Build the new middle part with `payload = jb(json.dumps({\"user\": \"mia\", \"role\": \"admin\", \"id\": 1021}).encode())`. Join header, payload and the new signature with dots, and save them with `open(\"my-token.txt\", \"w\").write(...)`. Then run `vault my-token.txt` in the terminal."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which flag does the `vault` show to an administrator?",
+          "kind": "flag",
+          "format": "THM{*_*********_****_*****_****_***_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f9014ddd95c0a7b0b2f211daaf7d20cbf89574e9ab3cfaf0fedc967a5ae08f74"
+            ]
+          },
+          "hints": [
+            "Sign header + \".\" + new_payload with the secret, then join all three parts."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which value in the header should a server always check, so that nobody can turn off the signature?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "24b2e23482d03268972538b1f22cbb1a858e3a0b330b23052deb25811f5ec967",
+              "efaeac4fb9d2b1a4e924541f33484da3c505564354e5ed3d0d6406983486fbcc",
+              "d8500045ecdbf191cb3602c1e1121be32bd071496c2209d8122a9a4e376cc14e",
+              "7373c9fc2c8bfda806fe5abd895ef1173ce111a1399dcb3f827f2855dc7b6a2b"
+            ]
+          },
+          "hints": [
+            "A token that says this is \"none\" has no real signature."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "You read a token, cracked its key, and signed your own. A weak secret is no secret.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

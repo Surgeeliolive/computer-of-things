@@ -1,13 +1,17 @@
 // A small POSIX-ish command-line parser: quotes, escapes, $VARS, ~, globs, pipes,
 // redirections (> >> < 2> 2>&1) and sequences (; && ||).
 
+import { Incomplete, skipPiece } from './script'
+
 export interface Word {
   text: string
+  /** Some of it was in quotes, so an empty value still counts as a word. */
+  quoted: boolean
   /** Contains an unquoted * or ? and may be glob-expanded. */
   glob: boolean
 }
 
-export type RedirectOp = '>' | '>>' | '<' | '2>' | '2>>' | '2>&1'
+export type RedirectOp = '>' | '>>' | '<' | '<<<' | '2>' | '2>>' | '2>&1' | '>&2' | '&>' | '&>>'
 
 export interface Redirect {
   op: RedirectOp
@@ -33,37 +37,48 @@ export class ParseError extends Error {}
 
 type Token = { type: 'word'; word: Word } | { type: 'op'; op: string }
 
-const OPERATORS = ['2>&1', '2>>', '&&', '||', '>>', '2>', '|', ';', '>', '<'] as const
+const OPERATORS = ['2>&1', '1>&2', '>&2', '&>>', '&>', '2>>', '1>>', '&&', '||', '<<<', '>>', '2>', '1>', '|', ';', '>', '<'] as const
+const SAME_AS: Record<string, string> = { '1>&2': '>&2', '1>>': '>>', '1>': '>' }
 
-export function tokenize(line: string, env: Record<string, string>, home: string): Token[] {
+/** Gives the text for $name, ${...}, $(...) and $((...)). `expr` comes without the $. */
+export type Expander = (expr: string, quoted: boolean) => string
+
+export function tokenize(line: string, expand: Expander, home: string): Token[] {
   const tokens: Token[] = []
   let i = 0
   let current = ''
   let inWord = false
   let glob = false
   let quotedStart = false
+  let quoted = false
 
   const pushWord = () => {
-    if (inWord) tokens.push({ type: 'word', word: { text: current, glob } })
+    if (inWord) tokens.push({ type: 'word', word: { text: current, glob, quoted } })
     current = ''
     inWord = false
     glob = false
     quotedStart = false
+    quoted = false
   }
 
-  const readVar = (): string => {
+  const piece = (): string => {
+    const start = i
+    try {
+      i = skipPiece(line, i)
+    } catch (e) {
+      if (e instanceof Incomplete) throw new ParseError(line[start] === '`' || line[start + 1] === '(' ? "unexpected EOF while looking for matching `)'" : 'bad substitution')
+      throw e
+    }
+    return line.slice(start + 1, i)
+  }
+
+  const readVar = (inQuotes: boolean): string => {
     // i points at '$'
     const next = line[i + 1]
-    if (next === '?') {
+    if (next === '{' || next === '(') return expand(piece(), inQuotes)
+    if (next !== undefined && /[?@*#$!\d]/.test(next)) {
       i += 2
-      return env['?'] ?? '0'
-    }
-    if (next === '{') {
-      const end = line.indexOf('}', i + 2)
-      if (end < 0) throw new ParseError('bad substitution')
-      const name = line.slice(i + 2, end)
-      i = end + 1
-      return env[name] ?? ''
+      return expand(next, inQuotes)
     }
     const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i + 1))
     if (!m) {
@@ -71,7 +86,7 @@ export function tokenize(line: string, env: Record<string, string>, home: string
       return '$'
     }
     i += 1 + m[0].length
-    return env[m[0]] ?? ''
+    return expand(m[0], inQuotes)
   }
 
   while (i < line.length) {
@@ -91,10 +106,10 @@ export function tokenize(line: string, env: Record<string, string>, home: string
     const op = OPERATORS.find((o) => line.startsWith(o, i))
     if (op) {
       // "2>" only counts as an operator at the start of a word.
-      const isFdRedirect = op.startsWith('2')
+      const isFdRedirect = /^[12]/.test(op)
       if (!isFdRedirect || !inWord) {
         pushWord()
-        tokens.push({ type: 'op', op })
+        tokens.push({ type: 'op', op: SAME_AS[op] ?? op })
         i += op.length
         continue
       }
@@ -104,6 +119,7 @@ export function tokenize(line: string, env: Record<string, string>, home: string
       const end = line.indexOf("'", i + 1)
       if (end < 0) throw new ParseError("unexpected EOF while looking for matching `''")
       if (!inWord) quotedStart = true
+      quoted = true
       current += line.slice(i + 1, end)
       inWord = true
       i = end + 1
@@ -112,6 +128,7 @@ export function tokenize(line: string, env: Record<string, string>, home: string
 
     if (ch === '"') {
       if (!inWord) quotedStart = true
+      quoted = true
       inWord = true
       i++
       let closed = false
@@ -128,7 +145,11 @@ export function tokenize(line: string, env: Record<string, string>, home: string
           continue
         }
         if (c === '$') {
-          current += readVar()
+          current += readVar(true)
+          continue
+        }
+        if (c === '`') {
+          current += expand(`(${piece().slice(0, -1)})`, true)
           continue
         }
         current += c
@@ -145,8 +166,24 @@ export function tokenize(line: string, env: Record<string, string>, home: string
       continue
     }
 
+    if (ch === '$' && line[i + 1] === "'") {
+      i++
+      current += piece().slice(0, -1).replace(/\\(x[0-9a-fA-F]{1,2}|[0-7]{1,3}|.)/g, (_, e: string) =>
+        e[0] === 'x' ? String.fromCharCode(parseInt(e.slice(1), 16)) : /^[0-7]/.test(e) ? String.fromCharCode(parseInt(e, 8)) : ({ n: '\n', t: '\t', r: '\r', e: '\x1b', a: '\x07' } as Record<string, string>)[e] ?? e,
+      )
+      inWord = true
+      quoted = true
+      continue
+    }
+
+    if (ch === '`') {
+      current += expand(`(${piece().slice(0, -1)})`, false)
+      inWord = true
+      continue
+    }
+
     if (ch === '$') {
-      current += readVar()
+      current += readVar(false)
       inWord = true
       continue
     }
@@ -170,8 +207,8 @@ export function tokenize(line: string, env: Record<string, string>, home: string
   return tokens
 }
 
-export function parse(line: string, env: Record<string, string>, home: string): SequenceItem[] {
-  const tokens = tokenize(line, env, home)
+export function parse(line: string, expand: Expander, home: string): SequenceItem[] {
+  const tokens = tokenize(line, expand, home)
   const items: SequenceItem[] = []
   let pipeline: Pipeline = { commands: [] }
   let command: SimpleCommand = { words: [], redirects: [] }
@@ -204,7 +241,8 @@ export function parse(line: string, env: Record<string, string>, home: string): 
         pendingOp = token.op
         break
       case '2>&1':
-        command.redirects.push({ op: '2>&1', target: '' })
+      case '>&2':
+        command.redirects.push({ op: token.op, target: '' })
         break
       default: {
         const target = tokens[t + 1]

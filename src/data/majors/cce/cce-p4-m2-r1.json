@@ -1,0 +1,506 @@
+{
+  "id": "cce-p4-m2-r1",
+  "code": "CCE 39",
+  "title": "UART Deep Dive",
+  "subtitle": "Two wires that tell everything",
+  "description": "Learn how the simplest of all serial interfaces works, find the speed of an unknown line with a ruler, and read what a device says while it starts.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "UART",
+    "Serial",
+    "Hardware"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "hardware-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to hardware-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "hardware-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "trace.txt": "# level  duration in microseconds\n1 900.0\n0 52.3\n1 25.9\n0 103.9\n1 25.7\n0 26.1\n1 26.1\n0 25.9\n1 104.5\n0 52.2\n1 26.4\n0 25.9\n1 26.1\n0 26.3\n1 104.1\n0 52.1\n1 25.8\n0 26.3\n1 25.8\n0 78.1\n1 25.9\n0 26.0\n1 26.2\n0 25.7\n1 26.2\n0 25.8\n1 26.2\n0 156.1\n1 25.9\n0 52.4\n1 25.9\n0 51.8\n1 52.0\n0 26.2\n1 78.3\n0 26.0\n1 26.2\n0 25.8\n1 26.2\n0 78.3\n1 51.8\n0 51.9\n1 26.3\n0 52.5\n1 77.8\n0 25.8\n1 26.2\n0 52.0\n1 26.3\n0 26.3\n1 51.8\n0 52.1\n1 52.1\n0 52.1\n1 26.4\n0 156.5\n1 25.7\n0 51.8\n1 25.8\n0 103.9\n1 26.2\n0 25.7\n1 25.6\n0 51.9\n1 26.4\n0 26.0\n1 52.0\n0 78.0\n1 51.9\n0 25.8\n1 25.7\n0 26.1\n1 25.9\n0 51.7\n1 26.0\n0 26.0\n1 26.3\n0 52.2\n1 26.3\n0 156.3\n1 25.9\n0 52.4\n1 25.9\n0 52.1\n1 26.0\n0 52.4\n1 51.9\n0 51.8\n1 26.3\n0 130.1\n1 52.1\n0 52.3\n1 26.2\n0 51.8\n1 26.0\n0 52.0\n1 51.9\n0 52.2\n1 25.8\n0 26.3\n1 26.0\n0 26.3\n1 26.2\n0 25.8\n1 52.2\n0 51.8\n1 25.8\n0 156.0\n1 26.0\n0 52.0\n1 25.7\n0 78.1\n1 52.1\n0 51.8\n1 25.8\n0 26.4\n1 26.4\n0 25.7\n1 26.2\n0 25.7\n1 26.4\n0 25.8\n1 77.8\n0 26.0\n1 26.4\n0 26.2\n1 26.1\n0 26.3\n1 51.9\n0 25.8\n1 52.1\n0 25.9\n1 25.8\n0 26.0\n1 26.4\n0 52.0\n1 26.0\n0 25.6\n1 51.8\n0 26.3\n1 25.9\n0 26.1\n1 104.3\n0 25.8\n1 52.0\n0 26.1\n1 25.9\n0 51.7\n1 26.3\n0 25.8\n1 26.1\n0 104.3\n1 26.2\n0 51.7\n1 26.0\n0 51.9\n1 26.3\n0 25.6\n1 25.7\n0 26.3\n1 25.7\n0 26.1\n1 26.4\n0 130.4\n1 25.9\n0 25.7\n1 26.2\n0 26.1\n1 26.2\n0 26.2\n1 51.7\n0 52.4\n1 26.1\n0 25.7\n1 25.9\n0 156.5\n1 26.3\n0 52.1\n1 25.7\n0 78.0\n1 26.4\n0 26.2\n1 78.1\n0 26.1\n1 26.1\n0 26.4\n1 26.1\n0 26.4\n1 25.8\n0 52.3\n1 52.4\n0 26.2\n1 26.4\n0 25.8\n1 52.1\n0 51.8\n1 78.5\n0 26.2\n1 25.7\n0 77.9\n1 25.7\n0 25.9\n1 77.8\n0 25.8\n1 25.7\n0 156.0\n1 26.3\n0 52.2\n1 26.1\n0 52.0\n1 77.7\n0 26.1\n1 26.2\n0 52.5\n1 26.1\n0 52.1\n1 78.2\n0 26.1\n1 25.8\n0 52.4\n1 26.2\n0 51.8\n1 78.5\n0 25.8\n1 26.2\n0 52.3\n1 25.7\n0 156.2\n1 26.4\n0 52.4\n1 25.8\n0 25.8\n1 103.9\n0 26.1\n1 52.1\n0 25.7\n1 25.9\n0 25.8\n1 51.7\n0 26.3\n1 26.1\n0 25.8\n1 51.8\n0 25.9\n1 26.2\n0 52.3\n1 25.7\n0 25.8\n1 25.9\n0 103.8\n1 25.9\n0 51.8\n1 52.0\n0 52.2\n1 52.2\n0 25.7\n1 26.4\n0 78.4\n1 51.8\n0 26.1\n1 52.0\n0 26.3\n1 26.2\n0 25.8\n1 26.3\n0 103.8\n1 51.9\n0 26.1\n1 26.3\n0 25.8\n1 51.7\n0 52.4\n1 78.1\n0 25.8\n1 26.1\n0 104.3\n1 25.8\n0 25.7\n1 52.0\n0 26.3\n1 26.1\n0 52.0\n1 26.1\n0 25.7\n1 78.0\n0 52.3\n1 25.9\n0 156.0\n1 26.1\n0 52.0\n1 25.8\n0 104.2\n1 78.1\n0 52.5\n1 26.1\n0 156.0\n1 25.8\n0 51.8\n1 26.2\n0 26.4\n1 25.9\n0 26.3\n1 52.0\n0 52.3\n1 26.1\n0 26.2\n1 26.2\n0 52.0\n1 26.1\n0 104.2\n1 26.0\n0 26.4\n1 26.0\n0 52.2\n1 26.3\n0 26.1\n1 26.0\n0 104.3\n1 25.8\n0 26.4\n1 26.3\n0 25.8\n1 26.4\n0 26.0\n1 78.1\n0 26.2\n1 25.8\n0 52.1\n1 78.2\n0 26.0\n1 52.0\n0 25.7\n1 26.0\n0 25.8\n1 26.1\n0 52.2\n1 26.2\n0 26.3\n1 52.0\n0 25.9\n1 26.1\n0 78.1\n1 26.2\n0 25.8\n1 77.8\n0 26.4\n1 26.0\n0 51.8\n1 26.3\n0 26.0\n1 78.1\n0 52.2\n1 26.2\n0 156.4\n1 25.7\n0 51.9\n1 25.9\n0 78.2\n1 25.7\n0 26.4\n1 26.2\n0 25.8\n1 25.7\n0 26.0\n1 25.9\n0 104.2\n1 25.9\n0 52.0\n1 25.7\n0 26.1\n1 25.8\n0 26.4\n1 26.0\n0 26.2\n1 52.4\n0 52.5\n1 25.8\n0 26.2\n1 26.1\n0 26.2\n1 51.8\n0 25.9\n1 104.5\n0 26.4\n1 25.9\n0 78.0\n1 25.9\n0 26.4\n1 78.4\n0 25.7\n1 25.9\n0 26.4\n1 26.1\n0 26.1\n1 25.7\n0 52.4\n1 51.8\n0 26.4\n1 26.4\n0 51.8\n1 78.2\n0 26.4\n1 52.3\n0 26.2\n1 26.4\n0 26.1\n1 129.9\n0 26.1\n1 25.9\n0 25.7\n1 25.7\n0 52.2\n1 26.0\n0 78.1\n1 52.1\n0 26.1\n1 26.0\n0 25.9\n1 26.1\n0 52.5\n1 26.3\n0 25.7\n1 52.0\n0 26.2\n1 25.7\n0 78.2\n1 25.7\n0 26.4\n1 78.1\n0 26.3\n1 25.9\n0 25.7\n1 51.9\n0 52.1\n1 78.1\n0 26.4\n1 26.3\n0 26.3\n1 130.0\n0 26.4\n1 25.8\n0 26.1\n1 26.3\n0 130.1\n1 78.0\n0 26.1\n1 25.9\n0 26.2\n1 25.8\n0 26.1\n1 26.4\n0 51.8\n1 52.3\n0 25.7\n1 25.9\n0 52.4\n1 25.7\n0 52.0\n1 78.2\n0 26.1\n1 25.8\n0 25.8\n1 130.2\n0 26.0\n1 25.8\n0 25.9\n1 25.8\n0 78.4\n1 52.1\n0 26.3\n1 52.1\n0 26.2\n1 25.7\n0 26.4\n1 26.1\n0 26.0\n1 26.3\n0 51.8\n1 52.4\n0 25.7\n1 26.1\n0 78.4\n1 26.2\n0 26.3\n1 78.5\n0 26.0\n1 26.0\n0 77.9\n1 25.7\n0 25.7\n1 78.4\n0 26.0\n1 25.7\n0 26.4\n1 26.4\n0 25.8\n1 25.7\n0 52.2\n1 52.0\n0 26.2\n1 25.8\n0 52.0\n1 26.3\n0 52.3\n1 78.5\n0 26.3\n1 26.0\n0 26.1\n1 26.0\n0 26.3\n1 129.8\n0 25.7\n1 26.0\n0 52.5\n1 26.4\n0 26.4\n1 25.8\n0 104.4\n1 26.0\n0 78.5\n1 52.4\n0 25.9\n1 51.8\n0 25.9\n1 25.7\n0 26.0\n1 104.1\n0 26.3\n1 52.3\n0 25.9\n1 25.9\n0 25.8\n1 78.4\n0 52.4\n1 52.0\n0 25.8\n1 25.9\n0 26.0\n1 26.3\n0 51.8\n1 25.8\n0 25.7\n1 52.1\n0 26.1\n1 25.8\n0 52.0\n1 78.4\n0 26.2\n1 52.2\n0 25.6\n1 25.7\n0 51.8\n1 26.1\n0 26.3\n1 77.8\n0 52.0\n1 26.2\n0 156.1\n1 26.2\n0 51.7\n1 1226.0\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "uart": "import sys\na = sys.argv[1:]\nif len(a) < 3 or '--baud' not in a: print('usage: uart TRACE --baud RATE'); sys.exit(1)\ntry: baud = float(a[a.index('--baud') + 1]); name = [x for i, x in enumerate(a) if not x.startswith('-') and (i == 0 or a[i - 1] != '--baud')][0]; rows = [l.split() for l in open(name).read().split('\\n') if l and l[0] in '01']\nexcept (IndexError, ValueError): print('usage: uart TRACE --baud RATE'); sys.exit(1)\nexcept OSError: print('uart: no such trace file'); sys.exit(1)\nif not 100 <= baud <= 5000000: print('uart: give a speed between 100 and 5000000'); sys.exit(1)\nedges = []; t = 0.0\nfor lv, d in rows: edges.append((t, int(lv))); t += float(d)\nend = t; bit = 1e6 / baud; pos = [0]\ndef level(x):\n    while pos[0] + 1 < len(edges) and edges[pos[0] + 1][0] <= x: pos[0] += 1\n    return edges[pos[0]][1]\nout = ''; bad = 0; i = 0\nwhile i < len(edges):\n    if edges[i][1] == 1: i += 1; continue\n    s = edges[i][0]; v = 0\n    for k in range(8): v |= level(s + (1.5 + k) * bit) << k\n    if s + 9.5 * bit > end: break\n    if level(s + 9.5 * bit) != 1: bad += 1; out += '?'\n    else: out += chr(v) if 32 <= v < 127 or v == 10 else '.'\n    e = s + 9.5 * bit\n    while i < len(edges) and (edges[i][0] < e or edges[i][1] == 1): i += 1\nprint(out); print(f'\\n[{len(out)} characters, {bad} framing errors]')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Two Wires",
+      "gist": "One wire talks, one listens, and they cross over between two devices. Nobody gives the beat, so both sides must agree on the speed beforehand.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Connect two devices correctly",
+            "Read the frame of a character",
+            "Work out an unknown speed",
+            "Explain why this port matters for security"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Nearly every circuit board has it, and it is the first thing hardware people look for: the **UART**, a serial interface with only two signal wires."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Pin",
+            "Direction"
+          ],
+          "rows": [
+            [
+              "**TX**",
+              "transmit: this device talks"
+            ],
+            [
+              "**RX**",
+              "receive: this device listens"
+            ],
+            [
+              "**GND**",
+              "common ground, without it nothing works"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "TX of one device goes to RX of the other, and the other way round. If you connect TX to TX, both talk and nobody listens."
+        },
+        {
+          "type": "p",
+          "text": "There is no clock wire. That is why it is called **asynchronous**: both sides must know the speed in advance. It is given in **baud**, here the same as bits per second. Usual values are 9600, 38400, 57600 and **115200**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Watch the voltage",
+          "text": "Modern chips work with 3.3 V or 1.8 V. An adapter with 5 V, or an old serial port of a PC with ±12 V, can destroy them. Measure first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You see only strange characters in your terminal. The wires are right. What do you check?",
+          "answer": "The speed. Wrong baud rate is by far the most common reason."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "To which pin of the other device do you connect TX?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "30736e0e8738e574d5fdca0eb3ee22477e853d9f0438ed89e83e501871be9d46",
+              "7bcf32686ef6ee694be55df6f6cffd403c8079a3baf1e99555ce95137bcac2c5"
+            ]
+          },
+          "hints": [
+            "One talks, the other listens."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does \"asynchronous\" mean here? There is no … line.",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "651c6b7d11c4bae855bd013e9098e8d43523ff3367963349b2522830239e4471",
+              "2dc8020485ad8afb3c665cea26cb88731556f39710842d02aa42a80155ec68e2"
+            ]
+          },
+          "hints": [
+            "SPI and I²C have one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Frame of a Letter",
+      "gist": "The line rests high. A low bit announces a character, then come eight data bits with the smallest first, and a high bit ends it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "While nobody talks, the line is **high**. A character is sent like this:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Start bit**: the line goes low for one bit time. \"Attention, here it comes.\"",
+            "**8 data bits**, the lowest one first.",
+            "**Stop bit**: the line goes high for at least one bit time."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "This format is called **8N1**: 8 data bits, no parity, 1 stop bit. It is used almost everywhere."
+        },
+        {
+          "type": "p",
+          "text": "The letter `A` is 65, in binary `01000001`. On the line:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "idle  start  1  0  0  0  0  0  1  0  stop  idle\n high   low  (bits of A, lowest first)  high"
+        },
+        {
+          "type": "p",
+          "text": "So a character of 8 bits costs **10 bit times**. At 9600 baud you get 960 characters per second."
+        },
+        {
+          "type": "p",
+          "text": "A **parity bit** could be added to notice errors. Hardly anybody uses it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why the start bit? Couldn't one just begin with the data?",
+          "answer": "If the first data bit were 1, nobody would notice the beginning, because the line is already high."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many bit times does one character take with 8N1?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d99016e54bdac9d8b6646c233b72a3db29613366b47c8fa1e608d1b053ce5b91",
+              "50b746b4ee93ace2e174ccf6bf9a1a2b466e8445d9897a887b49ae94f52afbb6"
+            ]
+          },
+          "hints": [
+            "Start, eight data bits, stop."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many characters per second fit through a line with 115200 baud and 8N1?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "52b6a64bdb07dcfd5d236415d38c37eb805b4a5c16e152dfcf993c920a3cc7ea",
+              "e8bc6af1f0f2880675b3371e4de69eb760d39af69fc547ab496c5d6164205652"
+            ]
+          },
+          "hints": [
+            "Divide by the bits per character."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Finding the Speed",
+      "gist": "The shortest pulse on the line is one bit long. Its duration gives you the speed, and you take the nearest usual value.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You find a serial port on a device. Nobody tells you the speed. Take an oscilloscope or a logic analyser and measure the **shortest pulse**. It is a single bit."
+        },
+        {
+          "type": "p",
+          "text": "**baud = 1,000,000 / shortest pulse in microseconds**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Baud",
+            "One bit"
+          ],
+          "rows": [
+            [
+              "9600",
+              "104.2 µs"
+            ],
+            [
+              "19200",
+              "52.1 µs"
+            ],
+            [
+              "38400",
+              "26.0 µs"
+            ],
+            [
+              "57600",
+              "17.4 µs"
+            ],
+            [
+              "115200",
+              "8.7 µs"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Real measurements are never exact. Take the nearest usual value. A deviation of up to about 3 % doesn't matter, because the receiver starts its clock again with each start bit."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the receiver sample in the middle of a bit?",
+          "answer": "There it is farthest away from both edges. Small differences in speed then do no harm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "The shortest pulse on a line lasts 17.3 µs. Which usual speed is it?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "459724dd63c7e25a3e3879d6e47aaa2fdb1b891746ca6d5d4ab1b409200f92f8",
+              "1ba2497517b3f9429869161cb6d05be5182f7e937d8233d82136a087585c31cb",
+              "4b89a7168d4ab43f1b109799c87b70c4896b95fe1e3ad6bb5bc7a69b0394d3dc"
+            ]
+          },
+          "hints": [
+            "Look for the nearest value in the table."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many microseconds does one bit last at 250,000 baud?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727",
+              "e168208badc096316d2e312fea92756dd3aa97e06c843941f2453ee600a23974"
+            ]
+          },
+          "hints": [
+            "A million divided by the speed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: What the Lamp Says",
+      "gist": "Find the shortest duration in the trace, turn it into a speed, and let the decoder read the line at that speed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "On the board of a smart lamp you found three pads that look like a UART. You attached a logic analyser and switched the lamp on. `trace.txt` holds the result: the level of the line and how long it lasted."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -12 trace.txt"
+        },
+        {
+          "type": "p",
+          "text": "The program `uart` turns such a trace into text, if you tell it the speed."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the shortest pulse in `trace.txt`",
+          "Read the text with `uart`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep -v '#' trace.txt | sort -n -k2 | head -3` shows the shortest pulses.",
+          "Calculate the speed and choose the nearest usual one.",
+          "Try a wrong speed as well, so that you'll recognise the picture: `uart trace.txt --baud 9600`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "At what speed does the lamp talk?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e365ddfe8a74dd831fd66ca823a574a463058836f34e649cf45ba543eca68406",
+              "e9ded49a166109efa5956dcc7b6c3b98531c11b96f2de326888b85c0a210e887",
+              "2e6ee28ee5fd75d62ce5472b7fda7d3ce97cb822919b60358cdfc9e7e5c45424"
+            ]
+          },
+          "hints": [
+            "About 26 µs per bit."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How much flash memory does the lamp have, in MB?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1dd2be61641ac6ede134d91b3576b2c0fecad9f5f6074240ab4455dd87c1077c",
+              "3a724c066deb36c53c39f8b9d827fefc7185dfb1faec2e0d3625ca8d7751226d"
+            ]
+          },
+          "hints": [
+            "It is in the greeting."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag is in the greeting?",
+          "kind": "flag",
+          "format": "THM{***_****_***_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "18be2d791ba40dbe32512f4a4f8f6623cadf2068937a9471e366ce68de0d37f9"
+            ]
+          },
+          "hints": [
+            "It is in the line that begins with \"unit\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Door in the Cellar",
+      "gist": "Developers use this port to watch the device, and it often stays open after the sale. It shows everything at start and sometimes offers a login.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Why is there a serial port on nearly every board? Developers need it: the device prints messages there long before the display or the network works. When the product goes on sale, the plug is left out. The pads often remain, and so does the function."
+        },
+        {
+          "type": "p",
+          "text": "Whoever opens the housing can then see"
+        },
+        {
+          "type": "list",
+          "items": [
+            "which processor, memory and software are used,",
+            "the progress of the start, with addresses,",
+            "a **login prompt**, or directly a command line with full rights."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the last line of your trace the lamp waited for a login."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "For manufacturers: turn the console off in the released version, or protect it with a password that is different for each device. For testers: it is the first place to look. You will open such a console in the hardware hacking stage, always on devices that belong to you."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is the port dangerous if an attacker has to open the housing?",
+          "answer": "For a lamp at home hardly. For a door lock, a payment terminal or a device that shares its key with all others, very much so."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Buses for many chips at once."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you connect together besides RX and TX, so that both sides have the same reference?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f5f7e5274aa6ca06480d3481cb3ddb9767173352700bfb952198beb3ca03a9f",
+              "fa40ca183b63014b176e87ae9ee1b717a8d6b468ee9138cf2b8464661c7f8166",
+              "e89dd14dc19363c905a28fc68823c385ee10f9a26083f47cf31dbbbb7439ec40"
+            ]
+          },
+          "hints": [
+            "Third row of the first table."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "If the console stays switched on in a product, what has to be different on every single device?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "afa742273e7db3e130d91471b2d6b14095f5b00e4386ce81a80104fb0b251301",
+              "22922573a873212e42e09856390305c62ea4548c59f16ca48fc3f85f5d89eb4d",
+              "8d2e7170bf1853ae7dcc246aafff6e71fc57459d38d5f163fbf225adf05693be",
+              "9968373bde88e9f10c4000e4b8145acceb3b4bdc8bf4c74732c90dada58a9c17",
+              "b63c1ad204ad779a0f78f93a1c3499dd002fc9264332115d7c8fc23f959a008a"
+            ]
+          },
+          "hints": [
+            "Read the advice for manufacturers again."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I read a device's first words.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,555 @@
+{
+  "id": "cs-p2-m2-r2",
+  "code": "CS 9",
+  "title": "Sets, Relations & Combinatorics",
+  "subtitle": "Collections, and how to count without counting",
+  "description": "Sets describe who belongs where, and combinatorics tells you how many possibilities there are. Use both to clean up access lists and to judge a PIN.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Mathematics",
+    "Sets",
+    "Combinatorics"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "set-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to set-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "set-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "staff.txt": "adam\namir\nanna\nbela\nboris\ncarla\nchen\ndavid\nelena\nigor\nines\njonas\nkarim\nklara\nlars\nnadia\nnico\nomar\nrosa\nsamir\nsofia\ntheo\nulla\nvera\nyara\nzoe\n",
+          "left.txt": "dana\nemil\nfiona\ngreta\nhana\njana\nlea\nmalik\nmaria\nolga\npetra\nquinn\ntariq\nwim\n",
+          "vpn.txt": "adam\nanna\nboris\nchen\ndana\nelena\nemil\nfiona\nines\nkarim\nlars\nnico\nrosa\nsofia\nulla\nyara\n",
+          "admins.txt": "amir\nboris\ncarla\ndana\nelena\nigor\nines\nyara\n",
+          "README.txt": "staff.txt    people who work here\nleft.txt     people who have left\nvpn.txt      accounts with VPN access\nadmins.txt   accounts with admin rights\n\nAll files are sorted. Hand in your numbers with:  audit\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Access audit':\n    print('Access audit')\nfor ask, want in [('How many people have left but still have VPN access?', '3'), ('How many admins have no VPN access?', '3'), ('How many different accounts are in vpn.txt or admins.txt?', '19')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{intersection_should_be_empty}')\n"
+    },
+    "starter": "# How likely is it that two people in a room share a birthday?\ndef shared(people, days):\n    different = 1.0\n    for i in range(people):\n        different = different * (days - i) / days\n    return 1 - different\n\nfor people in (10, 23, 50):\n    print(people, \"people:\", round(shared(people, 365) * 100, 1), \"%\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Sets: In or Out",
+      "gist": "A set is a collection without order and without duplicates. Union, intersection and difference answer who is in one list, in both, or only in the first.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Combine sets with union, intersection and difference",
+            "Tell apart relations and functions",
+            "Count possibilities without listing them",
+            "Explain the birthday paradox"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **set** is a collection in which each thing appears once and the order doesn't matter: {1, 2, 3} = {3, 1, 2}."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Operation",
+            "Sign",
+            "Contains",
+            "Python"
+          ],
+          "rows": [
+            [
+              "Union",
+              "A ∪ B",
+              "what is in A **or** B",
+              "`a | b`"
+            ],
+            [
+              "Intersection",
+              "A ∩ B",
+              "what is in **both**",
+              "`a & b`"
+            ],
+            [
+              "Difference",
+              "A \\ B",
+              "in A but **not** in B",
+              "`a - b`"
+            ],
+            [
+              "Subset",
+              "A ⊆ B",
+              "all of A is in B",
+              "`a <= b`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "How many elements does a union have? Add both sizes and subtract the intersection, because you counted that part twice:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "|A ∪ B| = |A| + |B| − |A ∩ B|"
+        },
+        {
+          "type": "p",
+          "text": "A set with n elements has 2ⁿ subsets, because each element is either in or out. This includes the **empty set** ∅."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Access reviews are set operations. \"People who left\" ∩ \"active accounts\" should be empty. When it isn't, you have found an open door."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "30 people speak French, 25 speak Spanish, and 10 speak both. How many speak at least one of the two?",
+          "answer": "30 + 25 − 10 = 45."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A = {1, 2, 3, 4} and B = {3, 4, 5}. How many elements does A ∪ B have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9597a3873b5898733ff37a87aec6a4127ecbd8fbe2eef28578e8ebe774d14afe",
+              "62f24843cc506cec3fb310d8a42f744c0213bb5ee76bf68b73c65e8064fde87e"
+            ]
+          },
+          "hints": [
+            "3 and 4 are in both, and they count only once."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many subsets does a set with 6 elements have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b286e90936f891139a2d557eed16ddb6875a0aed84f8b2bc056f074342251bd9"
+            ]
+          },
+          "hints": [
+            "Each element is either in or out: 2 × 2 × 2 × 2 × 2 × 2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Relations and Functions",
+      "gist": "A relation connects elements in any way. A function gives every input exactly one output. If two inputs never share an output, it can be turned around.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **relation** is a list of pairs: \"Mia follows Tom\", \"file A belongs to user B\". Some relations have special properties:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**reflexive**: everything is related to itself.",
+            "**symmetric**: it works in both directions.",
+            "**transitive**: from a → b and b → c follows a → c."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Has the same birthday as\" has all three. It sorts people into groups. Such a relation is called an **equivalence relation**."
+        },
+        {
+          "type": "p",
+          "text": "A **function** is a relation in which each input has exactly **one** output. Three words matter in cryptography:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Word",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "injective",
+              "two different inputs never have the same output"
+            ],
+            [
+              "surjective",
+              "every possible output occurs"
+            ],
+            [
+              "bijective",
+              "both, so the function can be reversed"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Encryption has to be bijective, or you couldn't decrypt. A hash function turns any text into 256 bits. There are more texts than outputs, so it **can't** be injective. Somewhere two texts must share a hash. This simple idea is the **pigeonhole principle**: ten pigeons, nine holes, and at least one hole has two."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is \"is a friend of a friend of\" transitive on a social network? Is \"trusts\"?",
+          "answer": "Neither has to be. You trust Ana, and Ana trusts Ben, but that doesn't mean that you trust Ben. Systems that assume it create dangerous chains."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call a function that never gives two inputs the same output?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a08793e8edb4fc81a9c3aab802ceec6349eec9c9deb38cff3bb2077b2311edb",
+              "72adef54f742ee950c811ef80d20b438b5739bfa97654932a812230d253f36fe",
+              "f9c595ac8644fdaa43eeae780de6870a39e782c97e530b47bf017537f9a47147"
+            ]
+          },
+          "hints": [
+            "Look at the table."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "13 people are in a room. At least how many of them share a birth month with someone?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "deea1520f5b2a848610365ff6a28f6c47321bfa5f5cb533603a2d1356e6377d6",
+              "5f9775bcdc77ff035417b96954a4fc516083434f9964d914eb62afdc78986624"
+            ]
+          },
+          "hints": [
+            "Twelve months are the holes, and the people are the pigeons."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Counting Possibilities",
+      "gist": "Independent choices multiply. If the order matters you count permutations, and if it doesn't you divide by the number of orders.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If you choose one after another, you **multiply**: 3 shirts and 4 trousers give 12 outfits. A PIN with 4 digits has 10 × 10 × 10 × 10 = 10,000 possibilities."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Formula",
+            "Example"
+          ],
+          "rows": [
+            [
+              "repetition allowed, order matters",
+              "nᵏ",
+              "PIN: 10⁴ = 10,000"
+            ],
+            [
+              "no repetition, order matters",
+              "n × (n−1) × …",
+              "4 different digits: 10 × 9 × 8 × 7 = 5,040"
+            ],
+            [
+              "no repetition, order doesn't matter",
+              "the same, divided by k!",
+              "2 out of 10 people: 10 × 9 / 2 = 45"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`k!` is 1 × 2 × … × k, the number of ways to arrange k things."
+        },
+        {
+          "type": "p",
+          "text": "For passwords, length beats variety. One more character multiplies the number by the size of the alphabet, every single time:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "8 small letters:     26⁸   ≈ 209 billion\n8 of all kinds:      95⁸   ≈ 6,600,000 billion\n16 small letters:    26¹⁶  ≈ 43,600 billion billion"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A policy demands \"exactly 8 characters, with a digit, a capital and a special sign\". Does each rule make the password stronger?",
+          "answer": "Every rule removes possibilities. What makes people's passwords stronger is length and randomness."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many PINs with 6 digits are there?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eae458a65a51165deb34f087eeb15d0e4dea9a12c72a26cd5565dda9aae1b3a1",
+              "b4310812812389b58e27f3c19ef62cee21a4453d7fde11fd6886fa78a0c47f74",
+              "d26af4f3cd201b1508ef3b272ef98f422ca64ed532044210456e21088905614d",
+              "9dd8fe02261f3d2456dcdeeecf8c035deeedab3e40830d6542b61debd4808c05"
+            ]
+          },
+          "hints": [
+            "10 multiplied by itself six times."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "8 teams play each other once. How many matches is that?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0176d05e63d9a43b3dd9d1ada87f14afc818079cb9401bdea6974179e500ab69"
+            ]
+          },
+          "hints": [
+            "8 × 7, and then half of it, because A against B is the same match as B against A."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Birthday Paradox",
+      "gist": "In a group of 23 people it is more likely than not that two share a birthday. Collisions come much earlier than intuition says, because every pair counts.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How many people have to be in a room before two of them probably share a birthday? Most people guess 180. The right number is **23**."
+        },
+        {
+          "type": "p",
+          "text": "The reason is that every **pair** is a chance. 23 people form 253 pairs. The Code Sandbox calculates it for you: change the numbers and run it."
+        },
+        {
+          "type": "p",
+          "text": "The rule of thumb: with N possible values, expect a collision after about **√N** attempts."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Hash size",
+            "Values",
+            "Collision after about"
+          ],
+          "rows": [
+            [
+              "32 bits",
+              "4 billion",
+              "2¹⁶ = 65,536"
+            ],
+            [
+              "128 bits",
+              "2¹²⁸",
+              "2⁶⁴"
+            ],
+            [
+              "256 bits",
+              "2²⁵⁶",
+              "2¹²⁸"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "That is why a hash needs twice as many bits as you would think. 128 bits sound endless, but collisions come within reach at 2⁶⁴. MD5 has 128 bits, has other weaknesses too, and is broken for this purpose."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't the birthday paradox about somebody sharing **your** birthday?",
+          "answer": "Then only the pairs with you count: 22 of them. For an even chance you would need 253 people."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How likely is a shared birthday among 23 people? Run the program and give the number in percent.",
+          "kind": "answer",
+          "format": "**.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d925fa94835544ad2611ec60699e1b036e081ce47a4970d82a309ca9cdb99c48",
+              "4eb4bfd84df875a391c8bb3ab8d872f83b29d838fba2621f648fb0dd18c77305",
+              "8d6509d6e82ea3ccba4b1309a1f126bdda3f517c5c446f868ae9ea9fea682d8f"
+            ]
+          },
+          "hints": [
+            "Read the second line of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "A hash has 64 bits. After about 2 to the power of how many attempts do you expect a collision?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39582912943915bdd7669f17fa39d4ee3ddf854748822ed124adfaabc719620a",
+              "0c4394053e74d7a46d859690eb85618fe6d268465fd68d82c509c04580547314"
+            ]
+          },
+          "hints": [
+            "The square root halves the exponent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Access Audit",
+      "gist": "Compare sorted lists with comm. It shows what is only in the first file, only in the second, and in both.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Four sorted lists, three questions. `comm` compares two sorted files and prints three columns: only in the first, only in the second, in both. The options hide columns: `comm -12` shows only what is in **both**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@set-lab:~$ cat README.txt\nstudent@set-lab:~$ comm -12 staff.txt vpn.txt | wc -l"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "You want",
+            "Command"
+          ],
+          "rows": [
+            [
+              "A ∩ B",
+              "`comm -12 A B`"
+            ],
+            [
+              "A \\ B",
+              "`comm -23 A B`"
+            ],
+            [
+              "A ∪ B",
+              "`sort -u A B`"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Points and lines: graph theory, the mathematics of networks."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Compare two lists with `comm`",
+          "Hand in your numbers with `audit`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Left but still with VPN: `comm -12 left.txt vpn.txt | wc -l`",
+          "Admins without VPN: `comm -23 admins.txt vpn.txt | wc -l`",
+          "Both lists together: `sort -u vpn.txt admins.txt | wc -l`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many people have left the company but still have VPN access?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eeefc7d4914ce3f555cfefa9564f428982b3f3917665255545010460a1766cfd"
+            ]
+          },
+          "hints": [
+            "It is an intersection."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Hand in all three numbers. What is the flag?",
+          "kind": "flag",
+          "format": "THM{************_******_**_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ce42c868c69acb20a18983d8f946f5317b435913b597ace101569479f8dc64cf"
+            ]
+          },
+          "hints": [
+            "The second number is a difference, and the third one a union."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can say why 23 people are enough.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

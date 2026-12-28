@@ -27,16 +27,20 @@ import {
   EXCEPTION_PARENTS,
   PyBuiltin,
   PyBytes,
+  PyClass,
   PyDict,
-  PyException,
   PyExc,
+  PyException,
   PyFunction,
+  PyInstance,
   PyIterator,
   PyList,
+  PyMethod,
   PyObject,
   PyRange,
   PySet,
   PyTuple,
+  dunder,
   excIsSubclass,
   hashKey,
   isExceptionType,
@@ -56,12 +60,13 @@ import {
 export const SANDBOX_HELP = `Computer of Things Python sandbox: a teaching subset of Python 3.12.
 
 Supported: numbers (unlimited-size ints), strings and f-strings, lists, tuples, dicts,
-sets, bytes; if/elif/else, for/while (with break, continue and else), def with defaults
-and *args, lambda, comprehensions, try/except/else/finally, raise, assert, with open(...).
+sets, bytes; if/elif/else, for/while (with break, continue and else), def with defaults,
+*args and **kwargs, classes with inheritance, generators (yield), decorators, lambda,
+comprehensions, try/except/else/finally, raise, assert, with open(...).
 
 Modules: ${AVAILABLE_MODULES.join(', ')}.
 
-Not supported yet: classes, generators (yield), decorators, async, **kwargs.
+Not supported: async, match, and packages you would install with pip.
 Tips: dir(x) lists what x can do, type(x) tells you what x is, and input() reads
 from text piped in, e.g.  echo 42 | python3 script.py
 `
@@ -410,6 +415,7 @@ export function createBuiltins(rt: Runtime): BuiltinSet {
   })
   type('type', (a) => {
     if (a.length !== 1) err('TypeError', 'type() with 3 arguments (creating classes) is not supported in this sandbox')
+    if (a[0] instanceof PyInstance) return a[0].cls
     return rt.typeObject(typeName(a[0]))
   })
   type('object', () => new PyObject('object', {}))
@@ -688,6 +694,7 @@ export function createBuiltins(rt: Runtime): BuiltinSet {
   def('next', (a) => {
     if (a.length < 1 || a.length > 2) err('TypeError', `next expected at least 1 argument, got ${a.length}`)
     let it = a[0]
+    if (it instanceof PyInstance) return dunder(it, '__next__') ?? null
     if (it instanceof PyObject && it.attrs.get('__iter__') instanceof PyBuiltin) {
       it = (it.attrs.get('__iter__') as PyBuiltin).fn([], new Map())
     }
@@ -739,6 +746,7 @@ export function createBuiltins(rt: Runtime): BuiltinSet {
     exactArgs('isinstance', a, 2)
     const options = a[1] instanceof PyTuple ? a[1].items : [a[1]]
     return options.some((t) => {
+      if (t instanceof PyClass) return a[0] instanceof PyInstance && a[0].cls.mro().includes(t)
       if (!(t instanceof PyBuiltin) || !t.typeName) err('TypeError', 'isinstance() arg 2 must be a type, a tuple of types, or a union')
       return instanceOf(a[0], t.typeName)
     })
@@ -746,6 +754,7 @@ export function createBuiltins(rt: Runtime): BuiltinSet {
   def('issubclass', (a) => {
     exactArgs('issubclass', a, 2)
     const cls = a[0]
+    if (cls instanceof PyClass) return cls.mro().includes(a[1] as PyClass)
     if (!(cls instanceof PyBuiltin) || !cls.typeName) err('TypeError', 'issubclass() arg 1 must be a class')
     const options = a[1] instanceof PyTuple ? a[1].items : [a[1]]
     return options.some((t) => {
@@ -755,9 +764,19 @@ export function createBuiltins(rt: Runtime): BuiltinSet {
       return isExceptionType(cls.typeName as string) && excIsSubclass(cls.typeName as string, t.typeName)
     })
   })
+  const property = (fget: PyValue, fset: PyValue = null): PyObject => {
+    const p = new PyObject('property', { fget, ...(fset ? { fset } : {}) })
+    p.attrs.set('setter', new PyBuiltin('setter', (a) => property(fget, a[0])))
+    p.attrs.set('getter', new PyBuiltin('getter', (a) => property(a[0], fset)))
+    return p
+  }
+  def('property', (a) => property(a[0], a[1] ?? null))
+  def('staticmethod', (a) => new PyObject('staticmethod', { fn: a[0] }))
+  def('classmethod', (a) => new PyObject('classmethod', { fn: a[0] }))
   def('callable', (a) => {
     exactArgs('callable', a, 1)
-    return a[0] instanceof PyFunction || a[0] instanceof PyBuiltin
+    const f = a[0]
+    return f instanceof PyFunction || f instanceof PyBuiltin || f instanceof PyClass || f instanceof PyMethod || (f instanceof PyInstance && f.cls.find('__call__') !== undefined)
   })
   def('getattr', (a) => {
     if (a.length < 2 || a.length > 3) err('TypeError', `getattr expected 2 or 3 arguments, got ${a.length}`)

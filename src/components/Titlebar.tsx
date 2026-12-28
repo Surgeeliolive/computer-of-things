@@ -1,13 +1,11 @@
-// Custom dark Windows titlebar: navigation, daily moves, streak, discount, major selector and window controls.
-import { BadgePercent, Check, ChevronDown, Compass, Copy, Crown, Flame, LayoutDashboard, Map as MapIcon, Minus, Settings, Square, X } from 'lucide-react'
+// Custom dark Windows titlebar: navigation, streak, major selector and window controls.
+import { Check, ChevronDown, Compass, Copy, Flame, LayoutDashboard, Map as MapIcon, Minus, Settings, Square, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useApp, type Route } from '../app/context'
-import { DAILY_MOVES, MAX_DISCOUNT_PERCENT, MOVE_COSTS, PRO_PRICE, STREAK_DISCOUNTS } from '../config/economy'
 import { TRACK_ORDER, getTrack } from '../data/majors'
-import { applyDiscount, formatPrice, streakAtRisk } from '../lib/gamification'
+import { streakAtRisk } from '../lib/gamification'
 import { isTauri } from '../lib/platform'
-import { Countdown, MoveBits, RefillTime } from './Moves'
-import { Button, ProgressBar, useDismiss } from './ui'
+import { useDismiss } from './ui'
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -65,77 +63,6 @@ function Popover({
   )
 }
 
-function MovesMeter() {
-  const app = useApp()
-  const left = app.movesLeft
-  return (
-    <Popover
-      label={app.isPro ? 'Unlimited moves' : `${left} of ${DAILY_MOVES} daily moves left`}
-      triggerClass={`gap-2 ${!app.isPro && left === 0 ? 'text-warn' : 'text-ink-dim'}`}
-      trigger={
-        app.isPro ? (
-          <span className="text-xs text-go">Unlimited moves</span>
-        ) : (
-          <>
-            <MoveBits left={left} />
-            <span className="text-xs">{left} left</span>
-            {left < DAILY_MOVES && <Countdown className="text-[11px] text-ink-mute max-[1240px]:hidden" />}
-          </>
-        )
-      }
-    >
-      {(close) => (
-        <>
-          <p className="font-medium text-ink">Daily moves</p>
-          {app.isPro ? (
-            <p className="mt-1 text-ink-dim">Pro Mentor has no daily limit. Submit answers, unlock tasks and open labs as often as you like.</p>
-          ) : (
-            <>
-              <div className="mt-3 flex items-center gap-3">
-                <MoveBits left={left} size="lg" />
-                <p className="text-ink-dim">
-                  <span className="text-ink">{left}</span> of {DAILY_MOVES} left today
-                </p>
-              </div>
-              <p className="mt-3 text-ink-dim">
-                They refill at midnight, in <RefillTime />.
-              </p>
-              <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-ink-dim">
-                {(
-                  [
-                    ['Submitting an answer', MOVE_COSTS.submit_answer],
-                    ['Unlocking a task early', MOVE_COSTS.unlock_task],
-                    ["Opening a room's lab, once a day", MOVE_COSTS.launch_lab],
-                  ] as const
-                ).map(([what, cost]) => (
-                  <div key={what} className="flex justify-between">
-                    <dt>{what}</dt>
-                    <dd className="text-ink">
-                      {cost} {cost === 1 ? 'move' : 'moves'}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-xs text-ink-mute">Reading, hints and the Major Matcher are always free.</p>
-              <Button
-                variant="go"
-                size="sm"
-                className="mt-4 w-full"
-                onClick={() => {
-                  close()
-                  app.openUpgrade('unlimited moves')
-                }}
-              >
-                <Crown size={14} /> Get unlimited moves
-              </Button>
-            </>
-          )}
-        </>
-      )}
-    </Popover>
-  )
-}
-
 function StreakPill() {
   const app = useApp()
   const days = app.streakDays
@@ -166,65 +93,6 @@ function StreakPill() {
           <p className="mt-3 text-xs text-ink-mute">
             Longest streak: {app.streak.longest} {app.streak.longest === 1 ? 'day' : 'days'}
           </p>
-          {!app.isPro && (
-            <div className="mt-3 space-y-2 border-t border-line pt-3">
-              {STREAK_DISCOUNTS.map((t) => (
-                <div key={t.days}>
-                  <div className="flex justify-between text-xs">
-                    <span className={days >= t.days ? 'text-go' : 'text-ink-dim'}>{t.label}</span>
-                    <span className="text-ink-dim">{t.percent}% off Pro</span>
-                  </div>
-                  <ProgressBar value={days / t.days} className="mt-1" label={t.label} />
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </Popover>
-  )
-}
-
-function DiscountPill() {
-  const app = useApp()
-  const { percent, badges, next } = app.discount
-  if (app.isPro) return null
-  return (
-    <Popover
-      label={`Discount earned: ${percent}%`}
-      triggerClass={`gap-1.5 ${percent ? 'text-go' : 'text-ink-mute'}`}
-      trigger={
-        <>
-          <BadgePercent size={16} />
-          <span className="text-xs">{percent}% off</span>
-        </>
-      }
-    >
-      {() => (
-        <>
-          <p className="font-medium text-ink">{percent ? `You've earned ${percent}% off Pro Mentor` : 'Earn a discount by learning'}</p>
-          <p className="mt-1 text-ink-dim">
-            {percent
-              ? `The yearly plan costs you ${formatPrice(applyDiscount(PRO_PRICE.yearly, percent))} instead of ${formatPrice(PRO_PRICE.yearly)}.`
-              : next
-                ? `Next: ${next.description}, for ${next.percent}% off.`
-                : 'Keep learning to unlock discount badges.'}
-          </p>
-          <ul className="mt-3 space-y-2.5 border-t border-line pt-3">
-            {badges.map((b) => (
-              <li key={b.id}>
-                <div className="flex items-center justify-between text-xs">
-                  <span className={`flex items-center gap-1.5 ${b.unlocked ? 'text-go' : 'text-ink-dim'}`}>
-                    {b.unlocked && <Check size={13} />}
-                    {b.description}
-                  </span>
-                  <span className="text-ink-dim">{b.percent}%</span>
-                </div>
-                <ProgressBar value={b.progress} className="mt-1" label={b.description} />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-ink-mute">Your best streak badge counts, and the XP and room badges add to it, up to {MAX_DISCOUNT_PERCENT}%.</p>
         </>
       )}
     </Popover>
@@ -346,7 +214,7 @@ const NAV: { label: string; route: Route; icon: typeof LayoutDashboard; match: R
 export function Titlebar() {
   const app = useApp()
   return (
-    // Labels never wrap. When the window is narrow, the countdown goes first, then the icons beside the page names.
+    // Labels never wrap. When the window is narrow, the icons beside the page names go first.
     <header data-tauri-drag-region className="relative z-30 flex h-10 shrink-0 items-center whitespace-nowrap border-b border-line/60 bg-chrome pl-3">
       <button type="button" onClick={() => app.navigate({ name: 'dashboard' })} className="flex items-center gap-2 rounded-md py-1 pl-0.5 pr-2 hover:bg-raised" aria-label="Computer of Things home">
         <Logo />
@@ -373,20 +241,9 @@ export function Titlebar() {
       </nav>
       <div data-tauri-drag-region className="h-full min-w-6 flex-1" />
       <div className="flex items-center gap-1 pr-1.5">
-        <MovesMeter />
         <StreakPill />
-        <DiscountPill />
         <div className="mx-1 h-5 w-px bg-line" />
         <MajorSelector />
-        {app.isPro ? (
-          <button type="button" onClick={() => app.navigate({ name: 'settings', section: 'license' })} className="ml-1 flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-go hover:bg-raised">
-            <Crown size={14} /> Pro Mentor
-          </button>
-        ) : (
-          <Button variant="go" size="sm" className="ml-1 h-7 px-2.5 text-xs" onClick={() => app.openUpgrade()}>
-            <Crown size={13} /> Go Pro
-          </Button>
-        )}
         <button
           type="button"
           aria-label="Settings"

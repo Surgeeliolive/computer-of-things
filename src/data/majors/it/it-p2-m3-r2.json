@@ -1,0 +1,565 @@
+{
+  "id": "it-p2-m3-r2",
+  "code": "IT 13",
+  "title": "Registry, Services & Scheduled Tasks",
+  "subtitle": "What starts, when and as whom",
+  "description": "Look into the registry, the services and the Task Scheduler, and find the three programs that hid there without being invited.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Windows",
+    "Registry",
+    "Persistence"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "WS-FRONT-02",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to WS-FRONT-02, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "WS-FRONT-02\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "ticket.txt": "Ticket 2288, from Mara\n\"Since Friday the PC takes ages to start, and every ten minutes a black window flashes up.\"\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run": "\nSecurityHealth : C:\\Windows\\System32\\SecurityHealthSystray.exe\nRtkAudUService : C:\\Windows\\System32\\RtkAudUService64.exe -background\nUpdater        : C:\\Users\\Public\\upd.exe /s\nPSPath         : Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\n",
+      "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run": "\nOneDrive : \"C:\\Users\\mara\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background\nTeams    : \"C:\\Program Files\\WindowsApps\\MSTeams\\ms-teams.exe\" --startup\nPSPath   : Microsoft.PowerShell.Core\\Registry::HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\n",
+      "Get-CimInstance Win32_Service | Select-Object Name, StartMode, StartName, PathName": "\nName           StartMode StartName                 PathName\n----           --------- ---------                 --------\nDhcp           Auto      NT Authority\\LocalService C:\\Windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted\nEventLog       Auto      NT AUTHORITY\\LocalService C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted\nSpooler        Auto      LocalSystem               C:\\Windows\\System32\\spoolsv.exe\nW32Time        Manual    NT AUTHORITY\\LocalService C:\\Windows\\system32\\svchost.exe -k LocalService\nWinDefend      Auto      LocalSystem               \"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.7-0\\MsMpEng.exe\"\nWinHelpSvc     Auto      LocalSystem               C:\\ProgramData\\whs\\whs.exe -svc\nRemoteRegistry Disabled  NT AUTHORITY\\LocalService C:\\Windows\\system32\\svchost.exe -k localService\n",
+      "Get-CimInstance Win32_Service": "\nName           StartMode StartName                 PathName\n----           --------- ---------                 --------\nDhcp           Auto      NT Authority\\LocalService C:\\Windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted\nEventLog       Auto      NT AUTHORITY\\LocalService C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted\nSpooler        Auto      LocalSystem               C:\\Windows\\System32\\spoolsv.exe\nW32Time        Manual    NT AUTHORITY\\LocalService C:\\Windows\\system32\\svchost.exe -k LocalService\nWinDefend      Auto      LocalSystem               \"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.7-0\\MsMpEng.exe\"\nWinHelpSvc     Auto      LocalSystem               C:\\ProgramData\\whs\\whs.exe -svc\nRemoteRegistry Disabled  NT AUTHORITY\\LocalService C:\\Windows\\system32\\svchost.exe -k localService\n",
+      "Get-Service": "\nStatus  Name\n------  ----\nRunning Dhcp\nRunning EventLog\nRunning Spooler\nRunning W32Time\nRunning WinDefend\nRunning WinHelpSvc\nStopped RemoteRegistry\n",
+      "Get-ScheduledTask": "\nTaskPath                               TaskName                State\n--------                               --------                -----\n\\Microsoft\\Windows\\Defrag\\             ScheduledDefrag         Ready\n\\Microsoft\\Windows\\UpdateOrchestrator\\ Schedule Scan           Ready\n\\                                      OneDrive Reporting Task Ready\n\\                                      OneDrive Sync Helper    Ready\n\\                                      Backup to NAS           Ready\n",
+      "(Get-ScheduledTask 'OneDrive Sync Helper').Actions": "\nId               : \nArguments        : -q\nExecute          : C:\\Users\\mara\\AppData\\Roaming\\odsync.exe\nWorkingDirectory : \n",
+      "(Get-ScheduledTask 'OneDrive Reporting Task').Actions": "\nId               : \nArguments        : /reporting\nExecute          : %localappdata%\\Microsoft\\OneDrive\\OneDriveStandaloneUpdater.exe\nWorkingDirectory : \n",
+      "(Get-ScheduledTask 'Backup to NAS').Actions": "\nId               : \nArguments        : /daily\nExecute          : C:\\Program Files\\NasBackup\\nasbackup.exe\nWorkingDirectory : \n",
+      "(Get-ScheduledTask 'ScheduledDefrag').Actions": "\nId               : \nArguments        : -c -h -o\nExecute          : %windir%\\system32\\defrag.exe\nWorkingDirectory : \n",
+      "(Get-ScheduledTask 'Schedule Scan').Actions": "\nId               : \nArguments        : StartScan\nExecute          : %systemroot%\\system32\\usoclient.exe\nWorkingDirectory : \n",
+      "(Get-ScheduledTask 'OneDrive Sync Helper').Triggers": "\nEnabled       : True\nStartBoundary : 2026-11-27T09:12:00\nInterval      : PT10M\n",
+      "(Get-ScheduledTask 'OneDrive Reporting Task').Triggers": "\nEnabled       : True\nStartBoundary : 2026-03-02T07:00:00\nInterval      : P1D\n",
+      "(Get-ScheduledTask 'Backup to NAS').Triggers": "\nEnabled       : True\nStartBoundary : 2026-05-04T21:00:00\nInterval      : P1D\n",
+      "Get-AuthenticodeSignature 'C:\\Users\\Public\\upd.exe'": "\n    Directory: C:\\Users\\Public\n\nSignerCertificate Status    Path\n----------------- ------    ----\n                  NotSigned upd.exe\n",
+      "Get-AuthenticodeSignature 'C:\\ProgramData\\whs\\whs.exe'": "\n    Directory: C:\\ProgramData\\whs\n\nSignerCertificate Status    Path\n----------------- ------    ----\n                  NotSigned whs.exe\n",
+      "Get-AuthenticodeSignature 'C:\\Users\\mara\\AppData\\Roaming\\odsync.exe'": "\n    Directory: C:\\Users\\mara\\AppData\\Roaming\n\nSignerCertificate Status    Path\n----------------- ------    ----\n                  NotSigned odsync.exe\n",
+      "Get-AuthenticodeSignature 'C:\\Users\\mara\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe'": "\n    Directory: C:\\Users\\mara\\AppData\\Local\\Microsoft\\OneDrive\n\nSignerCertificate        Status Path\n-----------------        ------ ----\nCN=Microsoft Corporation Valid  OneDrive.exe\n",
+      "Get-AuthenticodeSignature 'C:\\Windows\\System32\\spoolsv.exe'": "\n    Directory: C:\\Windows\\System32\n\nSignerCertificate    Status Path\n-----------------    ------ ----\nCN=Microsoft Windows Valid  spoolsv.exe\n",
+      "Get-AuthenticodeSignature 'C:\\Program Files\\NasBackup\\nasbackup.exe'": "\n    Directory: C:\\Program Files\\NasBackup\n\nSignerCertificate    Status Path\n-----------------    ------ ----\nCN=Nordic Storage AB Valid  nasbackup.exe\n",
+      "Get-AuthenticodeSignature 'C:\\Windows\\System32\\RtkAudUService64.exe'": "\n    Directory: C:\\Windows\\System32\n\nSignerCertificate              Status Path\n-----------------              ------ ----\nCN=Realtek Semiconductor Corp. Valid  RtkAudUService64.exe\n",
+      "net accounts": "Force user logoff how long after time expires?:       Never\nMinimum password age (days):                          0\nMaximum password age (days):                          42\nMinimum password length:                              0\nLength of password history maintained:                None\nLockout threshold:                                    10\nLockout duration (minutes):                           10\nLockout observation window (minutes):                 10\nComputer role:                                        WORKSTATION\nThe command completed successfully.\n",
+      "Get-Content ticket.txt": "Ticket 2288, from Mara\n\"Since Friday the PC takes ages to start, and every ten minutes a black window flashes up.\"\n"
+    },
+    "tools": {
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2288: programs that start by themselves':\n    print('Ticket 2288: programs that start by themselves')\nfor ask, want in [('Name of the unwanted value in the Run key?', 'Updater'), ('Name of the unwanted service?', 'WinHelpSvc'), ('File started by the unwanted task (name only)?', 'odsync.exe'), ('Which account does the unwanted service run as?', 'LocalSystem')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_uninvited_guests}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Registry",
+      "gist": "Windows and its programs keep their settings in a large tree of keys and values. One main branch is for the whole machine, another for the person who is signed in.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read settings in the registry",
+            "Judge services by account and path",
+            "See through scheduled tasks",
+            "Tell invited programs from uninvited ones"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The **registry** is a database for settings. It looks like a drive: **keys** are the folders, **values** are the files in them. The main branches are called hives:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Hive",
+            "Short",
+            "Holds"
+          ],
+          "rows": [
+            [
+              "HKEY_LOCAL_MACHINE",
+              "`HKLM`",
+              "settings of the whole PC"
+            ],
+            [
+              "HKEY_CURRENT_USER",
+              "`HKCU`",
+              "settings of the signed-in person"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each value has a type: `REG_SZ` is text, `REG_DWORD` a 32-bit number (often 0 = off, 1 = on), `REG_MULTI_SZ` several lines."
+        },
+        {
+          "type": "p",
+          "text": "The graphical tool is `regedit`. In PowerShell the hives are drives:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+        },
+        {
+          "type": "p",
+          "text": "This key is a famous one. Every program listed in **Run** starts when somebody signs in. There is one for the whole PC in `HKLM` and one per person in `HKCU`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "No undo button",
+          "text": "The registry has no \"cancel\" and no recycle bin. Export the key before you change it: `reg export HKCU\\Software\\Example backup.reg`"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A setting works for Mara, but not for Tom on the same PC. In which hive does it probably live?",
+          "answer": "In HKCU. Each person has their own copy of that part."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the short name of the hive with the settings of the signed-in person?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e1ba077f943620335543b762081cc588394be3026ce6db1e1b9d4832a2efca4d",
+              "04741fc7838eed6f8fff7d4080ea0771a3da301d8d0cce342300061f2dfe8da3"
+            ]
+          },
+          "hints": [
+            "Second row of the table."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which type does a value have that is a 32-bit number?",
+          "kind": "answer",
+          "format": "***_*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "61c919f9eae0d5e7ad9cd725278a9880cd417cb811b53d9808ad3203a742bd85",
+              "f2a9fea97d656fc274d04bc64cef539a8d7d8b55b641a470b5b197d2ef68d87e"
+            ]
+          },
+          "hints": [
+            "Its name comes from \"double word\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Services",
+      "gist": "A service runs without anybody signed in. Three things tell you whether it is all right: how it starts, which account it uses and where its program lies.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **service** is a program that runs in the background, even when nobody is signed in: printing, updates, virus protection. Three questions tell you a lot about one:"
+        },
+        {
+          "type": "p",
+          "text": "**How does it start?** `Automatic`, `Manual` (when needed) or `Disabled`."
+        },
+        {
+          "type": "p",
+          "text": "**As whom does it run?**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Account",
+            "Rights"
+          ],
+          "rows": [
+            [
+              "`LocalSystem`",
+              "more than an administrator"
+            ],
+            [
+              "`LocalService`",
+              "few, no network identity"
+            ],
+            [
+              "`NetworkService`",
+              "few, uses the PC's identity on the network"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Where does its program lie?** Usually below `C:\\Windows` or `C:\\Program Files`. Normal users can't write there. A service whose program lies in a folder that everybody can write to is an invitation: swap the file, and your program runs with the highest rights after the next restart."
+        },
+        {
+          "type": "p",
+          "text": "`Get-Service` shows name and state. For account and path you ask Windows' management interface, CIM:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-CimInstance Win32_Service | Select-Object Name, StartMode, StartName, PathName"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A path contains blanks but no quotes: `C:\\Program Files\\My App\\svc.exe`. Why is that a weakness?",
+          "answer": "Windows also tries `C:\\Program.exe` and `C:\\Program Files\\My.exe`. If somebody can put a file there, it runs instead. Put the path in quotes."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which of the service accounts has the most rights?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "557533b66ecc9aaf60ab753544da1dfdfae140da17216a7d80712f5892fa84a8",
+              "4bb16da99c6af51001189cd92c23cc1a8f9fb657067fa522ba2fc3431e1c77a8",
+              "b9176040e3a4dc46a9f9c799bca6c827d84804bea268db6d416c53ba2f8fd28b"
+            ]
+          },
+          "hints": [
+            "First row of the table."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which start type keeps a service from running at all?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "23d9d51f80a8b46b3f5e8d4c182f810c00b38bdd0e0f598f5393eb195e9652a7"
+            ]
+          },
+          "hints": [
+            "One service on this PC has it: `RemoteRegistry`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Task Scheduler",
+      "gist": "A task joins a when and a what. Look at both, and compare the program that really starts with the name of the task.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **Task Scheduler** starts programs at certain moments: every night, at sign-in, when the PC is idle. A task consists of"
+        },
+        {
+          "type": "list",
+          "items": [
+            "a **trigger**: when does it run?",
+            "an **action**: which program, with which arguments?",
+            "**conditions** and an account."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ScheduledTask\nPS C:\\Users\\student> (Get-ScheduledTask 'Backup to NAS').Actions\nPS C:\\Users\\student> (Get-ScheduledTask 'Backup to NAS').Triggers"
+        },
+        {
+          "type": "p",
+          "text": "The intervals look strange, but follow a pattern: `P1D` is a period of one day, `PT10M` is ten minutes, `PT1H` one hour."
+        },
+        {
+          "type": "p",
+          "text": "A name costs nothing. Anybody can call a task \"Microsoft Update\". What counts is **the program behind it**: where does it lie, and who signed it?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-AuthenticodeSignature 'C:\\Program Files\\NasBackup\\nasbackup.exe'"
+        },
+        {
+          "type": "p",
+          "text": "`Valid` means: the file is unchanged since the maker signed it. `NotSigned` isn't proof of evil, but a good reason to look closer."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A task runs a program as LocalSystem every minute, and the program lies in `C:\\Temp`. Name two problems.",
+          "answer": "Everybody can write to C:\\Temp and swap the program. And it then runs with the highest rights, every minute."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which part of a task says **when** it runs?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "74e321ca78236292e1c0b8993c723d5a5598f2c968c2cbf908ad5d57c8a8a7a7",
+              "0c4c175ea4ccdd1bbbb6c422ec77bf0570abdf8b7b597928aa7166103ef9a80e",
+              "05bd069cd65c49d206817d103e30829f7bb47c3596ca4accc12bfb9c6cf6a93b"
+            ]
+          },
+          "hints": [
+            "First in the list."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How often does a task run whose interval is `PT30M`? Every … minutes",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a01f7203a866dc73d012c85163dea1811c543ee84d2fcc3dc505891158add12",
+              "75361774b30aa547af7bf8d3bfcc022c1f4addea14dd1a99ce88fa4c108bacfc"
+            ]
+          },
+          "hints": [
+            "PT10M means ten."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Three Uninvited Guests",
+      "gist": "Go through the start entries, the services and the tasks. Be suspicious of programs in places where any user can write, and check their signatures.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Content ticket.txt"
+        },
+        {
+          "type": "p",
+          "text": "Something starts by itself on this PC. There are three usual places to look, and you know all of them now. In each one hides a program that doesn't belong there."
+        },
+        {
+          "type": "p",
+          "text": "But be fair: `OneDrive.exe` lies in a user's folder too, and Microsoft's virus protection lies in `C:\\ProgramData`. The place alone proves nothing. The signature helps."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Don't just delete",
+          "text": "Such a find is a security incident. Take the PC off the network, tell the security team, and let them save the files. How did they get there on Friday? That question matters most."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the start entries with `Get-ItemProperty`",
+          "Check the services with `Get-CimInstance`",
+          "Check the tasks with `Get-ScheduledTask`",
+          "Hand in your findings with `report`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The Run key of the whole PC has three values. Two programs lie in `System32`.",
+          "Two services lie in `C:\\ProgramData`. One belongs to Defender.",
+          "Two tasks have \"OneDrive\" in their name. Compare their actions."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which value in the Run key of the whole PC (HKLM) doesn't belong there?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2dd5ff503286acbadfb573b6408f0de23a4a1aac9cac476d44047a91ff6d20aa"
+            ]
+          },
+          "hints": [
+            "Normal programs don't live in `C:\\Users\\Public`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which service is not signed and runs from `C:\\ProgramData`?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e56e9ff87b3cf3496d5973513a9456f439b0ecdd350185ae616e9f641f8d9870"
+            ]
+          },
+          "hints": [
+            "It is not the one from Microsoft Defender."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Hand in your findings. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_*********_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "682d8c47346caab612beb5cda4e1105ed70b836684430f8c42e20bb097cc58a4"
+            ]
+          },
+          "hints": [
+            "The black window appears every ten minutes. Which task has the interval PT10M?",
+            "Look at its `.Actions` to find the file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Local Security Policy",
+      "gist": "A few central settings decide how passwords, lockouts and rights work on a PC. The factory settings are weaker than you might think.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Which passwords are allowed? After how many wrong attempts is an account locked? Who may sign in over the network? These rules stand in the **local security policy**. The tool is called `secpol.msc`. In a domain, the central group policies overwrite it."
+        },
+        {
+          "type": "p",
+          "text": "The quick way to look:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> net accounts"
+        },
+        {
+          "type": "p",
+          "text": "Two values deserve attention. The minimum length is what stops \"1234\". The lockout stops people who try passwords one after the other."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Setting",
+            "A sensible value"
+          ],
+          "rows": [
+            [
+              "Minimum length",
+              "12 to 14 characters, better a whole sentence"
+            ],
+            [
+              "Lockout",
+              "after about 10 attempts, for 10 to 15 minutes"
+            ],
+            [
+              "Forced change every few weeks",
+              "no longer recommended: it leads to Summer1, Summer2 …"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Why not lock after 3 attempts?",
+          "text": "Then anybody can lock out the whole company by typing wrong passwords on purpose. Ten attempts are far too few for guessing and enough for clumsy fingers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Windows Hello signs you in with a short PIN. Isn't that worse than a password?",
+          "answer": "No. The PIN works only on this one device and is protected by its security chip. A stolen password works from anywhere in the world."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Windows writes down all of this. You only have to read it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many characters must a password have at least on this PC?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39df0db1c19897aab57feaeaad6d7a0362ac10331459f35e0a0065a935761d31",
+              "ad9b29c36ed4dae3288118e28063b221f281d8ccb78a624b865bcb3c8d847e3b"
+            ]
+          },
+          "hints": [
+            "`net accounts`, row \"Minimum password length\". Surprising?"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "After how many wrong attempts is an account locked here?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "22142703e14a6a87c3dddb652c39306acdf5c4a97c6086706657865433ae6b50",
+              "174bea02e3eb2505444bf41c61b3daa8594c31c950811c84b72eba444b5f2ff6"
+            ]
+          },
+          "hints": [
+            "The row is called \"Lockout threshold\"."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I checked the three places where programs start by themselves.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

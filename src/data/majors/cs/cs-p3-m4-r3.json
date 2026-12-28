@@ -1,0 +1,554 @@
+{
+  "id": "cs-p3-m4-r3",
+  "code": "CS 34",
+  "title": "TLS & Certificates Explained",
+  "subtitle": "What the little lock really promises",
+  "description": "The lock in the address bar stands for a clever conversation between strangers. Follow it step by step, agree on a secret in public, and check certificates like a professional.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Networking",
+    "Cryptography",
+    "TLS"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "tls-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to tls-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "tls-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "certs/            certificates of four websites (shop, mail, bank, blog) and of two authorities\nexchange.txt      a key exchange that you take part in\ncertaudit         asks for your findings\n\nShow a certificate:  openssl x509 -in certs/shop.pem -noout -text\n",
+          "certs": {
+            "shop.pem": "-----BEGIN CERTIFICATE-----\nMTg1ZmMwZWMzZjE2NTVkN2E5Yjc3ZmIwNGRjZTViYTQ2YTNiOGQ3OWZkMTRkZTUy\nNmJkZGMyNWYzMWEzODA2ZDA3YmMyNTViZTc3OTc3MmM5ZTQ0OWEyNGI5NGVjNzhk\nYzgzMTBjYmNkOWNmNmE3NjY4MDg4MjZiM2ZjYWM1ZThiMjRjZTM1NWIwYTEyZDJm\nY2E0ZTliYTIxYWE3ZjhkNGY5NjI1MGE5MzViN2ZiMDI4ZjdlZTM4Y2Y5MDk1MjZk\nNDJhNDJkMDgxMWI0YWQzYzVmNzkyN2MwMWQ0YzIxNmQzMWE1MzdlYmU5YWE5Zjhm\nN2IyZmMyZGM3NGU2MzkxNjYzYzk3NjM1NjBiYjczYTNhMzQ2MTYwYzE5NjcxZDVh\n-----END CERTIFICATE-----\n",
+            "mail.pem": "-----BEGIN CERTIFICATE-----\nOThlN2YxOGQ0YjY4ZjM5NGU1ODMwOTQzOGUzNjZkNDZmNmRhNGQ5NDg2OWE1YjY4\nZWIxYTEwYTIwZDE5OGYxMTAwZjkxMWY5ODZjZjgyZDA4MDBkMjQ0ZTZkODM1NjJi\nODY4YWY0OWZlM2U1ZDVlZTRhMzJiNjJjMmEzMGQ5NjBmNzZkZjk3NTk4OGI5MTEy\nZTdmM2FkMjU3YmNhMjcyNDRkMGZiZDMzOTAwOGVjOTc3MzEzN2JkYzAyODk5MGU4\nZGYxYmQyM2UwMzRkMTk3OWQ0MGViM2ZlMzBmYWRkNDNmYWYzNTliM2FhMmEwNzUz\nNDIxMWNhMDhlNTNkZjVhMDQyNDE0YjFjMjA2NDhhYTIzNjgzMjExOTgyOGFiNWM4\n-----END CERTIFICATE-----\n",
+            "bank.pem": "-----BEGIN CERTIFICATE-----\nZjAyOWVmMGU0ZjJmNzIyYmNlOGQzYjBhZTQzMDc2YjA3MWRiOTc0NGEzM2MwOGI2\nZDgxZGMxNTJjOWQzMDQ4YjE1NzIxZjBjNDU5NGJmOTJjYjYxNDI3MzVlMTY4NTg1\nNmVlZjgzYmU4NjFkY2Y2YzMzMzc4YWZmMGEwNTMwOTZhYjkzODFiMmQzZTc3NmU4\nNGU3MWZlZDdjNGY4MDI0ZjZhMzRkMzA2ZDY5MDVjMjc0MGZkZjcyOThkNGFlOTc4\nMDI4OGYzYjUwOGRiYzk5MzQyODNmZmVjM2U5NTBmOTI4OTBiMDc4ZmVjMDgyZGJh\nZDRiZTIzYWFiNDJhNGRmMDM1Yzc2YWEwNDA2MWI1NjgxZTNjM2FiODU3ODk3NzI1\n-----END CERTIFICATE-----\n",
+            "blog.pem": "-----BEGIN CERTIFICATE-----\nMzE5OGYxZjNmNDgzN2Y0MzM1ZTNlZGNhNzg5ZTI1YTE3YjgwYWFiYzA0ZGMwODcw\nYTQwZTU5Mzk3ODA4M2JkMzhiNDIwZGJmMTZkMjM1YWZlNjQ4NmVmOWY4MmNkOThi\nOTE2Y2Q1YzdiMjBhMWNmMmVhMTZkMGFkMGY0YTdlZjg0YjcwZjdjNzM5M2EwMjdk\nYzg5NTAyNWRmY2QwYzMyMTYzMDI0ZjBmODNiNTE5MzQ0MDQ0MmYxY2ViNGY3MGNi\nODYwOTUzZjI2MDQ0NjcyMmQwYTVmM2MxMzE2ZmFkNmRmM2ZjNDg1MGE4ZGRlZWQw\nYTQ1ZmZiMTY0NmM4YjA0MTBlMWE0OTExYTIyNzk0NDc5ZDA3MTgyMDhhNTg1NGEy\n-----END CERTIFICATE-----\n",
+            "issuing.pem": "-----BEGIN CERTIFICATE-----\nMWFmMjY2ZjBkODM3MjFiYTIxZjdjOWM0NzcyYzBiMDBmMzVlYmE2NWIyYmRhZWE0\nMDQ1MDg2MjU5NDIxMTk0MzU5MTU0OTU4NzAxYTExYWFjOTM3NzZkODg2NTk5YmVk\nN2Y5NTE5YmE1ODc0Njk0NjA4MWZlMDA0ODJlYjk2NzIwMWQxZTZlYTEwMmQ1OTZh\nYmQzMzAwM2MyMTJkZGU1YmYyZWRmNGM1Njg4OWVkMjcyMDg2Y2Q0NTJlOWM0NzUz\nNDI5NDA5NjkyNGE4OGViYjVhMTAxNDI0YzRlOTNlZGQwYTRkNWE4NzkzYmQzZDA4\nMDFmNGRjNDkxOGNjODBmN2UyZTdiOTE2OTA2NTMyNTY2MjhkMGMzZDdhOTNlODgz\n-----END CERTIFICATE-----\n",
+            "root.pem": "-----BEGIN CERTIFICATE-----\nZDA1MDhjYjhhYzQyOTZlYmZmOWFhZmI5MDI5NzhmMGVmMTY3YjZjMDNhYTMzMmJl\nM2RlMGM2ZDE5NTllY2U1NThlYzAzMGYzNzI5MmUzODNhOWM5NWY0OTdlODIzNWI4\nYmY1OWQ2YTQ1NjRmOWY0OTk2NGVmMzc3ZjM5OGUzNWM3ZGEyNDEzZTlkNzkyYzk3\nNTkxODQzZGYyYzRjZmVmZGI3MGU4NWFlNTQ3ZWNmYzEzZTgyODg1ODFkMmQ3MDM3\nYWNhMTc5MDdjNTQ1ZDQ5YTZmMTdkYjFmMmYwNDk4NDIzZGQxMDlhYjM0NTBiM2Nj\nMDYxNTgwNDQzY2EzNDc0MWExNzEzMWJmOWM1ZjUxOGQ3ZTAwMzI1NGE0MjMxNTA1\n-----END CERTIFICATE-----\n"
+          },
+          "exchange.txt": "p = 7919\ng = 7\nAlice sends A = 4318\nYour secret number b = 6155\nAlice sends the message (hex): d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "openssl x509 -in certs/shop.pem -noout -subject -issuer -dates -ext subjectAltName": "subject=CN = shop.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=Mar  1 00:00:00 2026 GMT\nnotAfter=Mar  1 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:shop.example, DNS:www.shop.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/mail.pem -noout -subject -issuer -dates -ext subjectAltName": "subject=CN = mail.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=Jan 10 00:00:00 2022 GMT\nnotAfter=Jan 10 00:00:00 2023 GMT\nX509v3 Subject Alternative Name:\n    DNS:mail.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/bank.pem -noout -subject -issuer -dates -ext subjectAltName": "subject=CN = bank.example\nissuer=CN = bank.example\nnotBefore=Jun  1 00:00:00 2026 GMT\nnotAfter=Jun  1 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:bank.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/blog.pem -noout -subject -issuer -dates -ext subjectAltName": "subject=CN = hosting.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=May  5 00:00:00 2026 GMT\nnotAfter=May  5 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:hosting.example, DNS:*.hosting.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/shop.pem -noout -text": "subject=CN = shop.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=Mar  1 00:00:00 2026 GMT\nnotAfter=Mar  1 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:shop.example, DNS:www.shop.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/mail.pem -noout -text": "subject=CN = mail.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=Jan 10 00:00:00 2022 GMT\nnotAfter=Jan 10 00:00:00 2023 GMT\nX509v3 Subject Alternative Name:\n    DNS:mail.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/bank.pem -noout -text": "subject=CN = bank.example\nissuer=CN = bank.example\nnotBefore=Jun  1 00:00:00 2026 GMT\nnotAfter=Jun  1 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:bank.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/blog.pem -noout -text": "subject=CN = hosting.example\nissuer=CN = Lab Issuing CA 1\nnotBefore=May  5 00:00:00 2026 GMT\nnotAfter=May  5 00:00:00 2046 GMT\nX509v3 Subject Alternative Name:\n    DNS:hosting.example, DNS:*.hosting.example\nPublic Key: rsaEncryption (2048 bit)\nSignature: sha256WithRSAEncryption\n",
+      "openssl x509 -in certs/issuing.pem -noout -text": "subject=CN = Lab Issuing CA 1\nissuer=CN = Lab Root CA\nX509v3 Basic Constraints: critical\n    CA:TRUE, pathlen:0\n",
+      "openssl x509 -in certs/root.pem -noout -text": "subject=CN = Lab Root CA\nissuer=CN = Lab Root CA\nX509v3 Basic Constraints: critical\n    CA:TRUE\n",
+      "openssl s_client -connect shop.example:443": "CONNECTED(00000003)\nCertificate chain\n 0 s:CN = shop.example\n   i:CN = Lab Issuing CA 1\n 1 s:CN = Lab Issuing CA 1\n   i:CN = Lab Root CA\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nServer Temp Key: X25519, 253 bits\nVerification: OK\n",
+      "openssl s_client -connect old.example:443": "CONNECTED(00000003)\nCertificate chain\n 0 s:CN = old.example\n   i:CN = Lab Issuing CA 1\n---\nNew, TLSv1.0, Cipher is DES-CBC3-SHA\nServer Temp Key: none\nVerification error: unable to get local issuer certificate\n",
+      "openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/shop.pem": "certs/shop.pem: OK\n",
+      "openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/mail.pem": "[exit 2]\nCN = mail.example\nerror 10 at 0 depth lookup: certificate has expired\nerror certs/mail.pem: verification failed\n",
+      "openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/bank.pem": "[exit 2]\nCN = bank.example\nerror 18 at 0 depth lookup: self-signed certificate\nerror certs/bank.pem: verification failed\n",
+      "openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/blog.pem": "certs/blog.pem: OK\n",
+      "openssl verify -CAfile certs/root.pem certs/shop.pem": "[exit 2]\nCN = shop.example\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror certs/shop.pem: verification failed\n"
+    },
+    "tools": {
+      "certaudit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Certificate audit: shop, mail, bank, blog':\n    print('Certificate audit: shop, mail, bank, blog')\nfor ask, want in [('Which certificate has expired?', 'mail'), ('Which certificate signed itself?', 'bank'), ('blog.pem is used for www.blog.example. Which certificate has the wrong name for its site?', 'blog')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{trust_is_a_chain}')\n"
+    },
+    "starter": "import hashlib\n\np, g = 7919, 7\nA = 4318                 # from Alice\nb = 6155                 # your secret, never send it\nmessage = bytes.fromhex(\"d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\n\nB = 0                    # TODO: g to the power of b, modulo p\ns = 0                    # TODO: A to the power of b, modulo p\n\nprint(\"send to Alice:\", B)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nprint(bytes(x ^ y for x, y in zip(message, key)).decode(\"ascii\", \"replace\"))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Promises",
+      "gist": "Encryption hides the content, a checksum with a key shows changes, and a certificate proves who is at the other end.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain the three goals of TLS",
+            "Agree on a secret over a public line",
+            "Follow a chain of certificates",
+            "Find what is wrong with a certificate"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "HTTP travels in plain text. Everybody on the way can read and change it: the owner of the café's Wi-Fi, the provider, the router in the cellar."
+        },
+        {
+          "type": "p",
+          "text": "**TLS** puts a protected tunnel around the connection. HTTP inside TLS is **HTTPS**. The tunnel makes three promises:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Confidentiality**: nobody on the way can read the data.",
+            "**Integrity**: nobody can change it without being noticed.",
+            "**Authenticity**: you are talking to the owner of this name."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The third one is often forgotten, but it is the base of the other two. A perfectly encrypted line to a thief is worth nothing."
+        },
+        {
+          "type": "p",
+          "text": "And what does the lock **not** promise? That the owner of the site is honest. A fraud site can have a valid certificate for its own name."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Visible for others on the way",
+            "Hidden by HTTPS"
+          ],
+          "rows": [
+            [
+              "your address and the server's address",
+              "the path and the page"
+            ],
+            [
+              "the name of the website, usually",
+              "cookies, forms, passwords"
+            ],
+            [
+              "how much and when",
+              "everything inside"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A message on the phone says: \"This site is safe, it has a lock.\" What do you answer?",
+          "answer": "The lock only says that the line is protected and that the name is right. Read the name."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which of the three promises means that nobody can change the data unnoticed?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "edad896a0dfa31a0de32710d83d141d9231009f7914e2c1e31e798bb83daa62c"
+            ]
+          },
+          "hints": [
+            "It comes second."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Does the lock promise that the owner of a website is honest? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "416ce883d77a18d11fce4709dbeff292cdbbc1e1364893dfef990967fe0a6e60"
+            ]
+          },
+          "hints": [
+            "A fraud site can get a certificate for its own name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "A Secret in Public",
+      "gist": "Both sides exchange numbers that everybody may see. Each combines the other's number with a private one, and both arrive at the same result.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Fast encryption needs a **shared key**. But how do two strangers agree on one, when everybody is listening?"
+        },
+        {
+          "type": "p",
+          "text": "The answer is the **Diffie–Hellman** key exchange. Both know a prime p and a base g. These are public."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Alice                                    Bob (you)\nsecret a                                 secret b\nA = g^a mod p        ───── A ────→\n                     ←──── B ─────       B = g^b mod p\ns = B^a mod p                            s = A^b mod p"
+        },
+        {
+          "type": "p",
+          "text": "Both get the same s, because (gᵃ)ᵇ = (gᵇ)ᵃ. A listener sees p, g, A and B. To find s, they would have to work out the exponent. For large numbers nobody knows a fast way."
+        },
+        {
+          "type": "p",
+          "text": "TLS uses the same idea on **elliptic curves** (X25519), which need shorter numbers. Both sides make **new** secrets for each connection. So even a key that is stolen later can't open old recordings. That is **forward secrecy**."
+        },
+        {
+          "type": "p",
+          "text": "`exchange.txt` holds your numbers. Python calculates \"power modulo p\" with `pow(base, exponent, p)`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete the two lines in the Code Sandbox with the numbers from `exchange.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which number do you send to Alice?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d6fdaf96f8d22a79d3b3f167ac647c475f9742655bc8418c7a9406e12772db87"
+            ]
+          },
+          "hints": [
+            "pow(g, b, p)"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which flag does Alice's message contain?",
+          "kind": "flag",
+          "format": "THM{*_******_******_**_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ebe9a531886dfd231fd9ffb6e7d2d00ec02856d19a9206e11674fcf39bf1ae79"
+            ]
+          },
+          "hints": [
+            "The shared secret is pow(A, b, p)."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What is the property called that protects old recordings when a key is stolen later?",
+          "kind": "answer",
+          "format": "******* *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d35073d44f45f9c326afd799b38e129037d268fdc7a349ad2876b7fea78c19b",
+              "33227c5c858e40d14ae9a6fc2b0fcbf4a7244b2e45bb05c1c4c5ac03dc8ec872"
+            ]
+          },
+          "hints": [
+            "It looks ahead, and it keeps a secret."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Who Are You?",
+      "gist": "A certificate connects a name with a public key, and an authority signs it. Your computer trusts a small number of authorities from the start.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Diffie–Hellman has a gap: you agree on a secret with **somebody**. An attacker in the middle could do the exchange with both sides."
+        },
+        {
+          "type": "p",
+          "text": "So the server must prove who it is. It shows a **certificate**: a document that says \"this public key belongs to shop.example\". It is signed by a **certificate authority**, a CA, which has checked that the applicant controls the name."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ openssl x509 -in certs/shop.pem -noout -text",
+          "caption": "The most important fields"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Field",
+            "Question"
+          ],
+          "rows": [
+            [
+              "Subject Alternative Name",
+              "for which names is it valid?"
+            ],
+            [
+              "Issuer",
+              "who signed it?"
+            ],
+            [
+              "notBefore, notAfter",
+              "from when until when?"
+            ],
+            [
+              "Public Key",
+              "which key belongs to the name?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Your system comes with a list of about 150 **root certificates**. They usually don't sign websites directly. They sign an **intermediate** CA, and that one signs the websites:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "shop.example  ←signed by─  Lab Issuing CA 1  ←signed by─  Lab Root CA  (in your list)",
+          "caption": "The chain of trust"
+        },
+        {
+          "type": "p",
+          "text": "The root key can stay offline in a safe. If the intermediate key is stolen, only that one has to be replaced."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a root certificate have itself as the issuer?",
+          "answer": "Somebody must be at the end of the chain. You trust it because it is in your list, not because of its signature."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Who issued the certificate of shop.example?",
+          "kind": "answer",
+          "format": "*** ******* ** *",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5b78fbe54d3389af019837ff94c25e4c8b0561ea6d55fb8ca08d0b6f8ce2b54d"
+            ]
+          },
+          "hints": [
+            "Read the line that begins with issuer."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Who issued the certificate of that authority?",
+          "kind": "answer",
+          "format": "*** **** **",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f27f62ff09e280c2765577a99dfe6f8cd897020999a99c483b00f2d9ba111fce"
+            ]
+          },
+          "hints": [
+            "The file is certs/issuing.pem."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Handshake",
+      "gist": "In a few messages the two sides agree on a version, exchange key shares, and the server proves its identity. After that all data is encrypted.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Everything comes together in the **TLS handshake**. In TLS 1.3 it takes one round trip:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Client                                         Server\n\"Hello, I speak TLS 1.3, here is my key share\"  →\n        ←  \"Agreed, here is my key share\"\n        ←  certificate, and a signature over this conversation\nchecks chain, name, date and signature\n\"Finished\"  →                                   from here on, all data is encrypted"
+        },
+        {
+          "type": "p",
+          "text": "The **signature over the conversation** is the clever part. Only the owner of the private key can make it. Copying the certificate alone doesn't help a thief."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ openssl s_client -connect shop.example:443",
+          "caption": "Look at a handshake"
+        },
+        {
+          "type": "p",
+          "text": "Old versions are dangerous. SSL 3.0, TLS 1.0 and TLS 1.1 have known weaknesses and are switched off in modern browsers. TLS 1.2 is still fine with good settings."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Never switch off the check of certificates \"to make it work\", for example with `curl -k` or `verify=False` in Python. The connection is still encrypted, but you no longer know with whom."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `openssl s_client -connect shop.example:443` with old.example"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which TLS version does old.example use?",
+          "kind": "answer",
+          "format": "*****.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "09ea89f2093f3241068c02ee11cc9e375eeb2159b861acf6a7640e6981ab700e",
+              "8f4d4c5d54d1811ff37c90d379ec5b60d6cf3184156a052a7db3d5666f0a7ddb",
+              "f687bf5204e9310b3281052889af4a25d1fa9a90f8ccdcc9a64d9c717ae12e64"
+            ]
+          },
+          "hints": [
+            "Look at the line that begins with New."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which step does old.example leave out, so that it has no forward secrecy?",
+          "kind": "answer",
+          "format": "*** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cf2513c4d4dee8a87775bdb73ebd876a50a3471edf96f53b4e5de683f09e9a1a",
+              "1ca2be234aa266958f469e8f8e3cf5117ef353d9f40c01a0936c47574703856c",
+              "7f54d9b7552c859a842fc06a58b834db452f88acdc70060881072e6feed63a7a",
+              "d0f482c53728ac87b41bb024e12d3b07cc2f117502a95b7b67d8335b1514dee2",
+              "7cdd7b950f83a0e30473714c3f39a42e37377fadeba642e52f571b82baa71a5b"
+            ]
+          },
+          "hints": [
+            "Compare the lines \"Server Temp Key\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Audit",
+      "gist": "Check four things for each certificate: the chain, the dates, the name, and the strength. One of the four websites is fine.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Four websites, four certificates. Three of them would cause a warning in the browser, each for a different reason:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Expired**: the date is over. The most common mistake of all, and it hits large companies too.",
+            "**Self-signed**: nobody but the site itself vouches for it.",
+            "**Wrong name**: the certificate is valid, but for another site."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`openssl verify` checks the chain and the dates. It does **not** compare the name, because it doesn't know which site you wanted."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/shop.pem",
+          "caption": "One check"
+        },
+        {
+          "type": "p",
+          "text": "The site www.blog.example uses `blog.pem`. The others are used for the names in their files: shop.example, mail.example, bank.example."
+        },
+        {
+          "type": "p",
+          "text": "Today, free authorities such as Let's Encrypt issue certificates automatically, valid for a few weeks. A program renews them, and nobody can forget the date."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know how data travels safely. The last room of this module is about what programs say to each other: APIs."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check all certificates in `certs` and report to `certaudit`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`for c in mail bank blog; do openssl verify -CAfile certs/root.pem -untrusted certs/issuing.pem certs/$c.pem; done`",
+          "The name is in the field Subject Alternative Name."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "In which year did mail.pem expire?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c770bace72529b3fa91cfc9eec6d6fddbb71c41c75de6089e0a59c22da9a82c"
+            ]
+          },
+          "hints": [
+            "Read notAfter."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag does `certaudit` print?",
+          "kind": "flag",
+          "format": "THM{*****_**_*_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "cf815c6d5bd5f8a42a66f1b0160a2788b680ce187caa9f083309bf34752e553d"
+            ]
+          },
+          "hints": [
+            "One has expired, one signed itself, one has the wrong name."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know what the lock promises, and how to check whether it keeps its word.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

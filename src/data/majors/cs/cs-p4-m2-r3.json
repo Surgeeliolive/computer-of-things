@@ -1,0 +1,531 @@
+{
+  "id": "cs-p4-m2-r3",
+  "code": "CS 46",
+  "title": "Public-Key Crypto: RSA, DH & ECC",
+  "subtitle": "A lock that anybody can close",
+  "description": "Send somebody a secret without ever having met them. Sign a letter so that nobody can deny it. Do both with numbers small enough to check by hand, and break keys that were made carelessly.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Cryptography",
+    "RSA",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "rsa-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to rsa-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "rsa-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "small.txt      RSA with very small numbers\nkeys.txt       eight public keys: name, n, e\nmessage.txt    a message for one of these people\nbank.txt       the public key of a bank: n, e\nmail1-3.txt    three mails with signatures (second line)\necdh.txt       a key exchange on a small curve\nec             calculates on this curve\n",
+          "small.txt": "n = 4897\ne = 3\nmessage = 1183 1831 3913 3650 1931 2650 3913\n",
+          "keys.txt": "mia 245801182667929407669689237564879928403 65537\ntom 179289334568288629307010215669416675621 65537\neva 135448013558075629288738512209852305873 65537\njan 125195499732153886549866515437066077101 65537\nleo 157416558175966320149139148443156472679 65537\nida 196065947053727103572753813712108095983 65537\nmax 164863808589752016322148427407932658051 65537\nzoe 151015490283837544069993567512616595809 65537\n",
+          "message.txt": "to: eva\n62943042146115654430444379650521018172\n12988509449697500092085676013631018896\n86939480447565339957800780069420502781\n86244117289260936576823002131848317681\n",
+          "bank.txt": "167738610942855050099047073822091980447 65537\n",
+          "mail1.txt": "Dear customer, please confirm your PIN on our new website.\n82725863587762215497676517308739205328\n",
+          "mail2.txt": "Dear customer, our branch in Harbour Street is closed on Monday.\n163183213298832538292404406158903116490\n",
+          "mail3.txt": "Dear customer, your account was blocked. Call this number now.\n46750028762025706983642395883579136243\n",
+          "ecdh.txt": "Alice sends      207,199\nyour secret      110\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "ec": "import sys, re\np = 211; a = 1; b = 1; G = (8, 164); n = 223\ndef add(P, Q):\n    if P is None: return Q\n    if Q is None: return P\n    if P[0] == Q[0]:\n        if (P[1] + Q[1]) % p == 0: return None\n        m = (3 * P[0] ** 2 + a) * pow(2 * P[1], -1, p) % p\n    else: m = (Q[1] - P[1]) * pow(Q[0] - P[0], -1, p) % p\n    x = (m * m - P[0] - Q[0]) % p\n    return x, (m * (P[0] - x) - P[1]) % p\ndef mul(k, P):\n    R = None\n    while k:\n        if k & 1: R = add(R, P)\n        P = add(P, P); k >>= 1\n    return R\n\ns = ' '.join(sys.argv[1:]); show = lambda P: 'the point at infinity' if P is None else f'{P[0]},{P[1]}'\ndef pt(t):\n    x, y = t.split(','); x = int(x); y = int(y)\n    if (y * y - x ** 3 - a * x - b) % p: print(f'ec: {t} is not on the curve'); sys.exit(1)\n    return x, y\nm = re.fullmatch(r'(\\d+,\\d+) ?\\+ ?(\\d+,\\d+)', s); k = re.fullmatch(r'(\\d+) ?[x*]? ?(\\d+,\\d+)', s)\nif m: print(show(add(pt(m.group(1)), pt(m.group(2)))))\nelif k: print(show(mul(int(k.group(1)), pt(k.group(2)))))\nelse: print(f'curve: y^2 = x^3 + {a}x + {b}  (mod {p}), {n} points'); print(f'G = {show(G)}'); print('usage: ec 5,6 + 7,8     adds two points'); print('       ec 23 5,6        adds a point to itself, 23 times in total')\n"
+    },
+    "starter": "import math\n\nkeys = {}\nfor line in open(\"keys.txt\"):\n    name, n, e = line.split()\n    keys[name] = (int(n), int(e))\n\nnames = list(keys)\nfor i in range(len(names)):\n    for j in range(i + 1, len(names)):\n        n1 = keys[names[i]][0]\n        n2 = keys[names[j]][0]\n        # TODO: does math.gcd(n1, n2) find a common factor?\n\nlines = open(\"message.txt\").read().split(\"\\n\")\nprint(lines[0])\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Two Keys Instead of One",
+      "gist": "One key of the pair may be known to everybody, the other one stays with its owner. What one of them does, only the other can undo.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what the two keys of a pair are for",
+            "Calculate RSA with small numbers",
+            "Break keys that were made carelessly",
+            "Check a signature and read about curves"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AES has a problem: both sides need the same key. How do you get it to somebody on the other side of the world, whom you have never met?"
+        },
+        {
+          "type": "p",
+          "text": "In the 1970s, a new idea changed everything. Imagine a padlock. Anybody can snap it shut, but only the owner has the key to open it. You hand out open padlocks to the whole world, and keep the key."
+        },
+        {
+          "type": "p",
+          "text": "**Public-key cryptography** works like this. Everybody has a **pair** of keys:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Task",
+            "Which key?"
+          ],
+          "rows": [
+            [
+              "Write a secret message to Mia",
+              "Mia's **public** key"
+            ],
+            [
+              "Mia reads it",
+              "Mia's **private** key"
+            ],
+            [
+              "Mia signs a letter",
+              "Mia's **private** key"
+            ],
+            [
+              "Everybody checks the signature",
+              "Mia's **public** key"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Such methods are slow, about a thousand times slower than AES. So the two are combined: a public key protects only a fresh AES key, and AES protects the data. This is **hybrid encryption**, and practically all programs do it that way."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A public key arrives by email: \"Hi, I'm your bank, use this key from now on.\" What is missing?",
+          "answer": "Proof that the key belongs to the bank. That is what certificates are for."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "You want to send Tom a secret message. Whose public key do you need?",
+          "kind": "answer",
+          "format": "***'*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "75d8acdce4fa38fdd759b2cde6ce956b320e63616a98e595017b128467fdd30a",
+              "30167326f843e47d31b532e3879fc6e960bd9e413921c0f7a668bb554f1f43e5",
+              "d826b58de722de3319cb9260591766622152a27ff662941b07ccc79776651f1e",
+              "ab08dd13474345bfde46b9c91faa90b16a42c5a231f58413fcf67027ca0c74d8"
+            ]
+          },
+          "hints": [
+            "Only he should be able to open it."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which of her two keys does Mia use to sign a letter?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "49abca00e48f8f36b8abdc54fffb866263bbbaa3c1b35bba824848cfd016109b",
+              "5efc3aa17a7c3301c2650cac714164ff57526ab5c6e0bcf10f47aecc1e154ae3",
+              "940b2cc3bcfc3b0f560858ec889c12e9c88a174a0c8450f17cdccf3112a68c92",
+              "4b3c71f712c504395ba492df9e9ec194c8dddc4806f797f2d86db51ae291f566"
+            ]
+          },
+          "hints": [
+            "Nobody else may be able to do it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "RSA by Hand",
+      "gist": "Multiplying two primes is easy, finding them again from the product is hard. Whoever knows the primes can calculate the secret exponent.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**RSA** is named after Rivest, Shamir and Adleman, 1977. It uses a one-way street: multiplying two large primes takes a microsecond. Finding the two primes in the product takes longer than the age of the universe, if they are large enough."
+        },
+        {
+          "type": "p",
+          "text": "Here it is with tiny numbers:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "two primes        p = 59, q = 83\nn = p · q         4897                 public\ne                 3                    public\nφ = (p−1)·(q−1)   4756                 secret\nd                 d · e leaves remainder 1 when divided by φ      secret\nencrypt           c = m^e mod n\ndecrypt           m = c^d mod n"
+        },
+        {
+          "type": "p",
+          "text": "Python can do both steps with `pow`: `pow(m, e, n)` calculates the power, and `pow(e, -1, phi)` finds d."
+        },
+        {
+          "type": "p",
+          "text": "`small.txt` contains a word. Each number is one encrypted letter."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Real RSA",
+          "text": "n has 2,048 bits or more, that is over 600 digits. And a message is never encrypted \"naked\" as here. A random filling (OAEP) makes sure that the same text looks different every time."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate d in the Code Sandbox and decrypt the word in `small.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is d?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "23c0a5d5d775592cc24daf34820ff765ff97c9974adb8211e1116f6961a367dc"
+            ]
+          },
+          "hints": [
+            "pow(e, -1, phi)"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which word is hidden in small.txt?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9e92d30094978a7093670778265e053392d227c86e78cf01dff6c4374db1d197"
+            ]
+          },
+          "hints": [
+            "Decrypt each number and turn it into a letter with chr."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Keys From Bad Dice",
+      "gist": "If two people happen to use the same prime, a simple calculation finds it at once. Good random numbers are as important as large ones.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "RSA is only as good as its primes. In 2012, researchers collected millions of public keys from the internet. Thousands of them could be broken in an instant. Not because the numbers were too small, but because different devices had chosen **the same prime**."
+        },
+        {
+          "type": "p",
+          "text": "How does that happen? A router creates its keys at the first start. At this moment it has collected almost no randomness. Many devices of the same type \"roll\" the same numbers."
+        },
+        {
+          "type": "p",
+          "text": "And why is it fatal? Finding the factors of one large number is hopeless. But the **greatest common divisor** of two numbers is easy. Euclid knew how, 2,300 years ago:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "p = math.gcd(n1, n2)\nq = n1 // p",
+          "caption": "If the result is not 1, it is the shared prime"
+        },
+        {
+          "type": "p",
+          "text": "In `keys.txt` there are eight public keys. Two of them share a prime. One of the two owners has received a message, `message.txt`. Each number in it stands for 12 bytes of text."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Predictable random numbers have broken lottery machines, online casinos and wallets. For keys, tokens and passwords, always use the generator made for this purpose: `secrets` in Python, never `random`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare all pairs in `keys.txt` in the Code Sandbox",
+          "Calculate the private key and decrypt `message.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "With p and q: `d = pow(65537, -1, (p - 1) * (q - 1))`. For each number c: `pow(c, d, n).to_bytes(12, \"big\")`. Leading zero bytes can be removed with `.strip(b\"\\0\")`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Who shares a prime with Eva?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0463ff72ed1547b24c1556d961abe1c5f1f28c87ba1d32d4b11a48c67abc9fcc"
+            ]
+          },
+          "hints": [
+            "The result of gcd isn't 1 for this pair."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag is in the message to Eva?",
+          "kind": "flag",
+          "format": "THM{****_******_****_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3bc91069abad91117381530b14149df5edafee32a19dc68e89dcc8bcfdb8c1a4"
+            ]
+          },
+          "hints": [
+            "First p, then q, then d. Then every number of the message."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Signed, Not Sealed",
+      "gist": "The owner processes a fingerprint of the text with the secret key. Everybody else can reverse this with the public key and compare it with the text.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "RSA also works the other way round. If Mia uses her **private** key on something, everybody can undo it with her public key. That isn't secret, but it proves that it was Mia. This is a **digital signature**."
+        },
+        {
+          "type": "p",
+          "text": "Only the **hash** of the text is signed, because that is short:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "h = int(hashlib.sha256(text.encode()).hexdigest()[:16], 16)\nprint(pow(signature, e, n) == h)",
+          "caption": "Checking a signature"
+        },
+        {
+          "type": "p",
+          "text": "A signature proves two things at once: the text comes from the owner of the key, and it wasn't changed. If only one letter is different, the hash doesn't fit."
+        },
+        {
+          "type": "p",
+          "text": "Three mails claim to come from your bank. The second line of each file is the signature. The bank's real public key is in `bank.txt`."
+        },
+        {
+          "type": "p",
+          "text": "Updates for your phone are protected like this. The device installs only what the manufacturer has signed."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check the signatures of `mail1.txt`, `mail2.txt` and `mail3.txt` in the Code Sandbox"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which mail really comes from the bank? Give the file name.",
+          "kind": "answer",
+          "format": "*****.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "056f0b46401323e352e1a18923e2e3d587f88297f01e9b508703cc14a38ea05c",
+              "193e5741161286f0b505c473dbd770e7321b3a5b958faf643f0a95ced1f4190a"
+            ]
+          },
+          "hints": [
+            "Read the text of the first line without the line break at the end."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What exactly is signed: the whole text or its hash?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7ab1dbbacd91b262c11b63a8d0857822f81d1d19bbc54ebe7f8b5557e221ec62",
+              "68739c7eeaff9416499fb1e477a7f7da4ccf4f7719307d4600aedb85f5e07c9a",
+              "b388de925ff9b3dddb2479af5963d6c0d94ec0228f6cbaff0cab2a2955012e64"
+            ]
+          },
+          "hints": [
+            "It is short, no matter how long the text is."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Points on a Curve",
+      "gist": "On an elliptic curve you can add points. Adding a point to itself many times is easy, finding out how often is hard. So much shorter keys are enough.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "RSA keys keep growing, because computers and methods get better. **Elliptic curves** (ECC) offer the same security with much shorter numbers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Security level",
+            "RSA",
+            "ECC"
+          ],
+          "rows": [
+            [
+              "112 bits",
+              "2,048",
+              "224"
+            ],
+            [
+              "128 bits",
+              "3,072",
+              "256"
+            ],
+            [
+              "256 bits",
+              "15,360",
+              "512"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "An elliptic curve is the set of all points (x, y) that fit an equation such as y² = x³ + ax + b. There is a rule for \"adding\" two points, and the result is on the curve again."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ec",
+          "caption": "A small curve"
+        },
+        {
+          "type": "p",
+          "text": "If you add G to itself k times, you get the point k·G. A computer does that in a moment, even for huge k. But going back from the point to k is practically impossible."
+        },
+        {
+          "type": "p",
+          "text": "With this, the **Diffie–Hellman** exchange works as before: you choose a secret k and send k·G. Alice does the same. Both multiply the other's point by their own secret and get the same result."
+        },
+        {
+          "type": "p",
+          "text": "Your phone does this for every website, usually on the curve **X25519**."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "And quantum computers? A large one could break RSA **and** elliptic curves. It doesn't exist yet. New methods such as **ML-KEM** are already being introduced, because messages recorded today could be decrypted later."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "A server that is too helpful with its error messages. In the challenge you read an encrypted token without ever getting the key."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `ecdh.txt` and calculate your point and the shared point with `ec`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which point do you send to Alice? (x,y)",
+          "kind": "answer",
+          "format": "***,***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7bde2622eed31a357030b81ff7bc99bc19c5184380b543b948e0fc54f3673281"
+            ]
+          },
+          "hints": [
+            "Your secret number times G."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which point do you both know at the end? (x,y)",
+          "kind": "answer",
+          "format": "**,***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e0130a33761fa5e4bd08fa3a8f143452c5dcadcabfd841cfc78b76cdf4050aa1"
+            ]
+          },
+          "hints": [
+            "Your secret number times the point that Alice sent."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "How many bits does an ECC key need for the security of RSA with 3,072 bits?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "841507c25322a9fb56636823d77871569d9d2e8f9799afb388e14286e17f07dd"
+            ]
+          },
+          "hints": [
+            "Read the table."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can lock, open, sign and check, and you know why dice matter.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

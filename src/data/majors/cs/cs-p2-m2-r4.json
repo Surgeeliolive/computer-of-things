@@ -1,0 +1,469 @@
+{
+  "id": "cs-p2-m2-r4",
+  "code": "CS 11",
+  "title": "Number Theory for Cryptography",
+  "subtitle": "Remainders, inverses and primes",
+  "description": "Modern encryption rests on arithmetic with remainders. Learn to calculate on a clock, to undo a multiplication, and break a toy RSA key to see why real ones are so long.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Mathematics",
+    "Number theory",
+    "RSA"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "number-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to number-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "number-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "public.key": "n = 9523\ne = 5\n",
+          "message.txt": "8267 5923 4729 2437 5483 4633 3576 5993 5993 478 664 1613 5318 4633 3459 5483 478 4937 5318 2400 478 664 1613 4448 4937 5993 3459 4633 911\n",
+          "README.txt": "public.key    a tiny RSA key. Real ones have more than 600 digits.\nmessage.txt   one number for each character, encrypted with that key\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "n = 9523\ne = 5\n\n# Step 1: find the two primes\nfor p in range(2, n):\n    if n % p == 0:\n        break\nq = n // p\nprint(\"n =\", p, \"x\", q)\n\n# Step 2: the private key is the inverse of e modulo (p-1)(q-1)\nd = 1          # TODO: pow(e, -1, ...)\n\n# Step 3: decrypt\ntext = \"\"\nfor c in open(\"message.txt\").read().split():\n    text += chr(pow(int(c), d, n) % 128)\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Divisors and Euclid",
+      "gist": "The greatest common divisor is the largest number that divides both. Euclid's algorithm finds it by replacing the larger number with the remainder, again and again.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find common divisors with Euclid's algorithm",
+            "Calculate with remainders",
+            "Undo a multiplication with an inverse",
+            "Break a toy RSA key and say why real ones hold"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "a **divides** b if nothing is left over: 6 divides 42. The largest number that divides two numbers is their **greatest common divisor**, gcd. gcd(12, 18) = 6."
+        },
+        {
+          "type": "p",
+          "text": "Trying all numbers is hopeless when they have 600 digits. Euclid found a better way 2,300 years ago: divide, keep the remainder, repeat."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "gcd(1071, 462):   1071 = 2 × 462 + 147\n                   462 = 3 × 147 + 21\n                   147 = 7 × 21  + 0      →  gcd = 21"
+        },
+        {
+          "type": "p",
+          "text": "In Python: `while b: a, b = b, a % b`. Even for huge numbers it takes only a few hundred steps."
+        },
+        {
+          "type": "p",
+          "text": "Two numbers with gcd 1 are called **coprime**. They share no factor. 8 and 15 are coprime, although neither is a prime number."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is gcd(17, 100), and why do you see it at once?",
+          "answer": "1. 17 is prime and doesn't divide 100, so there can be no common factor."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is gcd(252, 198)?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a3f9e794bacacdcf163569756ccadd8a41c8c7178c6071480e1f7386e5d6213e"
+            ]
+          },
+          "hints": [
+            "252 = 1 × 198 + 54. Go on with 198 and 54."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call two numbers whose gcd is 1?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e7a81189c1a084008e45553ddbe2f237efbf7e3d970a5d9ad76bf3be82845753",
+              "f84a178b4fa4300ed1eb57fad71092765b3c401a7bb660a4ccdb406e69fa9a66",
+              "fc0b5baaa99978cd9505748e0dbc796711ded443376b8a03181961aa907db3c0"
+            ]
+          },
+          "hints": [
+            "It means \"prime to each other\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Arithmetic on a Clock",
+      "gist": "Modulo n means that only the remainder counts. You may reduce at any time, which keeps the numbers small even for enormous powers.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "It is 10 o'clock. In 5 hours it will be 3, because after 12 the clock starts again. Mathematicians write 10 + 5 ≡ 3 (mod 12)."
+        },
+        {
+          "type": "p",
+          "text": "**Modulo n** keeps only the remainder after dividing by n. You can add, subtract and multiply as usual, and reduce **whenever you like**:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "(17 × 23) mod 26  =  391 mod 26  =  1"
+        },
+        {
+          "type": "p",
+          "text": "Negative numbers work too: −3 mod 26 = 23. Go back three steps from 0 on a clock with 26 hours."
+        },
+        {
+          "type": "p",
+          "text": "Reducing early is what makes huge powers possible. 7¹⁰⁰⁰ has 846 digits, but 7¹⁰⁰⁰ mod 13 never needs a number above 144. Python does it with a third argument: `pow(7, 1000, 13)`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Simple ciphers are clock arithmetic with the alphabet: letter + key mod 26. Modern ones do the same with numbers of 256 bits and more."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Which day of the week is it in 100 days, if today is Monday?",
+          "answer": "100 mod 7 = 2, so two days after Monday: Wednesday."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is 100 mod 7?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b",
+              "79ed6ca0119952207c43cabc5b7a27f50fbf60241a4e368cf32d54df13b62a12"
+            ]
+          },
+          "hints": [
+            "14 × 7 = 98."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is −5 mod 12?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17247be008e8720b6144c6b2a3124a6fcf4e927cd99c20891bef1e83df358426",
+              "f66c3e52ecc95a2fbdbc7de59e9be1b10b4e6b684ef8892cd2bc884f0912a3a7"
+            ]
+          },
+          "hints": [
+            "Go five hours back from 12."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What is `pow(2, 10, 1000)`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e55fcdf33a3e20e71cf10b02d09e9d390c343a99b64ad9f1d52f9a7902966fe3"
+            ]
+          },
+          "hints": [
+            "2 to the power of 10 is 1,024."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Undoing a Multiplication",
+      "gist": "The inverse of a number is its partner that gives 1 when you multiply them. It exists only if the number and the modulus share no factor.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In normal arithmetic you undo \"times 5\" with \"divided by 5\". On a clock there is no division. Instead you look for a number that gives **1** when multiplied: the **modular inverse**."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "3 × 9 = 27 ≡ 1 (mod 26)      →  9 is the inverse of 3 modulo 26"
+        },
+        {
+          "type": "p",
+          "text": "So \"times 9\" undoes \"times 3\" on a clock with 26 hours. It exists only when the number and the modulus are **coprime**. 2 has no inverse modulo 26, because an even result can never be 1 more than a multiple of 26."
+        },
+        {
+          "type": "p",
+          "text": "Euclid's algorithm, read backwards, finds the inverse quickly. Python: `pow(3, -1, 26)`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A cipher multiplies each letter by 13 modulo 26. What goes wrong?",
+          "answer": "13 and 26 share the factor 13, so there is no inverse. Every letter becomes 0 or 13, and nobody can decrypt it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the inverse of 7 modulo 26?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ca69ba611db6cda1cd957c008992af767a29a6ceb77d961adf4c02ee5068e17f"
+            ]
+          },
+          "hints": [
+            "You can ask Python: `pow(7, -1, 26)`.",
+            "7 × 15 = 105 = 4 × 26 + 1."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which of these has an inverse modulo 10: 4, 5 or 7?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "232c6b6214b321e71c7f2fa98125eb4e3302c956f8f118652af1eb512c6208ff",
+              "34cd090fd047538b25a45c04e096443abf1ea677066d8558997144c4edf365ef"
+            ]
+          },
+          "hints": [
+            "It must share no factor with 10."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Primes, Fermat and Euler",
+      "gist": "Modulo a prime number, powers repeat in a cycle of length p minus 1. For a product of two primes the length is the product of both, and only those who know the primes can calculate it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **prime** has exactly two divisors: 1 and itself. Each whole number is a product of primes in only one way. Multiplying two primes is easy. Finding them again from the product, **factoring**, becomes hopeless as the numbers grow."
+        },
+        {
+          "type": "p",
+          "text": "**Fermat's little theorem**: for a prime p and any a that p doesn't divide,"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "aᵖ⁻¹ ≡ 1 (mod p)"
+        },
+        {
+          "type": "p",
+          "text": "The powers of a repeat after p − 1 steps. **Euler** extended this to any n: the length of the cycle is φ(n), the count of numbers below n that are coprime to it. For n = p × q with two primes:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "φ(n) = (p − 1) × (q − 1)"
+        },
+        {
+          "type": "p",
+          "text": "Here is the trick behind RSA. Everyone may know n. But only someone who knows p and q can calculate φ(n), and with it the inverse that decrypts."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is φ(7)?",
+          "answer": "6. All numbers from 1 to 6 are coprime to a prime number."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is φ(77)?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3f9be5ba6cff5cf53fbbe4c1012e334b699962bb5e8dff1c0a02bd877be6286a"
+            ]
+          },
+          "hints": [
+            "77 = 7 × 11."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is 3¹⁰⁰ mod 7?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b1d008d6748a2a1a09a6c52b9505d285c6b2e396192a4a3b60544f850c2fc70c",
+              "318bf6642808ec907dfc3dc4dd48653d38a1796461bcfa13fa84b43b051b5a0f"
+            ]
+          },
+          "hints": [
+            "The powers repeat after 6 steps. What is left when you divide 100 by 6?",
+            "3⁴ = 81."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Break a Toy Key",
+      "gist": "The public number is so small that a loop finds its two primes at once. With them you calculate the private key and decrypt the message.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "RSA in three lines: the public key is (n, e) with n = p × q. The private key is d, the **inverse of e modulo φ(n)**. To encrypt, calculate mᵉ mod n, and to decrypt, cᵈ mod n."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@number-lab:~$ cat public.key\nstudent@number-lab:~$ cut -c 1-40 message.txt"
+        },
+        {
+          "type": "p",
+          "text": "This n has only four digits, so a loop finds the primes in an instant. The program in the Code Sandbox does step 1 already. Finish step 2."
+        },
+        {
+          "type": "p",
+          "text": "A real key has 2,048 bits, more than 600 digits. The same loop would run longer than the universe has existed. The toy has a second flaw: each letter is encrypted on its own, so equal letters look the same. Real systems encrypt a random key instead and add padding."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Data structures: how to store things so that you find them again."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `public.key`",
+          "Look at `message.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The first lines of the output show the two primes.",
+          "φ(n) is `(p - 1) * (q - 1)`, so write `d = pow(e, -1, (p - 1) * (q - 1))`.",
+          "Run it again, and the last line is readable."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the smaller of the two primes?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff17ced86f0234b2a2a6b007fbffb4f02d0191eb1e7a1f53e3e3daa96234d683"
+            ]
+          },
+          "hints": [
+            "Run the program and read the first line."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the private key d?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1f6ff23439eab926f0089056c0596ca099d6ef82d0068ed9f40a62ea2c05f0f5"
+            ]
+          },
+          "hints": [
+            "It is the inverse of e modulo (p − 1)(q − 1)."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Decrypt the message. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_******_***_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c41ead853817ea936fc771a5222bd883681f1c308fe029f311c6515d1b2a43cd"
+            ]
+          },
+          "hints": [
+            "`d = pow(e, -1, (p - 1) * (q - 1))`"
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I can explain why it matters that n is hard to factor.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

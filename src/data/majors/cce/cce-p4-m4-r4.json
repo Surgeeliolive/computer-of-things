@@ -1,0 +1,402 @@
+{
+  "id": "cce-p4-m4-r4",
+  "code": "CCE 51",
+  "title": "Challenge: Pwn the Smart Plug",
+  "subtitle": "One plug, four steps, no instructions",
+  "description": "A smart plug in a test lab is yours to examine. Work your way from its web page to its deepest function, with everything you have learnt so far.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Challenge",
+    "IoT",
+    "MQTT"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "attack-box",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to attack-box, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "attack-box\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "SCOPE.txt": "Allowed: 192.168.50.77 (smart plug) and 192.168.50.10 (test broker)\nBoth belong to this lab. Goal: run the diagnosis on the plug and write down its output.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "192.168.50.5",
+      "gateway": "192.168.50.1",
+      "hosts": [
+        {
+          "ip": "192.168.50.77",
+          "hostname": "plug77.lab",
+          "os": "embedded",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "PlugOS 1.0.4"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<html><title>SP-10</title>\n<h1>Smart plug</h1>\n<p>Serial: SP10-0042-77</p>\n<p>Firmware: PlugOS 1.0.4</p>\n<!-- TODO: remove /cgi/backup before release -->\n</html>"
+              },
+              "/cgi/backup": {
+                "body": "bW9kZWw9U1AtMTAKc2VyaWFsPVNQMTAtMDA0Mi03NwptcXR0X2hvc3Q9MTkyLjE2OC41MC4xMAptcXR0X3VzZXI9cGx1Zzc3Cm1xdHRfcGFzcz0zZDYxNTY1ODU5MWQ1ZjQzNWUwMDViNTYzZTIwCm1xdHRfcGFzc19mb3JtYXQ9aGV4LCB4b3Igd2l0aCB0aGUgc2VyaWFsIG51bWJlcgo="
+              }
+            }
+          }
+        },
+        {
+          "ip": "192.168.50.10",
+          "hostname": "broker50.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 1883,
+              "proto": "tcp",
+              "service": "mqtt",
+              "version": "mosquitto 2.0.18"
+            }
+          ]
+        }
+      ]
+    },
+    "tools": {
+      "mosquitto_sub": "NAMES = ('192.168.50.10', 'broker50.lab')\nTOPICS = [['plug/12/state', 'on'], ['plug/12/log', '09:14 cmd \"diag 3011\" ok'], ['plug/12/out', 'diag: relay 1204 cycles, flash ok'], ['plug/31/state', 'off'], ['plug/77/state', 'off'], ['plug/77/log', 'ready'], ['plug/77/info', '{\"fw\":\"1.0.4\",\"commands\":[\"on\",\"off\",\"diag <service pin>\"],\"send_to\":\"plug/77/cmd\"}']]\nUSERS = {'plug77': 'n1ght-owl-lamp'}\nREACT = {'plug/77/cmd': [('^diag 3011$', [('plug/77/out', 'diag: relay 88 cycles, THM{the_weakest_plug_wins}'), ('plug/77/log', 'diag ok')]), ('^diag', [('plug/77/log', 'diag: wrong service pin')]), ('^on$', [('plug/77/state', 'on')]), ('^off$', [('plug/77/state', 'off')])]}\nPUB = False\nimport sys, os, re, json\nA = sys.argv[1:]; O = {}; T = []; verbose = False; retain = False; i = 0\nwhile i < len(A):\n    a = A[i]\n    if a == '-v': verbose = True\n    elif a == '-r': retain = True\n    elif a in ('-d', '-R', '--quiet'): pass\n    elif a in ('-h', '-p', '-u', '-P', '-t', '-m', '-C', '-W', '-i', '-q', '--cafile') and i + 1 < len(A):\n        i += 1\n        if a == '-t': T.append(A[i])\n        else: O[a] = A[i]\n    else: print(f'Error: Unknown option \"{a}\".'); sys.exit(1)\n    i += 1\nif not T or (PUB and '-m' not in O):\n    print('usage: mosquitto_pub -h HOST [-u USER -P PASSWORD] -t TOPIC -m MESSAGE [-r]' if PUB else 'usage: mosquitto_sub -h HOST [-u USER -P PASSWORD] -t FILTER [-v] [-C COUNT]'); sys.exit(1)\nif O.get('-h', 'localhost') not in NAMES or O.get('-p', '1883') != '1883': print('Error: Connection refused'); sys.exit(1)\nif USERS is not None and (O.get('-u') not in USERS or USERS[O['-u']] != O.get('-P', '')): print('Connection error: Connection Refused: not authorised.'); sys.exit(5)\nDB = '/tmp/.mosquitto.db'\nstate = json.loads(open(DB).read()) if os.path.exists(DB) else {}\ndef match(f, t):\n    f, t = f.split('/'), t.split('/')\n    if t[0][:1] == '$' and f[0] in ('#', '+'): return False\n    for k, x in enumerate(f):\n        if x == '#': return True\n        if k >= len(t) or (x != '+' and x != t[k]): return False\n    return len(f) == len(t)\nif PUB:\n    for t in T:\n        if '+' in t or '#' in t: print(f\"Error: Invalid publish topic '{t}', does it contain '+' or '#'?\"); sys.exit(1)\n        if retain: state[t] = O['-m']\n        for pat, out in REACT.get(t, []):\n            if re.search(pat, O['-m']):\n                for k, v in out: state[k] = v\n                break\n    open(DB, 'w').write(json.dumps(state))\nelse:\n    every = [[k, state.pop(k) if k in state else v] for k, v in TOPICS] + [[k, v] for k, v in state.items()]\n    left = int(O.get('-C', '100000'))\n    for k, v in every:\n        if left and any(match(f, k) for f in T): print(k + ' ' + v if verbose else v); left -= 1\n",
+      "mosquitto_pub": "NAMES = ('192.168.50.10', 'broker50.lab')\nTOPICS = [['plug/12/state', 'on'], ['plug/12/log', '09:14 cmd \"diag 3011\" ok'], ['plug/12/out', 'diag: relay 1204 cycles, flash ok'], ['plug/31/state', 'off'], ['plug/77/state', 'off'], ['plug/77/log', 'ready'], ['plug/77/info', '{\"fw\":\"1.0.4\",\"commands\":[\"on\",\"off\",\"diag <service pin>\"],\"send_to\":\"plug/77/cmd\"}']]\nUSERS = {'plug77': 'n1ght-owl-lamp'}\nREACT = {'plug/77/cmd': [('^diag 3011$', [('plug/77/out', 'diag: relay 88 cycles, THM{the_weakest_plug_wins}'), ('plug/77/log', 'diag ok')]), ('^diag', [('plug/77/log', 'diag: wrong service pin')]), ('^on$', [('plug/77/state', 'on')]), ('^off$', [('plug/77/state', 'off')])]}\nPUB = True\nimport sys, os, re, json\nA = sys.argv[1:]; O = {}; T = []; verbose = False; retain = False; i = 0\nwhile i < len(A):\n    a = A[i]\n    if a == '-v': verbose = True\n    elif a == '-r': retain = True\n    elif a in ('-d', '-R', '--quiet'): pass\n    elif a in ('-h', '-p', '-u', '-P', '-t', '-m', '-C', '-W', '-i', '-q', '--cafile') and i + 1 < len(A):\n        i += 1\n        if a == '-t': T.append(A[i])\n        else: O[a] = A[i]\n    else: print(f'Error: Unknown option \"{a}\".'); sys.exit(1)\n    i += 1\nif not T or (PUB and '-m' not in O):\n    print('usage: mosquitto_pub -h HOST [-u USER -P PASSWORD] -t TOPIC -m MESSAGE [-r]' if PUB else 'usage: mosquitto_sub -h HOST [-u USER -P PASSWORD] -t FILTER [-v] [-C COUNT]'); sys.exit(1)\nif O.get('-h', 'localhost') not in NAMES or O.get('-p', '1883') != '1883': print('Error: Connection refused'); sys.exit(1)\nif USERS is not None and (O.get('-u') not in USERS or USERS[O['-u']] != O.get('-P', '')): print('Connection error: Connection Refused: not authorised.'); sys.exit(5)\nDB = '/tmp/.mosquitto.db'\nstate = json.loads(open(DB).read()) if os.path.exists(DB) else {}\ndef match(f, t):\n    f, t = f.split('/'), t.split('/')\n    if t[0][:1] == '$' and f[0] in ('#', '+'): return False\n    for k, x in enumerate(f):\n        if x == '#': return True\n        if k >= len(t) or (x != '+' and x != t[k]): return False\n    return len(f) == len(t)\nif PUB:\n    for t in T:\n        if '+' in t or '#' in t: print(f\"Error: Invalid publish topic '{t}', does it contain '+' or '#'?\"); sys.exit(1)\n        if retain: state[t] = O['-m']\n        for pat, out in REACT.get(t, []):\n            if re.search(pat, O['-m']):\n                for k, v in out: state[k] = v\n                break\n    open(DB, 'w').write(json.dumps(state))\nelse:\n    every = [[k, state.pop(k) if k in state else v] for k, v in TOPICS] + [[k, v] for k, v in state.items()]\n    left = int(O.get('-C', '100000'))\n    for k, v in every:\n        if left and any(match(f, k) for f in T): print(k + ' ' + v if verbose else v); left -= 1\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Outside",
+      "gist": "Start with the scope, then look at the plug's own page. Read its source text, not only what a browser would show.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Work through an unknown device in a structured way",
+            "Combine small findings into a complete path",
+            "Name the mistakes that made it possible"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There is no step-by-step guide this time. You know everything you need: `nmap`, `curl`, `base64`, XOR, MQTT."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat SCOPE.txt"
+        },
+        {
+          "type": "p",
+          "text": "Take notes while you work: addresses, versions, names, everything that looks unusual."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You find something interesting on a third address in the network. What do you do?",
+          "answer": "Nothing. It isn't in the scope."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `SCOPE.txt` and look at the plug with `curl`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which version of its operating system does the plug run?",
+          "kind": "answer",
+          "format": "*.*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "970eef4275218d5d4da33d66a7306992dc91f8e8f1efbb4b5f8fc8536d7ed770",
+              "c2392d0546bfff02d0c76e23683722fec5d60f0c9d1c0f03f1e0f2f4e899edc1"
+            ]
+          },
+          "hints": [
+            "It is on the start page."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A developer forgot to remove something. Which path does the comment mention?",
+          "kind": "answer",
+          "format": "/***/******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "90711e28f4f4418bb09f744df12a67a37f887d09f5f19f94be4a06a75c99630c"
+            ]
+          },
+          "hints": [
+            "Comments in HTML begin with `<!--`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Way In",
+      "gist": "Decode what the forgotten page delivers. It explains by itself how the secret in it was hidden, and the key is printed on the housing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"Hidden\" isn't \"protected\". The backup is packed in one common format, and the secret inside in a second one."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Why this is no protection",
+          "text": "The key is on the sticker, on the web page and in the same file. An encryption is only as good as the hiding place of its key."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decode the backup from the plug with `base64`",
+          "Undo the XOR with `python3`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which user name does the plug use at the broker?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "29daeddf3c5892dc2b4e1ccb4d5d5ecdcb47259bae40c315493cdede86d19047"
+            ]
+          },
+          "hints": [
+            "First remove the outer packaging."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the password in clear text?",
+          "kind": "answer",
+          "format": "*****-***-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b3d3e789d3cdc24afd1571e758b8410e02abc22991147d839f4ef8deb2c74b96"
+            ]
+          },
+          "hints": [
+            "XOR each byte with the character of the serial number at the same position. If the key is too short, start again from its beginning.",
+            "In Python: `bytes(b ^ ord(key[i % len(key)]) for i, b in enumerate(bytes.fromhex(text)))`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Core",
+      "gist": "Log in to the message station and read everything you're allowed to. Another device has carelessly written down what you need.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "With name and password you are inside the broker, as if you were the plug itself."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read all topics with `mosquitto_sub`",
+          "Run the diagnosis with `mosquitto_pub`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many plugs are connected to this broker?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "816e1536311af26ee8ed168d9e25a3e842fcf895d0150e935de7fb8031545634"
+            ]
+          },
+          "hints": [
+            "Count the different numbers behind `plug/`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the service PIN?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "550aeb821b6a2f87d512c317621c9cd27a1545152c284da2362dd19cbf809826"
+            ]
+          },
+          "hints": [
+            "Look at the logs of the other devices."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What does the diagnosis of your plug print (a flag)?",
+          "kind": "flag",
+          "format": "THM{***_*******_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "6d9df87b6fd510dbc680bf8b5e2e5857b1efe6047dd66bcf9caf2d146bc2f61e"
+            ]
+          },
+          "hints": [
+            "The topic `plug/77/info` tells you where to send the command and what it looks like.",
+            "The result appears under `plug/77/out`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Report",
+      "gist": "Your path had four links, and each one alone would have stopped you if it had been done right. That is the message for the maker.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Look back. None of the steps was difficult. Together they led to full control:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "Mistake",
+            "Better"
+          ],
+          "rows": [
+            [
+              "1",
+              "a forgotten test page",
+              "check releases automatically for test pages"
+            ],
+            [
+              "2",
+              "password only disguised",
+              "store secrets in a protected area of the chip"
+            ],
+            [
+              "3",
+              "one device may read the topics of all others",
+              "an access list per device"
+            ],
+            [
+              "4",
+              "the same PIN in every device, and in a log",
+              "individual secrets, never in logs"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Defence in depth** means that each layer holds even if the one before it has fallen. Here, a single good layer would have been enough to stop you."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers don't look for the one big hole. They collect small ones. When you rate a finding, always ask what it could be combined with."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You've finished the second stage. From here on you work on real hardware security."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "The same PIN works in every plug. Which category of the OWASP IoT list is that? (I and a number)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3e84db608d9efccfe26a363214cdd2d27f88c03125ff47bc0ff35fa1d5ef918c",
+              "8047d648f313fa50dbab8f87969c1f2f8eeaaf46f927a9bf5a0b75cce5e24b4f"
+            ]
+          },
+          "hints": [
+            "Passwords that are the same everywhere."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call the principle of building several independent layers of protection?",
+          "kind": "answer",
+          "format": "******* ** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "af0b6d9192379d01e070731904ea5ffebf65c196573061598104cd8d078e5fcf",
+              "a5dd166ecc65ab8afff1546a90b0bde01e0365e17b9ab574903ab210b44654e1",
+              "8ac8b9d3a7eeb7f3db246c4bb36be35e9167a826fb8e3b34ba7c15be9ce1e678"
+            ]
+          },
+          "hints": [
+            "Three words, in bold."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "I took over a plug and wrote down how to stop me.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

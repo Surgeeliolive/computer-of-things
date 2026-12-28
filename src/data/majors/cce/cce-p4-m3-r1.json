@@ -1,0 +1,509 @@
+{
+  "id": "cce-p4-m3-r1",
+  "code": "CCE 43",
+  "title": "The CIA Triad & Threat Modeling for Devices",
+  "subtitle": "Think like a burglar before you build the door",
+  "description": "Learn the three promises of security, draw a smart lock as a map of data flows, and rate its dangers like a professional review team.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Security",
+    "STRIDE",
+    "Threat modelling"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "review-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to review-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "review-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "design.txt": "SMART LOCK \"Riegel\"            == border of trust ==\n\n [phone app] ---1--->|== Bluetooth ==|---> [lock] ---2---> [motor]\n      |                                      ^\n      3                                      4\n      v                                      |\n =====|=== internet ======      ====== service port (USB) =====\n      v\n [cloud API] ---5---> [database: owners, guests, log]\n\nValuable: the door stays shut, the key in the lock, the list of who came when\n",
+          "threats.csv": "id,part,threat,stride,chance,damage\nT01,phone app,somebody else uses an unlocked phone,S,2,5\nT02,Bluetooth link,an old unlock message is recorded and repeated,S,3,4\nT03,Bluetooth link,commands are changed on the way,T,4,2\nT04,cloud API,a stranger reads who came home when,I,2,5\nT05,cloud API,the server is flooded and nobody gets in,D,3,4\nT06,lock firmware,a changed firmware is loaded over USB,T,5,4\nT07,lock firmware,the key is read from the chip,I,4,1\nT08,guest codes,a guest denies having opened the door,R,2,3\nT09,guest codes,a guest gives himself owner rights,E,3,5\nT10,battery,the battery is drained by constant requests,D,4,3\nT11,log file,the log contains the door codes,I,1,4\nT12,factory reset,reset from outside makes a stranger the owner,E,3,2\n",
+          "RULES.txt": "Risk = chance x damage (both from 1 to 5)\n12 or more: must be fixed before the sale\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the smart lock':\n    print('Security review of the smart lock')\nfor ask, want in [('Id of the highest risk?', 'T06'), ('How many threats have a risk of 12 or more?', '5'), ('Which STRIDE letter does T09 have?', 'E')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{draw_the_map_before_the_wall}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Promises",
+      "gist": "Every security goal protects one of three things: that secrets stay secret, that nothing is changed unnoticed, and that the thing works when you need it.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Assign incidents to the three security goals",
+            "Explain why machines set other priorities than offices",
+            "Find trust boundaries in a drawing",
+            "Use STRIDE and calculate a risk"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Is it secure?\" is a bad question. Secure against what? Professionals ask about three promises, the **CIA triad**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Promise",
+            "Meaning",
+            "Broken when"
+          ],
+          "rows": [
+            [
+              "**Confidentiality**",
+              "only the right people can read it",
+              "somebody listens to your baby monitor"
+            ],
+            [
+              "**Integrity**",
+              "nobody changes it unnoticed",
+              "a thermostat gets false measurements"
+            ],
+            [
+              "**Availability**",
+              "it works when it's needed",
+              "the door lock doesn't react"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "One incident can break several promises at once. The three letters have nothing to do with the secret service."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A thief copies the plans of a machine. The originals are still there, unchanged. Which promise is broken?",
+          "answer": "Confidentiality. Integrity and availability are fine."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Malware encrypts all files of a factory, and production stops. Which promise is broken most obviously?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7768d2b125baaa2b917bacd31545b5bb96437a18375a512c0a952ec57c9835da"
+            ]
+          },
+          "hints": [
+            "Nobody can work any more."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Somebody changes the dose in an infusion pump by radio. Which promise is broken?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "70c8b02c11f554d89a3d9c547e60adb15be0331054216d28e0f27980b5946be5"
+            ]
+          },
+          "hints": [
+            "A value was altered."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Machines Have Other Priorities",
+      "gist": "In an office, secrets usually come first. Where machines move, people can get hurt, so safe operation comes first and updates need planning.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In an office, the usual order is C, I, A. If in doubt, switch the server off, so that nothing leaks."
+        },
+        {
+          "type": "p",
+          "text": "With devices that move, heat or keep people alive, it is the other way round. You can't simply switch off a ventilator or a power station. There, **safety** comes first, then availability and integrity, and confidentiality last."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Office computer",
+            "Machine"
+          ],
+          "rows": [
+            [
+              "lifetime",
+              "4 years",
+              "15 to 30 years"
+            ],
+            [
+              "restart",
+              "any evening",
+              "once a year, planned"
+            ],
+            [
+              "worst case",
+              "data lost",
+              "people injured"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two English words help here: **safety** protects people from the machine, **security** protects the machine from people. A device needs both, and they can clash. A door that locks when the power fails is secure, but in a fire it is a trap."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A security measure that hinders people in an emergency will be bypassed. The key under the doormat is the user's answer to a bad design."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "An emergency stop asks for a password. Good idea?",
+          "answer": "No! It protects against misuse but costs lives. Safety wins here."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which word means protecting people from the machine: safety or security?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5a05ba3ecb906c235e90a9f627c3b3670292b3b7a8b5101e8b525d1e63fdf00d"
+            ]
+          },
+          "hints": [
+            "The other one protects the machine."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which promise is usually the most important one for a power station?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d38e5338f560f9ced0c475160c09dd30b03d390519b7ab91a611125f67a74df"
+            ]
+          },
+          "hints": [
+            "The lights should stay on."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Draw First",
+      "gist": "Draw the parts, the data that flows between them and the borders where the level of trust changes. The interesting attacks cross such a border.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Threat modelling** means thinking about attacks before they happen. Four questions are enough:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "What are we building?",
+            "What can go wrong?",
+            "What do we do about it?",
+            "Did we do a good job?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "For the first one you draw a **data flow diagram**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat design.txt"
+        },
+        {
+          "type": "p",
+          "text": "The most important lines are the double ones: **trust boundaries**. There, data comes from an area you control less. Everything that crosses such a border must be checked."
+        },
+        {
+          "type": "p",
+          "text": "Arrow 2 from the lock to its motor stays inside the housing. Arrow 1 crosses the air, arrow 3 the internet, arrow 4 a port that everybody with a USB cable can touch. Those are the **entry points**, together called the **attack surface**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The team wants to add a voice assistant. What does that mean for the drawing?",
+          "answer": "A new box and at least one new arrow across a border. The attack surface grows."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call the line where data passes from an area with less trust into one with more?",
+          "kind": "answer",
+          "format": "***** ********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a426450791522c9d8dd9a476163acb6a41fd3cd64aed1e6b46009e0515c9423f",
+              "6c8d50eb466d9db846dbd45060e3cc46bace72772fd886ee615e178837762381",
+              "8d989493b6c949edef8f31f730234bec9f86f2ef29a9237eef2af03bdd5cb173",
+              "24ee8859613dc334898722aba5541eac37e94aa62dc15d482fbe6e0379faedad"
+            ]
+          },
+          "hints": [
+            "You see it as `==` in the drawing."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many of the five numbered arrows cross such a border?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aae890f1a6afb0d914096cccdeed2e05ae8228aa9846d05472233bae9c1ae19f",
+              "9e3806dd0611e5bace962559452fe829782e10e6e2c5436a54474a37d2ec9fad"
+            ]
+          },
+          "hints": [
+            "2 stays inside the lock, 5 inside the cloud."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Six Questions for Every Arrow",
+      "gist": "A word made of six initials reminds you of the six basic kinds of attack. Go through all of them for each part of your drawing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"What can go wrong?\" is easier with a checklist. Microsoft's **STRIDE** is the best known one:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letter",
+            "Threat",
+            "Hurts"
+          ],
+          "rows": [
+            [
+              "**S**poofing",
+              "pretending to be somebody else",
+              "authenticity"
+            ],
+            [
+              "**T**ampering",
+              "changing data or code",
+              "integrity"
+            ],
+            [
+              "**R**epudiation",
+              "denying having done something",
+              "proof"
+            ],
+            [
+              "**I**nformation disclosure",
+              "reading what is not meant for you",
+              "confidentiality"
+            ],
+            [
+              "**D**enial of service",
+              "making it unusable",
+              "availability"
+            ],
+            [
+              "**E**levation of privilege",
+              "getting more rights than allowed",
+              "permission rules"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You will find far more threats than you can fix. So you rate them: **risk = chance × damage**. Then there are four answers: **reduce** it (fix), **avoid** it (drop the feature), **transfer** it (insurance), or **accept** it, in writing and with a name under it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The lock keeps a log with time and user for each opening. Against which letter does it help?",
+          "answer": "R. Nobody can deny it any more."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "A stranger sends \"open\" to the lock and pretends to be the owner's phone. Which STRIDE word fits?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "484d2686e3c1d9f46f3613ef609218e93ef2efe867aad5aa677f4b6a74385005",
+              "bd027086e3733d8b73f6050cc20842b5b2c5ecaca0e866e7e8fcbb3e729aa9fe"
+            ]
+          },
+          "hints": [
+            "The first letter."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "A device gets so many requests that its battery is empty after a day. Which STRIDE word fits?",
+          "kind": "answer",
+          "format": "****** ** *******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ab756905060d7ecf4c6dcd0774250e58f0d99c3352cf8993660e48c853b551ef",
+              "e6177caaea3b3164ab1aeabfc7eddda66c76c55242e43d5678d0829ebc725ab8",
+              "4d486a527c30b4618497576e7c282c78b34e21ab9418331893f3a6d045eec8e3"
+            ]
+          },
+          "hints": [
+            "It becomes unusable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Review",
+      "gist": "Multiply two columns for each line, sort by the result and count how many reach the limit from the rules.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your team has written down twelve threats to the lock. Tomorrow is the meeting where it is decided what must be fixed before the sale."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat RULES.txt\n$ head -4 threats.csv"
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The mathematical tools that keep these promises."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the risks in `threats.csv`",
+          "Enter the result in `review`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk -F, 'NR > 1 {print $5 * $6, $1, $3}' threats.csv` calculates all of them. `sort -rn` puts the biggest on top.",
+          "For counting, let `awk` print only the lines with `$5 * $6 >= 12` and send them to `wc -l`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which threat has the highest risk? (id)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0a0a57f906b206e284ff17d9559d30940ebd0be4673da3a26c1d493ab99e68e5"
+            ]
+          },
+          "hints": [
+            "Sort the products."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many threats must be fixed before the sale?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8980e3f00b09b6d485e3a581600c1a77378e4dec87af21334842e708e5004007"
+            ]
+          },
+          "hints": [
+            "12 itself counts, too."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What flag does the review give you?",
+          "kind": "flag",
+          "format": "THM{****_***_***_******_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "5a61cd7b33262cf714c9ea3bc86a0ea1313a0e3b37c95df892212c6c45ebd818"
+            ]
+          },
+          "hints": [
+            "T09: a guest gives himself more rights than allowed."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I drew the map before building the wall.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

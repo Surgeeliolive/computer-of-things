@@ -1,0 +1,492 @@
+{
+  "id": "cs-p2-m3-r3",
+  "code": "CS 14",
+  "title": "Trees, Heaps & Tries",
+  "subtitle": "Structures that branch",
+  "description": "Search trees keep data sorted, heaps always have the most important item ready, and tries find words by their beginning. See how each one works and walk through a real tree.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Data structures",
+    "Trees",
+    "Heaps"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "tree-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to tree-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "tree-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "tree.txt     one node per line: number, left child, right child, letter\n             \"-\" means that there is no child. The root is node 104.\nroutes.txt   a small routing table\nheap.txt     a min-heap stored as an array\n",
+          "tree.txt": "121 - - _\n106 - 127 o\n129 - - o\n111 - - e\n115 129 113 t\n113 - 119 _\n101 - - g\n124 - 111 l\n110 109 122 i\n102 112 118 r\n128 124 105 f\n118 108 116 e\n114 - - T\n108 - - t\n112 125 117 t\n109 - - _\n120 110 - s\n123 128 106 r\n125 123 - h\n100 - - }\n107 114 103 H\n105 - 121 t\n116 - 100 d\n103 - - M\n117 120 - o\n122 - 126 s\n104 107 102 {\n126 - - _\n119 - - r\n127 115 101 i\n",
+          "routes.txt": "prefix        next hop\n10.0.0.0/8    core\n10.20.0.0/16  branch\n10.20.30.0/24 lab\n0.0.0.0/0     internet\n",
+          "heap.txt": "index  0  1  2  3  4  5  6  7  8  9\nvalue  2  5  3  9  6  8  4 12 10  7\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "tree = {}\nfor line in open(\"tree.txt\"):\n    number, left, right, letter = line.split()\n    tree[number] = (left, right, letter)\n\ndef walk(number):\n    if number == \"-\":\n        return \"\"\n    left, right, letter = tree[number]\n    return letter + walk(left) + walk(right)      # the order is not right yet\n\nprint(walk(\"104\"))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Search Trees",
+      "gist": "In a binary search tree everything smaller is on the left and everything larger on the right. Each comparison sends you down one level.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Insert and search in a binary search tree",
+            "Walk through a tree in three orders",
+            "Use a heap as a priority queue",
+            "Find prefixes with a trie"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **tree** has a **root** at the top. Each node can have **children**, and a node without children is a **leaf**. A **binary** tree has at most two children per node."
+        },
+        {
+          "type": "p",
+          "text": "In a **binary search tree** there is a rule for every node: smaller values to the left, larger ones to the right."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "              50\n            /    \\\n          30      70\n         /  \\    /\n       20    40 60",
+          "caption": "insert 50, 30, 70, 20, 40, 60"
+        },
+        {
+          "type": "p",
+          "text": "To find 40: smaller than 50, go left. Larger than 30, go right. Done, in three steps. The number of levels, the **height**, decides how long a search takes."
+        },
+        {
+          "type": "p",
+          "text": "In contrast to a hash table everything stays in order. \"All entries between 30 and 60\" is easy for a tree and hopeless for a hash table."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You insert 1, 2, 3, 4, 5 in this order. What does the tree look like?",
+          "answer": "Each new value is larger than all others, so it always goes to the right. The tree has become a list, and searching is slow again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Now insert 65 into the tree above. Under which node does it hang?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8237ad86d3e99fa21ac24cc0ccdb6f6e452dc4937b29e103f70264bb3034b8fc",
+              "74446696d64e350bd68711e5939b3a31fffdbc7cf4a95b63c770d4aedf0fd33f",
+              "e1f1ce48e2c587b24415ac17a723bfc2a9ab22ef60a2e58bda5a6a88d68d02e0"
+            ]
+          },
+          "hints": [
+            "Larger than 50, smaller than 70, and then?"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call a node without children?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6209e1c071fdc2f2cb84d8da30d8345d16249571b4f395b6eaa9fe6c6bfa1f8f",
+              "659d1ebc080f4729e243d25c8b971365e8e75c5eebbb00a9962cf47943da0d3c"
+            ]
+          },
+          "hints": [
+            "It hangs at the very end of a branch."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Walking Through a Tree",
+      "gist": "The three walks differ only in when they visit the node itself: before its sides, between them, or after them. One of them gives you a search tree in sorted order.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "To visit every node, recursion is the natural tool. The only question is **when** you handle the node itself:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Name",
+            "Order",
+            "Good for"
+          ],
+          "rows": [
+            [
+              "pre-order",
+              "node, left, right",
+              "copying a tree"
+            ],
+            [
+              "in-order",
+              "left, node, right",
+              "sorted output"
+            ],
+            [
+              "post-order",
+              "left, right, node",
+              "deleting, adding up sizes"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def walk(node):\n    if node is None:\n        return\n    walk(node.left)\n    print(node.value)        # in the middle: in-order\n    walk(node.right)"
+        },
+        {
+          "type": "p",
+          "text": "For the tree from the last task, in-order gives 20, 30, 40, 50, 60, 70: sorted."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want to know how much space a folder with all its subfolders needs. Which order fits?",
+          "answer": "Post-order: first all the children, and then the folder itself, because its sum depends on theirs."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which order do you get the values of a search tree sorted? (the first word)",
+          "kind": "answer",
+          "format": "**-*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7a4458b0ac3cfb9f438f7bb06e8391849706dc98264d5cabafda320cbf38677d",
+              "1fb4b93bd5ec48a0cf417c05dd8b52644be15d649b198d59b15888506757803e"
+            ]
+          },
+          "hints": [
+            "The node comes between its two sides."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the first value of a post-order walk through the tree above?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f6791a07ca9af88bb597c383aa08b61e8444225b2f385ad945d29197dbded22",
+              "d5a554057f11f4746641561d0d2150970b8a0af5ec0aeeb626d5c5dda2003e66"
+            ]
+          },
+          "hints": [
+            "Go left as far as you can. Children come before their parent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Staying in Balance",
+      "gist": "A balanced tree with a million values has only about twenty levels. Red-black trees and B-trees rebuild themselves a little at each insert to stay that way.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A tree with n values needs at least log₂(n + 1) levels, and in the worst case n. A million values fit into **20** levels, or fill a chain of a million."
+        },
+        {
+          "type": "p",
+          "text": "**Balanced trees** repair themselves with every insert. Small rotations keep the two sides about equal:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**AVL** and **red-black trees**: used in the standard libraries of Java and C++, and in the Linux kernel.",
+            "**B-trees**: hundreds of keys per node. Databases use them, because each node is one block on the disk, and three or four reads are enough for billions of rows."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A tree without balancing has the same weakness as a hash table: someone who sends sorted input turns it into a list. If the order comes from strangers, use a balanced tree."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a database index use wide nodes with hundreds of keys, and not two per node?",
+          "answer": "Reading a block from the disk is slow, and reading one more key inside it costs nearly nothing. Wide nodes mean few levels."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many levels does a tree with 1,000 values need at least?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "29820247a112c700034d89699e1cb2250d173644b10bd6a13b53158b9b26ba88",
+              "69b05ba01d069855d75235111783df23f652434f9f48376c3b6dd801c1c0d121"
+            ]
+          },
+          "hints": [
+            "2 to the power of 10 is 1,024."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which kind of tree do databases use for their indexes?",
+          "kind": "answer",
+          "format": "*-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2aff00c7435461813c520ce432fc27e41a47964563df92c03e1ff75e52b1743e",
+              "a90eaf614a743cf61a4f60c9c9271b07a89d4852c27e27d486c5e5d5d3593dee",
+              "f28ae4a614ee89703a52affdeffa4c2425932ebfcc1dd21b7f2f0a79e5e868c2"
+            ]
+          },
+          "hints": [
+            "One letter and the word tree."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Heaps and Tries",
+      "gist": "A heap always has the smallest value on top, and it fits into a plain array. A trie stores words letter by letter, so all words with the same beginning share a path.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **heap** answers just one question, but very fast: what is the smallest value? Each parent is smaller than its children. The two sides don't have to be sorted."
+        },
+        {
+          "type": "p",
+          "text": "It needs no pointers. Stored in an array, the node with index i has its children at **2i + 1** and **2i + 2**, and its parent at (i − 1) // 2."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@tree-lab:~$ cat heap.txt"
+        },
+        {
+          "type": "p",
+          "text": "Operating systems use a heap as a **priority queue**: which task is next, which timer runs out first?"
+        },
+        {
+          "type": "p",
+          "text": "A **trie** stores words along the edges, one letter per level. \"car\", \"card\" and \"care\" share the path c → a → r. That makes it perfect for everything that starts with something: suggestions while you type, and routing tables."
+        },
+        {
+          "type": "p",
+          "text": "A router looks for the **longest prefix** that fits an address:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@tree-lab:~$ cat routes.txt"
+        },
+        {
+          "type": "p",
+          "text": "10.20.30.7 fits three entries plus the last one, and the longest wins: `lab`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is a heap a sorted array?",
+          "answer": "No. Only the first place is certain. Taking out the smallest value again and again does give you a sorted order, and that is the algorithm heapsort."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "At which index is the parent of the node with index 9?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f35b1203d04db783c09458e758c14224bacdd1de7cfcf8c0d1e533d1c4f5970",
+              "1237cece8289b32a046802afd1ea21306d0c329d4e3694109eab72a9229a635a"
+            ]
+          },
+          "hints": [
+            "(9 − 1) // 2"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "In `heap.txt`, what is the value of the left child of index 2?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1dd2be61641ac6ede134d91b3576b2c0fecad9f5f6074240ab4455dd87c1077c",
+              "c6a83276081d57d747b70d1252d5c09233870971b8237e5bd7f6172cbcf90d2c"
+            ]
+          },
+          "hints": [
+            "The left child of i is at 2i + 1."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which next hop does the router choose for 10.20.99.1?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c68d023df7e56c1c7853a333ad61805fce4ee3aa9a4f3cc6563e3403fcb609ad"
+            ]
+          },
+          "hints": [
+            "10.20.30.0/24 doesn't fit, because the third number is different.",
+            "Of the ones that fit, take the longest prefix."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Read the Tree",
+      "gist": "The nodes of a tree are stored in a file. Walk through it in the right order, and the letters form a text. A second function gives the number of levels.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@tree-lab:~$ head -2 README.txt\nstudent@tree-lab:~$ head -3 tree.txt"
+        },
+        {
+          "type": "p",
+          "text": "The nodes are stored in random order, but each one knows its children. The program in the Code Sandbox walks through the tree and prints the letters. The walk is pre-order, and the text comes out scrambled. Change one line so that it becomes in-order."
+        },
+        {
+          "type": "p",
+          "text": "Then write a second function that returns the **number of levels**: 0 for an empty tree, otherwise 1 plus the larger of the two sides."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Graphs again, and this time you walk through them with code."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Look at `tree.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In-order means: `return walk(left) + letter + walk(right)`.",
+          "`def levels(number): return 0 if number == \"-\" else 1 + max(levels(tree[number][0]), levels(tree[number][1]))`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which text does the tree contain? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{****_****_*****_**_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "aee8e28cc09ebef6239aaa797e89a661f39a01430381fe6a13d0dbafc7656d20"
+            ]
+          },
+          "hints": [
+            "The letter belongs between the two calls."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many levels does the tree have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "22142703e14a6a87c3dddb652c39306acdf5c4a97c6086706657865433ae6b50"
+            ]
+          },
+          "hints": [
+            "`1 + max(...)` of both sides, and 0 for \"-\"."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "How many leaves does it have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c2a594b1c83da1f7aa6affe897a27bef1adea64445a18596a86f1e9900c41676"
+            ]
+          },
+          "hints": [
+            "A leaf has a \"-\" on both sides."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I can walk through a tree in the order I need.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

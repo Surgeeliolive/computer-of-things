@@ -15,6 +15,194 @@ function setup() {
   return { shell, run }
 }
 
+/** A terminal in a lab of its own, with some DNS records and a few files. */
+function admin() {
+  const shell = new Shell({
+    hostname: 'admin-pc',
+    user: 'student',
+    home: '/home/student',
+    filesystem: { home: { student: { 'a.csv': 'b,10\na,9\nc,100\n', 'app.log': 'one\ntwo\nERROR disk full\nthree\nfour\n', 'old.log': 'x\n', 'big.iso': 'x' } } },
+    sizes: { '/home/student/big.iso': 3_000_000 },
+    ages: { '/home/student/old.log': 40, '/home/student/app.log': 2 },
+    network: {
+      localIp: '10.0.0.5',
+      gateway: '10.0.0.1',
+      hosts: [
+        { ip: '10.0.9.7', hostname: 'web-01', os: 'Linux', latencyMs: 9, ports: [], hops: ['10.0.5.1'] },
+        { ip: '10.0.0.20', hostname: 'desk', os: 'Windows 11', ports: [] },
+      ],
+      dns: { 'shop.example': { A: ['10.0.9.7'], MX: ['10 mail.shop.example.'] }, 'www.shop.example': { CNAME: ['shop.example.'] } },
+    },
+  } as unknown as LabSpec)
+  return (line: string) => stripAnsi(shell.submit(line).chunks.map((c) => c.text).join(''))
+}
+
+describe('admin tools', () => {
+  it('dig follows the chain, knows who is in charge of a zone and keeps each lifetime', () => {
+    const shell = new Shell({
+      hostname: 'pc',
+      user: 'student',
+      home: '/home/student',
+      filesystem: { home: { student: {} } },
+      network: {
+        localIp: '10.0.0.5',
+        gateway: '10.0.0.1',
+        hosts: [
+          { ip: '10.0.0.53', hostname: 'ns1.shop.example', os: 'Linux', ports: [{ port: 53, proto: 'tcp', service: 'domain' }] },
+          { ip: '10.0.0.66', hostname: 'fake.example', os: 'Linux', ports: [{ port: 53, proto: 'tcp', service: 'domain' }], dns: { 'shop.example': { A: ['6.6.6.6'] } } },
+        ],
+        dns: {
+          'shop.example': { NS: ['ns1.shop.example.'], A: ['10.0.9.7'], TTL: ['3600'], RRSIG: ['A 13 2 3600 20270101000000 20261201000000 4711 shop.example. c2ln'], AXFR: ['shop.example. 3600 IN A 10.0.9.7'] },
+          'www.shop.example': { CNAME: ['shop.example.'] },
+        },
+      },
+    } as unknown as LabSpec)
+    const run = (line: string) => stripAnsi(shell.submit(line).chunks.map((x) => x.text).join(''))
+    expect(run('dig +noall +answer www.shop.example')).toMatch(/www\.shop\.example\.\s+300\tIN\tCNAME\tshop\.example\.\nshop\.example\.\s+3600\tIN\tA\t10\.0\.9\.7\n/)
+    expect(run('dig @ns1.shop.example shop.example')).toContain(';; flags: qr aa rd; QUERY')
+    expect(run('dig shop.example')).toContain(';; flags: qr rd ra; QUERY')
+    expect(run('dig +dnssec shop.example')).toMatch(/flags: qr rd ra ad;[\s\S]*IN\tRRSIG\tA 13 2/)
+    expect(run('dig shop.example ANY')).not.toMatch(/AXFR|TTL/)
+    expect(run('dig +short @fake.example shop.example')).toBe('6.6.6.6\n')
+    expect(run('dig +short @ns1.shop.example shop.example')).toBe('10.0.9.7\n')
+    expect(run('nslookup shop.example 10.0.0.66')).toContain('Address: 6.6.6.6')
+    expect(run('host shop.example fake.example')).toContain('has address 6.6.6.6')
+    const trace = run('dig +trace www.shop.example')
+    expect(trace).toMatch(/\.\s+\d+\tIN\tNS\ta\.root-servers\.net\.[\s\S]*example\.\s+\d+\tIN\tNS[\s\S]*shop\.example\.\s+\d+\tIN\tNS\tns1\.shop\.example\.[\s\S]*www\.shop\.example\.\s+300\tIN\tCNAME/)
+    expect(trace).toContain('from 10.0.0.53#53(ns1.shop.example)')
+  })
+
+  it('shows a TTL that fits the system and the way there', () => {
+    const run = admin()
+    expect(run('ping -c 1 web-01')).toContain('ttl=62 ')
+    expect(run('ping -c 1 desk')).toContain('ttl=128 ')
+  })
+
+  it('matches a hash in a case pattern', () => {
+    const run = admin()
+    expect(run(`printf '# note\\n\\nweb\\n' | while read -r n; do case "$n" in ""|"#"*) continue;; esac; echo "got $n"; done`)).toBe('got web\n')
+  })
+
+  it('sed 0,/x/ stops at the first match, even in line 1', () => {
+    const shell = new Shell(lab)
+    const text = (line: string) => shell.submit(line).chunks.map((c) => c.text).join('')
+    expect(text("printf 'a\\nb\\nc\\nb\\n' | sed '0,/b/{/b/d}'")).toBe('a\nc\nb\n')
+    expect(text("printf 'b\\nb\\n' | sed '0,/b/s/b/X/'")).toBe('X\nb\n')
+    expect(text("printf 'ELF Header:\\n  Type: DYN\\n' | grep -c Type")).toBe('1\n')
+  })
+
+  it('waits for the rest of a line while a quote is open', () => {
+    const shell = new Shell(lab)
+    const text = (line: string) => shell.submit(line).chunks.map((c) => c.text).join('')
+    expect(text('echo "one')).toContain('still open')
+    expect(text('two" | wc -l')).toBe('2\n')
+    expect(text("python3 -c 'def f(x):")).toContain('Ctrl+C')
+    expect(text('    return x + 1')).toBe('')
+    expect(text("print(f(3))'")).toBe('4\n')
+    text("echo don't")
+    shell.interrupt()
+    expect(text("echo done # don't wait")).toBe('done\n')
+  })
+
+  it('lets one lab program answer to several names', () => {
+    const shell = new Shell({ ...lab, tools: { javac: 'import sys\nprint(sys.argv)', java: '=javac' } } as LabSpec)
+    expect(shell.submit('java Main x').chunks.map((c) => c.text).join('')).toBe("['java', 'Main', 'x']\n")
+  })
+
+  it('adds colours only to what goes to the screen', () => {
+    const shell = new Shell(lab)
+    const raw = (line: string) => shell.submit(line).chunks.map((c) => c.text).join('')
+    raw("printf 'red\\nblue\\n' > /home/student/c.txt")
+    expect(raw('grep red c.txt')).toContain('\x1b[')
+    expect(raw('echo "$(grep red c.txt)"')).toBe('red\n')
+    expect(raw('for i in 1; do grep red c.txt; done | cat')).toBe('red\n')
+    expect(raw('for i in 1; do echo red; done | grep red | cat')).toBe('red\n')
+    expect(raw('for i in 1; do grep red c.txt; done > out.txt; cat out.txt')).toBe('red\n')
+    expect(raw('look() { grep red c.txt; }; look | cat')).toBe('red\n')
+  })
+
+  it('runs a subshell written without spaces', () => {
+    const run = admin()
+    expect(run('(echo b; echo a) | sort')).toBe('a\nb\n')
+    expect(run("(echo 'x#1' | cut -d '#' -f 2; echo y) | tr -d '\\n'")).toBe('1y')
+    expect(run('(cd /; pwd); pwd')).toBe('/\n/home/student\n')
+    expect(run('echo one | (cat; echo two)')).toBe('one\ntwo\n')
+    expect(run('echo "a;(b)" $(echo c)')).toBe('a;(b) c\n')
+  })
+
+  it('runs every part of a scheduled command line', () => {
+    const shell = new Shell({ ...lab, cron: ['[ -f /tmp/go ] && echo one > /tmp/a; echo two > /tmp/b'] } as LabSpec)
+    const run = (line: string) => stripAnsi(shell.submit(line).chunks.map((c) => c.text).join(''))
+    run('touch /tmp/go')
+    expect(run('cat /tmp/a /tmp/b')).toBe('one\ntwo\n')
+    run('chmod o+w /tmp/go')
+    expect(run('find /tmp -type f -perm -o+w')).toBe('/tmp/go\n')
+    expect(run('id -un')).toBe('student\n')
+  })
+
+  it('sorts by a column, by size and by version', () => {
+    const run = admin()
+    expect(run('sort -t, -k2,2n a.csv')).toBe('a,9\nb,10\nc,100\n')
+    expect(run('sort -t , -k 2 -nr a.csv')).toBe('c,100\nb,10\na,9\n')
+    expect(run("printf '1.10\\n1.9\\n' | sort -V")).toBe('1.9\n1.10\n')
+    expect(run("printf '1K\\n3M\\n200\\n' | sort -rh")).toBe('3M\n1K\n200\n')
+  })
+
+  it('shows lines around a match', () => {
+    const run = admin()
+    expect(run('grep -A1 -B1 ERROR app.log')).toBe('two\nERROR disk full\nthree\n')
+    expect(run('grep -n -C 1 ERROR app.log')).toBe('2-two\n3:ERROR disk full\n4-three\n')
+    expect(run("grep -oP 'disk \\K\\w+' app.log")).toBe('full\n')
+    expect(run('grep -m1 o app.log')).toBe('one\n')
+  })
+
+  it('reads and writes dates', () => {
+    const run = admin()
+    expect(run("date -d '2026-12-01 +3 days' +%F")).toBe('2026-12-04\n')
+    expect(run('date -d @0 +%H:%M:%S')).toBe('00:00:00\n')
+    expect(run("date -d 'Dec 1 2026 14:30' '+%A %R'")).toBe('Tuesday 14:30\n')
+    expect(run('date -d nonsense')).toContain('invalid date')
+  })
+
+  it('finds files by age and size', () => {
+    const run = admin()
+    expect(run('find . -name "*.log" -mtime +30')).toBe('./old.log\n')
+    expect(run('find . -size +1M')).toBe('./big.iso\n')
+    expect(run('ls -S | head -1')).toBe('big.iso\n')
+    expect(run('du -h big.iso')).toBe('2.9M\tbig.iso\n')
+  })
+
+  it('packs, lists, unpacks and checks files', () => {
+    const run = admin()
+    run('mkdir d; cp a.csv d; tar czf d.tgz d')
+    expect(run('tar tzf d.tgz')).toBe('d/\nd/a.csv\n')
+    run('rm -r d; tar xzf d.tgz')
+    expect(run('cat d/a.csv')).toContain('b,10')
+    run('gzip app.log')
+    expect(run('zgrep ERROR app.log.gz')).toBe('ERROR disk full\n')
+    run('sha256sum a.csv old.log > sums; echo y >> old.log')
+    expect(run('sha256sum -c sums')).toContain('a.csv: OK\nold.log: FAILED\n')
+  })
+
+  it('looks up names, mail servers and routes', () => {
+    const run = admin()
+    expect(run('dig +short www.shop.example')).toBe('shop.example.\n10.0.9.7\n')
+    expect(run('dig +short shop.example MX')).toBe('10 mail.shop.example.\n')
+    expect(run('dig nothere.example')).toContain('NXDOMAIN')
+    expect(run('dig +short -x 10.0.9.7')).toBe('shop.example.\n')
+    expect(run('traceroute shop.example').split('\n')).toHaveLength(5)
+  })
+
+  it('calculates and keeps lists', () => {
+    const run = admin()
+    expect(run("echo 'scale=2; 10/3' | bc")).toBe('3.33\n')
+    expect(run('expr 3 + 4 \\* 2')).toBe('11\n')
+    expect(run('mapfile -t rows < a.csv; echo "${#rows[@]} ${rows[1]}"')).toBe('3 a,9\n')
+    run("echo '0 2 * * * /opt/backup.sh' | crontab -")
+    expect(run('crontab -l')).toBe('0 2 * * * /opt/backup.sh\n')
+  })
+})
+
 describe('basic commands', () => {
   it('knows who and where you are', () => {
     const { run } = setup()
@@ -219,7 +407,7 @@ describe('shell conveniences', () => {
     const { shell } = setup()
     expect(shell.complete('cat fla').line).toBe('cat flag1.txt ')
     expect(shell.complete('cd doc').line).toBe('cd documents/')
-    expect(shell.complete('who').line).toBe('whoami ')
+    expect(shell.complete('whoa').line).toBe('whoami ')
     const ambiguous = shell.complete('h')
     expect(ambiguous.candidates).toEqual(expect.arrayContaining(['head', 'help', 'history']))
   })

@@ -1,0 +1,482 @@
+{
+  "id": "cce-p2-m4-r4",
+  "code": "CCE 18",
+  "title": "Firmware, UEFI & the Boot Process",
+  "subtitle": "What happens before the operating system",
+  "description": "Between the power button and the login, half a dozen programs hand over control to each other. Follow the chain, read a boot log, and find the loader that doesn't belong.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "UEFI",
+    "Boot",
+    "Firmware"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "bootlab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to bootlab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "bootlab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "boot.log": "[    0.000000] firmware: UEFI 2.80 by COT Labs, version 1.14\n[    0.000000] secureboot: Secure boot disabled\n[    0.412331] boot entry: Boot0003 \"Firmware Updater\"\n[    0.587120] loader: \\EFI\\tools\\updater.efi started\n[    0.731904] loader: \\EFI\\cot\\grubx64.efi started\n[    1.204417] kernel: Linux version 6.8.0-cot starting\n[    1.918220] initramfs: looking for root file system\n[    2.671554] root: /dev/nvme0n1p2 mounted (ext4)\n[    3.022108] init: systemd 255 running as PID 1\n[    7.840019] login: graphical target reached\n",
+          "approved.sha256": "ead8a3b2cfe9ee3605fa4ed23631044983c46d641c21f3f0f1dbf426a7e0182a  EFI/BOOT/BOOTX64.EFI\n22e151a886d49aefa9fe1e2929eaeb265b1f0b3f1a0aefc25e54c104fb3bf3d5  EFI/cot/shimx64.efi\n0e0fce9629a8ba156a13671fba2bbdeba7b6924ae4dc7eaee934eb6d8949a105  EFI/cot/grubx64.efi\nfe48b92937df4d3341660e9dd9acce4dd0618a10a4c37c51ae33a1fe9c5f1dba  EFI/cot/mmx64.efi\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "boot": {
+        "vmlinuz-6.8.0-cot": "MZ kernel image\n",
+        "initrd.img-6.8.0-cot": "initramfs archive\n",
+        "efi": {
+          "EFI": {
+            "BOOT": {
+              "BOOTX64.EFI": "MZ shim 15.8 fallback loader\nsigned: Microsoft UEFI CA\n"
+            },
+            "cot": {
+              "shimx64.efi": "MZ shim 15.8\nsigned: Microsoft UEFI CA\n",
+              "grubx64.efi": "MZ GRUB 2.12\nsigned: CoT Linux\n",
+              "mmx64.efi": "MZ MokManager\nsigned: CoT Linux\n"
+            },
+            "tools": {
+              "updater.efi": "MZ loader stage\nnot signed\nchainload \\EFI\\cot\\grubx64.efi\nmarker THM{trust_starts_at_power_on}\n"
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "efibootmgr": "BootCurrent: 0003\nTimeout: 1 seconds\nBootOrder: 0003,0001,0002\nBoot0001* CoT Linux\nBoot0002* UEFI USB Device\nBoot0003* Firmware Updater\n",
+      "efibootmgr -v": "BootCurrent: 0003\nTimeout: 1 seconds\nBootOrder: 0003,0001,0002\nBoot0001* CoT Linux\tHD(1,GPT,6f1d,0x800,0x100000)/File(\\EFI\\cot\\shimx64.efi)\nBoot0002* UEFI USB Device\tUsbWwid(781,5581,0)\nBoot0003* Firmware Updater\tHD(1,GPT,6f1d,0x800,0x100000)/File(\\EFI\\tools\\updater.efi)\n",
+      "mokutil --sb-state": "SecureBoot disabled\n",
+      "lsblk": "NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS\nnvme0n1     259:0    0 476.9G  0 disk\n├─nvme0n1p1 259:1    0   512M  0 part /boot/efi\n└─nvme0n1p2 259:2    0 476.4G  0 part /\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Relay Race",
+      "gist": "Each program in the chain does its job, loads the next one and hands over. Firmware comes first, the login last.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Put the stages of a boot in order",
+            "Compare BIOS and UEFI",
+            "Explain what Secure Boot checks",
+            "Find a strange loader in the boot chain"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "When the power comes on, the processor knows nothing about disks or files. It starts at one fixed address, the **reset vector**, and finds the **firmware** there, in a small flash chip on the board. Then a relay race begins:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "firmware → bootloader → kernel → initramfs → root file system → init → login"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Stage",
+            "Job"
+          ],
+          "rows": [
+            [
+              "Firmware",
+              "test and set up the hardware, find something to start"
+            ],
+            [
+              "Bootloader (GRUB)",
+              "load the kernel, offer a menu"
+            ],
+            [
+              "Kernel",
+              "take control of processor, memory and devices"
+            ],
+            [
+              "initramfs",
+              "a tiny system in memory that finds the real disk"
+            ],
+            [
+              "init (systemd)",
+              "the first normal process, PID 1, starts everything else"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@bootlab:~$ cat boot.log"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the kernel need an initramfs?",
+          "answer": "The real disk may be encrypted, or need a driver that is stored on that very disk. The small system in memory already has what is needed to open it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which process gets the PID 1 on this machine?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fd755b103de875b0d6a0a1531780e5fbdddeabad7036e1286d32bc79c0d8c284",
+              "502569060fd9f1f2a8fcbe7efab34dfc007643d9d1d48d29c23ae0059034be30"
+            ]
+          },
+          "hints": [
+            "Look for \"PID 1\" in `boot.log`."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call the address where a processor starts after power-on? (two words)",
+          "kind": "answer",
+          "format": "***** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4b31fb433241dd6933ae59cea6d220f47476093107c69d493bbfe0a10aa0cde0",
+              "74709ea5fd5112783081daa40c12b12d42e40d826e249087f3c20a8535d4452a"
+            ]
+          },
+          "hints": [
+            "It is used after each reset."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "How many seconds did this machine need from the first line to the login? (whole number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7e4babb3cbecc5f16c606b376c1643a395a4d9318e59a85711b02f355222562e",
+              "f4c7d8746b9225d8fddde6c3f6bc148fadf9a7f6a0d0453207d467c46f9421cd",
+              "0fb9f2e2b3f32921222e307b1ac1bf094e50ed905de3c46b53f0579fd70923ed",
+              "a6af13ad940455e2e5a57f644fb28233e144af6251704697b45de559cf05f2ef"
+            ]
+          },
+          "hints": [
+            "The numbers in brackets are seconds. Round the last one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "BIOS and UEFI",
+      "gist": "The old BIOS loaded 512 bytes and jumped into them. UEFI understands file systems and starts normal program files.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **BIOS** dates from 1981. It loads the first 512 bytes of the disk, the **MBR**, and runs them. It has no idea what a file is."
+        },
+        {
+          "type": "p",
+          "text": "**UEFI** is its successor and works like a small operating system:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "It reads a special partition, the **ESP** (EFI system partition), formatted with FAT.",
+            "Loaders are normal files there, with the ending `.efi`.",
+            "It keeps a list of boot entries in its own memory, so several systems can live side by side.",
+            "Disks use **GPT** partition tables, with room for 128 partitions and more than 2 TB."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@bootlab:~$ lsblk\nstudent@bootlab:~$ find /boot/efi -name '*.efi'"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Can't boot any more?",
+          "text": "Often only the boot entry is gone, and all your data is still there. A rescue stick can write the entry again."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You plug a disk from 2008 into a new PC, and it doesn't start. Why could that be?",
+          "answer": "It was set up for the BIOS way, with a loader in the MBR. Many new machines only start `.efi` files from an ESP."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the short name of the partition with the `.efi` files?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "887ffd470cd7372d49b567119f73c57f4cca40e40ca23b1fec7ca87243e150cc",
+              "591259e7cdd70955f10f10126b82f262cbd0076b31c9911aca6aba3d5d5974e2"
+            ]
+          },
+          "hints": [
+            "EFI system partition."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which partition of this machine is the ESP? (its name in `lsblk`)",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "89cd015bd3f11c1e6c213406c9fababd7ffff5cfe70bf4cf2c89445abb729026",
+              "3c808f3fb18e580db922877d69148f7b5d97d9bd15e6038a91177894ee20ef40"
+            ]
+          },
+          "hints": [
+            "It is mounted at `/boot/efi`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Secure Boot: A Chain of Signatures",
+      "gist": "With Secure Boot each stage checks the signature of the next one before it hands over. One unsigned link, and the race stops.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Whoever controls an early stage controls everything after it. A **bootkit** hides in the loader, starts before the operating system, and can lie to every virus scanner."
+        },
+        {
+          "type": "p",
+          "text": "**Secure Boot** answers with signatures. The firmware holds the public keys of trusted vendors:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "firmware checks → shim checks → GRUB checks → kernel checks → drivers"
+        },
+        {
+          "type": "p",
+          "text": "Each link starts the next one only if its signature is valid. **Measured boot** goes a step further: it stores a fingerprint of every stage in the TPM, a small security chip. Disk encryption can then refuse to open when a fingerprint has changed."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@bootlab:~$ mokutil --sb-state"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Secure Boot only helps when it is on, and when the firmware settings are protected with a password. Otherwise anyone at the keyboard switches it off in a minute."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Secure Boot is on, and an attacker replaces GRUB with a version of their own. What happens?",
+          "answer": "The signature doesn't fit, so the shim refuses to start it. The machine stops with an error instead of running the wrong program."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call malware that hides in the boot chain?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8bca64f1b87a73b4c3636494868e340b025e96398ae41399a0a9a7bd577d2fa3",
+              "a87f82887482487dd08c5317bd97f43ff6249205dc040d77bbd75e8e985ea8e3"
+            ]
+          },
+          "hints": [
+            "It is like a rootkit, but it starts with the boot."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Is Secure Boot on or off on this machine?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "08476ef683bb763e06f0546f14146a1a33cd45dd2b30f6661c8906c0d5be1abf",
+              "753c8dcbaf5e7b4e1c3d0d84db7348bd419bb7f7a4cf36e8127c27823fd5f81b",
+              "7897c62ea899912c8a09efcf6b4c5588d40293a7ae226155058760b67fbe8650",
+              "71f0448a80775bfa01d49630b5aab06fe4622ebe586c848cdda8738e4d2dc349"
+            ]
+          },
+          "hints": [
+            "Run `mokutil --sb-state`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Loader That Doesn't Belong",
+      "gist": "The machine starts through an entry that nobody ordered. Follow it to its file, and compare the fingerprints with the approved list.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The security team keeps a list with the fingerprints of all approved loaders. This laptop started in a strange way, so check it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@bootlab:~$ efibootmgr\nstudent@bootlab:~$ head -2 approved.sha256"
+        },
+        {
+          "type": "p",
+          "text": "`BootCurrent` shows which entry was used, and `efibootmgr -v` also shows its file. Calculate the fingerprint of each loader with `sha256sum` and compare it with the list. Then look for readable text in the stranger with `strings`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `approved.sha256`",
+          "Calculate a fingerprint with `sha256sum`",
+          "Look into the strange loader with `strings`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`efibootmgr -v` shows that entry 0003 starts \\EFI\\tools\\updater.efi. On this machine that is /boot/efi/EFI/tools/updater.efi.",
+          "`find /boot/efi -name '*.efi' -exec sha256sum {} \\;` gives all fingerprints. The one from tools isn't in the list.",
+          "`strings /boot/efi/EFI/tools/updater.efi` shows that it calls the real GRUB afterwards, so nobody notices anything."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which boot entry did the machine use? (the four digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95325facb5cbb491095ea6c29417ce3e6933c08f94ec452cefc9580364fbb51a",
+              "d2444d6106ed34d1bfa1515feab3e9023097f6c4d409c6f3652cf18e5818a8b1",
+              "d2cc8ae665fa79a5491600e7b956097accd7190a6e63c5304747b25c997e2e69"
+            ]
+          },
+          "hints": [
+            "Look at `BootCurrent`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the file name of the loader that isn't on the approved list?",
+          "kind": "answer",
+          "format": "*******.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9e0f9596dd76c7c9eecf539de1fc1f652a3d12a01e72f86eae794bee007046c1",
+              "c04d1e091d1d586e38d3a275b2166fc2b6b6ebdbeacb7d590456e24d1fc76066",
+              "30432062ae8e623512ad931d193061b91755a10fe3ae55f120253d2deec177b2"
+            ]
+          },
+          "hints": [
+            "Compare `find /boot/efi -name '*.efi'` with the names in the list."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which marker is hidden in it? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{*****_******_**_*****_**}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c3ecff497c3d34bbc428eefc67e7364a83fe06fc7f6818c3a8a248c7291f7415"
+            ]
+          },
+          "hints": [
+            "`strings` with the full path of the file, starting with /boot/efi."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "How to Protect the Start",
+      "gist": "Switch Secure Boot on, protect the firmware settings, update the firmware and watch the boot entries.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Secure Boot **on**, with a firmware password.",
+            "Firmware updates like any other update. They close real holes.",
+            "Disk encryption that is tied to the TPM.",
+            "Compare boot entries and loader fingerprints with a known good state."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why did nobody notice the strange loader?",
+          "answer": "It started the real GRUB right afterwards. The machine came up as always, only a fraction of a second later."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have finished the first stage of the Pro path. Stage 2 opens the processor itself."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can name the stages between the power button and the login.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

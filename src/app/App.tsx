@@ -1,7 +1,7 @@
 import { TriangleExclamationPoint } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ErrorBoundary } from '../components/ErrorBoundary'
-import { OutOfMovesModal, Toasts, UpgradeModal } from '../components/Modals'
+import { Toasts } from '../components/Toasts'
 import { Logo, Titlebar, WindowControls } from '../components/Titlebar'
 import { Button } from '../components/ui'
 import { Dashboard } from '../pages/Dashboard'
@@ -115,8 +115,6 @@ export function App() {
           <main className="relative min-h-0 flex-1">
             <Pages />
           </main>
-          <UpgradeModal />
-          <OutOfMovesModal />
           <Toasts />
         </div>
       </AppProvider>

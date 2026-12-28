@@ -1,0 +1,512 @@
+{
+  "id": "cce-p4-m3-r5",
+  "code": "CCE 47",
+  "title": "Lab Safety, the Law & Responsible Disclosure",
+  "subtitle": "Healthy, legal and fair",
+  "description": "Learn how to work on open devices without getting hurt, what you may examine, and how to report a hole so that it actually gets closed.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Safety",
+    "Law",
+    "Disclosure"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "office",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to office, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "office\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "authorization.txt": "PERMISSION FOR A SECURITY TEST\nClient:    Hallberg Offices, signed by the managing director\nTester:    you\nPeriod:    2 March to 13 March, 8 am to 6 pm\nAllowed:   all devices in 192.168.70.0/24\nExcluded:  the fire alarm (.20) and the heating control (.250)\nNot part:  anything that belongs to other companies\nStop at once and call us if anything fails: +49 30 5550 144\n",
+          "targets.txt": "192.168.70.12   door controller\n192.168.70.15   door controller\n192.168.70.20   fire alarm\n192.168.70.31   camera\n192.168.71.5    camera of the neighbour company\n192.168.70.44   badge reader\n192.168.70.250  heating control\n203.0.113.40    cloud server of the maker\n",
+          "finding.txt": "Door controller LW-7, firmware 4.1: opens for every badge if the number is longer than 32 digits.\nFound: 5 March 2026\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "198.51.100.70",
+          "hostname": "lockworks.example",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 443,
+              "proto": "tcp",
+              "service": "https",
+              "version": "nginx"
+            },
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>Lockworks</h1><p>Doors that think.</p>"
+              },
+              "/.well-known/security.txt": {
+                "body": "Contact: mailto:psirt@lockworks.example\nContact: https://lockworks.example/report\nExpires: 2027-06-30T00:00:00Z\nPreferred-Languages: en, de\nPolicy: https://lockworks.example/security-policy\nAcknowledgments: https://lockworks.example/thanks\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tools": {
+      "coordinate": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Before you do anything:':\n    print('Before you do anything:')\nfor ask, want in [('How many devices from targets.txt may you test?', '4'), ('To which mail address do you report the finding?', 'psirt@lockworks.example'), ('Which day of June 2026 is 90 days after 5 March? (number)', '3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{ask_first_then_report}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Workbench",
+      "gist": "Unplug first, wait, measure, then touch. Mains voltage, charged capacitors, damaged batteries and hot irons hurt people every day.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Avoid the most common injuries",
+            "Explain what you may examine and what not",
+            "Read a permission and stay inside it",
+            "Report a finding responsibly"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Opening devices is part of this track. These rules are not negotiable:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Danger",
+            "Rule"
+          ],
+          "rows": [
+            [
+              "**mains voltage** (230 or 110 V)",
+              "pull the plug, don't just switch off. Beginners never work on an open device that is plugged in"
+            ],
+            [
+              "**capacitors**",
+              "in power supplies they stay charged after unplugging. Wait, then measure"
+            ],
+            [
+              "**lithium batteries**",
+              "never bend, pierce or solder. A swollen one goes outside into a metal box"
+            ],
+            [
+              "**soldering iron**",
+              "350 °C. Use a stand, fresh air, and wash your hands because of the lead"
+            ],
+            [
+              "**chips**",
+              "static electricity from your body kills them. Wear a wrist strap"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "How dangerous is 230 V? With wet hands a body has about 1,000 ohms. I = U / R gives 0.23 ampere. Already 0.03 can stop breathing."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Don't work alone",
+          "text": "Tell somebody when you work with more than 50 volts, and know where the main switch is. In an emergency: power off first, then help."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not just turn the switch of the device off?",
+          "answer": "Many switches interrupt only one of the wires. Behind them, voltage can still be there."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many milliamperes flow through 1,000 ohms at 230 volts?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a62c5fd0a758ae64adc9f99abc4e1ec8508b4deb30e8bdf76b091dff3d791e56",
+              "7fb6426756511abb0e46e327b30a3e81db579083f855f2edb311131bdaab6c9a"
+            ]
+          },
+          "hints": [
+            "0.23 A"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you do before you open a device with a mains plug?",
+          "kind": "answer",
+          "format": "****** **",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "80b4820902e7a3ffe2e588e3bac7164fd2aa0503e4af5cb3d917b698389efc06",
+              "99bce43cbb9067268d704465ce17b042ff509fe7620c2bbed9373fee993f747a",
+              "1a657f2b337a39f051fd94c200b387f4b703d9624c86b76d415b8ade3211057f",
+              "0863dc798269db87421900a1de7478f5e9f671f08aa51a7a5ee229c28d8c1248",
+              "d507987c8113123793f637fdb34485f94383d1a22d6d2f322ee904c80415e004"
+            ]
+          },
+          "hints": [
+            "Turning it off isn't enough."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Whose Device Is It?",
+      "gist": "Your own things you may examine almost freely. For everything else you need a yes in writing, and radio has its own rules.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The laws differ from country to country, and this room is no legal advice. But the core is the same nearly everywhere:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Your own device** at your own desk: you may open and examine it. Don't publish copied software, and expect to lose the warranty.",
+            "**Somebody else's device or system**: only with **permission**. Without it, access is a crime, even if the door was open and you broke nothing.",
+            "**Services on the internet** that your own device talks to belong to the maker. The device is yours, its server isn't.",
+            "**Radio**: receiving is mostly allowed, but the content of other people's messages is protected. Sending needs approved devices or a licence. Jamming is forbidden."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "text": "\"I only wanted to show how insecure it is\" doesn't protect you in court. The question is not what you intended, but whether you were allowed to."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You bought a used camera and find video clips of the last owner in it. What do you do?",
+          "answer": "Don't look, don't pass on, delete. It is somebody's private life. Tell the seller."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you need before you test a system that belongs to somebody else?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "175332a251a985bd1b2cea2607530152446a50cfbd3fe664cf7e016f1b8f06bd",
+              "78f51aeb5f555c78b0986d1b61a42543c8904e5675549bbda59a7d40cfb2a4b2",
+              "174bd2f998d633b032a66244c9eee875fcab678887ab9fc29477a6a62a82c1c9",
+              "7123fad5eaf742c63f1c3181f50209a32b541cd4ea3b64d388451dc9e0ebac43",
+              "fd2f14e9cad0c33f2a5122c4b724d5fbbf2583f9ad9e45f31c8b1c98ecfe69a5",
+              "4da9bc670f55db76edf1f9e02ac1cc984953a5158c2b871d6aa8bea739adade7",
+              "e66058f3815a3437a02d8e5d0b30e4df73d35aaa980009dc0b288b4274fcb027"
+            ]
+          },
+          "hints": [
+            "In writing."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "You own a smart lock. Does this allow you to attack the maker's server that it talks to? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f180bcdcf2f0d199b707369f17a083a317cd6719e81db562ce3438c8b1f86d02"
+            ]
+          },
+          "hints": [
+            "Whose computer is it?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Inside the Lines",
+      "gist": "A good agreement names who allows it, when, and which targets. Whatever isn't mentioned is forbidden, and in case of doubt you ask.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A permission is more than \"Sure, go ahead\". It should contain:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Who** gives it, and are they entitled to?",
+            "**What** may be tested (**scope**), and what is excluded?",
+            "**When?**",
+            "**How far?** Is it allowed to switch things off?",
+            "**Whom** do you call when something breaks?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat authorization.txt\n$ cat targets.txt"
+        },
+        {
+          "type": "p",
+          "text": "What isn't in scope is off limits. That is also true if you find the way there by accident. Then you stop, write it down and ask."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "During the test you discover a computer in the same network that isn't in the list, but is wide open.",
+          "answer": "Don't touch it. Tell the client about it. Maybe they extend the scope."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call the range of targets that are allowed?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "19accbc29cfe9096e5a12b2aa6d658ccea3b5a3f425155dd4ee087c8d7be511c",
+              "d3690a4ce30386205f9addda568ee3a830e7cda40d6304c21a30ef94262676c2"
+            ]
+          },
+          "hints": [
+            "It stands in point 2."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many devices from `targets.txt` may you test?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727"
+            ]
+          },
+          "hints": [
+            "Same network, not excluded, not owned by others."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Telling It the Right Way",
+      "gist": "First the maker, in private and with enough detail. Then a fair period to repair it, and only afterwards the public.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You have found a hole. What now?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Write it down**: device, version, what you did, what happened. So that others can repeat it.",
+            "**Find the contact.** Many makers have a file at a fixed place on their website: `/.well-known/security.txt`.",
+            "**Report in private**, with a proposed deadline. **90 days** is common.",
+            "**Help** with questions. Ask how far they are.",
+            "**Publish together**, when the repair is available. The hole gets a **CVE** number, a kind of international file number."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "This is **coordinated disclosure**. Publishing at once puts all owners at risk. Staying silent helps nobody either, because others will find it as well."
+        },
+        {
+          "type": "p",
+          "text": "If nobody reacts, the national CERT helps, the public emergency team for computer security."
+        },
+        {
+          "type": "p",
+          "text": "Never demand money for your silence. That is blackmail. Some makers pay voluntarily. Their rules are called a **bug bounty** programme."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The maker answers with a lawyer's letter. What now?",
+          "answer": "Stay polite, stop testing, and ask the national CERT to mediate. That is why everything should be documented and legal from the start."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the file number of a publicly known hole called? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "356586d0553cf5052bc7b24cc14712e341096857ee8c2662d6b1afe30ea1eac0",
+              "964dadddc229f7a6b4bdba8a7ab41ce55f9daeb888005e08ec443ca899ea032a",
+              "658460b00c1c461debf734f9f9a868b7e5417b2e8c455fa791894b8bc31f2b78",
+              "dc5baf46b2944829eec4ab42d4f41880f673228fcd50d80ffba1e88b52582d31"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call a programme in which makers pay for reported holes?",
+          "kind": "answer",
+          "format": "*** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b64cac19b927c825d267ff3fe944920e8db5c7e60422c53f12a6275735fe98ee",
+              "0af09ddf58f22e38698a64a9236aa463bf6b986314e517e0f3006f9c9c294989",
+              "bb668f03453e5da07fb9cc60e778060529b7d6e07ac5ba15c4b7c8d32fa6862a",
+              "1caa3dac59eb944253d79947491fcf34ae700b85a77aeb9926a96525a3b45409"
+            ]
+          },
+          "hints": [
+            "Bounty means reward."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Report a Door",
+      "gist": "Ask the maker's web server for its contact file, count the days on a calendar, and enter everything in the program.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "During the test at Hallberg you discovered something:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat finding.txt"
+        },
+        {
+          "type": "p",
+          "text": "The client is informed. Now the maker, `lockworks.example`, has to know."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The world of small connected devices, and how they talk."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the contact with `curl`",
+          "Fill in the form with `coordinate`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The file always lies at the same place: `curl http://lockworks.example/.well-known/security.txt`",
+          "For the deadline: March has 31 days, April 30, May 31. `date -d \"2026-03-05 +90 days\"` calculates it, too."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "To which mail address do you report?",
+          "kind": "answer",
+          "format": "*****@*********.*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f416e6f85a661660bd7353921f6ff9c457dedea1098089411576cce419ac26d3"
+            ]
+          },
+          "hints": [
+            "It is behind the word \"mailto:\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Until which year is the contact file valid?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4e0fea4cf1d50c3d4f5cfe3e39129e3a1d41e77892883f161adf92510c49ab97"
+            ]
+          },
+          "hints": [
+            "`Expires`"
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What flag do you get?",
+          "kind": "flag",
+          "format": "THM{***_*****_****_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "a785cf6617000da8233d2e08c05cbef97cf099b06134d2d7a0a0266204d4f9d0"
+            ]
+          },
+          "hints": [
+            "26 days are left in March, then come 30 and 31. How many are missing up to 90?"
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I ask first, and I report what I find.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

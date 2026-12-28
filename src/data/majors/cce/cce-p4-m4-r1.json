@@ -1,0 +1,531 @@
+{
+  "id": "cce-p4-m4-r1",
+  "code": "CCE 48",
+  "title": "IoT Protocols: MQTT, CoAP & BLE",
+  "subtitle": "Small talk for small devices",
+  "description": "Learn the languages of the connected home, listen to a message broker that is far too talkative, and see why \"it's only a sensor\" is no excuse.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "MQTT",
+    "CoAP",
+    "IoT"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "home-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to home-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "home-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "NOTES.txt": "Broker:      broker.lab (MQTT, no password so far)\nGreenhouse:  greenhouse.lab (CoAP)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "192.168.80.50",
+      "gateway": "192.168.80.1",
+      "hosts": [
+        {
+          "ip": "192.168.80.2",
+          "hostname": "broker.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 1883,
+              "proto": "tcp",
+              "service": "mqtt",
+              "version": "mosquitto 2.0.18"
+            }
+          ]
+        },
+        {
+          "ip": "192.168.80.14",
+          "hostname": "greenhouse.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 5683,
+              "proto": "udp",
+              "service": "coap"
+            }
+          ]
+        }
+      ]
+    },
+    "tools": {
+      "mosquitto_sub": "NAMES = ('broker.lab', '192.168.80.2')\nTOPICS = [['home/kitchen/temperature', '21.4'], ['home/kitchen/humidity', '48'], ['home/bedroom/temperature', '18.9'], ['home/bedroom/window', 'closed'], ['home/living/temperature', '22.0'], ['home/living/lamp/state', 'off'], ['home/garage/door/state', 'closed'], ['home/garage/door/help', 'send OPEN or CLOSE to home/garage/door/set'], ['home/alarm/state', 'armed'], ['home/alarm/config', '{\"delay\": 30, \"code\": \"5024\"}'], ['$SYS/broker/version', 'mosquitto version 2.0.18'], ['$SYS/broker/clients/connected', '14']]\nUSERS = None\nREACT = {'home/garage/door/set': [('^OPEN$', [('home/garage/door/state', 'open THM{subscribe_to_everything}')]), ('^CLOSE$', [('home/garage/door/state', 'closed')])], 'home/living/lamp/set': [('(?i)^on$', [('home/living/lamp/state', 'on')]), ('(?i)^off$', [('home/living/lamp/state', 'off')])]}\nPUB = False\nimport sys, os, re, json\nA = sys.argv[1:]; O = {}; T = []; verbose = False; retain = False; i = 0\nwhile i < len(A):\n    a = A[i]\n    if a == '-v': verbose = True\n    elif a == '-r': retain = True\n    elif a in ('-d', '-R', '--quiet'): pass\n    elif a in ('-h', '-p', '-u', '-P', '-t', '-m', '-C', '-W', '-i', '-q', '--cafile') and i + 1 < len(A):\n        i += 1\n        if a == '-t': T.append(A[i])\n        else: O[a] = A[i]\n    else: print(f'Error: Unknown option \"{a}\".'); sys.exit(1)\n    i += 1\nif not T or (PUB and '-m' not in O):\n    print('usage: mosquitto_pub -h HOST [-u USER -P PASSWORD] -t TOPIC -m MESSAGE [-r]' if PUB else 'usage: mosquitto_sub -h HOST [-u USER -P PASSWORD] -t FILTER [-v] [-C COUNT]'); sys.exit(1)\nif O.get('-h', 'localhost') not in NAMES or O.get('-p', '1883') != '1883': print('Error: Connection refused'); sys.exit(1)\nif USERS is not None and (O.get('-u') not in USERS or USERS[O['-u']] != O.get('-P', '')): print('Connection error: Connection Refused: not authorised.'); sys.exit(5)\nDB = '/tmp/.mosquitto.db'\nstate = json.loads(open(DB).read()) if os.path.exists(DB) else {}\ndef match(f, t):\n    f, t = f.split('/'), t.split('/')\n    if t[0][:1] == '$' and f[0] in ('#', '+'): return False\n    for k, x in enumerate(f):\n        if x == '#': return True\n        if k >= len(t) or (x != '+' and x != t[k]): return False\n    return len(f) == len(t)\nif PUB:\n    for t in T:\n        if '+' in t or '#' in t: print(f\"Error: Invalid publish topic '{t}', does it contain '+' or '#'?\"); sys.exit(1)\n        if retain: state[t] = O['-m']\n        for pat, out in REACT.get(t, []):\n            if re.search(pat, O['-m']):\n                for k, v in out: state[k] = v\n                break\n    open(DB, 'w').write(json.dumps(state))\nelse:\n    every = [[k, state.pop(k) if k in state else v] for k, v in TOPICS] + [[k, v] for k, v in state.items()]\n    left = int(O.get('-C', '100000'))\n    for k, v in every:\n        if left and any(match(f, k) for f in T): print(k + ' ' + v if verbose else v); left -= 1\n",
+      "mosquitto_pub": "NAMES = ('broker.lab', '192.168.80.2')\nTOPICS = [['home/kitchen/temperature', '21.4'], ['home/kitchen/humidity', '48'], ['home/bedroom/temperature', '18.9'], ['home/bedroom/window', 'closed'], ['home/living/temperature', '22.0'], ['home/living/lamp/state', 'off'], ['home/garage/door/state', 'closed'], ['home/garage/door/help', 'send OPEN or CLOSE to home/garage/door/set'], ['home/alarm/state', 'armed'], ['home/alarm/config', '{\"delay\": 30, \"code\": \"5024\"}'], ['$SYS/broker/version', 'mosquitto version 2.0.18'], ['$SYS/broker/clients/connected', '14']]\nUSERS = None\nREACT = {'home/garage/door/set': [('^OPEN$', [('home/garage/door/state', 'open THM{subscribe_to_everything}')]), ('^CLOSE$', [('home/garage/door/state', 'closed')])], 'home/living/lamp/set': [('(?i)^on$', [('home/living/lamp/state', 'on')]), ('(?i)^off$', [('home/living/lamp/state', 'off')])]}\nPUB = True\nimport sys, os, re, json\nA = sys.argv[1:]; O = {}; T = []; verbose = False; retain = False; i = 0\nwhile i < len(A):\n    a = A[i]\n    if a == '-v': verbose = True\n    elif a == '-r': retain = True\n    elif a in ('-d', '-R', '--quiet'): pass\n    elif a in ('-h', '-p', '-u', '-P', '-t', '-m', '-C', '-W', '-i', '-q', '--cafile') and i + 1 < len(A):\n        i += 1\n        if a == '-t': T.append(A[i])\n        else: O[a] = A[i]\n    else: print(f'Error: Unknown option \"{a}\".'); sys.exit(1)\n    i += 1\nif not T or (PUB and '-m' not in O):\n    print('usage: mosquitto_pub -h HOST [-u USER -P PASSWORD] -t TOPIC -m MESSAGE [-r]' if PUB else 'usage: mosquitto_sub -h HOST [-u USER -P PASSWORD] -t FILTER [-v] [-C COUNT]'); sys.exit(1)\nif O.get('-h', 'localhost') not in NAMES or O.get('-p', '1883') != '1883': print('Error: Connection refused'); sys.exit(1)\nif USERS is not None and (O.get('-u') not in USERS or USERS[O['-u']] != O.get('-P', '')): print('Connection error: Connection Refused: not authorised.'); sys.exit(5)\nDB = '/tmp/.mosquitto.db'\nstate = json.loads(open(DB).read()) if os.path.exists(DB) else {}\ndef match(f, t):\n    f, t = f.split('/'), t.split('/')\n    if t[0][:1] == '$' and f[0] in ('#', '+'): return False\n    for k, x in enumerate(f):\n        if x == '#': return True\n        if k >= len(t) or (x != '+' and x != t[k]): return False\n    return len(f) == len(t)\nif PUB:\n    for t in T:\n        if '+' in t or '#' in t: print(f\"Error: Invalid publish topic '{t}', does it contain '+' or '#'?\"); sys.exit(1)\n        if retain: state[t] = O['-m']\n        for pat, out in REACT.get(t, []):\n            if re.search(pat, O['-m']):\n                for k, v in out: state[k] = v\n                break\n    open(DB, 'w').write(json.dumps(state))\nelse:\n    every = [[k, state.pop(k) if k in state else v] for k, v in TOPICS] + [[k, v] for k, v in state.items()]\n    left = int(O.get('-C', '100000'))\n    for k, v in every:\n        if left and any(match(f, k) for f in T): print(k + ' ' + v if verbose else v); left -= 1\n",
+      "coap-client": "NAMES = ('greenhouse.lab', '192.168.80.14')\nRES = {'/sensors/temp': ('temperature-c', '27.5', []), '/sensors/soil': ('humidity', '0.31', []), '/actuators/pump': ('switch', 'off', [('^on$', '2.04 Changed'), ('^off$', '2.04 Changed')]), '/firmware': ('version', 'gh-node 0.9.2', [])}\nimport sys, re\nA = sys.argv[1:]; m = 'get'; e = ''; url = ''; i = 0\nwhile i < len(A):\n    if A[i] in ('-m', '-e', '-B', '-s', '-t') and i + 1 < len(A):\n        if A[i] == '-m': m = A[i + 1].lower()\n        if A[i] == '-e': e = A[i + 1]\n        i += 1\n    elif A[i][:1] != '-': url = A[i]\n    i += 1\ng = re.match(r'coap://([^/:]+)(:5683)?(/.*)?$', url)\nif not g: print('usage: coap-client [-m get|put|post] [-e TEXT] coap://HOST/PATH'); sys.exit(1)\nif g.group(1) not in NAMES: print('(timeout: no answer)'); sys.exit(1)\npath = g.group(3) or '/'\nif path == '/.well-known/core': print(','.join(f'<{p}>;rt=\"{r[0]}\"' for p, r in RES.items())); sys.exit(0)\nif path not in RES: print('4.04 Not Found'); sys.exit(1)\nif m == 'get': print(RES[path][1])\nelse:\n    for pat, reply in RES[path][2]:\n        if re.search(pat, e): print(reply); sys.exit(0)\n    print('4.05 Method Not Allowed' if not RES[path][2] else '4.00 Bad Request')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Publish and Subscribe",
+      "gist": "Devices never talk to each other directly. They send messages under a heading to a post office in the middle, and whoever has ordered that heading gets them.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read and write MQTT topics and filters",
+            "Choose the right quality of service",
+            "Query a CoAP device",
+            "Recognise and close an open broker"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A browser asks, a server answers. For sensors this doesn't fit well. They sleep most of the time and have only something to say now and then. **MQTT** turns it round:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A device **publishes** a message under a **topic**, for example `home/kitchen/temperature`.",
+            "Others **subscribe** to the topics that interest them.",
+            "In the middle sits the **broker**. It receives everything and passes it on."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Sender and receiver don't know each other. A new lamp or a new app doesn't disturb anyone."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ mosquitto_sub -h broker.lab -t home/kitchen/temperature"
+        },
+        {
+          "type": "p",
+          "text": "In real life the program keeps waiting for new messages until you press Ctrl+C."
+        },
+        {
+          "type": "p",
+          "text": "Topics are like paths. Two wildcards are allowed when subscribing: **`+`** stands for exactly one level, **`#`** for everything from here on, and only at the end."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ mosquitto_sub -h broker.lab -v -t 'home/bedroom/#'"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `home/+/window` match?",
+          "answer": "The windows of all rooms, for example home/bedroom/window. But not home/living/left/window, because that is two levels."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the station in the middle called?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4d4f94668d38c427f377260f4a8b2b1286d53094c9dcff0efcbd349d6348d3c3",
+              "0a39720614272f10d438843e9ec87c28caae37909d33f7cd7fb648ca8c6a6808",
+              "8ade20103d80b2bfbdfd6b58d4993d3ed605a6546b8534dab4cbde30a67c6ee0"
+            ]
+          },
+          "hints": [
+            "Like on the stock exchange."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which filter gets you the temperature of all rooms, and nothing else?",
+          "kind": "answer",
+          "format": "****/+/***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "050e69a2e70cb7747aea8b131de0f0642de5e604aeeb18dd52fc2b9d9d23af6b"
+            ]
+          },
+          "hints": [
+            "Replace the name of the room by the wildcard for one level."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Reliable Enough",
+      "gist": "Messages can be sent once and forgotten, repeated until confirmed, or delivered with a full double check. The post office can also keep the latest one and announce a sudden death.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three levels of care, called **quality of service (QoS)**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "QoS",
+            "Promise",
+            "For"
+          ],
+          "rows": [
+            [
+              "0",
+              "at most once: sent and forgotten",
+              "temperature every 10 seconds"
+            ],
+            [
+              "1",
+              "at least once: repeated until confirmed, doubles are possible",
+              "alarms"
+            ],
+            [
+              "2",
+              "exactly once: four messages back and forth",
+              "billing, dispensing"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two more useful things:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Retained**: the broker keeps the last message of a topic. Whoever subscribes later gets it at once. Otherwise you would wait for the next measurement.",
+            "**Last will**: when connecting, a device deposits a message for the case that it suddenly disappears, for example `home/alarm/state` = `offline`."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Small on purpose",
+          "text": "The fixed header of an MQTT message has only 2 bytes. An HTTP request easily needs several hundred before the first useful one."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A command says \"toggle the light\". Why is QoS 1 a bad choice here?",
+          "answer": "If the message arrives twice, the light goes on and off again. Better: send \"on\" or \"off\", then doubles do no harm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which QoS level guarantees that a message arrives exactly once?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b",
+              "11d1f7fb3f2ae402dec90c4c25e208d13a5d6ec3d6dd0adeabe008d5e6112099",
+              "79ed6ca0119952207c43cabc5b7a27f50fbf60241a4e368cf32d54df13b62a12"
+            ]
+          },
+          "hints": [
+            "It is the most expensive one."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the message called that the broker sends when a device dies unexpectedly?",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "16fb8eac0e4f5ef392573198f6fd4cd58d0882ae7b1d8bd25b3905630e5dce91",
+              "9d5a9df3977ff6710eaada865e37a1cbecb88ad12211eb357a2c0fdf47d1aa80",
+              "08ba3a2b4708b16791c72075d4d811c360dbe1e48d1d7b8261d1776c36d4f062",
+              "6f2ca36bcd7b0ff65b9e5eec6ae7e40745e137e62ff2320f0f0ac00870a908f5"
+            ]
+          },
+          "hints": [
+            "You also write one before you die."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "CoAP: The Web for Tiny Chips",
+      "gist": "The same ideas as on the web, but in a few bytes and without a connection. A device can even list by itself what it offers.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**CoAP** is the web in miniature: addresses, GET, PUT, status codes like 2.05 and 4.04. But instead of long text it uses a few bytes, and instead of TCP it uses **UDP**, port 5683. That suits devices with 10 KB of RAM."
+        },
+        {
+          "type": "p",
+          "text": "Every CoAP device can tell what it has, at a fixed place:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ coap-client -m get coap://greenhouse.lab/.well-known/core\n$ coap-client -m get coap://greenhouse.lab/sensors/temp"
+        },
+        {
+          "type": "p",
+          "text": "And with PUT you can switch things:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ coap-client -m put -e on coap://greenhouse.lab/actuators/pump"
+        },
+        {
+          "type": "p",
+          "text": "`2.04 Changed`. Nobody asked who you are."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "UDP doesn't check the sender address. An attacker can ask thousands of open CoAP devices in the name of a victim, and all the long answers hit the victim. This is an amplification attack. CoAP devices don't belong on the open internet."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "When do you use CoAP and when MQTT?",
+          "answer": "CoAP if somebody asks a device directly and rarely. MQTT if many devices report regularly and several receivers want the data."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which transport protocol does CoAP use?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "717f6e85582615c076ce9885e3246662b1f38861819aae1674710dc42fa43dec"
+            ]
+          },
+          "hints": [
+            "The one without a connection."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which firmware version does the greenhouse run?",
+          "kind": "answer",
+          "format": "*.*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "51b6886d9ffd16b335f16f7a3f136979cdc3520ae20f065984f88a8b82615dde",
+              "49472443ef425c3773ee69cba51c409f2e954928b881be7dceaa910a698dc0ba"
+            ]
+          },
+          "hints": [
+            "One of the paths in the list is called `/firmware`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: An Honest Broker",
+      "gist": "Order everything at once and read what comes. Look for a message that contains a secret, then find out how to control the big door.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A friend asks you to check their smart home. They put the broker into the network two years ago, \"without a password for now\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Listen to everything with `mosquitto_sub`",
+          "Show the danger with `mosquitto_pub`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`mosquitto_sub -h broker.lab -v -t '#'` delivers everything. Put the `#` in quotes, otherwise the shell takes it for a comment.",
+          "One of the topics explains how the garage door is controlled.",
+          "After sending the command, subscribe to the state of the door again."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many topics are there under `home/`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7ccfc6e68445f97cf53a04082a1d458a59f08c35a6fe081945b72936e9253ed9",
+              "ac3d8847afb4edd399ddac0fdf5e3ee761e151a5afdf893d203a09ce5470d354"
+            ]
+          },
+          "hints": [
+            "Let `wc -l` count."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which code switches off the alarm system?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e2ac405a2fec8ec2f4faf4085eef6c5195ace23101a7e0b728a61b69d368d0bc"
+            ]
+          },
+          "hints": [
+            "It is in a configuration that everybody can read."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What does the state of the garage door show after you opened it (a flag)?",
+          "kind": "flag",
+          "format": "THM{*********_**_**********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "5bde57ddf3ea9268c538f9b53089d1d08abbeb00765993cf84b711429acbd492"
+            ]
+          },
+          "hints": [
+            "Send `OPEN` to the right topic with `-m OPEN`."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "Topics starting with `$SYS` describe the broker itself. How many clients are connected?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "87e37a9ef0236e611443a69e836cf62407a7f3ffe7dc5c233fb874a9ac559e65"
+            ]
+          },
+          "hints": [
+            "`#` doesn't include them. Subscribe to `$SYS/#`, in single quotes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Closing the Doors",
+      "gist": "Give every device its own identity, encrypt the line, and let each one read and write only what it needs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tens of thousands of open brokers can be found on the internet, with door locks, heart monitors and prison cells behind them. The repair takes an hour:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**No anonymous access**: `allow_anonymous false`, one user or certificate **per device**.",
+            "**Encrypt**: MQTT over TLS, port **8883** instead of 1883.",
+            "**An access list (ACL)**: the temperature sensor may write to its own topic and read nothing.",
+            "**No secrets in messages**, above all not retained ones.",
+            "Devices in their own network, separated from laptops."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "conf",
+          "code": "allow_anonymous false\npassword_file /etc/mosquitto/passwd\nacl_file /etc/mosquitto/acl\nlistener 8883\ncafile /etc/mosquitto/ca.crt",
+          "caption": "mosquitto.conf"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The friend says: \"But nobody can get into my Wi-Fi.\"",
+          "answer": "Every visitor, every cheap socket and every infected laptop is already inside. Doors inside the house need locks, too."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What happens behind the broker, in the cloud."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "On which port does MQTT run with TLS?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ae26d4fa18043735a3f009af8ca7511f7d8d8f4b4f9d095471bc744d8d43ed93"
+            ]
+          },
+          "hints": [
+            "It is in the configuration."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call the list that says which user may read and write which topic? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bd6ce232b5234dd47eb04e630622bb3a4dcd8fa4bc6e4d313da134b3c59f1e5",
+              "c0657564d0aa9c24a237f4b30b609c138224e031a381d709f0111c3dbff75551",
+              "fc7add2089c10b6c35b919a6b86199172c8b316191a5917fec3052a9f9b43e66"
+            ]
+          },
+          "hints": [
+            "Third point."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I opened a garage door and told its owner.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

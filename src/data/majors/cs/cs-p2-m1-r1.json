@@ -1,0 +1,468 @@
+{
+  "id": "cs-p2-m1-r1",
+  "code": "CS 3",
+  "title": "Algorithms & Pseudocode",
+  "subtitle": "Think first, type later",
+  "description": "An algorithm is a recipe that a computer can follow without guessing. Learn to write one in plain words, to follow it with a pencil, and to make it a thousand times faster with one good idea.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Algorithms",
+    "Pseudocode",
+    "Search"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "algo-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to algo-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "algo-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "guess         a guessing game: 1 to 1000, ten guesses\nnumbers.txt   300 numbers, one per line\n",
+          "numbers.txt": "6292\n6495\n5948\n4933\n8877\n2774\n3891\n4602\n4705\n5326\n2210\n5811\n3763\n705\n5170\n2703\n6767\n8649\n2445\n1946\n5423\n2026\n4864\n3021\n6622\n4672\n3730\n1379\n1461\n7483\n7607\n7122\n8430\n8284\n5820\n120\n102\n7200\n7190\n3820\n535\n6985\n154\n1170\n5851\n2525\n8289\n6333\n5177\n395\n5062\n3510\n7396\n3825\n6899\n6567\n978\n8905\n1734\n4502\n6062\n8164\n841\n6849\n854\n5578\n7118\n8030\n8914\n5654\n4618\n1608\n1559\n3854\n4585\n2277\n8520\n2435\n2313\n2589\n4878\n4472\n6641\n8180\n4196\n6103\n6181\n4562\n2667\n532\n3965\n522\n7111\n7972\n5652\n7744\n7251\n4583\n6992\n5784\n2699\n4374\n4993\n3889\n7971\n7181\n7743\n4488\n5309\n7287\n3454\n3864\n2551\n8980\n3143\n4445\n4462\n8533\n5751\n174\n6056\n6693\n1489\n8767\n1206\n5414\n5909\n984\n4172\n4593\n8866\n2476\n5191\n1573\n8836\n5672\n2128\n7254\n1450\n1054\n5398\n1302\n3120\n2677\n1083\n4213\n1929\n1610\n6526\n3086\n7727\n4627\n293\n4141\n4211\n3035\n466\n8981\n8100\n5952\n3651\n8728\n4103\n1661\n4610\n4965\n7593\n3935\n3613\n7948\n2989\n1470\n7349\n1423\n4913\n5302\n59\n38\n7449\n4512\n2628\n2534\n6855\n2123\n8030\n4910\n2522\n8127\n2573\n4909\n3527\n5629\n8027\n6617\n8061\n3002\n7853\n5649\n184\n1998\n6669\n8681\n4082\n4742\n418\n2825\n1791\n8545\n5476\n6351\n1806\n554\n213\n5171\n465\n6261\n1999\n4032\n4554\n6068\n3927\n3189\n2286\n2888\n4463\n3336\n1374\n5031\n674\n1289\n7705\n7522\n5023\n6949\n1367\n2532\n2382\n4749\n917\n6380\n2254\n2535\n7301\n8009\n1011\n750\n7541\n3044\n2044\n4569\n2481\n1733\n2242\n7626\n6324\n650\n5867\n1891\n6108\n157\n8068\n5623\n8860\n2680\n1942\n4319\n1671\n5279\n1662\n2313\n7325\n4706\n555\n5136\n4197\n3710\n8335\n5318\n3876\n1866\n6206\n1385\n3805\n1901\n5806\n2505\n8559\n4114\n4558\n5327\n6701\n494\n511\n8708\n4565\n7723\n1666\n6417\n6831\n157\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "guess": "print(\"I'm thinking of a number from 1 to 1000. You have 10 guesses.\")\nn = 0\nwhile n < 10:\n    try:\n        g = int(input(\"Guess \" + str(n + 1) + \": \"))\n    except ValueError:\n        print(\"  a whole number, please\")\n        continue\n    n += 1\n    if g == 618:\n        print(\"  right, after \" + str(n) + \" guesses! \" + 'THM{halve_the_haystack}')\n        break\n    print(\"  too low\" if g < 618 else \"  too high\")\nelse:\n    print(\"No guesses left. How can one guess rule out half of what is left?\")\n"
+    },
+    "starter": "# How many numbers in the file are larger than all the numbers before them?\nbest = 0\nrecords = 0\nfor line in open(\"numbers.txt\"):\n    n = int(line)\n    # TODO: if n is larger than best, it is a new record\nprint(\"records:\", records)\nprint(\"largest:\", best)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Recipe Without Guesswork",
+      "gist": "An algorithm is a list of clear steps that turns an input into an output and always comes to an end. You can plan it in half-English before you pick a language.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Say what makes a list of steps an algorithm",
+            "Read and write pseudocode",
+            "Follow an algorithm by hand",
+            "Explain why halving beats searching one by one"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Beat the eggs until they are fluffy\" is fine for a cook. A computer asks: what is fluffy? An **algorithm** is a recipe without such gaps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Each step is **clear**: there is only one way to understand it.",
+            "It has an **input** and an **output**.",
+            "It **ends** after a limited number of steps."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Pseudocode** is halfway between everyday language and a program. It has no strict rules. What matters is that another person could turn it into code."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "largest(list):\n    best ← first element\n    for each x in list:\n        if x > best:\n            best ← x\n    return best"
+        },
+        {
+          "type": "p",
+          "text": "The arrow means \"store in\". Python writes `=` for it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"Start at 1. Add 1. Repeat until you reach the largest number.\" Which property is missing?",
+          "answer": "It never ends, because there is no largest number."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call a program written in plain words, without the rules of a language?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "85e6674a3869811e59f66e9e73b97248c79d4d57cbc9587206e721bf43b31470",
+              "b5c1ed4659d54b803d48977eb1b30b926793f462d0fcc7d72043386a7e09fd6f"
+            ]
+          },
+          "hints": [
+            "\"Pseudo\" means that it only looks like code."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does `largest` return for the list 4, 9, 2?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ca91ff1db1a258b3792de01d927bd2fda7d034d4f28900797330e2fdeed76204",
+              "d9c366d778b684e9c9bd59d1311dab8ed7f7d74a3f8be12e1c3c50ae44692d1f"
+            ]
+          },
+          "hints": [
+            "Go through the list and update `best`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Be the Computer",
+      "gist": "A trace table has one column per variable and one row per step. Filling it in shows what a program really does, not what you hope it does.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The best way to understand an algorithm is to play it. Draw a table with one column for each variable, and write down every change."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "total ← 0\nfor i from 1 to 4:\n    total ← total + i × i\nreturn total"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "i",
+            "i × i",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "4",
+              "5"
+            ],
+            [
+              "3",
+              "9",
+              "14"
+            ],
+            [
+              "4",
+              "16",
+              "30"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "It returns 30. A **trace table** like this finds most mistakes before you have typed a line. Experienced programmers still draw one when a loop behaves strangely."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone moves `return total` into the loop by accident. What comes out?",
+          "answer": "1. The algorithm ends in the first round, right after i = 1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Change the loop to \"from 1 to 5\". What does it return now?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b136d50d5289d4585f01f5393baf65c0f666a3631ed804650159aef5449b4c23"
+            ]
+          },
+          "hints": [
+            "Add one more row: 5 × 5."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "In `largest`, how often does `best` change for the list 4, 9, 2, 11, 7? Don't count the start value.",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "deea1520f5b2a848610365ff6a28f6c47321bfa5f5cb533603a2d1356e6377d6",
+              "5f9775bcdc77ff035417b96954a4fc516083434f9964d914eb62afdc78986624",
+              "6761a682c2a2ddc0ee6becb9bf10ec73b4ea15fe7d75869bb6c4ba05eaf52fa2"
+            ]
+          },
+          "hints": [
+            "Go through it number by number: 9 is larger than 4, and so on."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "One by One, or in Halves?",
+      "gist": "Searching one by one takes as many steps as there are elements. When the list is in order, you can halve the rest with every look, so a million elements need only twenty steps.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You look for a name in a phone book with 1,000 pages. Nobody starts on page 1. You open it in the middle, see that your name comes later, and throw the first half away."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Elements",
+            "One by one (at most)",
+            "Halving (at most)"
+          ],
+          "rows": [
+            [
+              "10",
+              "10",
+              "4"
+            ],
+            [
+              "1,000",
+              "1,000",
+              "10"
+            ],
+            [
+              "1,000,000",
+              "1,000,000",
+              "20"
+            ],
+            [
+              "1,000,000,000",
+              "1,000,000,000",
+              "30"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The first is **linear search**, the second **binary search**. Halving works only if the list is **sorted**. Otherwise you don't know which half to throw away."
+        },
+        {
+          "type": "p",
+          "text": "This is the central lesson of the course: a better idea beats a faster computer. A machine a hundred times faster is still hopeless against a million times fewer steps."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same table explains passwords. If a login tells you \"the first letter is right\", you can solve each letter on its own, and the work collapses from billions of tries to a few hundred."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A list with 2,000 sorted entries: how many looks does binary search need at most?",
+          "answer": "11. Ten halvings are enough for 1,024 entries, and one more doubles that."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What must be true of a list before you can use binary search? It must be ...",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "525890c4504a1471edf0e12108e4a55fd3d91dab9056d04c748aec9fda5c566e",
+              "da61a6c3c694051e170973bb94f3c0e7684e1acbb0a5bfdd45f8c9dff41c3f98",
+              "61702c3cbea7c4880acd368594ef2509e9e8b538d5db507d9b943dab7c8877ae"
+            ]
+          },
+          "hints": [
+            "Otherwise you wouldn't know which half to throw away."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A sorted list has 100 entries. How many looks does binary search need at most?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "232c6b6214b321e71c7f2fa98125eb4e3302c956f8f118652af1eb512c6208ff",
+              "34cd090fd047538b25a45c04e096443abf1ea677066d8558997144c4edf365ef"
+            ]
+          },
+          "hints": [
+            "Halve it: 100, 50, 25, 12, 6, 3, 1.",
+            "2 to the power of 7 is 128."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Ten Guesses",
+      "gist": "A number between 1 and 1000 has to be found with ten guesses. Always ask for the middle of what is still possible.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Start the game and use what you just learned. Keep two numbers on paper: the lowest and the highest that are still possible."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@algo-lab:~$ cat README.txt"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Win the game `guess`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with 500. The answer tells you which half is left.",
+          "Take the middle of the rest each time, rounded down.",
+          "After ten guesses at most, there is only one number left."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the flag for winning?",
+          "kind": "flag",
+          "format": "THM{*****_***_********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "dd414d9f69b6e72490db34e2deef05da063cad3eaaff262394d769967ce618dc"
+            ]
+          },
+          "hints": [
+            "Guess the middle of what is left, every time.",
+            "Type `guess` to play again if you run out."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which number does the game think of?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f428f730b6b446319d4287baf8914ad7dfca74672f8b1d4a553bd7a117a897aa"
+            ]
+          },
+          "hints": [
+            "It says \"right\" when you hit it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: From Words to Code",
+      "gist": "The program walks through 300 numbers and should count how often a new record appears. Write the missing if in Python.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Here is a new problem in pseudocode. How many numbers in a list are larger than **all** numbers before them?"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "best ← 0, records ← 0\nfor each n in list:\n    if n > best:\n        best ← n\n        records ← records + 1"
+        },
+        {
+          "type": "p",
+          "text": "The Code Sandbox has the rest in Python. Fill in the TODO, press Run, and read the result."
+        },
+        {
+          "type": "p",
+          "text": "Then test the corners, where most mistakes live: an **empty** list, a list with **one** element, a list where all are **equal**. A good algorithm has an answer for each of them."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does this one return for a list of negative numbers only?",
+          "answer": "0 records, because no number is larger than the start value 0. Starting with the first element instead of 0 would fix it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The language for the rest of this path: Python, properly this time."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `numbers.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Below the comment write `if n > best:` and, indented by four more spaces, `best = n` and `records = records + 1`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many records are in `numbers.txt`?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2074f6c88760dcebe6145ac517dc95ed6a841d8ae44af870e5f6a858599878b5"
+            ]
+          },
+          "hints": [
+            "Two things happen when a number is larger than `best`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I traced an algorithm by hand before I ran it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "id": "cs-p4-m4-r1",
+  "code": "CS 53",
+  "title": "HTTP Deep Dive for Hackers",
+  "subtitle": "Every attack is an unusual request",
+  "description": "Your browser only ever sends polite, ordinary requests. An attacker sends the ones nobody planned for. Learn the methods and headers that matter, and find a door that was left open on a small server.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Web",
+    "HTTP",
+    "Security"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "http-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to http-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "http-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The server is notes.lab, port 80.\ncurl -i http://notes.lab/           shows headers and body\ncurl -I http://notes.lab/           shows only the headers\ncurl -X METHOD http://notes.lab/    uses another method (GET, POST, PUT, DELETE, OPTIONS)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.0.5.10",
+          "hostname": "notes.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.18.0"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "headers": {
+                  "X-Powered-By": "Express",
+                  "Server": "nginx/1.18.0"
+                },
+                "body": "<h1>Notes</h1>\n<p><a href=\"/notes\">your notes</a></p>\n"
+              },
+              "/notes": {
+                "headers": {
+                  "Content-Security-Policy": "default-src 'self'",
+                  "X-Frame-Options": "DENY",
+                  "X-Content-Type-Options": "nosniff"
+                },
+                "body": "<h1>Your notes</h1>\n<p>Buy milk. Call the dentist.</p>\n"
+              },
+              "/login": {
+                "headers": {
+                  "Set-Cookie": "session=abc; Path=/"
+                },
+                "body": "<h1>Login</h1>\n"
+              },
+              "/admin": {
+                "status": 302,
+                "headers": {
+                  "Location": "/login"
+                },
+                "body": ""
+              },
+              "/api/health": {
+                "contentType": "application/json",
+                "body": "{\"status\":\"ok\",\"version\":\"2.3.1\"}\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "commands": {
+      "curl -s -X OPTIONS -i http://notes.lab/": "HTTP/1.1 204 No Content\nAllow: GET, HEAD, POST, OPTIONS\n",
+      "curl -s -X OPTIONS -i http://notes.lab/notes": "HTTP/1.1 204 No Content\nAllow: GET, HEAD, PUT, DELETE, OPTIONS\n",
+      "curl -s -i -X OPTIONS http://notes.lab/": "HTTP/1.1 204 No Content\nAllow: GET, HEAD, POST, OPTIONS\n",
+      "curl -s -i -X OPTIONS http://notes.lab/notes": "HTTP/1.1 204 No Content\nAllow: GET, HEAD, PUT, DELETE, OPTIONS\n",
+      "curl -s -X PUT http://notes.lab/notes -d 'hello'": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nYour note was saved.\n",
+      "curl -s -X PUT http://notes.lab/notes -d hello": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nYour note was saved.\n",
+      "curl -s -X PUT http://notes.lab/notes/secret -d 'open sesame'": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: THM{the_verb_nobody_disabled}\n",
+      "curl -s -X PUT http://notes.lab/notes/secret -d hello": "HTTP/1.1 201 Created\nContent-Type: text/plain\n\nNote saved. The editor left a message: THM{the_verb_nobody_disabled}\n",
+      "curl -s -X DELETE http://notes.lab/notes": "HTTP/1.1 405 Method Not Allowed\n"
+    },
+    "tools": {
+      "headers": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Name the security headers':\n    print('Name the security headers')\nfor ask, want in [('Which header tells the browser which sources of script are allowed?', 'Content-Security-Policy'), ('Which header stops the page from being put inside a frame on another site?', 'X-Frame-Options'), ('Which header reveals the web framework and should be removed?', 'X-Powered-By')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{headers_are_the_armour}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Beyond GET and POST",
+      "gist": "HTTP has more methods than a browser normally uses. A server that forgot to switch some of them off can be read from and written to in ways nobody intended.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Use every HTTP method, not only the two a browser sends",
+            "Read the methods a server allows",
+            "Recognise the headers that protect a page",
+            "Find a method that was left enabled"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the earlier room you spoke HTTP by hand. Now you look at it the way somebody does who wants in. A browser is polite. It sends GET to read a page and POST to submit a form, and almost nothing else. An attacker is not a browser."
+        },
+        {
+          "type": "p",
+          "text": "`OPTIONS` asks a server which methods it allows for an address. The answer is in the header **Allow**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s -X OPTIONS -i http://notes.lab/",
+          "caption": "What may I do here?"
+        },
+        {
+          "type": "p",
+          "text": "Two methods deserve a careful look wherever they appear:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**PUT** writes a file to the server. If it is enabled by accident, anybody can upload a page of their own.",
+            "**DELETE** removes one."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There is also **TRACE**, which echoes your request back and has been used to steal data, and **PATCH**, which changes part of a resource. The rule is the same for all of them: a method that nobody needs should answer **405 Method Not Allowed**."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "Why does /admin send you away? A **302** is a redirect. The server says \"look at /login instead\". It is a polite \"no\", not a locked door. Never rely on a redirect alone to protect a page."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `curl -s -X OPTIONS -i http://notes.lab/` with the same request for `/notes`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which method is allowed on /notes but not on the start page?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2a226576a69bb851a4084feb900a64f4ca13cde98aecc82a65c2114e042526e6"
+            ]
+          },
+          "hints": [
+            "Compare the two Allow headers."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the status code for a method the server refuses?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "873cfce7984389da8e9d021e33332153ecd6e4e146d12c0934ccfbc51bfc1b1e"
+            ]
+          },
+          "hints": [
+            "Try `curl -s -X DELETE http://notes.lab/notes`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Open Door",
+      "gist": "A method that writes to the server, left enabled, lets a stranger place content of their own. The response often tells you that it worked.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "On /notes, PUT is enabled. On a notes app, that might even be on purpose: you save a note. But look what else it allows:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s -X PUT http://notes.lab/notes -d 'my note'",
+          "caption": "Write a note"
+        },
+        {
+          "type": "p",
+          "text": "It answers **201 Created**. The write worked. Now the dangerous part: the server lets you choose the **path**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s -X PUT http://notes.lab/notes/secret -d 'open sesame'",
+          "caption": "Write to a path of your choosing"
+        },
+        {
+          "type": "p",
+          "text": "If you can write a file to a path you pick, you can often place a page that the server will later run. That is one of the most direct ways to take over a web server. Here, the editor of the app left a message behind that spot."
+        },
+        {
+          "type": "p",
+          "text": "When you test, change **one thing at a time**: the method, then the path, then the body. If something changes in the answer, you have learned where the server is listening."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Save a note to `/notes/secret` with `curl -X PUT`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which flag does the server reveal when you PUT to /notes/secret?",
+          "kind": "flag",
+          "format": "THM{***_****_******_********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "063308f4a0288edb45a96c857b5df37571ec21a7a45804b36d23fe10a0d2b3d3"
+            ]
+          },
+          "hints": [
+            "Use -X PUT with any body, and the path /notes/secret."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Writing a page you control to a server and getting it to run is the worst case. Which three letters name that outcome?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f283bcc666d12e8946af4a7e12f9d5fd75b8c89ad26ff1fd5c2006c2d4b94c28",
+              "31c91e07d2febef7f256b7ea9dcfd4483d38b06f2cf8fa70b5d7142e616a581a"
+            ]
+          },
+          "hints": [
+            "Remote ... execution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Armour in the Headers",
+      "gist": "A handful of response headers tell the browser to refuse dangerous things. Their absence is itself a finding.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Some headers are not about the content at all. They are instructions to the browser to be careful:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Header",
+            "What it tells the browser"
+          ],
+          "rows": [
+            [
+              "**Content-Security-Policy**",
+              "which sources of script, style and images to trust"
+            ],
+            [
+              "**X-Frame-Options**",
+              "whether the page may be shown inside a frame elsewhere"
+            ],
+            [
+              "**X-Content-Type-Options**",
+              "nosniff: do not guess the type of a file"
+            ],
+            [
+              "**Strict-Transport-Security**",
+              "always use HTTPS for this site from now on"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "When you test a site, the **missing** headers are a finding. A page without a Content-Security-Policy has no defence against a script that somebody manages to inject."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -sI http://notes.lab/ | grep -i -E 'x-|content-security'\n$ curl -sI http://notes.lab/notes | grep -i -E 'x-|content-security'",
+          "caption": "Compare two pages"
+        },
+        {
+          "type": "p",
+          "text": "And some headers say too much. `X-Powered-By` and a detailed `Server` line hand an attacker the exact software and version, and with it the list of known holes. Remove them."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The server recognises you between requests with a small token. The next room is about how that token is made, and broken."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the headers of `/` and `/notes` with `curl -I`",
+          "Report the headers to `headers`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which header on the start page gives away the software and should be removed?",
+          "kind": "answer",
+          "format": "*-*******-**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9fa89d495eff8b00d5996e580399e15e81b4cf5c0b3290b8acadc36921e23f71"
+            ]
+          },
+          "hints": [
+            "Look for a header that names a framework."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does `headers` print?",
+          "kind": "flag",
+          "format": "THM{*******_***_***_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "0a5215061de5f11e28d0cc239e6aed3dca291528d91b1c52f43f65049e774ba6"
+            ]
+          },
+          "hints": [
+            "The table names the three headers it asks about."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which header forces the browser to use HTTPS in the future?",
+          "kind": "answer",
+          "format": "******-*********-********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c879b11c48c06fd9b106c1f33a483cd4999c6c8eed2428a397484a34dd71116",
+              "7eea44ee997a7cb794e702085a5ce0592fbb771edeb7d0400d5677d35c0fcdbf"
+            ]
+          },
+          "hints": [
+            "It is in the table. Its short name is HSTS."
+          ]
+        },
+        {
+          "id": "t3-q4",
+          "prompt": "You send the requests a browser never would, and you read what the server allows.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "id": "cs-p2-m1-r4",
+  "code": "CS 6",
+  "title": "C Programming & Pointers",
+  "subtitle": "Memory without a safety net",
+  "description": "In C you decide where data lives and how long. Learn arrays, strings and the heap, pass addresses to functions, and let a checker catch a write that goes too far.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "C",
+    "Pointers",
+    "Memory"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "c-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to c-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "c-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "swap.c    exchanges two numbers, but it does not compile\nbadge.c   prints a badge, and sometimes it crashes\n\nBuild:        gcc swap.c -o swap\nWith checks:  gcc -g -fsanitize=address badge.c -o badge\n",
+          "swap.c": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n\nint main(void) {\n    int x = 3, y = 8;\n    swap(x, y);\n    printf(\"x = %d, y = %d\\n\", x, y);\n    return 0;\n}\n",
+          "badge.c": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char name[8];\n    strcpy(name, \"Ada Lovelace\");\n    printf(\"Badge for: %s\\n\", name);\n    return 0;\n}\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "@swap-c0": "print(\"x = 8, y = 3\")",
+      "@badge-c0": "print(\"Badge for: Ada Lovelace\")\nprint(\"[bench] No byte out of place. THM{count_the_zero_byte_too}\")",
+      "@badge-c1-0": "print(\"Badge for: Ada Lovelace\")\nprint(\"*** stack smashing detected ***: terminated\\nAborted (core dumped)\")\nraise SystemExit(134)",
+      "@badge-c1-1": "print(\"=================================================================\\n==4711==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffd1c2a4e48\\nWRITE of size 13 at 0x7ffd1c2a4e48 thread T0\\n    #0 0x7f2c1e in strcpy\\n    #1 0x401213 in main /home/student/badge.c:6\\n  [32, 40) 'name' (line 5) <== Memory access at offset 40 overflows this variable\\nSUMMARY: AddressSanitizer: stack-buffer-overflow badge.c:6 in main\\n==4711==ABORTING\")\nraise SystemExit(1)",
+      "gcc": "import os, re, sys\ntable = {'swap.c': [('swap\\\\(\\\\s*&x\\\\s*,\\\\s*&y\\\\s*\\\\)', '', '@swap-c0'), ('swap\\\\(', \"swap.c: In function 'main':\\nswap.c:11:10: error: passing argument 1 of 'swap' makes pointer from integer without a cast [-Wint-conversion]\\n   11 |     swap(x, y);\\n      |          ^\\nswap.c:3:16: note: expected 'int *' but argument is of type 'int'\", None)], 'badge.c': [('name\\\\[(1[3-9]|[2-9]\\\\d|\\\\d{3,})\\\\]', '', '@badge-c0'), ('name\\\\[\\\\d+\\\\]', '', {'': '@badge-c1-0', '-fsanitize=address': '@badge-c1-1'})]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Arrays and Strings",
+      "gist": "An array is a row of equal boxes side by side in memory. A string is an array of characters with a zero byte at the end, and that byte needs room too.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how C stores texts",
+            "Let a function change a variable of its caller",
+            "Use the heap without leaks",
+            "Find a write beyond the end of an array"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "int temps[4] = {21, 19, 23, 20};\ntemps[0]                 // 21\ntemps[4]                 // not part of the array, and C doesn't tell you"
+        },
+        {
+          "type": "p",
+          "text": "An array of 4 `int` takes 4 × 4 = 16 bytes, side by side. The array doesn't know its own length. You have to remember it."
+        },
+        {
+          "type": "p",
+          "text": "A **string** is an array of `char` that ends with a **zero byte**, written `'\\0'`:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "┌─────┬─────┬─────┬─────┐\n│ 'c' │ 'a' │ 't' │  0  │     4 bytes for 3 letters\n└─────┴─────┴─────┴─────┘",
+          "caption": "\"cat\" in memory"
+        },
+        {
+          "type": "p",
+          "text": "`strlen(\"cat\")` is 3. The zero doesn't count as length, but it needs a place."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `printf` do when the zero byte is missing?",
+          "answer": "It keeps printing whatever comes next in memory until it happens to find a zero. That can show secrets that were never meant to be printed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many bytes do you need to store the text \"hello\"?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d4207e305d427dcb95180f295f68e554e27ac531bfccb504bee9fe5e0ee45c54",
+              "9a41eee4585e690186bb6b9a9a4203229456c1501cdbfe480c5ed95899ae6382"
+            ]
+          },
+          "hints": [
+            "Five letters and the zero at the end."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many bytes does `int a[10]` take?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f955d6837c65a0c578ffbc0bfbc37a1e38be195f3c153772bcc53cfcc755e628"
+            ]
+          },
+          "hints": [
+            "An `int` has 4 bytes here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Handing Over an Address",
+      "gist": "A function gets copies of its arguments. If it should change the original, hand over the address and let it follow the pointer.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "C copies every argument. A function that receives `x` works on the copy, and your `x` stays as it was. If a function should change your variable, give it the **address**:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "void reset(int *counter) {     // I need to know where it lives\n    *counter = 0;              // go there and store 0\n}\nreset(&visits);                // here is the address"
+        },
+        {
+          "type": "p",
+          "text": "The program `swap.c` should exchange two numbers. The function is right, but the call isn't. Build it and read the error:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@c-lab:~$ gcc swap.c -o swap"
+        },
+        {
+          "type": "p",
+          "text": "The compiler names the line, shows the place and says what it expected. Fix the call with `sed`. In `sed` a plain `&` means \"the text that was found\", so write `\\&`:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sed -i 's/swap(x, y)/swap(\\&x, \\&y)/' swap.c"
+        },
+        {
+          "type": "p",
+          "text": "Arrays are the exception: their name already is an address. A function that gets an array can change it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does `scanf(\"%d\", &age)` need the `&`?",
+          "answer": "It has to store the number in your variable. With a copy of the old value it couldn't do anything."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Build `swap.c` with `gcc`",
+          "Repair the call with `sed`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The function wants two addresses, but it gets two numbers.",
+          "Run the `sed` line from the text, build again, and start `./swap`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which line of `swap.c` is the mistake?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7536e7d2384ea322383db8cd09025ee4def9c39101fc7254a9c8712e38ecb4b1",
+              "5d7dd96a624694b47e2e66467182959daa2d954d54f414b0299be32ed8e43594"
+            ]
+          },
+          "hints": [
+            "The number after the file name in the error message."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What does the repaired program print for x?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "798f7baf6e1fb073a8250c8437eb81ba2eb1de399a0728aa5b296a7e246448f9",
+              "18fdbde4ed6467cfbb1236439d4bf91ef0c0554d3afd71982f26a68a8d7f8625"
+            ]
+          },
+          "hints": [
+            "The two values change places."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Stack and Heap",
+      "gist": "Local variables disappear when their function ends. Memory from malloc stays until you give it back, exactly once, and after that you must not touch it.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Stack",
+            "Heap"
+          ],
+          "rows": [
+            [
+              "Created by",
+              "entering a function",
+              "`malloc(size)`"
+            ],
+            [
+              "Lives until",
+              "the function returns",
+              "`free(pointer)`"
+            ],
+            [
+              "Size",
+              "small, known in advance",
+              "large, decided at run time"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "int *list = malloc(100 * sizeof(int));\nif (list == NULL) return 1;            // no memory left\nlist[0] = 7;\nfree(list);\nlist = NULL;                           // now nobody can use it by accident"
+        },
+        {
+          "type": "p",
+          "text": "Four mistakes cause most trouble:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Leak**: never freed. The program grows until the machine is full.",
+            "**Use after free**: used although it was given back.",
+            "**Double free**: given back twice.",
+            "**Overflow**: written past the end."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The last three aren't just crashes. Someone who controls what is written, and where, can take over the program. Around two thirds of the serious holes in large C and C++ projects come from this group."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why must a function never return the address of a local variable?",
+          "answer": "Its place on the stack is gone when the function returns. The next call writes something else there."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which function gives memory back to the heap?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a119ee9031359c7bb5b342f217cfdda5a4110dcb53841280401e1140af52702"
+            ]
+          },
+          "hints": [
+            "The opposite of `malloc`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What do you call memory that is never given back? A memory ...",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "103c28a727faa39341579fef4763d43770d60115f26acaef8cd04a09e78ad327",
+              "d65a05ef5eab6976bf62b0e7f0137724d4e431a74d392f3c6385e1c164824102"
+            ]
+          },
+          "hints": [
+            "The program slowly loses it, drop by drop."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Badge That Crashes",
+      "gist": "A name is copied into a box that is too small. The address checker names the line, the size of the write and the variable. Make the box large enough.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`badge.c` prints a visitor badge. With short names it works, and with others it crashes. Build it with the **address checker**, which watches every access to memory:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@c-lab:~$ cat badge.c\nstudent@c-lab:~$ gcc -g -fsanitize=address badge.c -o badge"
+        },
+        {
+          "type": "p",
+          "text": "Now run `./badge` and read the report from top to bottom: what happened, how many bytes, in which line, and which variable was too small."
+        },
+        {
+          "type": "p",
+          "text": "Then change the size of `name` so that the text fits, build again, and run it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `badge.c`",
+          "Build with `gcc` and the address checker",
+          "Change the size in `badge.c` with `sed`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The report says: a WRITE of size 13 in line 6, and the variable 'name' from line 5 has only 8 bytes.",
+          "`sed -i 's/name\\[8\\]/name[13]/' badge.c`, or any larger size.",
+          "Build and run it again. The checker is silent now."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many bytes does the program try to write?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2f9e2a39063fab65dbee4fc7c531e64d43693ff92d3925664df9e02ec9d6ef55"
+            ]
+          },
+          "hints": [
+            "Look for the word WRITE in the report."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Repair it. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_***_****_****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f1e0afbf327b163ecf55c7b64ed2ef0e3e78a2f0abe179bcc7cb7caf2aaeb677"
+            ]
+          },
+          "hints": [
+            "\"Ada Lovelace\" has 12 characters. And then?",
+            "`sed -i 's/name\\[8\\]/name[13]/' badge.c`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Four Habits for C",
+      "gist": "Know the size, check every malloc, give memory back once, and build with warnings and the address checker while you test.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Hand the **size** along with every array: `fill(int *a, size_t n)`.",
+            "Use functions with a limit: `snprintf(name, sizeof name, \"%s\", text)` never writes too much.",
+            "Each `malloc` has exactly one `free`. Decide who is responsible.",
+            "Test with `-Wall -Wextra -fsanitize=address`."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A larger array fixed the badge. Is the program safe now?",
+          "answer": "No. A name with 40 letters breaks it again. Only a copy with a limit, such as `snprintf`, holds for any input."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "A page of raw memory, and only pointers to guide you."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I count the zero byte, and I know who frees the memory.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

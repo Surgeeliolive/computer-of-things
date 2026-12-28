@@ -1,0 +1,526 @@
+{
+  "id": "cs-p3-m1-r4",
+  "code": "CS 23",
+  "title": "Dynamic Programming",
+  "subtitle": "Never solve the same problem twice",
+  "description": "Some problems seem to need billions of steps, until you notice that the same small question comes up again and again. Write its answer down, and the problem melts.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Algorithms",
+    "Optimisation",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "dp-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to dp-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "dp-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "domains.txt   names that were registered yesterday (without the .example)\npatches.txt   updates that wait: name, hours of work, risk points removed\nplan          checks your best plan for 10 hours\n",
+          "domains.txt": "nightboat\nforthrightly\nnorthbamk\nbluebank\ngardenia\nnewsroom\nsnorkel\nnorton\nnorthwind\nnor7hb4nk\nfishmarket\nriverbank\nmarathon\nmountain\nearthband\nporthole\nnortbank\nbankside\norchard\nnorthbannk\nnorthstar\nnotebook\nsandbank\nn0rthbank\nsouthpark\n",
+          "patches.txt": "mail 3 14\nvpn 4 20\nweb 2 9\ndb 5 24\nwiki 1 3\nprint 2 6\nphones 3 11\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "plan": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Maintenance night':\n    print('Maintenance night')\nfor ask, want in [('Highest number of risk points you can remove in 10 hours?', '47'), ('Points if you always take the update with the most points that still fits?', '47')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{write_it_down_once}')\n"
+    },
+    "starter": "def distance(a, b):\n    # row[j] = changes needed to turn the letters so far into b[:j]\n    row = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        new = [i]\n        for j, y in enumerate(b, 1):\n            delete = row[j] + 1\n            insert = new[j - 1] + 1\n            replace = row[j - 1] + (x != y)\n            new.append(0)            # TODO: the smallest of the three\n        row = new\n    return row[-1]\n\nprint(distance(\"kitten\", \"sitting\"))      # should print 3\n\nfor name in open(\"domains.txt\").read().split():\n    d = distance(name, \"northbank\")\n    if d <= 2:\n        print(d, name)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Same Question Again",
+      "gist": "A naive recursive function answers the same small question thousands of times. Storing each answer turns an exponential program into a linear one.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Recognise problems with overlapping parts",
+            "Store partial results, top-down or bottom-up",
+            "Solve coin, text and packing problems with a table",
+            "Know what \"NP-complete\" means in practice"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The Fibonacci numbers 0, 1, 1, 2, 3, 5, 8 … are defined by themselves: each is the sum of the two before it."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)",
+          "caption": "Short and terribly slow"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fib(5)\n├─ fib(4)\n│  ├─ fib(3) ─ fib(2), fib(1) …\n│  └─ fib(2) …\n└─ fib(3)          ← the same work again\n   └─ fib(2) …     ← and again",
+          "caption": "What fib(5) really does"
+        },
+        {
+          "type": "p",
+          "text": "fib(40) makes about 330 million calls, and fib(100) would outlive the sun. But there are only 101 **different** questions. The rest is repetition."
+        },
+        {
+          "type": "p",
+          "text": "So write each answer down the first time:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "memo = {}\ndef fib(n):\n    if n < 2:\n        return n\n    if n not in memo:\n        memo[n] = fib(n - 1) + fib(n - 2)\n    return memo[n]",
+          "caption": "With a memory"
+        },
+        {
+          "type": "p",
+          "text": "This is called **memoisation**. Solving a problem through stored answers to smaller ones is **dynamic programming**, or DP. The name was chosen in the 1950s because it sounded impressive. It has nothing to do with \"dynamic\" or with \"programming\"."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Merge sort also splits a problem into smaller ones. Why does it gain nothing from a memory?",
+          "answer": "Its parts are all different. DP helps only when the same parts come back."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many calls does the slow version make for fib(5), counting the first one?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ecacb6d083ba0d411ac1ffa26274aaf50a2d545f6b70fdd7a1842d3a2256b1e7",
+              "35a658d8e835917f2c7c9816706187dbbd3570d33afa3f766e5a5b7134118394"
+            ]
+          },
+          "hints": [
+            "fib(0) and fib(1) need one call each, fib(2) needs 3, fib(3) needs 5. Each number of calls is 1 plus the two before it."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the technique of storing the results of function calls called?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5ac37409e4e9ba48d61cd6a7b9eda460d62d68e29db6e68df96a69e92cad2e10",
+              "7ced294b2e6ae56590449537635d9836adb2f845d4723d5023e429d048d390ca",
+              "e3c7aa8afa55e035ddbfda62a7eaf4b0174f46e36a8cc5697a3a90b720c80167"
+            ]
+          },
+          "hints": [
+            "The dictionary in the second example gave it its name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Coins: When Greedy Fails",
+      "gist": "Taking the biggest coin first feels right but can miss the best answer. A table with the best result for every smaller amount never misses.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A machine should give change with as few coins as possible. The obvious plan: always take the biggest coin that fits. Such a plan is called **greedy**."
+        },
+        {
+          "type": "p",
+          "text": "With coins of 1, 2 and 5 it works. Now imagine coins of **1, 3 and 4**, and an amount of 6:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "greedy:  4 + 1 + 1   → 3 coins\nbetter:  3 + 3       → 2 coins"
+        },
+        {
+          "type": "p",
+          "text": "DP finds the best answer by asking for every amount from 1 upwards: which coin came **last**? If it was a 3, then the rest was the best answer for \"amount − 3\"."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "amount   0  1  2  3  4  5  6  7\nbest     0  1  2  1  1  2  2  ?",
+          "caption": "best[a] = 1 + the smallest of best[a − 1], best[a − 3], best[a − 4]"
+        },
+        {
+          "type": "p",
+          "text": "Filling a table from small to large is the **bottom-up** way. The memo from the last task was **top-down**. Both do the same work."
+        },
+        {
+          "type": "p",
+          "text": "Every DP solution needs three things: what a cell of the table **means**, how it follows from smaller cells, and which cells you know from the start."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the table start with best[0] = 0?",
+          "answer": "An amount of 0 needs no coin. All other cells grow from this one."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is best[7]?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b",
+              "79ed6ca0119952207c43cabc5b7a27f50fbf60241a4e368cf32d54df13b62a12"
+            ]
+          },
+          "hints": [
+            "Look at best[6], best[4] and best[3], take the smallest and add 1."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many coins would the greedy plan use for 10, with coins of 1, 3 and 4?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b0f49bef61c7f5748d65e14bad55e86b46cf8c21f2463287b2488a6624f13d48",
+              "911b8db6288395697ed465c8a4c02ca6c23644f8624c41d2e104164844fb5d19"
+            ]
+          },
+          "hints": [
+            "Take the biggest coin twice. What is left then, and which coins still fit?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "How Different Are Two Words?",
+      "gist": "Edit distance counts the letters you must insert, delete or replace to turn one word into another. It finds typing errors and imitations.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **edit distance** of two words is the smallest number of changes that turns one into the other. A change is one letter inserted, deleted or replaced."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "kitten → sitten     replace k by s\nsitten → sittin     replace e by i\nsittin → sitting    insert g",
+          "caption": "kitten → sitting: 3 changes"
+        },
+        {
+          "type": "p",
+          "text": "The table has a row for each letter of the first word and a column for each letter of the second. A cell means: \"changes needed for these two beginnings\". It follows from three neighbours:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Neighbour",
+            "Meaning",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "above",
+              "delete a letter",
+              "+ 1"
+            ],
+            [
+              "left",
+              "insert a letter",
+              "+ 1"
+            ],
+            [
+              "above left",
+              "replace, or keep it if equal",
+              "+ 1 or + 0"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Spell checkers use this. So do biologists, who compare DNA in the same way, and `diff`, which compares files."
+        },
+        {
+          "type": "p",
+          "text": "Defenders use it as well. Criminals register names that look like a known brand, such as \"rn\" for \"m\". This is **typosquatting**. A bank checks the list of new names every morning."
+        },
+        {
+          "type": "p",
+          "text": "The file `domains.txt` holds yesterday's new names. Your brand is northbank."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete `distance` in the Code Sandbox so that it prints 3 for kitten and sitting",
+          "Read the names from `domains.txt` with a distance of 2 or less"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The gap: `new.append(min(delete, insert, replace))`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many of the new names have a distance of 2 or less from northbank?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a620bbe7bfba34e7ad7097086e7277df4ca14145f979b125aa52aadfdfe30611",
+              "04e3df5fed4cc2b19f5ca6517e8af52442c8aca8d0937a404f1bc257c834f04c"
+            ]
+          },
+          "hints": [
+            "Complete the function, then count the lines after the 3."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which name has a distance of exactly 2?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9ce95dbad43edd7962532413c78470579696e8a1a961f5749c78fe25e878c975"
+            ]
+          },
+          "hints": [
+            "Two of its letters were replaced by digits."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What is the distance between \"bank\" and \"tanks\"?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a370acb88376fe07c551c656a0e58252e8ff7629e6533a75704a7de887776762",
+              "91cb0c4a5ae7da0dd20ef9ba1de45970bfb12d8385d94b30a5ef8d9d38902bc4"
+            ]
+          },
+          "hints": [
+            "One letter is replaced, one is added."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Packing the Night",
+      "gist": "With limited time, each update is either done or not. A table over the hours gives the best mix, which is more than taking the biggest one first.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tonight you have 10 hours for maintenance. Each waiting update takes some hours and removes some risk points. Which ones do you choose?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat patches.txt",
+          "caption": "The list: name, hours, risk points"
+        },
+        {
+          "type": "p",
+          "text": "This is the **knapsack problem**: a bag with limited space, things with a size and a value, and the wish for the highest value."
+        },
+        {
+          "type": "p",
+          "text": "Trying all choices means 2⁷ = 128 for seven updates, but 2⁴⁰ for forty. DP needs a table with one cell per hour: best[t] = the most points possible in t hours."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "best = [0] * (hours + 1)\nfor h, points in updates:\n    for t in range(hours, h - 1, -1):          # from large to small\n        best[t] = max(best[t], best[t - h] + points)",
+          "caption": "One update after the other"
+        },
+        {
+          "type": "p",
+          "text": "The inner loop runs **backwards**. Otherwise the same update could be used twice."
+        },
+        {
+          "type": "p",
+          "text": "Write the program in the Code Sandbox. You can replace what is there. Then compare your result with the greedy plan: always take the update with the most points that still fits."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compute the best plan for 10 hours from `patches.txt`",
+          "Work out the greedy plan by hand and give both numbers to `plan`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Read the file: `for line in open(\"patches.txt\"): name, h, p = line.split()`, then turn h and p into numbers with int()."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the highest number of risk points you can remove in 10 hours?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "93e525bbc99bc4373dedee5648be3f1e2ad59da03e847394756dcc9d617c0625"
+            ]
+          },
+          "hints": [
+            "It is the last cell of the table."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which flag does `plan` give you?",
+          "kind": "flag",
+          "format": "THM{*****_**_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "42440253a1545d2608eb18103aaa8e6e2b7fb26ebf786e987687f87ead70a746"
+            ]
+          },
+          "hints": [
+            "The greedy plan starts with db, then takes the next biggest that still fits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Problems Nobody Can Solve Fast",
+      "gist": "For some problems, checking a solution is easy but finding one seems to need exponential time. Cryptography lives from such problems.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The knapsack table works because the hours are small whole numbers. With huge numbers, the table becomes huge too. In general, the knapsack problem belongs to a famous group."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**P**: problems with a fast solution, such as sorting or shortest paths. \"Fast\" means n, n² or n³, but not 2ⁿ.",
+            "**NP**: problems where you can **check** a proposed solution fast. A Sudoku is hard to solve and easy to check.",
+            "**NP-complete**: the hardest ones in NP. If you find a fast method for one of them, you have one for all of them."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Is P equal to NP? Nobody knows. It is the most famous open question of computer science, and a prize of one million dollars waits for the answer."
+        },
+        {
+          "type": "p",
+          "text": "What do you do when your problem turns out to be NP-complete? You solve small cases exactly, or you accept a good answer instead of the best one. A **heuristic** is a rule that usually works well. The greedy plan is one."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Cryptography needs problems that are easy in one direction and hard in the other. Multiplying two large primes takes microseconds. Splitting the product again would take longer than the universe is old, as far as anybody knows."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Finding the shortest path is in P. What about the shortest round trip through 50 cities?",
+          "answer": "That is the travelling salesman problem. No fast exact method is known for it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know how to judge algorithms. Now look at what happens below: numbers with limits, machine code, and memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call a rule that gives good answers fast, but not always the best one?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cd1d4961922fb744cc5e9dcd0de63c59f67c121e6d319e1b7186737747ea3167",
+              "0d79494090b46d4ce3b0e89e58a52ac71261200f73272a0b69346ead4f35de44"
+            ]
+          },
+          "hints": [
+            "The word comes from the Greek for \"to find\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "A solution to a problem can be checked fast. In which class is the problem for sure: P or NP?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac859eb0deb77e29115d5613e8abd7d715697103a64cb48deee3ac0e3f578c04"
+            ]
+          },
+          "hints": [
+            "P is about solving, the other one about checking."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can now spot repeated work, and turn it into a table.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

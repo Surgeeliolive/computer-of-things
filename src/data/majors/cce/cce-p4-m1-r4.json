@@ -1,0 +1,529 @@
+{
+  "id": "cce-p4-m1-r4",
+  "code": "CCE 38",
+  "title": "Memory-Mapped I/O & Linker Scripts",
+  "subtitle": "A place for every byte",
+  "description": "Learn how code and data are laid out in flash and RAM, read a linker script and a map file, and find out why a firmware no longer fits.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Linker",
+    "Memory map",
+    "Firmware"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "embedded-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to embedded-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "embedded-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "link.ld": "MEMORY\n{\n  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K\n  RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 20K\n}\n\nSECTIONS\n{\n  .isr_vector : { KEEP(*(.isr_vector)) } > FLASH\n  .text       : { *(.text*) *(.rodata*) } > FLASH\n  .data       : { _sdata = .; *(.data*) _edata = .; } > RAM AT > FLASH\n  .bss        : { _sbss = .; *(.bss*) *(COMMON) _ebss = .; } > RAM\n}\n",
+          "firmware.map": "Linker script and memory map\n\n section    address      size (bytes)  object\n .text      0x080001c0     3120  main.o\n .text      0x08000df0    41208  wifi.o\n .rodata    0x0800f000    38400  font_large.o\n .text      0x0800aee8     9716  ui.o\n .text      0x0800d4dc     5220  crypto.o\n .text      0x0800e940     1052  sensor.o\n .bss       0x2000049c      512  sensor.o\n .bss       0x2000069c     9600  ui.o\n .bss       0x20002c1c     6144  wifi.o\n .bss       0x2000441c     2744  log.o\n .data      0x20000000     1180  main.o\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "arm-none-eabi-size firmware.elf": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n  98716\t   1180\t  19000\t 118896\t  1d070\tfirmware.elf\n",
+      "arm-none-eabi-objdump -h firmware.elf": "\nfirmware.elf:     file format elf32-littlearm\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .isr_vector   000001c0  08000000  08000000  00010000  2**2\n  1 .text         00017fdc  080001c0  080001c0  000101c0  2**3\n  2 .data         0000049c  20000000  0801819c  00030000  2**2\n  3 .bss          00004a38  2000049c  2000049c  0003049c  2**2\n",
+      "arm-none-eabi-objdump -s -j .rodata firmware.elf": "\nfirmware.elf:     file format elf32-littlearm\n\nContents of section .rodata:\n 08018600 4669726d 77617265 20322e34 20286329  Firmware 2.4 (c)\n 08018610 20323032 36005448 4d7b6576 65727974   2026.THM{everyt\n 08018620 68696e67 5f686173 5f616e5f 61646472  hing_has_an_addr\n 08018630 6573737d 004f4b00 4552524f 52202564  ess}.OK.ERROR %d\n 08018640 00000000 00000000 00000000 00000000  ................\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Hardware at an Address",
+      "gist": "On a microcontroller, hardware looks like memory. Writing a number to a certain address switches a pin, and the compiler has to be told not to optimise that away.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Access a register through a pointer",
+            "Say where code, constants and variables live",
+            "Read a linker script",
+            "Calculate how full flash and RAM are"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "How does a program talk to a timer? There is no special command for it. The registers of the hardware simply lie at certain addresses, as if they were memory. This is **memory-mapped I/O**."
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "#define GPIOA_ODR  (*(volatile uint32_t *)0x40020014)\n\nGPIOA_ODR |= 1u << 5;      // PA5 high"
+        },
+        {
+          "type": "p",
+          "text": "Read the definition from the inside: take the number `0x40020014`, treat it as a pointer to a 32-bit value, and follow it. `volatile` forces every access to really happen. Without it the compiler could drop a write that seems useless to it."
+        },
+        {
+          "type": "p",
+          "text": "Chip makers supply files with structures for all peripherals, so you write `GPIOA->ODR`. It means the same."
+        },
+        {
+          "type": "p",
+          "text": "Note one difference to real memory: reading can have side effects. Some status registers clear themselves when they are read. Even a curious debugger window can swallow a character that way."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the compiler want to remove the first line of `REG = 1; REG = 0;`?",
+          "answer": "For normal memory the first value is never used. For hardware it is a pulse, and that is the whole point. `volatile` keeps both."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call it when hardware registers are accessed like memory addresses? (short form)",
+          "kind": "answer",
+          "format": "******-****** */*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9c9e5aefa3a80358ad80ece77ffa3e81f9cf64cb04bb83d08837cb9c3ba72593",
+              "374d305581b1dec3474069364e575dbd7abc1ad5fbdb9ab50d412242c20733bb",
+              "3d0578038a0b68557e8cde7c08a407393b4c53240321da87e6ce122cca871907"
+            ]
+          },
+          "hints": [
+            "Four letters, or the bold words in the text."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "At which address does the output register of port A lie on this chip?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6df60d5202ac948af411b2011c1c4b9b1324fcb2e916abea2e8131645a298d31",
+              "c7823a815640a5f65b77b8cc347ffd0da7170e3a25014c410700756619c7f082"
+            ]
+          },
+          "hints": [
+            "It is in the definition."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Four Drawers",
+      "gist": "Code and constants stay in flash. Variables live in RAM, sorted by whether they have a starting value. That value must be stored in flash too and copied at start.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The compiler sorts everything into **sections**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Section",
+            "Content",
+            "Lives in"
+          ],
+          "rows": [
+            [
+              "`.text`",
+              "code",
+              "flash"
+            ],
+            [
+              "`.rodata`",
+              "constants, texts, tables",
+              "flash"
+            ],
+            [
+              "`.data`",
+              "variables with a starting value",
+              "RAM, **and** a copy in flash"
+            ],
+            [
+              "`.bss`",
+              "variables without one (zero at start)",
+              "RAM"
+            ],
+            [
+              "stack, heap",
+              "local variables, `malloc`",
+              "rest of the RAM"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "const char logo[] = \"CoT\";     // .rodata\nint speed = 100;               // .data\nint counter;                   // .bss"
+        },
+        {
+          "type": "p",
+          "text": "`.data` is the interesting one. RAM is empty after power-on, so where does the 100 come from? It is stored in flash, and the startup code copies it. That is why `.data` counts **twice**: in flash and in RAM."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**flash used** = text + data",
+            "**RAM used** = data + bss (plus stack)"
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You have a table with 5,000 numbers that never change, declared as `int table[] = {…}`. What do you improve?",
+          "answer": "Write `const` in front. It moves to flash, and 20,000 bytes of RAM are free again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In which section does `int counter;` end up, a global variable without a starting value?",
+          "kind": "answer",
+          "format": ".***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "647e4fe9e660ce65902382122d110a6a1ccdb4a732a6570552b7c6e19df7a937"
+            ]
+          },
+          "hints": [
+            "Third line of the example."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "A program has text = 30,000, data = 2,000 and bss = 5,000 bytes. How many bytes of flash does it need?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "91235e9685c918a883c3e714e0773dc1e29a8fa3760eeac5071b2bb84b21152f",
+              "780f0cc694225ee01c3541637e673acf8617f7f50f1e800c9d2f9d1791da7cc1",
+              "61c116e4cbb9025f6a6a57e434c7a40a4c047c49d36e6e0f8255f69b19812119"
+            ]
+          },
+          "hints": [
+            "`.bss` needs nothing in flash, because it is simply filled with zeros."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Linker Script",
+      "gist": "A small text file tells the linker which memories exist and which section goes where. It also explains the difference between where data is stored and where it is used.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The compiler produces object files, the **linker** joins them and assigns the final addresses. What it may use is written in the **linker script**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat link.ld"
+        },
+        {
+          "type": "p",
+          "text": "`MEMORY` describes the chip: 128 KB of flash, 20 KB of RAM. `SECTIONS` distributes the drawers. The interesting line is the one with `AT`: `> RAM AT > FLASH` means \"used in RAM, stored in flash\". The two addresses have names:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**VMA** (virtual memory address): where it is when the program runs,",
+            "**LMA** (load memory address): where it is stored."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`_sdata` and `_edata` are marks. The startup code uses them to know what it has to copy."
+        },
+        {
+          "type": "p",
+          "text": "`KEEP` stops the linker from throwing away the vector table. No code calls it, so it looks useless."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ arm-none-eabi-objdump -h firmware.elf"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same knowledge helps whoever takes a firmware apart. From the vector table and the addresses in the code you can work out where the file must be loaded. Without the right address no disassembly makes sense."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You add a bootloader with 16 KB at the start of the flash. What changes in the script of the application?",
+          "answer": "ORIGIN becomes 0x08004000 and LENGTH 112K. And the application must tell the core where its vector table is now."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the LMA of `.data` in `firmware.elf`? (0x and 8 digits)",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de16b21f9b489cbc06c83cd39144cdbe6ba7900fae211dd1baf51a7c46a27467",
+              "f5b2d30879cbf179d7e7a5b4f8482f424711b29e0fe366afb8dac62e8b38a64c"
+            ]
+          },
+          "hints": [
+            "The column to the right of the VMA."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How much RAM does the script allow, in KB?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "91d219ff39d8f0267933c2c34daa6aa3be27446a765bbf4a411e0381856b94e0",
+              "98dd55881546db6fdc6e5ffb62bebc4e159122e5711f761e8a38b24538f5e195",
+              "2e1d3473cc05056476805e0156829ec76222eb4743c5f742e71678892931c04c"
+            ]
+          },
+          "hints": [
+            "`LENGTH` in the line for RAM."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: It Doesn't Fit",
+      "gist": "Add up what the size command shows for flash and for RAM and compare it with the chip. The map file tells you which object is the greedy one.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The new version of a thermostat behaves strangely: after some minutes the display shows garbage. The team suspects the memory."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ arm-none-eabi-size firmware.elf\n$ cat firmware.map"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "The diagnosis",
+          "text": "With so little stack, a few nested calls are enough, and it grows into the variables of the display. Smaller picture buffer, or a larger chip."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the memory use with `arm-none-eabi-size`",
+          "Find the largest objects in `firmware.map`",
+          "Look at the constants with `arm-none-eabi-objdump`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "RAM: data + bss. How much of the 20,480 bytes is left for the stack?",
+          "Sort the map: `grep bss firmware.map | sort -n -k3 | tail -1`",
+          "`arm-none-eabi-objdump -s -j .rodata firmware.elf` shows the constants with their addresses."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many bytes of RAM are left for the stack?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4604c79d90f77c98ff4e0d45810c2fa3c5db2ff5251432d800a485298779f41"
+            ]
+          },
+          "hints": [
+            "20 × 1024 minus data minus bss."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which object file uses the most RAM in `.bss`?",
+          "kind": "answer",
+          "format": "**.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c67f568e1ed0cffdc4a20d0c1fc496d59f7ee24deabcb228ee2b9d4a295f830f"
+            ]
+          },
+          "hints": [
+            "It is probably the picture memory of the display."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which object file takes up 38,400 bytes of flash with a single constant?",
+          "kind": "answer",
+          "format": "****_*****.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "80f5ebe83a62038b17f5a9e8a585d1e670467cd816ede594a667e9c58212a473"
+            ]
+          },
+          "hints": [
+            "Look for `.rodata`."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What flag is among the constants?",
+          "kind": "flag",
+          "format": "THM{**********_***_**_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "0adda7920e3c1284f183f16d98f791894a05407f1931599c542f343dcfdf5139"
+            ]
+          },
+          "hints": [
+            "The right column of the dump shows readable characters. Lines are 16 bytes long, so put the pieces together."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Reading Strange Firmware",
+      "gist": "Constants reveal a lot about a program, even without its source code. Everything you put into a firmware can be read by its buyers.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You found a readable text in a finished firmware in a few seconds. So can everybody else."
+        },
+        {
+          "type": "p",
+          "text": "What people find in `.rodata` of real products:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "names of servers and hidden web pages,",
+            "version numbers of old libraries,",
+            "passwords for the service technician,",
+            "private keys, identical in every device that was sold."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The rules that follow:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No secrets in the firmware. Every device gets its own key, created in production.",
+            "Switch on the **readout protection** of the chip. It isn't perfect, but it raises the effort.",
+            "Remove debug texts from the released version. They are a map of your program."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Isn't it enough to store the password reversed or XORed?",
+          "answer": "No. The program must undo it, and whoever reads the program can do the same."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The wires between the chips."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "In which section do you look first when searching for texts and tables of a firmware?",
+          "kind": "answer",
+          "format": ".******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2daba8caa1e24208493b4e3bb6035590c7d6aea20dff4b52c8312331fcc03d24"
+            ]
+          },
+          "hints": [
+            "\"Read-only data\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call the chip feature that is supposed to stop others from reading the flash? (two words)",
+          "kind": "answer",
+          "format": "******* **********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0097a5a2d6ef3e1edb848183fa54faccac68a311459295dc1162fa38302a6fb2",
+              "240e14200924315912f97b1b0735f2562e54b4615260f9b6589f8292327966fe",
+              "52d40ce6271aac66fc927c44bdb67f81f2376add3c4c766074fa085686ac27ba",
+              "64658fcb249784e916f36bfa56a70374da01190923e84108f29aaa25c5ebacf3",
+              "9fc1057ef79bfe789f2846ef73771e240116c88ff9c283dcf52689be3c41bfe5"
+            ]
+          },
+          "hints": [
+            "It is in bold in the list."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I know where every byte of a firmware lives.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

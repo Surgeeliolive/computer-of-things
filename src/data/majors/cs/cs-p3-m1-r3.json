@@ -1,0 +1,550 @@
+{
+  "id": "cs-p3-m1-r3",
+  "code": "CS 22",
+  "title": "Graph Algorithms",
+  "subtitle": "Dots, lines and the shortest way",
+  "description": "Roads, friends, computers that trust each other: all of them are graphs. Learn to walk through them, find shortest paths, and cut the path an attacker would take.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Algorithms",
+    "Graphs",
+    "Defence"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "graph-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to graph-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "graph-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "edges.txt    one line per login right: FROM can log in to TO\nThe vault holds all keys. laptop-17 belongs to an office worker.\ncut FROM TO  shows what happens if you take one login right away\n",
+          "edges.txt": "laptop-17 mail\nvault backup\ndb-main vault\nbuild-srv repo\ndeploy db-main\nweb-1 db-main\ntest-2 deploy\nprint-srv wiki\nlaptop-17 wiki\nmail calendar\nlaptop-17 print-srv\ncalendar wiki\nbuild-srv test-1\nwiki build-srv\ndeploy web-1\ntest-1 test-2\nrepo deploy\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "cut": "import sys\nE = [l.split() for l in open('/home/student/edges.txt').read().split('\\n') if l]\nNEED = {'db-main vault': 'The database keeps its keys in the vault. It needs this login.', 'deploy db-main': 'Updates of the database start here. This login is needed.'}\nif len(sys.argv) != 3 or sys.argv[1:] not in E: print('usage: cut FROM TO     (a line of edges.txt)'); sys.exit(1)\nif ' '.join(sys.argv[1:]) in NEED: print(NEED[' '.join(sys.argv[1:])]); sys.exit(1)\nseen = ['laptop-17']\nfor x in seen:\n    for a, b in E:\n        if a == x and b not in seen and [a, b] != sys.argv[1:]: seen.append(b)\nif 'vault' in seen: print(f'Without this login, an intruder on laptop-17 still reaches {len(seen) - 1} computers, and the vault is one of them.'); sys.exit(1)\nprint(f'The vault is out of reach. An intruder on laptop-17 now gets to {len(seen) - 1} computers.')\nprint('THM{cut_the_right_edge}')\n"
+    },
+    "starter": "graph = {}\nfor line in open(\"edges.txt\"):\n    a, b = line.split()\n    graph.setdefault(a, []).append(b)\n\ndef shortest(start, goal):\n    came_from = {start: None}\n    queue = [start]\n    while queue:\n        here = queue.pop(0)          # the oldest one first\n        for there in graph.get(here, []):\n            # TODO: if we haven't been there, note where we came from\n            #       and put it at the end of the queue\n            pass\n    if goal not in came_from:\n        return None\n    path = [goal]\n    while came_from[path[0]]:\n        path.insert(0, came_from[path[0]])\n    return path\n\nprint(shortest(\"laptop-17\", \"vault\"))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "What Is a Graph?",
+      "gist": "A graph is a set of things and the connections between them. Connections can have a direction and a cost.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe a network as a graph",
+            "Walk through a graph in two different orders",
+            "Find shortest paths, with and without costs",
+            "Use graphs to see a company as an attacker sees it"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **graph** consists of **nodes** (the dots) and **edges** (the lines between them). Nodes can be cities, people, web pages or computers. Edges say what is connected."
+        },
+        {
+          "type": "p",
+          "text": "Two properties change everything:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Directed**: the edge has an arrow. \"Web page A links to B\" doesn't mean that B links to A. A friendship is **undirected**.",
+            "**Weighted**: the edge has a number, such as kilometres, milliseconds or a price."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In a program, a graph is usually stored as an **adjacency list**: for each node, a list of its neighbours."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "graph = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"D\"],\n    \"C\": [\"B\", \"D\"],\n    \"D\": [],\n}",
+          "caption": "A small graph"
+        },
+        {
+          "type": "p",
+          "text": "The alternative is a table with a row and a column for each node, an **adjacency matrix**. It answers \"is there an edge from A to B?\" at once, but a graph with 10,000 nodes needs 100 million cells."
+        },
+        {
+          "type": "p",
+          "text": "The number of edges at a node is its **degree**. A path that comes back to its start is a **cycle**. A graph without cycles where everything is connected is a **tree**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is \"follows\" on a social network a directed or an undirected edge?",
+          "answer": "Directed. You can follow someone who doesn't follow you."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call an edge that has an arrow: undirected or …?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eee31f6737fa256e3caac6e113eaa19f3f854df6b3c52970dc744873d3e14608",
+              "04fcd8da4007751bf26c5c1992d99ac2c92ae5202f811d6a6d82f3da1f10734f"
+            ]
+          },
+          "hints": [
+            "The arrow gives it a direction."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many edges does the small graph above have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9d5246bd81627a685e20475a61af7b00476e7dd43a19025258ca706db01a950b",
+              "d55d88951307751f2bff2ff1129cec302f2d5965063daffeab741da8f74848c8"
+            ]
+          },
+          "hints": [
+            "Add up the lengths of all lists."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Breadth or Depth?",
+      "gist": "One way of walking explores ring by ring, the other goes as deep as possible. They differ in how they store the nodes that wait, and both visit each node once.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are two basic ways to visit every node:"
+        },
+        {
+          "type": "p",
+          "text": "**Breadth-first search (BFS)** looks at all direct neighbours first, then at their neighbours, and so on. Like rings in water. It keeps waiting nodes in a **queue**: first in, first out."
+        },
+        {
+          "type": "p",
+          "text": "**Depth-first search (DFS)** follows one path to its end, goes back to the last fork and tries the next one. Like exploring a maze. It uses a **stack**, often in the form of recursion."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "BFS from A:  A  B C  D E  F\nDFS from A:  A  B  D  F  C  E",
+          "caption": "A → B, C     B → D     C → E     D → F"
+        },
+        {
+          "type": "p",
+          "text": "Both must remember which nodes they have **visited**. Without that, a cycle keeps them running forever. Both take O(nodes + edges)."
+        },
+        {
+          "type": "p",
+          "text": "BFS has a wonderful property: it reaches every node on a path with the **fewest edges**."
+        },
+        {
+          "type": "p",
+          "text": "DFS is good for other questions: Is there a cycle? In which order can I install packages that need each other? That order is called a **topological sort**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want to know the smallest number of handshakes between you and someone else. BFS or DFS?",
+          "answer": "BFS. It explores ring by ring, so the first time it meets that person is the shortest way."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which of the two finds the path with the fewest edges?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f831d509466605f1364b862d809fb527b24939bc07c85ccf24986bc850ea9865",
+              "5701399dd9a94b33777826f749727ee59ad1e007051db27ef07c3e83828c08f3",
+              "00345359c59c731b73b6c9d2603e78da25e470b5af7e327413995748b4f5814b"
+            ]
+          },
+          "hints": [
+            "The one that works like rings in water."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which data structure does BFS use for the nodes that are waiting?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c8175549b683c619a5efa7a7556c20ecf5c8820fd829b01ba44ade105adc7620",
+              "8ff3df997decff9ea3384966f9ea115ab5e5d40ea9b24c071815c6eb756ea401",
+              "2c0f2f5d259c5b4712fc3a762149995912ca93c4dc5908541480ff5006748190"
+            ]
+          },
+          "hints": [
+            "First in, first out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Paths with a Price: Dijkstra",
+      "gist": "Dijkstra's method always continues from the cheapest node that isn't finished. It works as long as no edge has a negative cost.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "With weights, the path with the fewest edges isn't always the cheapest. A detour over fast roads can win."
+        },
+        {
+          "type": "p",
+          "text": "**Dijkstra's algorithm** solves this. It keeps the best known cost for each node and repeats two steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Take the node with the lowest cost that isn't finished yet. Its cost is now final.",
+            "For each neighbour: is the way through this node cheaper than what is known? Then update it."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "A–B 4    A–C 1    C–B 2    B–D 5    C–D 8    D–E 3",
+          "caption": "Undirected, costs on the lines"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Finished node",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "rows": [
+            [
+              "start",
+              "0",
+              "–",
+              "–",
+              "–",
+              "–"
+            ],
+            [
+              "A (0)",
+              "0",
+              "4",
+              "1",
+              "–",
+              "–"
+            ],
+            [
+              "C (1)",
+              "0",
+              "3",
+              "1",
+              "9",
+              "–"
+            ],
+            [
+              "B (3)",
+              "0",
+              "3",
+              "1",
+              "?",
+              "–"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "B got cheaper: A → C → B costs 1 + 2, less than the direct way."
+        },
+        {
+          "type": "p",
+          "text": "Your navigation app does this, and so do routers: the protocol **OSPF** runs Dijkstra on a map of the network."
+        },
+        {
+          "type": "p",
+          "text": "Edges with a negative cost break the method, because a \"final\" cost could still drop. The **Bellman–Ford** algorithm can handle them, but it is slower."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is the cost of the cheapest unfinished node final?",
+          "answer": "Every other way to it would first go through a node that is already more expensive."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the final cost from A to D?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246"
+            ]
+          },
+          "hints": [
+            "The way through B is cheaper than the way straight from C."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "And from A to E?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b81cf2821e2b5ea82167b9474484994901ccbbbfdc6c5c29fe2ee4dca01c06fe"
+            ]
+          },
+          "hints": [
+            "There is only one edge to E."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Connect Everything Cheaply",
+      "gist": "A minimum spanning tree connects all nodes with the lowest total cost. Take the cheapest edges first and skip those that would close a circle.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Another question: you want to connect five buildings with cable. Each must be reachable, and the cable should cost as little as possible."
+        },
+        {
+          "type": "p",
+          "text": "The answer is a **minimum spanning tree**. It never contains a cycle, because one edge of a cycle is always superfluous."
+        },
+        {
+          "type": "p",
+          "text": "**Kruskal's algorithm** is surprisingly simple:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Sort all edges by cost.",
+            "Take the cheapest edge. If it would close a circle, skip it.",
+            "Repeat until everything is connected."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Use the same graph as before: A–B 4, A–C 1, C–B 2, B–D 5, C–D 8, D–E 3."
+        },
+        {
+          "type": "p",
+          "text": "Five nodes need four edges. In general, a tree with n nodes has n − 1 edges."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "A close relative",
+          "text": "Switches do something similar. The **Spanning Tree Protocol** switches off redundant links, so that no frame can run in circles."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Kruskal takes the cheapest edge each time and never regrets it. What do you call such a method?",
+          "answer": "A **greedy** algorithm. It works here, but not for every problem, as you will see in the next room."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the total cost of the minimum spanning tree of this graph?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5d2dbe8e30775b112cf2c957eb79f869ae871c3dcaff5863567a1600f614fb94"
+            ]
+          },
+          "hints": [
+            "Go through the edges in this order: 1, 2, 3, 4, 5, 8. Which one closes a circle?"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many edges does a tree with 30 nodes have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c0f6b49b07e327f798235cfc7f5b1ed564605ac2761e40963e27291cc1439a0d"
+            ]
+          },
+          "hints": [
+            "One less than its nodes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Attacker's Map",
+      "gist": "Who may log in where is a graph too. The shortest path from an ordinary laptop to the most important server shows which right to remove first.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Attackers rarely land on the server they want. They start on some office laptop and move on: from there to a server, with rights found on that server to the next one. This is called **lateral movement**."
+        },
+        {
+          "type": "p",
+          "text": "Defenders draw the same map. Each computer is a node, each login right is a directed edge. Then a graph search answers: can anybody get from laptop-17 to the vault?"
+        },
+        {
+          "type": "p",
+          "text": "The file `edges.txt` holds the map of a small company. The Code Sandbox contains a BFS with a gap."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -3 edges.txt",
+          "caption": "The first lines"
+        },
+        {
+          "type": "p",
+          "text": "Find the shortest path. Then look for one login right that you can remove, so that **no** path is left. Two rights are needed for daily work, and `cut` tells you which."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Defence tools build exactly such maps for large companies, often with thousands of nodes. Removing one well-chosen right can close more paths than a hundred updates."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Some problems look as if you had to try everything. Often you can store partial results instead. That is dynamic programming."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete the search in the Code Sandbox, so that it finds a path in `edges.txt`",
+          "Test single rights with `cut FROM TO` until the vault is out of reach"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The gap: `if there not in came_from:` then `came_from[there] = here` and `queue.append(there)`.",
+          "All ways from the laptop meet in one place before they spread again. Cut right behind it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which computer comes directly before db-main on the shortest path?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1310f4282bc2de6ee8179acb5d29c178f6d1a09418fcd0e36adc807f802d14b5"
+            ]
+          },
+          "hints": [
+            "Complete the BFS, and read the list it prints."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many edges does the shortest path from laptop-17 to the vault have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "df21a8e334f3d569ff1a09314c52b33619c8f5e7ed5dd0eb2c16ee7a29f2317b",
+              "0c6f0206b325adf319002927e3ec946001173991610bc82536a505e06b74e67e"
+            ]
+          },
+          "hints": [
+            "Count the steps, not the computers."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which flag do you get for the right cut?",
+          "kind": "flag",
+          "format": "THM{***_***_*****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "cb5de356af8b52130f2de307e02b045a4f13cc992ce7b471b5bec57316b70efa"
+            ]
+          },
+          "hints": [
+            "All paths from the laptop go through the wiki."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can now read a network as a graph, and find the edge that matters.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

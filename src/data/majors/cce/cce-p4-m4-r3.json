@@ -1,0 +1,576 @@
+{
+  "id": "cce-p4-m4-r3",
+  "code": "CCE 50",
+  "title": "OWASP IoT Top 10",
+  "subtitle": "Ten mistakes that keep coming back",
+  "description": "Get to know the most common weaknesses of connected devices, then examine a camera from the outside and from the inside and find most of them in one place.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "OWASP",
+    "IoT",
+    "Audit"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "audit-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to audit-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "audit-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "rootfs": {
+            "etc": {
+              "passwd": "root:x:0:0:root:/root:/bin/sh\nftp:x:21:21::/tmp:/bin/false\n",
+              "init.d": {
+                "rcS": "#!/bin/sh\nmount -a\n/usr/sbin/telnetd -p 2323 &      # for the support team, remove before release!\n/usr/bin/camserver -c /etc/cam/config.json &\n/usr/bin/uploader &\n"
+              },
+              "cam": {
+                "config.json": "{\n \"admin\": {\n  \"user\": \"admin\",\n  \"password_md5\": \"6b1628b016dff46e6fa35684be6acc96\"\n },\n \"resolution\": \"1080p\",\n \"force_password_change\": false\n}\n",
+                "upload.conf": "url = http://ingest.camcloud.example/v1/video\nkey = VEhNe3Rlbl9vdXRfb2ZfdGVuX2Zvcl90aGVfYXR0YWNrZXJ9\ntls = off\n"
+              }
+            },
+            "usr": {
+              "lib": {
+                "versions.txt": "busybox 1.19.4 (2012)\nopenssl 1.0.1e (2013)\nlibjpeg 9e (2022)\n"
+              },
+              "bin": {
+                "uploader": "#!/bin/sh\n. /etc/cam/upload.conf\n# sends one picture per second, no questions asked\n"
+              }
+            },
+            "var": {
+              "wifi.txt": "ssid=Nest-Family\npsk=four-legs-good-1945\n"
+            }
+          },
+          "words.txt": "garden\nmonkey\nsunshine\nfootball\ndragon\ncamera\nwelcome\norange\npepper\nwinter\nsoccer\nbanana\ncookie\nsummer\ntiger\npurple\n",
+          "NOTES.txt": "Test object:  camera \"SeeMore 2\", our own device, 192.168.90.30\nrootfs/       the unpacked firmware from the maker's website\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "192.168.90.5",
+      "gateway": "192.168.90.1",
+      "hosts": [
+        {
+          "ip": "192.168.90.30",
+          "hostname": "camera.lab",
+          "os": "Linux 3.10",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "camserver 1.2"
+            },
+            {
+              "port": 554,
+              "proto": "tcp",
+              "service": "rtsp"
+            },
+            {
+              "port": 2323,
+              "proto": "tcp",
+              "service": "telnet",
+              "version": "BusyBox telnetd"
+            },
+            {
+              "port": 1900,
+              "proto": "tcp",
+              "service": "upnp"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<title>SeeMore 2</title><p>Default login: admin / see sticker</p>"
+              },
+              "/status": {
+                "body": "{\"fw\": \"1.2\", \"built\": \"2019-02-11\", \"updates\": \"not supported\"}"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The List",
+      "gist": "A worldwide community has collected the most common weaknesses of connected devices. Most have nothing to do with clever attacks, but with things that were left undone.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Recognise the ten categories in real devices",
+            "Examine a device from outside and inside",
+            "Assign findings to categories",
+            "Suggest repairs in a sensible order"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "OWASP is a non-profit organisation that writes free guides about secure software. For the Internet of Things it published a list of the ten most common weaknesses in 2018:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "No.",
+            "Weakness",
+            "In plain words"
+          ],
+          "rows": [
+            [
+              "I1",
+              "weak, guessable or hard-coded passwords",
+              "admin/admin, the same everywhere"
+            ],
+            [
+              "I2",
+              "insecure network services",
+              "open ports nobody needs"
+            ],
+            [
+              "I3",
+              "insecure ecosystem interfaces",
+              "bad web, cloud or app interfaces"
+            ],
+            [
+              "I4",
+              "no secure update mechanism",
+              "no updates, or unchecked ones"
+            ],
+            [
+              "I5",
+              "outdated components",
+              "libraries with known holes"
+            ],
+            [
+              "I6",
+              "insufficient privacy protection",
+              "personal data without need or care"
+            ],
+            [
+              "I7",
+              "insecure transfer and storage",
+              "plain text on the line and in the memory"
+            ],
+            [
+              "I8",
+              "no device management",
+              "nobody knows what runs where"
+            ],
+            [
+              "I9",
+              "insecure default settings",
+              "everything on, nothing locked"
+            ],
+            [
+              "I10",
+              "no physical hardening",
+              "open debug ports in the housing"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why are passwords number 1?",
+          "answer": "They need no skill at all. In 2016 the Mirai botnet took over hundreds of thousands of cameras and routers with a list of about 60 default passwords."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A baby monitor sends its picture unencrypted through the house. Which number is that? (I and a number)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f8b7a8c5d280874081d8c915a875b75ef34bd9b20e60cb64b7bdbc208f6382ca",
+              "056a2e12cf6800df2b5973214746682c1be900d6f3ba99486e5e3ca26b11a493"
+            ]
+          },
+          "hints": [
+            "Transfer in plain text."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A socket opens a debug console on two pads inside the housing. Which number?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0ff94ff89b81c96b09143daffe4b5367600727d0bfc2359d7f07240b1bb01243",
+              "a2282b96de70ac51edc4752d167b2f5afa9de0d5608fa43cd8fb662d6d5bb87e"
+            ]
+          },
+          "hints": [
+            "You need a screwdriver to reach it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "From the Outside",
+      "gist": "Scan the device, note every open port and ask what it is for. Then look at what the web interface tells without a login.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You test your own camera. First, what does an attacker in the same network see?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ nmap -sV 192.168.90.30"
+        },
+        {
+          "type": "p",
+          "text": "Four ports. For each one the question is: does the customer need it? 80 is the web page, 554 the video stream. But 2323? And 1900 is **UPnP**. With it, devices ask the router to open doors to the internet, often without the owner knowing."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl http://192.168.90.30/status"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Special search engines scan the whole internet and list cameras, heating controls and door systems by model. A device that is reachable from outside will be found within hours. Obscurity protects nothing."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The maker says: \"Port 2323 is harmless, nobody knows it.\"",
+          "answer": "You found it in seconds. So does every automatic scan."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which service runs on port 2323?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3c59c178fd2b51a2878ae5094d096f142af06246900b4475837a43987a7b0c82",
+              "b19def64a4488aa1891770a41241eb5e763214a5ecc7c26795745a638e8fc650"
+            ]
+          },
+          "hints": [
+            "It is an unencrypted remote console from 1969."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "In which year was the firmware built?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0a0b06cadfe92668936ed593f16ec902cd9bf7513db68ce9968022c0e5e6a75c"
+            ]
+          },
+          "hints": [
+            "`/status`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "From the Inside",
+      "gist": "The files of a firmware tell the truth about a product. Start scripts, configuration and version lists are the first places to look.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The firmware is on the maker's website. You unpacked it into the folder `rootfs`. Take your time to look around:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ find rootfs -type f\n$ cat rootfs/etc/init.d/rcS"
+        },
+        {
+          "type": "p",
+          "text": "Good places:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Start scripts** (`etc/init.d`): what runs?",
+            "**Configuration**: passwords, keys, addresses of servers.",
+            "**Version numbers** of libraries. Each old one comes with its list of known holes.",
+            "**Comments** that somebody forgot."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat rootfs/usr/lib/versions.txt"
+        },
+        {
+          "type": "p",
+          "text": "OpenSSL 1.0.1e contains **Heartbleed**, a hole from 2014 through which anybody could read the memory of a server."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How do you find out quickly whether a version has known holes?",
+          "answer": "Search the CVE database for name and version. Programs do this automatically if you give them the list of components, the SBOM."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which file starts the telnet service? (full path beginning with rootfs)",
+          "kind": "answer",
+          "format": "******/***/****.*/***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "373318c94e22ccd6357d7b61a4516035197ce3607c0a0d01f24b76347de5658a"
+            ]
+          },
+          "hints": [
+            "`grep -r telnetd rootfs`"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How old was the OpenSSL version when the firmware was built? (years)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "221756d7ec87b366aa25467225d721f6e7a45d6c531eed6ebb7d44233e699173",
+              "a9de34bd78f5e3aadcf7ea0c04c7330c6ffab465a8807ce5d46a99b5fb02007f",
+              "b5fea6fb64a185fd2c84e605e433e9fdf9094e598f0992547030d42cf6abf1c3"
+            ]
+          },
+          "hints": [
+            "2019 minus the year in the list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Complete Finding",
+      "gist": "The password is stored as a fingerprint, so compare it with those of common words. The key for the upload is only encoded, not encrypted.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the details for your report:"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Examine the configuration in `rootfs/etc/cam`",
+          "Compare the fingerprint with the words in `words.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The configuration doesn't contain the password but its MD5 value. MD5 is fast, so you can simply try all words.",
+          "`for w in $(cat words.txt); do echo \"$(echo -n $w | md5sum | cut -d ' ' -f 1) $w\"; done` lists the fingerprints of all words.",
+          "The key in `upload.conf` ends with `=` or consists of letters and digits only. That looks like Base64."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the administrator's password?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "317e485f7cd0bec30db4c638aa445cedf17f0d3ab4ed1bb3c790a8eb2195bbf5"
+            ]
+          },
+          "hints": [
+            "Compare the list with `password_md5`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which key does the camera use to upload its pictures (a flag)?",
+          "kind": "flag",
+          "format": "THM{***_***_**_***_***_***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "7aaebe0a7ade8661efc92f66c35b713782361fb0ba82c7de54a7dae3264cceb7"
+            ]
+          },
+          "hints": [
+            "`base64 -d`"
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "The Wi-Fi password lies in plain text in a file. What is it?",
+          "kind": "answer",
+          "format": "****-****-****-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "203556e7558c9b1d67fb4512c5546271f8bb4ad4ca16e3d62f3bcfa632a07b91"
+            ]
+          },
+          "hints": [
+            "Look in `rootfs/var`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What to Repair First?",
+      "gist": "Begin with whatever can be attacked from far away without a password. A way to deliver repairs is worth more than any single repair.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your list is long. The maker has one developer and three weeks. What first?"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Finding",
+            "Category",
+            "Effort"
+          ],
+          "rows": [
+            [
+              "telnet service in the product",
+              "I2",
+              "delete one line"
+            ],
+            [
+              "same password everywhere, no forced change",
+              "I1, I9",
+              "a day"
+            ],
+            [
+              "video and key without encryption",
+              "I7",
+              "a few days"
+            ],
+            [
+              "old libraries",
+              "I5",
+              "a week"
+            ],
+            [
+              "no updates possible",
+              "I4",
+              "weeks, but the most important"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The quick wins first, and at the same time the updates. Without them no repair ever reaches the devices that have already been sold."
+        },
+        {
+          "type": "p",
+          "text": "Laws are catching up. In the United Kingdom devices with a common default password have been forbidden since 2024."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "As a buyer, what can you do with such a camera?",
+          "answer": "Put it into its own network without internet access, change the password, turn off UPnP. Or return it. That is the message the maker understands best."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You're on your own now. A smart plug is waiting."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which category does \"updates: not supported\" belong to? (I and a number)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f89f2d23bb701167f8561bc01b296f8ac93e9982c454c23aa5b2a8baa1be2a1",
+              "ac0574edfecae57c66524d5645964afac2ce7a4dda8ea0d44d1cba51f497d054"
+            ]
+          },
+          "hints": [
+            "Look at the table in the first task."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which router feature should you turn off so that devices can't open doors to the internet by themselves? (short form)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6a316a0c36785666fa83b82e947b9ac07bb406aa68b75a1c32c6a66bd8200228",
+              "13b905761ba74bd84030840fe200cef4108e63bad52f7043eb2b4ec0c4ac2b02"
+            ]
+          },
+          "hints": [
+            "It was on port 1900."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found most of the ten in one small camera.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

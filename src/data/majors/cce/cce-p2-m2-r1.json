@@ -1,0 +1,472 @@
+{
+  "id": "cce-p2-m2-r1",
+  "code": "CCE 7",
+  "title": "Boolean Algebra & Karnaugh Maps",
+  "subtitle": "Algebra with only two numbers",
+  "description": "Every digital circuit is a formula made of AND, OR and NOT. Learn the rules that make such formulas shorter, and use a Karnaugh map to find the shortest one at a glance.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Digital logic",
+    "Boolean algebra",
+    "K-maps"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "logic-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to logic-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "logic-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "truth \"A'B + C\"   prints the truth table of a formula\nalarm             checks your formula for spec.txt\n\nNotation:  AB  means A AND B     A + B  means A OR B     A'  means NOT A\n",
+          "spec.txt": "Alarm module, required behaviour\nA = armed, B = door open, C = test button\n\nA B C | out\n0 0 0 |  0\n0 0 1 |  1\n0 1 0 |  0\n0 1 1 |  1\n1 0 0 |  0\n1 0 1 |  0\n1 1 0 |  1\n1 1 1 |  1\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "truth": "\ndef tokens(text):\n    out = []\n    for c in text.replace(\" \", \"\"):\n        out.append(c)\n    return out\n\ndef parse(toks):\n    pos = [0]\n    def peek():\n        return toks[pos[0]] if pos[0] < len(toks) else \"\"\n    def atom():\n        c = peek()\n        pos[0] += 1\n        if c == \"(\":\n            node = total()\n            if peek() != \")\":\n                raise ValueError(\"a bracket is missing\")\n            pos[0] += 1\n        elif c != \"\" and c in \"ABCD01\":\n            node = (\"v\", c)\n        else:\n            raise ValueError(\"I don't understand '\" + c + \"'\")\n        while peek() == \"'\":\n            pos[0] += 1\n            node = (\"n\", node)\n        return node\n    def product():\n        node = atom()\n        while peek() != \"\" and (peek() in \"ABCD01(\" or peek() == \"*\"):\n            if peek() == \"*\":\n                pos[0] += 1\n            node = (\"a\", node, atom())\n        return node\n    def total():\n        node = product()\n        while peek() == \"+\":\n            pos[0] += 1\n            node = (\"o\", node, product())\n        return node\n    tree = total()\n    if pos[0] < len(toks):\n        raise ValueError(\"I don't understand '\" + peek() + \"'\")\n    return tree\n\ndef value(node, env):\n    if node[0] == \"v\":\n        return int(node[1]) if node[1] in \"01\" else env[node[1]]\n    if node[0] == \"n\":\n        return 1 - value(node[1], env)\n    x, y = value(node[1], env), value(node[2], env)\n    return x & y if node[0] == \"a\" else x | y\n\nimport sys\ntext = \" \".join(sys.argv[1:])\nif not text:\n    print(\"usage: truth \\\"A'B + C\\\"     ' means NOT, + means OR, side by side means AND\")\n    raise SystemExit(1)\ntry:\n    tree = parse(tokens(text))\nexcept ValueError as e:\n    print(\"truth:\", e)\n    raise SystemExit(1)\nnames = [n for n in \"ABCD\" if n in text]\nprint(\" \".join(names) + \" | out\")\nfor i in range(2 ** len(names)):\n    env = {n: (i >> (len(names) - 1 - k)) & 1 for k, n in enumerate(names)}\n    print(\" \".join(str(env[n]) for n in names) + \" |  \" + str(value(tree, env)))\n",
+      "alarm": "\ndef tokens(text):\n    out = []\n    for c in text.replace(\" \", \"\"):\n        out.append(c)\n    return out\n\ndef parse(toks):\n    pos = [0]\n    def peek():\n        return toks[pos[0]] if pos[0] < len(toks) else \"\"\n    def atom():\n        c = peek()\n        pos[0] += 1\n        if c == \"(\":\n            node = total()\n            if peek() != \")\":\n                raise ValueError(\"a bracket is missing\")\n            pos[0] += 1\n        elif c != \"\" and c in \"ABCD01\":\n            node = (\"v\", c)\n        else:\n            raise ValueError(\"I don't understand '\" + c + \"'\")\n        while peek() == \"'\":\n            pos[0] += 1\n            node = (\"n\", node)\n        return node\n    def product():\n        node = atom()\n        while peek() != \"\" and (peek() in \"ABCD01(\" or peek() == \"*\"):\n            if peek() == \"*\":\n                pos[0] += 1\n            node = (\"a\", node, atom())\n        return node\n    def total():\n        node = product()\n        while peek() == \"+\":\n            pos[0] += 1\n            node = (\"o\", node, product())\n        return node\n    tree = total()\n    if pos[0] < len(toks):\n        raise ValueError(\"I don't understand '\" + peek() + \"'\")\n    return tree\n\ndef value(node, env):\n    if node[0] == \"v\":\n        return int(node[1]) if node[1] in \"01\" else env[node[1]]\n    if node[0] == \"n\":\n        return 1 - value(node[1], env)\n    x, y = value(node[1], env), value(node[2], env)\n    return x & y if node[0] == \"a\" else x | y\n\nspec = [0, 1, 0, 1, 0, 0, 1, 1]\nprint(\"Alarm logic. Type the shortest formula you can find for spec.txt.\")\ntext = input(\"out = \")\ntry:\n    tree = parse(tokens(text))\nexcept ValueError as e:\n    print(\"Problem:\", e)\n    raise SystemExit(1)\nfor i in range(8):\n    env = dict(A=i >> 2 & 1, B=i >> 1 & 1, C=i & 1, D=0)\n    if value(tree, env) != spec[i]:\n        print(\"Wrong for A =\", env[\"A\"], \" B =\", env[\"B\"], \" C =\", env[\"C\"], \": the spec says\", spec[i])\n        raise SystemExit(1)\nletters = len([c for c in text if c in \"ABCD\"])\nif letters > 4:\n    print(\"Correct, but it uses\", letters, \"letters. There is a formula with 4. Group bigger blocks in the map.\")\n    raise SystemExit(1)\nprint(\"Correct, and as short as it gets.\")\nprint('THM{fewer_gates_less_heat}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Words and a Table",
+      "gist": "AND needs both inputs, OR needs at least one, and NOT turns a value around. A truth table lists the result for every possible input.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Write a truth table for a formula",
+            "Shorten formulas with a few rules",
+            "Turn a formula around with De Morgan",
+            "Read the shortest formula from a Karnaugh map"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In digital logic there are only two values: 0 and 1. Three operations are enough to build everything, from a doorbell to a processor."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Operation",
+            "Written",
+            "Is 1 when"
+          ],
+          "rows": [
+            [
+              "AND",
+              "AB",
+              "both are 1"
+            ],
+            [
+              "OR",
+              "A + B",
+              "at least one is 1"
+            ],
+            [
+              "NOT",
+              "A'",
+              "A is 0"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **truth table** lists every possible input. Two inputs have 4 rows, three have 8, and n inputs have 2ⁿ. The lab prints them for you:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@logic-lab:~$ truth \"A'B + C\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A lift door closes when the button is pressed AND nobody is in the doorway. Write that as a formula.",
+          "answer": "With B for button and P for person: B P'. The dash turns \"somebody is there\" around."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many rows does a truth table with 4 inputs have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0337d4faa9e99b3f8b4ddbf5b57cea9074e9500481dea5bb05b7569bb6a9bb4d"
+            ]
+          },
+          "hints": [
+            "Each extra input doubles the number of rows."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the value of A'B + C when A = 1, B = 1 and C = 0?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "efac996b64a339fad731830cd2d12cee1cb8361ca518c05234060e268836d522",
+              "861471b9ce0b427d66d1927fc1ba6b03ab8fb967e56018b728e21c1a2e0af6d5"
+            ]
+          },
+          "hints": [
+            "Work out A' first. What does an AND give when one of its inputs is off?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Rules That Save Gates",
+      "gist": "A few rules make formulas shorter. The most useful one says that A and not-A together always give 1, so they disappear.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Each operation in a formula is a **gate** on a chip. A shorter formula means fewer gates, less money, less power and more speed."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Rule",
+            "In words"
+          ],
+          "rows": [
+            [
+              "A + A' = 1",
+              "one of the two is always true"
+            ],
+            [
+              "A A' = 0",
+              "both at once is impossible"
+            ],
+            [
+              "A + 1 = 1",
+              "already true"
+            ],
+            [
+              "A + AB = A",
+              "the second part adds nothing"
+            ],
+            [
+              "AB + AB' = A",
+              "B doesn't matter"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The last rule does most of the work. Look for two parts that differ in **one** letter only, once with and once without the dash. That letter goes."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ABC + ABC'  =  AB (C + C')  =  AB"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Shorten A'B + AB.",
+          "answer": "The two parts differ only in A, so A goes. What is left is B."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Shorten XY + XY'. (one letter)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2981f5f0a3c8c3b486519403120c1accb091660aa89d2edaf6d57e9db3096456"
+            ]
+          },
+          "hints": [
+            "Which letter appears once with and once without a dash?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Shorten P + PQ + PQR. (one letter)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7de83fca806b003cf2dcd6feaaf4a7094bb8239b4096978030b8e04ab61e9a6f"
+            ]
+          },
+          "hints": [
+            "Once P is 1, does the rest change anything?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "De Morgan: Turning It Around",
+      "gist": "The opposite of \"both\" is \"at least one is not\". When you put a NOT over a whole formula, AND and OR swap places.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "What is the opposite of \"the door is closed AND the belt is fastened\"? Not \"open and unfastened\", but \"open OR unfastened\". That is **De Morgan's law**:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "(AB)'    =  A' + B'\n(A + B)' =  A'B'"
+        },
+        {
+          "type": "p",
+          "text": "Break the line and change the sign: put the dash on each part, and swap AND with OR."
+        },
+        {
+          "type": "p",
+          "text": "This matters in hardware because the cheapest gate on a chip is **NAND**, an AND with a NOT behind it. With De Morgan every formula can be built from NAND gates alone. The first computer of the Moon landings was built from a single type of gate too, NOR."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same law catches mistakes in access rules. The opposite of \"is an admin AND is logged in\" is \"is no admin OR is not logged in\". Programs that get this wrong let people in."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Write the opposite of \"it is a weekday or I am tired\".",
+          "answer": "It is not a weekday AND I am not tired. The OR became an AND."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which gate alone is enough to build every circuit, and is the cheapest on a chip?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f1be65648b16cb23a6eed0bc4162023c4ebc2958ebd988953eab781805c63e5e",
+              "c07e7533e8b795b2620eb01f11a7eebe5dbade5fc88269312a9b0f1630e9872a",
+              "c814409935a6d63d8ff34274ba29198e6d4fc92c8511cf7ed5fb2b59864208d8"
+            ]
+          },
+          "hints": [
+            "It is an AND followed by a NOT."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Turn it around: (A'B)' = ? Write it without spaces, for example A+B'.",
+          "kind": "answer",
+          "format": "*+*'",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "35f794625fdc1942471558ec5376aae530e4ad5b37048ee5ac22344e96eac4bc"
+            ]
+          },
+          "hints": [
+            "Put a dash on each part, and swap AND with OR.",
+            "A'' is simply A again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Karnaugh Maps",
+      "gist": "A Karnaugh map is a truth table folded so that neighbours differ in one letter. Groups of ones show directly which letters can go.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Finding pairs in a long formula is slow. A **Karnaugh map** (K-map) draws the truth table so that neighbours differ in exactly one input. Look at the order of the columns: 00, 01, **11, 10**."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "        BC\n        00  01  11  10\n A = 0   0   0   1   1\n A = 1   0   0   1   1",
+          "caption": "out = 1 for ABC = 010, 011, 110, 111"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Circle groups of ones. A group has 1, 2, 4 or 8 cells and is a rectangle.",
+            "Make the groups as large as you can. They may overlap, and they may wrap around the edge.",
+            "For each group, write down the letters that stay the same. The ones that change are gone."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Here one group holds all four ones. A changes, C changes, and B is always 1. The whole circuit is just **B**."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Bigger is shorter",
+          "text": "A group of 2 loses one letter, a group of 4 loses two, and a group of 8 loses three."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is the order 00, 01, 11, 10 and not 00, 01, 10, 11?",
+          "answer": "From 01 to 10 two inputs change at once, so neighbours would not differ in one letter only. The order used here is called Gray code."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Four ones in a 3-input map form one group. How many letters are left in the result?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8047d648f313fa50dbab8f87969c1f2f8eeaaf46f927a9bf5a0b75cce5e24b4f",
+              "efabb76db1d4aa47bf64f2db0b04fa474ee4209700bb5fb28bc975efc324a93c"
+            ]
+          },
+          "hints": [
+            "Three letters, and a group of four loses two."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the name of the order 00, 01, 11, 10? (two words)",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "04e1ce7d5d42bd80ddcf61a4a93097be9fb048474714b66060ca783f19e403f5",
+              "3fd86a34705f4f7f5f97f1bddab90941384681e43aa47b1a69a59c044a4091ca"
+            ]
+          },
+          "hints": [
+            "It carries the name of the engineer Frank Gray."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Alarm Module",
+      "gist": "The specification lists what an alarm must do for all eight inputs. Draw the map, find two groups of two, and type a formula with four letters.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An alarm module has three inputs. `spec.txt` says when it must sound:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@logic-lab:~$ cat spec.txt"
+        },
+        {
+          "type": "p",
+          "text": "Draw the K-map on paper, with A on the left and BC across the top. Circle the ones and write down the formula. You can test an idea with `truth` first. Then give it to `alarm`, which wants the shortest version: **four letters**."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `spec.txt`",
+          "Print a truth table with `truth`",
+          "Test your formula with `alarm`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The ones are at ABC = 001, 011, 110 and 111.",
+          "001 and 011 are neighbours: A is 0, C is 1, and B changes. That group is A'C.",
+          "110 and 111 are neighbours: A is 1, B is 1, and C changes. That group is AB.",
+          "A third group (011 and 111) is possible, but all ones are covered already."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "For how many of the 8 inputs does the alarm sound?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac0574edfecae57c66524d5645964afac2ce7a4dda8ea0d44d1cba51f497d054",
+              "52f16ac86364b3100b5dd0725f5445fc1823d702d448f8810bbc6e619aa2e234"
+            ]
+          },
+          "hints": [
+            "Count the ones in the last column of `spec.txt`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Type the shortest formula into `alarm`. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_*****_****_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ed15bcf8e41c26bbac1e256e746a96c279ce9655fa7ccf0dd0d9da8838f4561d"
+            ]
+          },
+          "hints": [
+            "There are two groups of two cells. Each gives a pair of letters.",
+            "One pair contains A, the other one A'."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can shorten a formula with a map.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

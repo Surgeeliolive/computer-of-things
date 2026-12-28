@@ -1,0 +1,528 @@
+{
+  "id": "cs-p3-m3-r3",
+  "code": "CS 30",
+  "title": "System Calls & File Systems",
+  "subtitle": "Asking the kernel for a favour",
+  "description": "A program can't open a file, send a packet or even end itself without help. It must ask the kernel. Listen to that conversation, look behind the names of files, and lock a program into a list of allowed calls.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Operating systems",
+    "Linux",
+    "Hardening"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "sys-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to sys-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "sys-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "report           a small program\nstrace ./report  shows its system calls, strace -c ./report counts them\npolicy.txt       the calls that report may use at the moment\nsandbox POLICY   runs report with that list\n",
+          "policy.txt": "close\nread\nwrite\nbrk\nexecve\nexit_group\nfstat\nmmap\nconnect\nfork\nptrace\nsocket\n",
+          "files": {
+            "notes.txt": "Meeting on Monday.\n",
+            "photo.jpg": "JFIF\n",
+            "protocol.txt": "Meeting on Monday.\n",
+            "shortcut.txt": "Meeting on Monday.\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "strace ./report": "execve(\"./report\", [\"./report\"], 0x7ffe3c0 /* 24 vars */) = 0\nbrk(NULL)                               = 0x5581e2a4d000\nmmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f51c3a00000\nopenat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3\nfstat(3, {st_mode=S_IFREG|0644, st_size=48112, ...}) = 0\nclose(3)                                = 0\nopenat(AT_FDCWD, \"/home/student/report.conf\", O_RDONLY) = -1 ENOENT\nopenat(AT_FDCWD, \"/etc/report.conf\", O_RDONLY) = 3\nread(3, \"title=Weekly report\\nlines=20\\n\", 4096) = 29\nclose(3)                                = 0\nopenat(AT_FDCWD, \"/var/data/sales.db\", O_RDONLY) = 4\nread(4, \"...\", 65536)                   = 65536\nread(4, \"...\", 65536)                   = 1024\nclose(4)                                = 0\nwrite(1, \"Weekly report\\n\", 14)         = 14\nwrite(1, \"Total: 48210\\n\", 13)          = 13\nexit_group(0)                           = ?\n",
+      "strace -c ./report": "% time     calls    errors syscall\n------ --------- --------- ----------------\n 23.53         4         1 openat\n 17.65         3           close\n 17.65         3           read\n 11.76         2           write\n  5.88         1           brk\n  5.88         1           execve\n  5.88         1           exit_group\n  5.88         1           fstat\n  5.88         1           mmap\n",
+      "./report": "Weekly report\nTotal: 48210\n",
+      "ls -li files": "total 24\n1835021 -rw-r--r-- 2 student student  812 Nov  3 10:02 notes.txt\n1835044 -rw-r--r-- 1 student student 4096 Nov  3 10:05 photo.jpg\n1835021 -rw-r--r-- 2 student student  812 Nov  3 10:02 protocol.txt\n1835060 lrwxrwxrwx 1 student student    9 Nov  3 10:07 shortcut.txt -> notes.txt\n",
+      "df -h": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        50G   50G     0 100% /\ntmpfs           3.9G  1.2M  3.9G   1% /run\n",
+      "du -sh /": "11G\t/\n",
+      "lsof +L1": "COMMAND   PID USER   FD   TYPE DEVICE    SIZE/OFF NLINK   NODE NAME\njournald  388 root   14u   REG    8,2     4194304     0 262180 /var/log/journal/old.journal (deleted)\nwebshop  1144 www    22w   REG    8,2 39728447488     0 262211 /var/log/webshop/debug.log (deleted)\n"
+    },
+    "tools": {
+      "sandbox": "import sys\nUSED = ['execve', 'brk', 'mmap', 'openat', 'fstat', 'close', 'openat', 'openat', 'read', 'close', 'openat', 'read', 'read', 'close', 'write', 'write', 'exit_group']\nif len(sys.argv) != 2: print('usage: sandbox POLICY     (runs ./report, only the listed system calls are allowed)'); sys.exit(1)\ntry: allow = open(sys.argv[1]).read().split()\nexcept OSError: print('sandbox: cannot open ' + sys.argv[1]); sys.exit(1)\nfor c in USED:\n    if c not in allow: print(f'report: killed by the kernel, forbidden system call: {c}'); sys.exit(159)\nextra = sorted(set(allow) - set(USED))\nprint('Weekly report'); print('Total: 48210')\nif extra: print(f'It runs. But the policy allows {len(extra)} calls that report never needs, for example {extra[0]}.'); sys.exit(1)\nprint('The policy is as tight as possible.'); print('THM{ask_only_for_what_you_need}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Two Worlds in One Processor",
+      "gist": "The processor has a restricted mode for programs and a powerful one for the kernel. The only way from one to the other is a fixed door.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what happens during a system call",
+            "Read the output of strace",
+            "Tell names, inodes and data blocks apart",
+            "Restrict a program to the calls it needs"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The processor works in two modes. In **kernel mode**, everything is allowed: talk to devices, change page tables, stop the clock. In **user mode**, all of that is forbidden. Your programs run there."
+        },
+        {
+          "type": "p",
+          "text": "When a program wants something from outside, such as a file or a network packet, it makes a **system call**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "It puts the number of the wish and the arguments into registers.",
+            "The instruction `syscall` switches to kernel mode, at an address that the kernel has fixed.",
+            "The kernel **checks** everything: does this file exist, may this user read it?",
+            "It does the work and switches back. The result is in a register."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Linux has about 350 system calls. You rarely write them yourself. The C function `printf` collects text and calls **write** at some point."
+        },
+        {
+          "type": "p",
+          "text": "The switch costs time, roughly 100 times as much as a normal function call. That is why programs read files in large blocks and not byte by byte."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why must the kernel copy and check the arguments before it uses them?",
+          "answer": "The program could change them in the meantime. The kernel must never trust anything that lies in user memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "In which mode do normal programs run? (two words)",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2331b18f004c4e2c78c85ffdf549d6a8860c000cf0a954c51cbc9ffac2a93137"
+            ]
+          },
+          "hints": [
+            "The opposite of the kernel's mode, named after you."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which instruction switches the processor to kernel mode?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "586bdbd6ae9defd296968314dcf46023c4bd12c5b464c441b05ac0586c179495"
+            ]
+          },
+          "hints": [
+            "It is step 2 in the list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Listening with strace",
+      "gist": "Every call has a name, arguments and a result. A failed call shows the reason, which often explains a problem faster than the source code.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`strace` runs a program and writes down each system call. It is one of the best tools for the question \"what is this program doing?\""
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ strace ./report",
+          "caption": "A small report program"
+        },
+        {
+          "type": "p",
+          "text": "How to read a line: **name(arguments) = result**."
+        },
+        {
+          "type": "p",
+          "text": "Open files are numbers, called **file descriptors**. Three of them always exist: 0 is standard input, 1 is standard output, 2 is standard error. `openat` returns the next free number."
+        },
+        {
+          "type": "p",
+          "text": "A result of −1 means an error, followed by its name. **ENOENT** means \"no such entry\", **EACCES** means \"permission denied\"."
+        },
+        {
+          "type": "p",
+          "text": "\"Why does the program ignore my settings?\" With strace, the answer takes ten seconds: you see which files it looks for, and in which order."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `strace ./report` and follow the file descriptors"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which configuration file does the program finally use?",
+          "kind": "answer",
+          "format": "/***/******.****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7a194fe5d8f59dea9d822a1c1f92f8b115e1d6debe750de5884912bc479301b5"
+            ]
+          },
+          "hints": [
+            "The first attempt ends with ENOENT."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the name of the error when a file doesn't exist?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8f9110bdcbcd2a8d981d1f0fb03b5e1cf5edc516f62dff800dcc98c054262827"
+            ]
+          },
+          "hints": [
+            "You see it once in the output."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which file descriptor number does the database get?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "759845c4d5656772080cf93070eb503efca6f2db108b8adc7e66a7bd24b11267",
+              "26b1c13a9da4253f55d5bf7bbeca6823833e392d993efd95d44c3692083a4e2e"
+            ]
+          },
+          "hints": [
+            "Look at the result of the third openat that succeeds, or at the reads after it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "What Is Behind a File Name?",
+      "gist": "A name is only an entry in a directory that points to an inode. The inode knows owner, size and the places of the data. Several names can lead to the same one.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You think of a file as a name with content. The file system separates three things:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **directory** is a list: name → inode number.",
+            "The **inode** holds owner, permissions, size, times and the places of the data. It does **not** hold the name.",
+            "The **data blocks** hold the content."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ls -li files",
+          "caption": "-i shows the inode numbers in the first column"
+        },
+        {
+          "type": "p",
+          "text": "Two names with the same inode number are **hard links**: two equal names for one file. The number after the permissions counts them. The data disappears only when the last name is gone."
+        },
+        {
+          "type": "p",
+          "text": "A **symbolic link** is different. It is a tiny file of its own that contains a path. If the target is deleted, it points into nothing."
+        },
+        {
+          "type": "p",
+          "text": "Deleting a file means removing a name, with the call **unlink**. If a program still has the file open, the data stays until it closes it."
+        },
+        {
+          "type": "p",
+          "text": "Power can fail in the middle of a change. A **journal** protects against this: the system writes down what it is about to do, does it, and crosses it out. After a crash, it only has to look at the journal."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You delete a file with 10 GB, but no space becomes free. What are two possible reasons?",
+          "answer": "Another hard link exists, or a program still has it open."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which file is a second name for notes.txt?",
+          "kind": "answer",
+          "format": "********.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f69e1325767c27bec2996474dca99be8e6d9a0a4342d4cd791a6866d1d2ba5d",
+              "a288302025f1592c28b44331192fed59bfab9e89744372df70bbae0258d8246c"
+            ]
+          },
+          "hints": [
+            "Compare the inode numbers."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does a directory store for each name?",
+          "kind": "answer",
+          "format": "***** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "64a5351ad80b0f120f651e9f1c1bb91048bff46315a56c82c2152f9e43d4afe5",
+              "3191e9c4e99da7badc83f938b470f2eb6dace03b4ad1cdb0ad8861f9de4615ed",
+              "842b6e3ca6bf1822a24c95ab07e9a916f5d4db652fd6f4c6bac46cf58adc02a8",
+              "4f02681e8a72c9afa9e5c161a0f0da9fecec1843d29b93b077468e4bfdbc1960"
+            ]
+          },
+          "hints": [
+            "It is the number in the first column of `ls -li`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "The Disk That Was Full of Nothing",
+      "gist": "The disk is full, but adding up all files gives far less. Something without a name still holds the space.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A server reports \"No space left on device\". You check:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ df -h\n$ du -sh /",
+          "caption": "Two tools, two answers"
+        },
+        {
+          "type": "p",
+          "text": "`df` asks the file system: 50 GB used. `du` walks through all directories and adds up the files: 11 GB. Where are the other 39?"
+        },
+        {
+          "type": "p",
+          "text": "You know the answer from the last task. Somebody deleted a big log file to make room, but the program that writes it still has it open. The name is gone, the data isn't."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ lsof +L1",
+          "caption": "Open files without a name"
+        },
+        {
+          "type": "p",
+          "text": "The column NLINK shows 0: no name points to this file any more. The solution is to restart the program, or to ask it to open its log again. Good log tools do that by themselves."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "The other direction",
+          "text": "Attackers use the same trick to hide. A program that deletes its own file goes on running, and a search through the directories finds nothing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the program that holds the space with `lsof +L1`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which program holds the 39 GB?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "408c1b3d3a1a37d1a66a24a57df403e40ddb9aaa84fc6c8c7abd3f6bb42e0ac1"
+            ]
+          },
+          "hints": [
+            "Compare the numbers in the column SIZE/OFF."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is its PID?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5cd2818032f4ab90e23a430e6a2bfa602a00a60908da25c318807ecb3136c869"
+            ]
+          },
+          "hints": [
+            "Second column."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "A Tight List of Allowed Calls",
+      "gist": "A filter in the kernel can end a program as soon as it uses a call that isn't on its list. Count which calls it needs and allow exactly those.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If somebody takes over your program, it can do whatever the program may do. So let it do as little as possible."
+        },
+        {
+          "type": "p",
+          "text": "**seccomp** is a filter in the Linux kernel. Before each system call, it checks a list. If the call isn't on it, the kernel ends the program. Browsers, containers and phones use this for almost everything they run."
+        },
+        {
+          "type": "p",
+          "text": "The program `report` only reads two files and prints a text. It never needs a network connection, a new process or a debugger."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ strace -c ./report",
+          "caption": "Which calls does it need?"
+        },
+        {
+          "type": "p",
+          "text": "The present policy was written by guessing. One call is missing, and others are superfluous:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sandbox policy.txt",
+          "caption": "Try it"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A dangerous call in a list is an open door. `ptrace` lets a program control others, `connect` lets it send your data away. The idea behind this is called **least privilege**."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Two programs, one resource, and bad timing. In the challenge you hunt a race condition."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Write a policy that contains exactly the calls from `strace -c ./report`",
+          "Test it with `sandbox policy.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The name is the last column of the table: `strace -c ./report | awk 'NR > 2 { print $NF }' > policy.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which call is missing in the original policy?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "230ba34be66576f283efad603ee460d02c6ecec1c2d125ba94f5b040b0c1ede6"
+            ]
+          },
+          "hints": [
+            "Run the program with the original list and read the message."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag do you get for the tight policy?",
+          "kind": "flag",
+          "format": "THM{***_****_***_****_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "943a5c5939c74487ede2498fca5d9646df1129e2b9aff24ce153188615284ef9"
+            ]
+          },
+          "hints": [
+            "All calls of `strace -c`, and nothing else."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What is the principle called that gives a program only the rights it needs?",
+          "kind": "answer",
+          "format": "***** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5c4a00daaa6772a8834f7e15231b776e2c151bd54047a9bdbcd36113a91f0566",
+              "b43baed70a83d0763ab91a3347378c725076a7e0f1301a18b3e7ba0361c62cc8",
+              "90d002adb8440342edc3c8f0cb3122bac6f1d6e1ed804ee175160d33fe5316ff"
+            ]
+          },
+          "hints": [
+            "Two words, in the box above."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can listen to a program, and you can lock it in.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

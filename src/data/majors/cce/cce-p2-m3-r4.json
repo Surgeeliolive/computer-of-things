@@ -1,0 +1,254 @@
+{
+  "id": "cce-p2-m3-r4",
+  "code": "CCE 14",
+  "title": "Challenge: Bit-Banging a Protocol",
+  "subtitle": "A chip, a datasheet and no driver",
+  "description": "The only documentation is one page. Build the signal bit by bit, get the chip to answer, and decode what it says although the line is noisy.",
+  "difficulty": "Medium",
+  "minutes": 60,
+  "tags": [
+    "Challenge",
+    "Protocols",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "tinybus",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to tinybus, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "tinybus\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "datasheet.txt": "TB-19 STORAGE CHIP                                   page 1 of 1\n\nBus: one data line. Idle is 1. Every frame has the same parts:\n\n  start     1 bit    always 0\n  address   7 bits   highest bit first\n  R/W       1 bit    0 = write to the chip, 1 = data from the chip\n  data      8 bits   highest bit first\n  parity    1 bit    even parity over address, R/W and data\n  stop      1 bit    always 1\n\nThe chip has the address 0x2A.\nWriting the command 0x5C makes it send its memory, one character per frame.\nA receiver ignores frames with a parity error.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "chip": "import sys\nif len(sys.argv) != 2:\n    print(\"usage: chip FILE       sends the bits in FILE to the chip\")\n    raise SystemExit(1)\nb = \"\".join(open(sys.argv[1]).read().split())\ndef no(text):\n    print(\"chip: no answer.  Logic analyzer note:\", text)\n    raise SystemExit(1)\nif b.strip(\"01\"):\n    no(\"only 0 and 1 make sense on a wire\")\nif len(b) != 19:\n    no(\"the frame has \" + str(len(b)) + \" bits, the datasheet says something else\")\nif b[0] != \"0\":\n    no(\"the line never went low, so nothing started\")\nif b[1:8] != \"0101010\":\n    no(\"the address on the wire is 0x\" + format(int(b[1:8], 2), \"02X\") + \". Is the highest bit first?\")\nif b[8] != \"0\":\n    no(\"the R/W bit says read\")\nif b[9:17] != \"01011100\":\n    no(\"the command on the wire is 0x\" + format(int(b[9:17], 2), \"02X\"))\nif b[17] != str(b[1:17].count(\"1\") % 2):\n    no(\"parity error\")\nif b[18] != \"1\":\n    no(\"the line did not return to idle\")\nwith open(\"reply.txt\", \"w\") as f:\n    f.write('0010101010110110011\\n0010101010010101111\\n0010101010101010011\\n0010101010010110001\\n0010101010100100001\\n0010101010100110101\\n0010101010111101001\\n0010101010111101001\\n0010101010111010011\\n0010101010011001001\\n0010101010111101101\\n0010101010111000011\\n0010101010111110111\\n0010101010111010011\\n0010101010010100011\\n0010101010010101111\\n0010101010110000111\\n0010101010110101101\\n0010101010011010001\\n0010101010111001001\\n0010101010110100101\\n0010101010101010001\\n0010101010111010001\\n0010101010111100111\\n0010101010101111101\\n0010101010110011001\\n0010101010110100101\\n0010101010010011111\\n0010101010110110001\\n0010101010111010001\\n0010101010110010101\\n0010101010111001001\\n0010101010110011101\\n0010101010010110001\\n0010101010111111011\\n0010101010011010111\\n0010101010111001101\\n0010101010101001111\\n0010101010110111111\\n0010101010010101111\\n0010101010111001111\\n0010101010101111101\\n0010101010111010001\\n0010101010110011101\\n0010101010100011111\\n0010101010110100011\\n0010101010110010101\\n0010101010101111101\\n0010101010110111011\\n0010101010110111101\\n0010101010010100101\\n0010101010110100101\\n0010101010011001111\\n0010101010111001111\\n0010101010110010101\\n0010101010111011111\\n0010101010111100101\\n0010101010111110101\\n0010101010010000111' + \"\\n\")\nprint(\"chip: ACK\", 'THM{ack_received}')\nprint(\"The answer is in reply.txt, one frame per line. The cable is long, and some frames are damaged.\")\n"
+    },
+    "starter": "def parity(bits):\n    \"\"\"1 if the number of ones is odd, so that the total becomes even\"\"\"\n    return \"?\"            # your turn\n\ndef frame(address, rw, data):\n    bits = format(address, \"07b\") + str(rw) + format(data, \"08b\")\n    return \"0\" + bits + parity(bits) + \"1\"\n\nwith open(\"frame.txt\", \"w\") as f:\n    f.write(frame(0x2A, 0, 0x5C))\nprint(open(\"frame.txt\").read())\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Read the Datasheet",
+      "gist": "Read the single page carefully. Count the bits of a frame, and note what even parity means here.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A storage chip was taken from an old machine. There is no driver and no example, only one page. When a chip has no driver, you can still move its line yourself, bit by bit. Engineers call that **bit-banging**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@tinybus:~$ cat datasheet.txt"
+        },
+        {
+          "type": "p",
+          "text": "Even parity means: the parity bit is chosen so that the number of ones, including the parity bit itself, is even."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "This is a challenge",
+          "text": "There is no step-by-step guide here. The hints cost nothing, but try for ten minutes first."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many bits does one complete frame have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1a72993ef9fe5dafe9f798595e408bf6905a730aa1d1d965e3414411de1f8e97"
+            ]
+          },
+          "hints": [
+            "Add up all six parts."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How do you write the address 0x2A in 7 bits?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d66d17c76adcf467d616290b7edb9c8483ae8b0c36525effe941e99aae7aacfc"
+            ]
+          },
+          "hints": [
+            "0x2A is 42: 32 + 8 + 2."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "The 16 bits before the parity bit contain 7 ones. Which value does the parity bit get?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c53df904c755d212d459e0ef7c039b8216d698ef7ec0d7963a8abcb44b4db7dc",
+              "a21746e14d65da4b6a9dff05780774429375b99bc78ff5573d6795ff761d8ef5"
+            ]
+          },
+          "hints": [
+            "The total has to be even."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Wake the Chip",
+      "gist": "Write the right frame into a file and send it. The chip tells you which part it didn't like.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Send the command from the datasheet to the chip. The Code Sandbox has a start that writes the frame into `frame.txt`; the parity is missing. In the terminal, `chip frame.txt` puts the bits on the wire."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `datasheet.txt`",
+          "Send your frame with `chip`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which 19 bits wake the chip?",
+          "kind": "answer",
+          "format": "*******************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6fbf2ea61cda0bda6cf9d0c292ee42ba42cc7caf73df1cf2c2a0b554ccb34391"
+            ]
+          },
+          "hints": [
+            "Start, address, R/W, data, parity, stop.",
+            "`str(bits.count(\"1\") % 2)` calculates the parity bit."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What does the chip answer? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "da4c5616dd442e9757771abe04c80618b74e1c4ce225c63db6b68d8ad00e6efd"
+            ]
+          },
+          "hints": [
+            "Write the 19 bits into a file, for example with `echo ... > frame.txt`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Listen Through the Noise",
+      "gist": "The answer has one character per frame, but some frames are damaged. The parity bit tells you which ones to throw away.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The chip has answered in `reply.txt`. The cable was long, and some frames arrived damaged. The datasheet says what a receiver does with those."
+        },
+        {
+          "type": "p",
+          "text": "Write a program that decodes the answer."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Parity catches accidents, not attackers. Whoever changes a bit on purpose changes the parity bit too. Against that you need a signature with a secret key."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many frames are in `reply.txt`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "94368203c0370c311726e76af2db01e25266d76a9eb216f694048f4eba9ec655"
+            ]
+          },
+          "hints": [
+            "One frame per line."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does the chip have in its memory? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{******_*******_***_*****}",
+          "xp": 40,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "5d18341cfce27dc2ce24b921df478db17a625e70dd94b3db8a59980dcf350311"
+            ]
+          },
+          "hints": [
+            "The data are the characters 9 to 16 of each line, if you count from 0.",
+            "Count the ones in `line[1:18]`, parity bit included. If the count is odd, skip the line."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "I made a chip talk with nothing but its datasheet.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

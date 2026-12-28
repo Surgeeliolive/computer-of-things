@@ -1,0 +1,446 @@
+{
+  "id": "cs-p2-m4-r3",
+  "code": "CS 18",
+  "title": "Builds, Tests & CI Basics",
+  "subtitle": "Let a machine check your work",
+  "description": "A build turns source code into something you can ship, tests prove that it still works, and a pipeline runs both after every change. Find out why one is red and turn it green.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "CI",
+    "Testing",
+    "Builds"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "ci-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to ci-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "ci-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "cart.py": "def total(prices):\n    \"\"\"Sum of all prices. Customers get 10 percent off from 100 on.\"\"\"\n    s = sum(prices)\n    if s > 100:\n        s = s * 0.9\n    return round(s, 2)\n\n\n# ---- tests ----\ndef check(name, got, want):\n    print((\"ok      \" if got == want else \"FAILED  \") + name + (\"\" if got == want else f\": expected {want}, got {got}\"))\n\ncheck(\"two small prices\", total([10, 20]), 30)\ncheck(\"discount above 100\", total([80, 40]), 108.0)\ncheck(\"exactly 100\", total([60, 40]), 90.0)\ncheck(\"empty cart\", total([]), 0)\n",
+          "requirements.txt": "requests>=2.31\nshopcore==1.4.2\n",
+          "pipeline.yml": "on: every push\nstages:\n  - install:  pip install -r requirements.txt\n  - build:    make cart-app.zip\n  - test:     python3 cart.py\n  - deploy:   only if everything before is green\n",
+          "last-run.log": "[10:02:11] stage 1/4  install     requests 2.31.0 -> 2.32.4 (newest), shopcore 1.4.2\n[10:02:19] stage 1/4  install     done in 8 s\n[10:02:19] stage 2/4  build       cart-app.zip, 48 kB\n[10:02:21] stage 2/4  build       done in 2 s\n[10:02:21] stage 3/4  test        4 tests\n[10:02:21] stage 3/4  test        FAILED  exactly 100: expected 90.0, got 100\n[10:02:21] stage 3/4  test        1 of 4 tests failed\n[10:02:21] pipeline stopped. Stage 4/4 (deploy) was skipped.\n",
+          "README.txt": "cart.py            the code, with its tests at the end\nrequirements.txt   libraries that the project needs\npipeline.yml       what runs after every push\nlast-run.log       the last run. It is red.\n\nci                 runs the pipeline here\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "ci": "import os, re\nfor f in (\"cart.py\", \"requirements.txt\"):\n    if not os.path.exists(f):\n        print(\"Run this in the folder with cart.py and requirements.txt.\")\n        raise SystemExit(1)\ncode = open(\"cart.py\").read().split(\"# ---- tests\")[0]\nreq = [l.strip() for l in open(\"requirements.txt\").read().split(\"\\n\") if l.strip() and not l.startswith(\"#\")]\nprint(\"stage 1/4  install\")\nloose = [l for l in req if not re.fullmatch(r\"[\\w.-]+==[\\d.]+\", l)]\nif loose:\n    print(\"  FAILED  not pinned to one version:\", \", \".join(loose))\n    raise SystemExit(1)\nprint(\"  ok      \" + \", \".join(req))\nprint(\"stage 2/4  build\")\nprint(\"  ok      cart-app.zip\")\nprint(\"stage 3/4  test\")\nm = re.search(r\"if s *(>=|>|<|<=) *([\\d.]+)\", code)\nif not m or not re.search(r\"0\\.9\\b\", code):\n    print(\"  FAILED  discount above 100\")\n    raise SystemExit(1)\nif m.group(1) != \">=\" or float(m.group(2)) != 100:\n    print(\"  FAILED  exactly 100: expected 90.0\" if m.group(1) == \">\" and float(m.group(2)) == 100 else \"  FAILED  the discount starts at the wrong place\")\n    raise SystemExit(1)\nprint(\"  ok      4 of 4 tests\")\nprint(\"stage 4/4  deploy\")\nprint(\"  ok     \", 'THM{green_means_go}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From Source to Something You Can Ship",
+      "gist": "A build collects the code and its libraries into one package. If the same source always gives the same package, you can trust it.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a build does",
+            "Write tests that check the edges",
+            "Read the log of a pipeline",
+            "Repair a red pipeline"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"It works on my machine\" is the most famous sentence in software. A **build** answers it: a script takes the source code, fetches the libraries, translates and packs everything into an **artifact** that runs anywhere."
+        },
+        {
+          "type": "p",
+          "text": "A good build is **reproducible**: the same source gives the same result, today and in a year. The usual enemy is a library that changes in between:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "requests            whatever is newest today\nrequests>=2.31      2.31 or anything newer\nrequests==2.31.0    exactly this version"
+        },
+        {
+          "type": "p",
+          "text": "The last one is **pinned**. A lock file goes further and also stores a fingerprint of each package, so nobody can swap it unnoticed."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@ci-lab:~$ cat requirements.txt"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers have taken over popular libraries and published a \"new version\" with malicious code. Projects that always take the newest one install it within minutes. Pinned versions give you time to look first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Doesn't pinning mean that you never get security updates?",
+          "answer": "Only if you forget about them. A tool can suggest each new version as a pull request, the tests run, and you decide."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call the finished package that a build produces?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bb3d8c47044b0e70be8068734f72da984be1752f369b874ab8f56c95aef77291",
+              "eeb22a43bdd0c54e9b63dbecf15b8161a19c13e7debb2458eaebecf9273790b3",
+              "7c135ebbb0d9f3848777f26cdb223603c4292241f6b4fb60179a50f1cd05b67a",
+              "147928d18e164f0a9890f54d12dc560ff560aaa5129a204a3fe772f923ee6042"
+            ]
+          },
+          "hints": [
+            "Archaeologists use the same word for the things they dig up."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which library in `requirements.txt` isn't pinned to one version?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "319024dfc18cb102866a31ca776dd37a8686806b0738d064bb499833368f3759"
+            ]
+          },
+          "hints": [
+            "Look for the line without `==`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Tests: Proof on Demand",
+      "gist": "A unit test calls one function with known input and compares the result. The most valuable tests sit at the edges, where the behaviour changes.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **unit test** checks one small piece: known input in, compare the output. It runs in milliseconds, so you can have thousands of them and run them all the time."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def test_two_small_prices():\n    assert total([10, 20]) == 30"
+        },
+        {
+          "type": "p",
+          "text": "`assert` does nothing if the condition is true, and stops with an error if it isn't."
+        },
+        {
+          "type": "p",
+          "text": "Where do you test? Mistakes gather at the **edges**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "nothing at all: an empty list, an empty text",
+            "exactly at a limit, one below, one above",
+            "very large, negative, not a number"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The rule in `cart.py` is \"10 percent off **from 100 on**\". So the interesting inputs are 99.99, 100 and 100.01. Run the tests:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@ci-lab:~$ python3 cart.py"
+        },
+        {
+          "type": "p",
+          "text": "A test is a promise to your future self: change whatever you like, and you'll be told if something breaks. When you fix a bug, first write a test that shows it. Then it can never come back unnoticed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "All tests are green. Does that mean the program has no bugs?",
+          "answer": "No, it means that the cases somebody thought of work. Tests show the presence of bugs, never their absence."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many of the four tests fail?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504c57969a0b05034d3f144451af870a7794ab5d372cde729e298014b0204060",
+              "53a6988b1017e5ba6f60c52c89146b2ffcb2993fcb1799b08fd1983f1cd3eaad"
+            ]
+          },
+          "hints": [
+            "Run `python3 cart.py`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the name of the failing test?",
+          "kind": "answer",
+          "format": "******* ***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cfcf6be50490a8c14a927c128380f08db05d8b47e3479751ebe5d0a96aa91f06"
+            ]
+          },
+          "hints": [
+            "It is between FAILED and the colon."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Pipeline",
+      "gist": "After every push a server installs, builds and tests the project. If one stage is red, everything after it is skipped, and nothing broken gets delivered.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tests only help if they run. **Continuous integration**, CI, means that a server does it after each push, for everyone, without being asked."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@ci-lab:~$ cat pipeline.yml\nstudent@ci-lab:~$ cat last-run.log"
+        },
+        {
+          "type": "p",
+          "text": "The stages run in order. Fast ones come first, so that you hear about simple mistakes quickly. If a stage fails, the pipeline stops: a **red** build is never delivered."
+        },
+        {
+          "type": "p",
+          "text": "When the last stage delivers automatically too, it is called **continuous delivery** or deployment, CD."
+        },
+        {
+          "type": "p",
+          "text": "Read a log from the **end**: the last lines say where it stopped. Then go up to the first error. Everything between is often just a consequence."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The pipeline holds the keys to the live system. Whoever can change `pipeline.yml` can read them. Protect this file like a password: changes need a review, and builds from strangers get no secrets."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The pipeline is red, and a colleague says \"just run it again\". When is that all right?",
+          "answer": "Almost never. A test that is sometimes red has a problem of its own, such as a race or a network call. If you ignore red, you will also ignore the real alarm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the number of the stage that failed in the last run?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "d575de3bd8898b6152afcf38b531c6425bc37e7e7798fa7cdade2d7f9a954ac3",
+              "be8bb9a5ef911c0679c0cd175a01ec2d1560352e8c44b80dcd498e6e1e629989"
+            ]
+          },
+          "hints": [
+            "Look for FAILED in `last-run.log`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which stage was skipped because of that?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6dd24bf95be0ed78b169f191273c529c913549db0df57ede28584ac08feb61ca",
+              "e1c87678c14edb8151651125d591a7e7a3a383f23ec3289b9b9a19d28aa2ba3b",
+              "2d448351dc70ecaf46b4040cab144949fd3210da8c51afc3ed7d431c66c393b9",
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727"
+            ]
+          },
+          "hints": [
+            "It comes after the one that failed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Turn It Green",
+      "gist": "The pipeline stops at two places. Pin the library, then correct the comparison so that a cart right at the limit gets the discount.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now it's your turn. `ci` runs the same stages here, and it stops at the first problem."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ci"
+        },
+        {
+          "type": "p",
+          "text": "Repair one thing at a time, and run it again after each step. You have `sed` for changes, for example:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sed -i 's/requests>=2.31/requests==2.31.0/' requirements.txt"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Start the pipeline with `ci`",
+          "Repair `requirements.txt`",
+          "Repair `cart.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Stage 1 wants an exact version: use the line above.",
+          "Stage 3: \"from 100 on\" includes 100, so the comparison needs `>=`: `sed -i 's/s > 100/s >= 100/' cart.py`",
+          "Check with `python3 cart.py`, then run `ci` again."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "At which stage does the first run of `ci` stop? (one word)",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2dbf4bf78e748faf7329944d7791628bf193ccc288dc40c99b6366f7cf80a8f4",
+              "28a85c17ea752706cd2c057276fedcec91817e7991ca9230c97e59224f1c370d",
+              "8047d648f313fa50dbab8f87969c1f2f8eeaaf46f927a9bf5a0b75cce5e24b4f"
+            ]
+          },
+          "hints": [
+            "Look at the last stage in the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Turn the pipeline green. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_*****_**}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8334f5d203c38c84857377c2b2263041688b711738384189ea0fbfe78b0cd3d7"
+            ]
+          },
+          "hints": [
+            "Two files need a change of one line each.",
+            "In `cart.py` a cart of exactly 100 has to get the discount too."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Why This Is Worth It",
+      "gist": "Small changes that are tested at once are cheap to repair. The later a mistake is found, the more it costs.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Found",
+            "Cost of the repair"
+          ],
+          "rows": [
+            [
+              "while typing",
+              "seconds"
+            ],
+            [
+              "by the pipeline",
+              "minutes"
+            ],
+            [
+              "by a tester a week later",
+              "hours"
+            ],
+            [
+              "by the customer",
+              "days, and trust"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Teams with a good pipeline deliver several times a day, with **fewer** failures than teams that deliver twice a year. Small steps are easy to check and easy to take back."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Which would you add first to a project that has nothing: tests for everything, a pipeline, or a rule for reviews?",
+          "answer": "The pipeline with a single test. Once it runs after every push, each new test counts immediately."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What to do when something is broken and nobody knows why."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I turned a red pipeline green.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

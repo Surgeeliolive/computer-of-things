@@ -1,0 +1,530 @@
+{
+  "id": "it-p2-m4-r2",
+  "code": "IT 16",
+  "title": "PowerShell Scripting",
+  "subtitle": "From one line to a tool",
+  "description": "Turn single PowerShell commands into scripts with parameters, a dry run and proper error handling, and use one to clean up forgotten accounts safely.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "PowerShell",
+    "Scripting",
+    "Accounts"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "SRV-TOOLS",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to SRV-TOOLS, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "SRV-TOOLS\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {}
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "Get-Content .\\Find-OldAccounts.ps1": "param(\n    [Parameter(Mandatory)] [int]      $Days,\n    [string[]] $Exclude = @(),\n    [switch]   $Disable,\n    [switch]   $WhatIf\n)\n$limit = (Get-Date).AddDays(-$Days)\n$old = Get-LocalUser |\n    Where-Object { $_.Enabled -and $_.LastLogon -lt $limit } |\n    Where-Object Name -notin $Exclude\n\nforeach ($user in $old) {\n    if (-not $Disable) { Show-Account $user; continue }\n    if ($WhatIf)       { \"What if: would disable $($user.Name)\"; continue }\n    try   { Disable-LocalUser $user -ErrorAction Stop; \"disabled $($user.Name)\" }\n    catch { Write-Warning \"$($user.Name): $_\" }\n}\n",
+      "Get-Content .\\notes.txt": "svc-backup runs the nightly backup (as a service, so it never shows a login).\nDo not disable it! Ask Dario.\n",
+      "Get-ChildItem": "\n    Directory: C:\\Users\\student\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---          12/01/2026   16:20            684 Find-OldAccounts.ps1\n-a---          11/12/2026   09:02            121 notes.txt\n",
+      ".\\Find-OldAccounts.ps1": "cmdlet Find-OldAccounts.ps1 at command pipeline position 1\nSupply values for the following parameters:\nDays:\n(simulator) Give the value on the command line: .\\Find-OldAccounts.ps1 -Days 90\n",
+      ".\\Find-OldAccounts.ps1 -Days 90": "\nName        DaysSinceLogin Department IsAdmin\n----        -------------- ---------- -------\nadam.k                 412 Sales      False\ncarla.m                 97 Design     False\nerik.old               655 IT         True\nguest-event            188 Reception  False\nina.l                   91 Sales      False\nintern-2024            503 Design     False\nsvc-backup             730 IT         True\n",
+      "(.\\Find-OldAccounts.ps1 -Days 90).Count": "7\n",
+      ".\\Find-OldAccounts.ps1 -Days 180": "\nName        DaysSinceLogin Department IsAdmin\n----        -------------- ---------- -------\nadam.k                 412 Sales      False\nerik.old               655 IT         True\nguest-event            188 Reception  False\nintern-2024            503 Design     False\nsvc-backup             730 IT         True\n",
+      "(.\\Find-OldAccounts.ps1 -Days 180).Count": "5\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 | Where-Object IsAdmin": "\nName       DaysSinceLogin Department IsAdmin\n----       -------------- ---------- -------\nerik.old              655 IT         True\nsvc-backup            730 IT         True\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 | Where-Object IsAdmin -eq $true": "\nName       DaysSinceLogin Department IsAdmin\n----       -------------- ---------- -------\nerik.old              655 IT         True\nsvc-backup            730 IT         True\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 | Sort-Object DaysSinceLogin -Descending": "\nName        DaysSinceLogin Department IsAdmin\n----        -------------- ---------- -------\nsvc-backup             730 IT         True\nerik.old               655 IT         True\nintern-2024            503 Design     False\nadam.k                 412 Sales      False\nguest-event            188 Reception  False\ncarla.m                 97 Design     False\nina.l                   91 Sales      False\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup": "\nName        DaysSinceLogin Department IsAdmin\n----        -------------- ---------- -------\nadam.k                 412 Sales      False\ncarla.m                 97 Design     False\nerik.old               655 IT         True\nguest-event            188 Reception  False\nina.l                   91 Sales      False\nintern-2024            503 Design     False\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 -Disable -WhatIf": "What if: would disable adam.k\nWhat if: would disable carla.m\nWhat if: would disable erik.old\nWhat if: would disable guest-event\nWhat if: would disable ina.l\nWhat if: would disable intern-2024\nWhat if: would disable svc-backup\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup -Disable -WhatIf": "What if: would disable adam.k\nWhat if: would disable carla.m\nWhat if: would disable erik.old\nWhat if: would disable guest-event\nWhat if: would disable ina.l\nWhat if: would disable intern-2024\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 -Disable": "(simulator) Stop! This would also switch off the nightly backup. Read notes.txt and leave that account out with -Exclude.\n",
+      ".\\Find-OldAccounts.ps1 -Days 90 -Exclude svc-backup -Disable": "disabled adam.k\ndisabled carla.m\ndisabled erik.old\ndisabled guest-event\ndisabled ina.l\ndisabled intern-2024\n6 accounts done. THM{dry_run_first_then_for_real}\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Variables and Strings",
+      "gist": "Names for values begin with a dollar sign. Double quotes replace such names by their content, single quotes leave the text as it is.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Use variables, lists and tables",
+            "Write loops and decisions",
+            "Give a script parameters",
+            "Handle errors and run a script safely"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A PowerShell script is a text file with the ending `.ps1`. Everything you type at the prompt also works in it."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "$server = \"srv-01\"\n$ports  = 22, 80, 443                 # a list\n$owner  = @{ 'srv-01' = 'Tom'; 'srv-02' = 'Lea' }   # a table\n\n\"Checking $server\"                    # Checking srv-01\n'Checking $server'                    # Checking $server\n\"It has $($ports.Count) open ports\"   # It has 3 open ports\n$owner['srv-02']                      # Lea"
+        },
+        {
+          "type": "p",
+          "text": "The difference between the quotes matters:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Quotes",
+            "What happens inside"
+          ],
+          "rows": [
+            [
+              "`\"double\"`",
+              "variables are replaced"
+            ],
+            [
+              "`'single'`",
+              "everything stays as it is"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A calculation or a property inside a text needs `$( … )` around it. Without it PowerShell replaces only the variable and leaves the rest: `\"$ports.Count\"` gives `22 80 443.Count`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`$file = \"C:\\new\\$name.txt\"` works. Why doesn't `\"$name_old.txt\"`?",
+          "answer": "PowerShell reads the variable name as `name_old`. Write `\"${name}_old.txt\"`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "`$n = 4`. What does `\"$n + 1\"` print?",
+          "kind": "answer",
+          "format": "* + *",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "6a25b3737acc4a345dc96e8ad53f6d897cd2ca58cc70970ee19d980e5fd74435",
+              "90f579d298846807f4102a3ab7acfb5ea33425c4624f53ebea8d7599c35dc356"
+            ]
+          },
+          "hints": [
+            "In quotes nothing is calculated."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "`$list = 3, 8, 15, 20`. What does `$list[1]` give?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fb1f5da3d966526e35d6abdebbb3c32ca495ccfedf57fcbbc5d52d3089324f80",
+              "71f2b2d21e47f16bfe24bdc105d2b57b480cca5ab70f3641558db2c0d9e0f929"
+            ]
+          },
+          "hints": [
+            "Counting starts at 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Decisions and Loops",
+      "gist": "A condition stands in round brackets, the block in curly ones. The variable with the underscore stands for the current object in the pipeline.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "foreach ($server in 'srv-01', 'srv-02', 'srv-03') {\n    if (Test-Connection $server -Count 1 -Quiet) {\n        \"$server is up\"\n    } elseif ($server -like '*-03') {\n        \"$server is off today, that's fine\"\n    } else {\n        Write-Warning \"$server doesn't answer\"\n    }\n}"
+        },
+        {
+          "type": "p",
+          "text": "In a pipeline you often need the object that is just passing by. It is called `$_`:"
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }\nGet-ChildItem *.log | ForEach-Object { \"$($_.Name) has $($_.Length) bytes\" }"
+        },
+        {
+          "type": "p",
+          "text": "The first line is worth keeping: it finds services that **should** run but don't."
+        },
+        {
+          "type": "p",
+          "text": "Follow this loop in your head:"
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "$sum = 0\nforeach ($n in 1..5) {\n    if ($n -eq 3) { continue }\n    $sum += $n\n}\n$sum"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is the difference between `foreach (…)` and `ForEach-Object`?",
+          "answer": "The first is a loop over a list that is already complete. The second works in a pipeline and handles each object as it arrives, which saves memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which value does the last loop print?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7ac74c61405c4a1319c6f469ccb6d608be546fcf9bfc39a05c4b9a9f123a73c6"
+            ]
+          },
+          "hints": [
+            "1 + 2 + 4 + 5"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How do you write \"the current object in the pipeline\"?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "616c73d0ed4cd1b925a7bdd29c5d3c4bfbe4bdb06a35874b45f8c92c1e143152",
+              "b59ad5280917797f0c4a6c534ea8831091b2e7e212874bda7642341a487e7fd3"
+            ]
+          },
+          "hints": [
+            "A dollar sign and an underscore."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Parameters",
+      "gist": "A block at the top describes what the script wants to know. Types and rules in it save you many checks of your own.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A script becomes a tool when others can use it without opening it. The values come from outside, through the block at the very top:"
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "param(\n    [Parameter(Mandatory)] [int] $Days,\n    [string[]] $Exclude = @(),\n    [switch]   $Disable\n)"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Means"
+          ],
+          "rows": [
+            [
+              "`[int]`",
+              "only whole numbers. \"abc\" is refused"
+            ],
+            [
+              "`[Parameter(Mandatory)]`",
+              "PowerShell asks if it is missing"
+            ],
+            [
+              "`= @()`",
+              "the value if nothing is given: here an empty list"
+            ],
+            [
+              "`[switch]`",
+              "on or off, no value needed"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Content .\\Find-OldAccounts.ps1"
+        },
+        {
+          "type": "p",
+          "text": "Read this script slowly. You know every part of it. The word `param` starts it, the loop goes over the old accounts, and each branch does one thing."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Return objects, not text",
+          "text": "`Show-Account` returns objects. That is why you can sort, filter and count the result: `.\\Find-OldAccounts.ps1 -Days 90 | Sort-Object DaysSinceLogin`"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is `-Disable` a switch and not the normal behaviour?",
+          "answer": "A script that changes things should do so only when you say it. Without the switch, this one only shows a list."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which word begins the block that describes the parameters?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95abbc75724ee5f4b1f1b496b9d8005f8b8533cd150202651659f26a9bddff57"
+            ]
+          },
+          "hints": [
+            "Very first line of the script."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which kind of parameter is only on or off?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9d070f32169e1748130fd2c362e0239fe7380fd4638087603ce95789167da51d",
+              "d124d0ab9e35ee1b09258131a64120589faccaae6799f03075e8e612f514129c"
+            ]
+          },
+          "hints": [
+            "Like the light in your room."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Errors and Secrets",
+      "gist": "Put risky commands into a protected block and say what happens if they fail. Ask for passwords or fetch them from a vault, never write them down in the script.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "powershell",
+          "code": "try {\n    Disable-LocalUser $name -ErrorAction Stop\n    \"disabled $name\"\n}\ncatch {\n    Write-Warning \"$name failed: $_\"\n}\nfinally {\n    \"done with $name\"\n}"
+        },
+        {
+          "type": "p",
+          "text": "`try` holds the risky part, `catch` runs if it fails, and the last block runs in any case, for example to close a connection."
+        },
+        {
+          "type": "p",
+          "text": "One detail costs beginners hours: many cmdlets report an error but **carry on**, so `catch` never runs. `-ErrorAction Stop` turns it into a real error. The loop in our script does this for each account, so one failure doesn't end the whole run."
+        },
+        {
+          "type": "p",
+          "text": "**Passwords** don't belong in a script. Three better ways:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`Get-Credential` opens a window and asks.",
+            "The module `SecretManagement` fetches them from a vault.",
+            "On servers, use a **managed service account**. Windows changes its password by itself, and nobody knows it."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers search shared folders for `.ps1` files, because so many contain a password. Search yours before they do: `Select-String -Path *.ps1 -Pattern 'password'`"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A script sets `$ErrorActionPreference = 'SilentlyContinue'` in its first line. Why is that a bad sign?",
+          "answer": "It hides every error. The script always looks successful, even if nothing worked."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which block runs in any case, whether something failed or not?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "15f5033b4bdbac3c791dcf0f0c9f22a339b552677f12819fe3828ad40b9da6da",
+              "3185119b036d258bb63d271cf346482b6072a520bef348ee4fd088ac1596dbc6"
+            ]
+          },
+          "hints": [
+            "It is the last of the three."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which cmdlet opens a window that asks for name and password?",
+          "kind": "answer",
+          "format": "***-**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1c3d6391093fd1149797eed05300b5fc8ea590ba6b40a19f03237f390f7e3834"
+            ]
+          },
+          "hints": [
+            "Verb-noun, and the noun is a word for proof of identity."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Forgotten Accounts",
+      "gist": "List the accounts that nobody has used for three months, look for the exception in the notes, rehearse, and only then disable them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Accounts that nobody uses are a gift to attackers: nobody notices when they come back to life. Find them, but don't break anything."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ChildItem\nPS C:\\Users\\student> .\\Find-OldAccounts.ps1 -Days 90"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Disable, don't delete",
+          "text": "A disabled account can be brought back in a second, with all its settings. Delete it after some weeks, when nobody has missed it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "When a script needs lists of lists and web services, Python is often the better tool."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "List old accounts with `.\\Find-OldAccounts.ps1`",
+          "Read the notes with `Get-Content`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Count them: `(.\\Find-OldAccounts.ps1 -Days 90).Count`",
+          "Filter: `.\\Find-OldAccounts.ps1 -Days 90 | Where-Object IsAdmin`",
+          "Read `notes.txt`. One account looks forgotten but isn't. The script has a parameter for this.",
+          "Rehearse with `-Disable -WhatIf`, then run it without `-WhatIf`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many accounts have not been used for 90 days or more?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2074f6c88760dcebe6145ac517dc95ed6a841d8ae44af870e5f6a858599878b5"
+            ]
+          },
+          "hints": [
+            "Put the call in brackets and add `.Count`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Two of them are administrators. One is a service. What is the other one called?",
+          "kind": "answer",
+          "format": "****.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d30138ed35a265a9b3117137d3b8f328ecf623a8178a7faf000c26797fe959c5"
+            ]
+          },
+          "hints": [
+            "Filter by the property IsAdmin."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which account must stay active, according to the notes?",
+          "kind": "answer",
+          "format": "***-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f9bba96c06e75a188a92df500a9ee834c237e44379c587b9abe29b6bc6cee0bb"
+            ]
+          },
+          "hints": [
+            "`Get-Content .\\notes.txt`"
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "Disable all the others with one call. What is the flag?",
+          "kind": "flag",
+          "format": "THM{***_***_*****_****_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "806ab83a85d46738ade2e6dd2ea42a1adb400d52454b733c68e5a6bc72633937"
+            ]
+          },
+          "hints": [
+            "You need three parameters: the days, the exception and the switch that really does it.",
+            "`-Exclude` takes the name of the account that stays."
+          ]
+        },
+        {
+          "id": "t5-q5",
+          "prompt": "I rehearsed the change before I made it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

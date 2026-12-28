@@ -1,0 +1,484 @@
+{
+  "id": "cce-p4-m1-r1",
+  "code": "CCE 35",
+  "title": "GPIO, Timers & Interrupts",
+  "subtitle": "Pins, clocks and polite interruptions",
+  "description": "Set single bits in the registers of a microcontroller until an LED blinks in exactly the right rhythm, without a single wasted cycle.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Embedded",
+    "GPIO",
+    "Interrupts"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "embedded-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to embedded-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "embedded-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "setup.conf": "# LED on pin PA5. Order: it blinks at exactly 2 Hz (on and off, twice per second)\nRCC_AHB1ENR = 1 << 0        # clock for GPIOA\nRCC_APB1ENR = 0             # clock for TIM2 (bit 0)\nGPIOA_MODER = 0             # mode of the pins, 2 bits each\nTIM2_PSC    = 0             # prescaler\nTIM2_ARR    = 0xffff        # auto-reload value\nTIM2_DIER   = 0             # bit 0: interrupt at overflow\nTIM2_CR1    = 1 << 0        # bit 0: timer on\nNVIC_ISER0  = 1 << 28       # interrupt number 28 = TIM2\n",
+          "blink.c": "#include \"board.h\"\n\nvolatile uint32_t seconds4 = 0;\n\nvoid TIM2_IRQHandler(void) {          /* runs at every overflow */\n    TIM2->SR &= ~1u;                  /* clear the flag */\n    GPIOA->ODR ^= 1u << 5;            /* toggle PA5 */\n    seconds4++;\n}\n\nint main(void) {\n    apply_settings();                 /* the values from setup.conf */\n    for (;;) __WFI();                 /* sleep until the next interrupt */\n}\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "board": "import sys, re\ndef value(text):\n    t = re.findall(r'0x[0-9a-fA-F]+|\\d+|<<|[-+*/|&()~]', text); pos = [0]\n    def peek(): return t[pos[0]] if pos[0] < len(t) else ''\n    def take(): pos[0] += 1; return t[pos[0] - 1] if pos[0] <= len(t) else ''\n    def atom():\n        x = take()\n        if x == '(':\n            v = expr(0); take(); return v\n        if x == '~': return ~atom()\n        if x == '-': return -atom()\n        return int(x, 0)\n    LEVEL = [('|',), ('&',), ('<<',), ('+', '-'), ('*', '/')]\n    def expr(l):\n        if l == len(LEVEL): return atom()\n        v = expr(l + 1)\n        while peek() in LEVEL[l]:\n            o = take(); w = expr(l + 1); v = v | w if o == '|' else v & w if o == '&' else v << w if o == '<<' else v + w if o == '+' else v - w if o == '-' else v * w if o == '*' else v // w\n        return v\n    v = expr(0)\n    if peek(): raise ValueError\n    return v\nif len(sys.argv) < 2: print('usage: board FILE'); sys.exit(1)\nR = {'RCC_AHB1ENR': 0, 'RCC_APB1ENR': 0, 'GPIOA_MODER': 0, 'TIM2_PSC': 0, 'TIM2_ARR': 0xffffffff, 'TIM2_DIER': 0, 'TIM2_CR1': 0, 'NVIC_ISER0': 0}\ntry: lines = open(sys.argv[1]).read().split('\\n')\nexcept OSError: print(f'board: {sys.argv[1]}: No such file or directory'); sys.exit(1)\nfor no, l in enumerate(lines, 1):\n    l = re.sub(r'(#|//).*', '', l).strip().rstrip(';')\n    if not l: continue\n    k, _, v = l.partition('=')\n    if k.strip() not in R: print(f'line {no}: there is no register \"{k.strip()}\"'); sys.exit(1)\n    try: R[k.strip()] = value(v) & 0xffffffff\n    except (ValueError, ZeroDivisionError, IndexError): print(f'line {no}: I can not read the value \"{v.strip()}\"'); sys.exit(1)\nif R['TIM2_PSC'] > 0xffff: print('TIM2_PSC has only 16 bits. The largest value is 65535.'); sys.exit(1)\nmode = ('input', 'output', 'alternate function', 'analog')[R['GPIOA_MODER'] >> 10 & 3]; on = lambda x: 'on' if x else 'OFF'\nga, t2, ie, ce, nv = R['RCC_AHB1ENR'] & 1, R['RCC_APB1ENR'] & 1, R['TIM2_DIER'] & 1, R['TIM2_CR1'] & 1, R['NVIC_ISER0'] >> 28 & 1\nf = 16000000 / (R['TIM2_PSC'] + 1) / (R['TIM2_ARR'] + 1)\nprint(f'clock of GPIOA      {on(ga)}\\nPA5                 {mode if ga else \"dead, no clock\"}\\nclock of TIM2       {on(t2)}\\ntimer               {\"runs, \" + format(f, \".3f\") + \" overflows per second\" if t2 and ce else \"stands still\"}\\ntimer interrupt     {on(ie)}\\ninterrupt 28 (NVIC) {on(nv)}\\n')\nif not (ga and t2 and ie and ce and nv and mode == 'output'): print('LED  ' + '_' * 40 + '\\nThe LED stays dark.'); sys.exit()\nprint('LED  ' + ''.join('#' if int(i / 20 * f) % 2 else '_' for i in range(40)) + '   (2 seconds)'); print(f'The handler toggles the LED {f:.3f} times per second, so it blinks at {f / 2:.3f} Hz.')\nprint('That is exactly what the customer ordered. THM{two_hertz_and_not_one_more}' if abs(f - 4) < 1e-9 else 'The order says 2 Hz.')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Pins You Can Command",
+      "gist": "Every pin is controlled by a few bits in registers. Shifting a one to the right place and combining it with the old value changes only the bits you mean.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Configure a pin through its register",
+            "Calculate prescaler and reload value of a timer",
+            "Explain what an interrupt does",
+            "Avoid the typical mistakes with shared variables"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**GPIO** means general-purpose input/output: pins that your program can read or switch. A **microcontroller** such as the STM32 has them in groups of 16, called ports: PA0 to PA15, PB0 and so on."
+        },
+        {
+          "type": "p",
+          "text": "You control them through **registers**, fixed addresses in memory where each bit has a meaning:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Register",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`MODER`",
+              "mode, 2 bits per pin: 00 input, 01 output, 10 alternate function, 11 analog"
+            ],
+            [
+              "`ODR`",
+              "output: 1 = high"
+            ],
+            [
+              "`IDR`",
+              "input: what is there now?"
+            ],
+            [
+              "`BSRR`",
+              "set or clear single pins in one step"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Pin 5 owns the bits 10 and 11 of `MODER`. In C you change them without touching the others:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "GPIOA->MODER &= ~(3u << 10);   // clear both bits\nGPIOA->MODER |=  (1u << 10);   // 01 = output"
+        },
+        {
+          "type": "p",
+          "text": "Before anything works, the port needs its **clock**. To save power, every part of the chip is switched off after a reset. Forgetting the clock is the most common beginner's mistake: the code looks perfect, and nothing happens."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You press a button connected to an open input pin, and the program sees random values. What is missing?",
+          "answer": "A pull-up or pull-down resistor. Without it the pin floats, and any interference decides."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which value do you shift to bit 10 so that PA5 becomes an output? As a complete register value in hexadecimal: 0x…",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0804b5997ba9a8407a7740a6c28ab93c3802a5b8992974786054537438d93ee1",
+              "9e95345473b8f05b821b02ddcc18d43d33d3ba8d845fbe5d09932a419ec9a09e",
+              "e3cfb5634beb96696c4b00216e375355d1ddc59ca763cdb8210ef082fa3dd44f"
+            ]
+          },
+          "hints": [
+            "1 << 10 is 1024."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does every part of the chip need before its registers react?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "651c6b7d11c4bae855bd013e9098e8d43523ff3367963349b2522830239e4471",
+              "285dff2cd6ef1b09ba289e6f3ad2f82b3e65aee20bce42d0845601565f96853c",
+              "d827602eee2f8acd74a4223d6eeedda00bb58432c817630928061991fb7ccf56",
+              "21e0bfd071041b7ed421685e2b5dbb870b32b8c7fcadbfe44f7be4e84807acd4"
+            ]
+          },
+          "hints": [
+            "It is switched on in the RCC registers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Timers Count for You",
+      "gist": "A timer counts pulses on its own. Two numbers slow it down: the first divides the pulses, the second says when to start again.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You could make an LED blink with an empty loop that burns time. But then the processor can do nothing else, and the rhythm changes with every compiler setting."
+        },
+        {
+          "type": "p",
+          "text": "A **timer** is a counter in hardware. It counts clock pulses while your program does other things. Two values set the pace:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "the **prescaler** `PSC` divides the clock by PSC + 1,",
+            "the **auto-reload value** `ARR`: when the counter has reached it, it starts again at 0. That is an **overflow**, every ARR + 1 steps."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**overflows per second = clock / ((PSC + 1) · (ARR + 1))**"
+        },
+        {
+          "type": "p",
+          "text": "Example with a clock of 16 MHz: PSC = 15999 leaves 1000 steps per second, each one millisecond long. With ARR = 99 there is an overflow every 100 ms."
+        },
+        {
+          "type": "p",
+          "text": "Why \"+ 1\"? Because counting starts at 0. From 0 to 99 there are 100 steps."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Timers can do more",
+          "text": "They measure the length of pulses, and they produce **PWM**, a fast on and off with an adjustable share. That is how LEDs are dimmed and motors controlled."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The prescaler has 16 bits. What is the largest divisor?",
+          "answer": "65,536, with PSC = 65535."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "The clock is 16 MHz, PSC = 15999 and ARR = 999. How many overflows are there per second?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504c57969a0b05034d3f144451af870a7794ab5d372cde729e298014b0204060",
+              "53a6988b1017e5ba6f60c52c89146b2ffcb2993fcb1799b08fd1983f1cd3eaad"
+            ]
+          },
+          "hints": [
+            "First divide by 16,000, then by 1,000."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the largest value for ARR if you want 50 overflows per second and PSC is 15999?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b063281c4003d0392a7930553a2ce5d2db8a1ddf3dcd66a23c1ec99ac0e6925c"
+            ]
+          },
+          "hints": [
+            "1000 steps per second divided by 50 gives 20 steps. Counting starts at 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Interrupts",
+      "gist": "Instead of asking again and again, let the hardware call you. A short function handles the event, clears its flag, and the main program goes on as if nothing had happened.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How does the program learn that the timer has overflowed? It could ask all the time (\"polling\"). An **interrupt** is better: the hardware taps the processor on the shoulder. The processor saves where it was, runs a special function, and returns."
+        },
+        {
+          "type": "p",
+          "text": "This function is the **interrupt service routine (ISR)**, also called the handler:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat blink.c"
+        },
+        {
+          "type": "p",
+          "text": "Three switches must be on, otherwise nothing happens:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "the timer must be allowed to raise the interrupt (`DIER`),",
+            "the interrupt controller **NVIC** must let number 28 pass,",
+            "and there must be a function with the right name."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The rules for a good handler: **short**, no waiting, no printing. And it must **clear the flag** that called it. If it doesn't, it is called again at once, forever, and the main program never gets a turn."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your ISR sends 100 characters over a slow serial line. What goes wrong?",
+          "answer": "During this time all interrupts of the same or lower priority wait. Data gets lost, the timing falls apart. Better: set a flag and let the main program do the work."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the short name for the function that handles an interrupt?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "79ef5427de8a5a4191e972787c6b52c2155681f12320380c3aa71435353e14a0",
+              "362dad5b05ee0fb6b5c0404e6c9adcf8c75b95ad61175d0291758113de940db4",
+              "1abdbe6a95c28a3c4809cedc7911064c09024ed47fb78dfd92ad6efda094de44",
+              "8776f46f0a15935e282a9f972f4e9441e47600779d4e87702d80ea4ecbe1f464"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What must the handler do with the flag that triggered it?",
+          "kind": "answer",
+          "format": "***** **",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aceef604a9d7b05e224faae4dbfce08cecd4f3e3e0281e72c1591067580d971f",
+              "df67f3374c973ce18b0ff0bed4cb036ecc0a7e2f0cde2cc57c7e3f468ca223dd",
+              "ca1ed38903cead83b096343d8bf6614cf118f32608577eb1216307b22280b238",
+              "e50a41811a522d78e9e778e025d85bfca51c2a279c6cf7c506a0e3791c13943f",
+              "8bfdf8af35ea90bebcca837b2a67cd186fea11d6e16f80c8553ecec4e7409ef2"
+            ]
+          },
+          "hints": [
+            "First line in `TIM2_IRQHandler`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Exactly Two Hertz",
+      "gist": "Go through the list of the simulated board from top to bottom, switch on what is off, and choose the two timer values so that the light changes four times per second.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A customer wants a status LED that blinks at exactly 2 Hz: twice per second on and off. The handler in `blink.c` **toggles** the LED at each overflow. The values for the registers come from `setup.conf`, and somebody left it half finished."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ board setup.conf"
+        },
+        {
+          "type": "p",
+          "text": "The virtual board shows what your settings do."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Finish `setup.conf` with `nano`",
+          "Test it with `board`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Work through the list: which clocks are off, which mode has the pin?",
+          "For one blink the LED must toggle twice.",
+          "Divide the 16 MHz down to 1000 steps per second first. Then choose `TIM2_ARR`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many overflows per second does the timer need for this?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f35b1203d04db783c09458e758c14224bacdd1de7cfcf8c0d1e533d1c4f5970",
+              "1237cece8289b32a046802afd1ea21306d0c329d4e3694109eab72a9229a635a"
+            ]
+          },
+          "hints": [
+            "On, off, on, off."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What flag does the board print?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_***_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4f644e68ef0662f3eff4b649fe9170c8cc18ebb8d5f2f810f5932895462b328f"
+            ]
+          },
+          "hints": [
+            "Clock for TIM2, mode of PA5, prescaler, reload value, interrupt at overflow: five lines must change.",
+            "1000 / 4 = 250 steps, and counting starts at 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Two Hands on One Variable",
+      "gist": "Main program and handler share variables, and either can come in the middle of the other's work. The compiler must know this, and critical moments need protection.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Variables that both the main program and an ISR use are dangerous."
+        },
+        {
+          "type": "p",
+          "text": "**The compiler doesn't know about the ISR.** In `while (!ready) {}` it sees that nobody in the loop changes `ready`, reads it once and never again. The loop hangs forever. The word **volatile** tells the compiler: this value can change at any time, read it again each time."
+        },
+        {
+          "type": "p",
+          "text": "**Reading and writing isn't one step.** `counter--` in the main program means load, subtract, store. If the ISR comes in between and changes `counter`, its change is lost. This is a **race condition**. The remedy: switch off interrupts for these few commands, or use operations that can't be interrupted."
+        },
+        {
+          "type": "p",
+          "text": "**Buttons bounce.** A mechanical contact jumps for a few milliseconds and triggers ten interrupts instead of one. After the first one, ignore the pin for about 20 ms (**debouncing**)."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Race conditions are more than lost counts. If a check and the action after it can be interrupted, somebody may change the value in between. In a device with a lock or a payment function, that is a hole."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is `volatile` enough to make `counter--` safe?",
+          "answer": "No. It only makes sure that memory is really read and written. The three steps can still be interrupted."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The processor behind these registers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which keyword in C tells the compiler that a variable can change at any time?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7fdc0abe7d050416363c580dcbb2c2dec2d2bcd0fe202eb34ad75d0e833b35ae"
+            ]
+          },
+          "hints": [
+            "In `blink.c` it stands before `uint32_t`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call it when the result depends on who comes first?",
+          "kind": "answer",
+          "format": "**** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ebdf740fb8c7011c2a00264a5d582dbac83a1d7628e182fc30df701957c0285a",
+              "5442c684865255d59bd73fb3ae08e2bbe6b33e0f7e24fd898ba6db6727c22da7",
+              "1046a6e575b4076ed736daedae835622461eed35f55bb9dcfc2b2aa26f600673",
+              "d21956fb4bb051422a261bd12f747f7565aae49bb416585f2bd21c6664cbd099"
+            ]
+          },
+          "hints": [
+            "Like at a sports event."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "My LED blinks at exactly two hertz.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

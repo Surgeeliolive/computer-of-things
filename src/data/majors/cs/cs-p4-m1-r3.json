@@ -1,0 +1,515 @@
+{
+  "id": "cs-p4-m1-r3",
+  "code": "CS 42",
+  "title": "Authentication & Authorization Done Right",
+  "subtitle": "Who are you, and what may you do?",
+  "description": "Two questions that sound alike and get mixed up all the time. Store passwords properly, calculate a code like the app on your phone, and clean up the rights of a company.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Security",
+    "Passwords",
+    "Access control"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "access-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to access-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "access-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "users.txt      name and MD5 hash of the password, from an old shop\nwords.txt      twelve popular passwords\nsecret.txt     the secret in the app on Mia's phone\nclock.txt      the time in this lab, in seconds since 1970\nlogin          the shop: login NAME PASSWORD CODE\nroles.txt      what each role may do\npeople.txt     which roles each person has\nleft.txt       people who have left the company\naudit          checks three rules\n",
+          "users.txt": "mia:fc5930a6007fef9b7d998f205417e671\ntom:1866d391b4cc393ed65f8c735619c56d\neva:6728762b2c107167ddab815c29ce0f90\njan:fc5930a6007fef9b7d998f205417e671\nleo:0ac5213f3610c3f92879f6f00c299add\n",
+          "words.txt": "sunshine\nfootball\ndragon\nmonkey\npancake\nshadow\nmaster\nprincess\nwhiskers\nsummer\ncomputer\ncookie\n",
+          "secret.txt": "lab-secret-of-mia-07\n",
+          "clock.txt": "1766574864\n",
+          "roles.txt": "sales: read_customers write_orders\naccounting: read_invoices create_payment\nmanagement: read_reports approve_payment\nadmins: reset_password read_log delete_log\nintern: read_customers\n",
+          "people.txt": "ada: sales\nben: accounting\ncleo: management\ndan: admins\nemil: intern sales\nfay: accounting management\ngus: sales\n",
+          "left.txt": "gus\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "login": "import sys, hashlib\na = sys.argv[1:]\nif len(a) < 2: print('usage: login NAME PASSWORD [CODE]'); sys.exit(1)\nif a[0] != 'mia' or hashlib.md5(a[1].encode()).hexdigest() != 'fc5930a6007fef9b7d998f205417e671': print('Wrong name or password.'); sys.exit(1)\nif len(a) < 3: print('The password is right. This account also needs the code from the phone:  login NAME PASSWORD CODE'); sys.exit(1)\nif hashlib.sha256(a[2].encode()).hexdigest() != '34ec5953357160c98d8aa07971ca4184f27261537992dc1bb516a9045211918b': print('Wrong code. (The time stands in clock.txt.)'); sys.exit(1)\nprint('Welcome back, Mia!'); print('THM{something_you_know_and_have}')\n",
+      "audit": "import sys\ndef load(n):\n    d = {}\n    for l in open(n):\n        if ':' in l: k, v = l.split(':', 1); d[k.strip()] = v.split()\n    return d\ntry: roles = load('roles.txt'); people = load('people.txt'); left = open('left.txt').read().split()\nexcept OSError: print('audit: roles.txt, people.txt and left.txt must be in this folder'); sys.exit(1)\nmay = {}\nfor p in people:\n    may[p] = set()\n    for r in people[p]:\n        if r not in roles: print(f'audit: {p} has an unknown role: {r}'); sys.exit(1)\n        may[p].update(roles[r])\nbad = 0\nn = len([p for p in may if 'create_payment' in may[p] and 'approve_payment' in may[p]])\nif n: print(f'Rule 1 broken: {n} person can create AND approve payments.'); bad += 1\nn = len([p for p in may if p in left and people[p]])\nif n: print(f'Rule 2 broken: {n} person has left the company, but still has a role.'); bad += 1\nn = len([r for r in roles if 'delete_log' in roles[r]])\nif n: print(f'Rule 3 broken: {n} role may delete the log. Nobody should.'); bad += 1\nneed = {'read_customers', 'write_orders', 'read_invoices', 'create_payment', 'read_reports', 'approve_payment', 'reset_password', 'read_log'}\ncan = set()\nfor p in may: can.update(may[p])\nlost = sorted(need - can)\nif lost: print('Nobody can do this any more: ' + ', '.join(lost)); bad += 1\nif not bad: print('All rules are kept, and everybody can work.'); print('THM{nobody_holds_both_keys}')\n"
+    },
+    "starter": "import hashlib\n\ndef hmac_sha1(key, message):\n    key = key + b\"\\0\" * (64 - len(key))\n    inner = hashlib.sha1(bytes(k ^ 0x36 for k in key) + message).digest()\n    return hashlib.sha1(bytes(k ^ 0x5c for k in key) + inner).digest()\n\ndef code(secret, now):\n    counter = 0          # TODO: how many steps of 30 seconds have passed since 1970?\n    h = hmac_sha1(secret, counter.to_bytes(8, \"big\"))\n    i = h[-1] & 15\n    number = int.from_bytes(h[i:i + 4], \"big\") & 0x7FFFFFFF\n    return f\"{number % 1000000:06d}\"\n\nsecret = open(\"secret.txt\").read().strip().encode()\nnow = int(open(\"clock.txt\").read())\nprint(\"code:\", code(secret, now))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Two Different Questions",
+      "gist": "First you prove who you are, then the system decides what you may do. Being logged in doesn't mean being allowed.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Keep authentication and authorization apart",
+            "Store passwords so that a thief can't use them",
+            "Calculate a one-time code",
+            "Clean up roles and rights"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "At an airport, you show your passport. It proves **who you are**. Then you show your boarding pass. It says **where you may go**. A passport alone doesn't get you onto the plane."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Authentication** (authn): who are you?",
+            "**Authorization** (authz): what may you do?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Many real break-ins come from mixing up the two. A website checks that you are logged in, and then shows you **any** invoice whose number you type. The passport was checked, the boarding pass wasn't."
+        },
+        {
+          "type": "p",
+          "text": "You can prove who you are in three ways:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Factor",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "something you **know**",
+              "password, PIN"
+            ],
+            [
+              "something you **have**",
+              "phone, security key"
+            ],
+            [
+              "something you **are**",
+              "fingerprint, face"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Multi-factor authentication** (MFA) uses at least two **different** kinds."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Password plus the name of your first pet. Is that MFA?",
+          "answer": "No. Both are things you know. Somebody who can steal one can probably steal the other too."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "You are logged in, but the page says \"you may not see this invoice\". Which of the two decided that: authn or authz?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f6e1939fc079b044a59893bc89397b280b2dbecf472403df654aec375bc8e900",
+              "fd39b39fdb8c78502459fc59c69a4f7eca3f26c272557e06d4c30081d8136e56",
+              "8db359685bb78c145130e162277b0e3b176d6bcffb2d9c7da17e3e0fe8d857b0"
+            ]
+          },
+          "hints": [
+            "The system already knows who you are."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Is a password together with a PIN multi-factor authentication? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "416ce883d77a18d11fce4709dbeff292cdbbc1e1364893dfef990967fe0a6e60"
+            ]
+          },
+          "hints": [
+            "Which kind of factor is each of them?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "How to Store a Password",
+      "gist": "A server never stores the password itself, only a slow, salted hash. A fast hash without a random addition lets a thief try billions of guesses.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A server must be able to check a password, but it never needs to **know** it. So it stores a **hash**, a fingerprint that can't be turned back."
+        },
+        {
+          "type": "p",
+          "text": "An old shop did that, but badly:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat users.txt",
+          "caption": "Name and MD5 hash"
+        },
+        {
+          "type": "p",
+          "text": "Look closely, and you already see something: equal passwords have equal hashes. And there is a second problem. MD5 is **fast**. A graphics card tries many billions of guesses per second. The thief hashes a list of popular passwords and compares."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "import hashlib\nfor word in open(\"words.txt\").read().split():\n    print(hashlib.md5(word.encode()).hexdigest(), word)",
+          "caption": "Three lines are enough"
+        },
+        {
+          "type": "p",
+          "text": "Two repairs belong together:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A **salt**: a random value for each user, stored next to the hash. Equal passwords now have different hashes, and every account must be attacked separately.",
+            "A **slow** hash function, made for passwords: **Argon2id**, scrypt or bcrypt. It takes a tenth of a second. You don't notice that. For a thief with billions of guesses it is the end."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mia is sitting next to you. She has forgotten her password for the old shop and gave you the files."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find Mia's password with `users.txt` and `words.txt` in the Code Sandbox"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which other user has the same password as Mia?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3a304ca58125caa8a3a3231c294690c6505118227d7b89f9dba25d7346b3e2f6"
+            ]
+          },
+          "hints": [
+            "Compare the hashes."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is Mia's password?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "18a09b8e6a9e261c2c64f2026017c14de73e13dfd5f45395738d42ca1f247da3"
+            ]
+          },
+          "hints": [
+            "Hash each word and compare it with her line."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What is the random value called that is stored next to each hash?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "176c9ba78350a9699f64679035371df5953b923ca1e216efce4952d420d12a64",
+              "bc306fb77bfce42d834eb068af1ba7088a5be1836df338f082d158cdb05af7d1"
+            ]
+          },
+          "hints": [
+            "You also find it in the kitchen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Six Digits That Change",
+      "gist": "The phone and the server share a secret and know the time. Both calculate the same short code from it, and it is worthless after half a minute.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mia's password is known now, and in this list it isn't even hard to find. But her account has a second lock:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ login mia pancake || true",
+          "caption": "The password alone isn't enough"
+        },
+        {
+          "type": "p",
+          "text": "The app on her phone shows a new code every 30 seconds. No magic, and no internet needed. This is **TOTP**, a time-based one-time password:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "When you set it up, the server shows a **secret**, usually as a QR code. The phone saves it.",
+            "Both divide the time (seconds since 1970) by 30 and drop the rest. This is the **counter**.",
+            "Both calculate HMAC(secret, counter) and take six digits from it."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "A thief who sees one code can use it for a few seconds only. To make new ones, they would need the secret."
+        },
+        {
+          "type": "p",
+          "text": "The Code Sandbox has the complete calculation except for the counter. The time in this lab stands still, so you can work without hurry."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A false website can ask for the code as well, and use it immediately. Only **passkeys** and security keys protect against this, because they check the address of the website themselves."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete the line with the counter in the Code Sandbox and calculate the code from `secret.txt`",
+          "Log in with `login mia PASSWORD CODE`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the six-digit code at the time in clock.txt?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4fc9cb584723859aae2bcc7bf4ed8ff574e7de4176fb426feca7b7fbb8385eea"
+            ]
+          },
+          "hints": [
+            "counter = now // 30"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag welcomes Mia?",
+          "kind": "flag",
+          "format": "THM{*********_***_****_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "790c19f5a748c751a08068a6c1acb23bd1a68768cb6b17f553feac43f2c110b1"
+            ]
+          },
+          "hints": [
+            "You need the password from the last task and the code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Roles Instead of Chaos",
+      "gist": "Rights belong to roles, and people get roles. That makes it easy to see who can do what, and to spot dangerous combinations.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the second question: who may do what? If you give rights to each person one by one, nobody understands the result after a year."
+        },
+        {
+          "type": "p",
+          "text": "**Role-based access control** (RBAC) puts a layer in between. A role is a job, such as accounting. The role has rights, and people have roles."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat roles.txt people.txt",
+          "caption": "Who may do what?"
+        },
+        {
+          "type": "p",
+          "text": "If somebody changes jobs, you change one word. If somebody leaves, you remove one line."
+        },
+        {
+          "type": "p",
+          "text": "Finer rules are possible with **attributes** (ABAC): \"doctors may see files of **their own** patients, during **their** shift\"."
+        },
+        {
+          "type": "p",
+          "text": "Whatever you choose, four habits matter:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Deny by default.** What isn't allowed is forbidden.",
+            "**Check on the server**, for every request. A hidden button protects nothing.",
+            "**One place** in the program decides. Ten copies of the same check will differ one day.",
+            "**Clean up** regularly. Rights grow by themselves, and nobody ever asks to have fewer."
+          ],
+          "ordered": true
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `roles.txt`, `people.txt` and `left.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which person can create a payment and also approve it?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b54f4482d0bed46da4670451e9487059d7e65df048e2c4288ccdbccd4bd69a6f"
+            ]
+          },
+          "hints": [
+            "Two roles together make this possible."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which role can delete the log?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "402424e27a172d32115ece7207f56aa9e8ed90dee0f2a9743076be9a2ef28f77",
+              "49df1b40d7d909461153962c8123106e891114d0f320d0fe918940e768570205"
+            ]
+          },
+          "hints": [
+            "Look for the right in roles.txt."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Clean Up",
+      "gist": "Three rules are broken. Change the lists so that every rule is kept, and make sure that every job can still be done by somebody.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The company has three rules. `audit` checks them:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Nobody can create **and** approve a payment. (Separation of duties)",
+            "People who have left have no roles.",
+            "Nobody can delete the log, not even the IT team."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ audit",
+          "caption": "The first run"
+        },
+        {
+          "type": "p",
+          "text": "Repair `people.txt` and `roles.txt`. But be careful: everybody must still be able to work. `audit` complains if a task has nobody left who can do it."
+        },
+        {
+          "type": "p",
+          "text": "Rule 3 looks strict. Why shouldn't administrators delete logs? Because a stolen administrator account is the first thing an intruder wants, and the log is the first thing they would delete. Logs belong on another computer."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know a lot about weaknesses now. The next room is about what you may do with this knowledge, and what you must not."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `people.txt` and `roles.txt` until `audit` is satisfied"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "fay keeps only accounting (or only management). The line of gus loses its role or disappears. The role it loses delete_log."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag does `audit` print?",
+          "kind": "flag",
+          "format": "THM{******_*****_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "02c2aab49d957e5d2167d1140987ffcf062daec9410a82e3b301d6fac900d331"
+            ]
+          },
+          "hints": [
+            "Three small changes are enough."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "You keep two questions apart that many companies mix up.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

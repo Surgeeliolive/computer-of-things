@@ -1,0 +1,453 @@
+{
+  "id": "cce-p2-m4-r1",
+  "code": "CCE 15",
+  "title": "Linux Shell Power Tools",
+  "subtitle": "Small tools, big pipelines",
+  "description": "Each Linux tool does one small job well. Connect them with pipes and you can answer questions about ten thousand lines in seconds.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Linux",
+    "Shell",
+    "Text processing"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "buildserver",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to buildserver, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "buildserver\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "build.log": "[1/6] CC   src/adc.c\nsrc/adc.c:174: warning: unused variable [-Wunused-variable]\nsrc/adc.c:142: warning: missing return value [-Wreturn-type]\n[1/6] CC   src/motor.c\nsrc/motor.c:146: warning: unused variable [-Wunused-variable]\nsrc/motor.c:142: warning: comparison of integers of different signs [-Wsign-compare]\n[1/6] CC   src/uart.c\nsrc/uart.c:198: warning: comparison of integers of different signs [-Wsign-compare]\n[1/6] CC   src/display.c\n[1/6] CC   src/menu.c\nsrc/menu.c:54: warning: unused variable [-Wunused-variable]\n[1/6] CC   src/flash.c\nsrc/flash.c:58: warning: unused variable [-Wunused-variable]\n[1/6] CC   src/main.c\nsrc/main.c:188: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/main.c:56: warning: missing return value [-Wreturn-type]\n[1/6] CC   src/button.c\nsrc/button.c:126: warning: comparison of integers of different signs [-Wsign-compare]\n[1/6] CC   src/i2c.c\n[1/6] CC   src/timer.c\nsrc/timer.c:223: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/timer.c:101: warning: implicit conversion loses precision [-Wconversion]\n[1/6] LINK firmware-1.elf\n[2/6] CC   src/adc.c\nsrc/adc.c:216: warning: unused variable [-Wunused-variable]\nsrc/adc.c:42: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/adc.c:195: warning: implicit conversion loses precision [-Wconversion]\n[2/6] CC   src/motor.c\nsrc/motor.c:103: warning: unused variable [-Wunused-variable]\nsrc/motor.c:112: warning: comparison of integers of different signs [-Wsign-compare]\n[2/6] CC   src/uart.c\nsrc/uart.c:173: warning: comparison of integers of different signs [-Wsign-compare]\n[2/6] CC   src/display.c\nsrc/display.c:67: warning: unused variable [-Wunused-variable]\n[2/6] CC   src/menu.c\n[2/6] CC   src/flash.c\n[2/6] CC   src/main.c\n[2/6] CC   src/button.c\nsrc/button.c:72: warning: comparison of integers of different signs [-Wsign-compare]\n[2/6] CC   src/i2c.c\nsrc/i2c.c:208: warning: unused variable [-Wunused-variable]\nsrc/i2c.c:161: warning: comparison of integers of different signs [-Wsign-compare]\n[2/6] CC   src/timer.c\n[2/6] LINK firmware-2.elf\n[3/6] CC   src/adc.c\nsrc/adc.c:97: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/adc.c:69: warning: implicit conversion loses precision [-Wconversion]\n[3/6] CC   src/motor.c\nsrc/motor.c:168: warning: unused variable [-Wunused-variable]\nsrc/motor.c:88: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/motor.c:167: warning: implicit conversion loses precision [-Wconversion]\n[3/6] CC   src/uart.c\nsrc/uart.c:143: warning: comparison of integers of different signs [-Wsign-compare]\n[3/6] CC   src/display.c\n[3/6] CC   src/menu.c\n[3/6] CC   src/flash.c\nsrc/flash.c:97: warning: unused variable [-Wunused-variable]\nsrc/flash.c:44: warning: missing return value [-Wreturn-type]\n[3/6] CC   src/main.c\nsrc/main.c:122: warning: implicit conversion loses precision [-Wconversion]\n[3/6] CC   src/button.c\n[3/6] CC   src/i2c.c\nsrc/i2c.c:119: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/i2c.c:88: warning: implicit conversion loses precision [-Wconversion]\n[3/6] CC   src/timer.c\nsrc/timer.c:97: warning: unused variable [-Wunused-variable]\nsrc/timer.c:143: warning: comparison of integers of different signs [-Wsign-compare]\n[3/6] LINK firmware-3.elf\n[4/6] CC   src/adc.c\n[4/6] CC   src/motor.c\nsrc/motor.c:131: warning: unused variable [-Wunused-variable]\nsrc/motor.c:171: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/motor.c:10: warning: implicit conversion loses precision [-Wconversion]\n[4/6] CC   src/uart.c\nsrc/uart.c:60: warning: unused variable [-Wunused-variable]\nsrc/uart.c:91: warning: comparison of integers of different signs [-Wsign-compare]\n[4/6] CC   src/display.c\nsrc/display.c:44: warning: comparison of integers of different signs [-Wsign-compare]\n[4/6] CC   src/menu.c\nsrc/menu.c:53: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/menu.c:84: warning: missing return value [-Wreturn-type]\n[4/6] CC   src/flash.c\nsrc/flash.c:11: warning: unused variable [-Wunused-variable]\nsrc/flash.c:122: warning: implicit conversion loses precision [-Wconversion]\n[4/6] CC   src/main.c\nsrc/main.c:159: warning: comparison of integers of different signs [-Wsign-compare]\n[4/6] CC   src/button.c\n[4/6] CC   src/i2c.c\nsrc/i2c.c:137: warning: unused variable [-Wunused-variable]\n[4/6] CC   src/timer.c\nsrc/timer.c:63: warning: unused variable [-Wunused-variable]\n[4/6] LINK firmware-4.elf\n[5/6] CC   src/adc.c\nsrc/adc.c:153: warning: unused variable [-Wunused-variable]\nsrc/adc.c:14: warning: comparison of integers of different signs [-Wsign-compare]\n[5/6] CC   src/motor.c\nsrc/motor.c:208: warning: unused variable [-Wunused-variable]\nsrc/motor.c:109: warning: comparison of integers of different signs [-Wsign-compare]\n[5/6] CC   src/uart.c\nsrc/uart.c:87: warning: comparison of integers of different signs [-Wsign-compare]\n[5/6] CC   src/display.c\nsrc/display.c:92: warning: comparison of integers of different signs [-Wsign-compare]\n[5/6] CC   src/menu.c\nsrc/menu.c:66: warning: unused variable [-Wunused-variable]\n[5/6] CC   src/flash.c\nsrc/flash.c:72: warning: unused variable [-Wunused-variable]\n[5/6] CC   src/main.c\n[5/6] CC   src/button.c\nsrc/button.c:100: warning: unused variable [-Wunused-variable]\n[5/6] CC   src/i2c.c\nsrc/i2c.c:100: warning: comparison of integers of different signs [-Wsign-compare]\n[5/6] CC   src/timer.c\n[5/6] LINK firmware-5.elf\n[6/6] CC   src/adc.c\nsrc/adc.c:234: warning: comparison of integers of different signs [-Wsign-compare]\n[6/6] CC   src/motor.c\nsrc/motor.c:210: warning: unused variable [-Wunused-variable]\nsrc/motor.c:16: warning: comparison of integers of different signs [-Wsign-compare]\nsrc/motor.c:160: warning: missing return value [-Wreturn-type]\n[6/6] CC   src/uart.c\n[6/6] CC   src/display.c\nsrc/display.c:185: warning: comparison of integers of different signs [-Wsign-compare]\n[6/6] CC   src/menu.c\nsrc/menu.c:47: warning: comparison of integers of different signs [-Wsign-compare]\n[6/6] CC   src/flash.c\nsrc/flash.c:233: warning: comparison of integers of different signs [-Wsign-compare]\n[6/6] CC   src/main.c\n[6/6] CC   src/button.c\nsrc/button.c:170: warning: comparison of integers of different signs [-Wsign-compare]\n[6/6] CC   src/i2c.c\n[6/6] CC   src/timer.c\n[6/6] LINK firmware-6.elf\n",
+          "src": {
+            "adc.c": "/* adc.c */\n#include \"board.h\"\n\nvoid adc_init(void) {\n    /* TODO: check the return value */\n}\n/* NOTE 1/3: THM{pipes */\n",
+            "motor.c": "/* motor.c */\n#include \"board.h\"\n\nvoid motor_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "uart.c": "/* uart.c */\n#include \"board.h\"\n\nvoid uart_init(void) {\n    /* TODO: check the return value */\n}\n/* NOTE 2/3: _beat_s */\n",
+            "display.c": "/* display.c */\n#include \"board.h\"\n\nvoid display_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "menu.c": "/* menu.c */\n#include \"board.h\"\n\nvoid menu_init(void) {\n    /* TODO: check the return value */\n}\n/* NOTE 3/3: crolling} */\n",
+            "flash.c": "/* flash.c */\n#include \"board.h\"\n\nvoid flash_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "main.c": "/* main.c */\n#include \"board.h\"\n\nvoid main_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "button.c": "/* button.c */\n#include \"board.h\"\n\nvoid button_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "i2c.c": "/* i2c.c */\n#include \"board.h\"\n\nvoid i2c_init(void) {\n    /* TODO: check the return value */\n}\n",
+            "timer.c": "/* timer.c */\n#include \"board.h\"\n\nvoid timer_init(void) {\n    /* TODO: check the return value */\n}\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Pipes: Output Becomes Input",
+      "gist": "A pipe hands the output of one tool to the next one. Build the line step by step and look at the result each time.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Connect tools with pipes",
+            "Count, sort and group lines",
+            "Save results, and separate errors from output",
+            "Search a whole project"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Unix has a simple idea: each tool does **one** thing, and `|` connects them. The output of the left one becomes the input of the right one."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@buildserver:~$ grep warning build.log | head -3\nstudent@buildserver:~$ grep warning build.log | wc -l"
+        },
+        {
+          "type": "p",
+          "text": "Always build a pipeline **from the left**: run the first part, look at the result, add the next tool. Six tools at once only show that something is wrong, not where."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tool",
+            "Job"
+          ],
+          "rows": [
+            [
+              "`grep`",
+              "keep the lines with a pattern (`-v`: without it, `-c`: only count)"
+            ],
+            [
+              "`sort`",
+              "put in order (`-n`: as numbers, `-r`: reversed)"
+            ],
+            [
+              "`uniq -c`",
+              "merge equal neighbours and count them"
+            ],
+            [
+              "`cut -d: -f1`",
+              "cut out column 1, with `:` as separator"
+            ],
+            [
+              "`head`, `tail`",
+              "the first or last lines"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does `uniq` nearly always come after `sort`?",
+          "answer": "`uniq` only merges lines that are direct neighbours. Without sorting first, equal lines that are far apart are counted separately."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many warnings are in `build.log`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f2827fb43210213be0d7a19514c243bb8494fb50f2e93bbc051359adb3e5346a"
+            ]
+          },
+          "hints": [
+            "`grep -c warning build.log`"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which option turns `grep` around, so that it shows the lines without the pattern?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "7b0080ae30301451ac1815180f5af1a7d65d72fbcbfc6b49def559ea75c23168",
+              "490cc36ea8c415109d21f17f977debb2701bb5589a3abcc0ecfc67544dc65041"
+            ]
+          },
+          "hints": [
+            "Think of \"invert\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Count and Rank",
+      "gist": "Cut out the interesting part, sort it, count equal lines and sort by the count. This chain answers most questions about a log.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "One chain answers half of all questions about logs. Learn it by heart:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "… cut out what matters …  | sort | uniq -c | sort -rn | head"
+        },
+        {
+          "type": "p",
+          "text": "Which file has the most warnings? The file name comes before the first colon:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@buildserver:~$ grep warning build.log | cut -d: -f1 | sort | uniq -c | sort -rn | head -3"
+        },
+        {
+          "type": "p",
+          "text": "`awk` cuts too, and splits at spaces: `$1` is the first word and `$NF` the last one. At the end of each warning is the name of its kind, in brackets:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@buildserver:~$ grep warning build.log | awk '{print $NF}' | head -2"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What would `sort -rn` do wrong without the `n`?",
+          "answer": "It would sort as text. Then 9 comes before 10, because the character 9 is larger than 1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which source file has the most warnings? (name only, for example adc.c)",
+          "kind": "answer",
+          "format": "*****.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc4f0eb78f263f966e7aa6e6187ee172f01f3b92df3408223a71dc65c5641cbb",
+              "bad27a3096cec4c64bc2974cade683245460b3c7e0b138151384ef71f9d3170c"
+            ]
+          },
+          "hints": [
+            "The first line of the command above."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which kind of warning is the most frequent? Enter the word in the square brackets, without the brackets.",
+          "kind": "answer",
+          "format": "-*****-*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2241954922fd6b0d63c9dd8fff1d8983f7db462dea722beb0efd345130369df8"
+            ]
+          },
+          "hints": [
+            "Cut out the last word with `awk`, then use the same chain."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Redirection",
+      "gist": "One arrow writes the output into a file, two arrows add to it. Errors travel on a channel of their own.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Sign",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "`> file`",
+              "output into the file, old content is **gone**"
+            ],
+            [
+              "`>> file`",
+              "add to the end"
+            ],
+            [
+              "`< file`",
+              "take the input from the file"
+            ],
+            [
+              "`2> file`",
+              "only the errors into the file"
+            ],
+            [
+              "`2>&1`",
+              "send errors where the output goes"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every program has three channels: 0 for input, 1 for normal output and 2 for errors. That is why errors still appear on the screen when you redirect the output."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@buildserver:~$ ls src nothere 2> errors.txt | wc -l\nstudent@buildserver:~$ cat errors.txt"
+        },
+        {
+          "type": "p",
+          "text": "`tee` does both: it shows the text and saves it, as in `make | tee build.log`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Careful with one arrow",
+          "text": "`sort log.txt > log.txt` gives you an empty file. The shell clears the target before `sort` starts to read."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want a script to run silently and still find its errors later. What do you write?",
+          "answer": "`./script.sh > /dev/null 2> errors.txt`. The normal output disappears, and the errors are saved."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which sign adds to the end of a file instead of overwriting it?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "a4e470620fc516f96879412b5086862cbf42a4c5772de4a305ca0ad2a04dd6c0",
+              "87403febfca08fbefa1f69088b16302e23ef9449d820768715e7409640af5dd6"
+            ]
+          },
+          "hints": [
+            "It is the single arrow, twice."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which number does the error channel have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "59c3d88cf63356afb190b0c6c859cdbd5d25aecfa2e46d3a85cece3ae7316190",
+              "a2b35c147fb79f7bc969cdb6d91f542de942425866399dce157a434727672bfc"
+            ]
+          },
+          "hints": [
+            "0 is the input and 1 the output."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Three Notes in the Code",
+      "gist": "A colleague left three comments with the word NOTE in different source files. Search the whole folder and put the pieces in order.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A colleague has left the company, and three comments in the source code. Each contains the word NOTE and a number such as 1/3. Nobody wants to open ten files by hand."
+        },
+        {
+          "type": "p",
+          "text": "`grep -r` searches a folder with everything in it. `find` finds files by name, size or age, and `xargs` turns lines into arguments:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@buildserver:~$ grep -rc TODO src | head -3\nstudent@buildserver:~$ find src -name '*.c' | xargs wc -l | tail -1"
+        },
+        {
+          "type": "p",
+          "text": "Find the three notes, put them in order, and you have the flag."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Search `src` with `grep`",
+          "List the C files in `src` with `find`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep -r NOTE src` shows three lines with the file they come from.",
+          "Order them by the number in front, 1/3 to 3/3, and write the parts one after another.",
+          "One line does it all: `grep -rh NOTE src | sort | awk '{print $4}' | tr -d '\\n'`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "In which file is note 2/3? (name only)",
+          "kind": "answer",
+          "format": "****.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "068e05702596ccfed3489c2430d7c27e108434a07983db0a78fafa9e8f8cf89c",
+              "134b43817d5abe58a44188139e2d9f4af5b2dfb7295b4fce30fc5ad8602aa637"
+            ]
+          },
+          "hints": [
+            "`grep -r NOTE src`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Put the three parts together. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_****_*********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "56177561beb6f2a849293e1389ff2047a11ff35a4fc03f18eae4b8f9afae79d1"
+            ]
+          },
+          "hints": [
+            "The option `-h` hides the file names, and then `sort` can use the numbers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Think in Pipelines",
+      "gist": "Ask what you want to know, say which lines matter, which part of them, and whether to count or to list.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Which lines** matter? → `grep`",
+            "**Which part** of them? → `cut`, `awk`",
+            "**Count or list?** → `sort | uniq -c | sort -rn`",
+            "**How much** do I need? → `head`"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Analysts use the same chain on millions of login attempts: cut out the address, count, sort. The attacker is usually in the first line."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How would you find the ten largest files in a folder?",
+          "answer": "For example `find . -type f -exec wc -c {} \\; | sort -rn | head`. Measure, sort as numbers, take the first ten."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Who may do what on a Linux machine, and what to do with a program that won't let go."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can build a pipeline step by step.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

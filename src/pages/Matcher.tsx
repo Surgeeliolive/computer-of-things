@@ -141,7 +141,7 @@ function Intro({
       )}
       <div className="flex items-center gap-3 text-tool">
         <Compass size={22} />
-        <span className="text-sm">Free, and it doesn't use any moves</span>
+        <span className="text-sm">You can take it again at any time</span>
       </div>
       <h1 className="mt-3 text-[39px] font-medium leading-tight tracking-tight">{ONLY ? `Does ${ONLY.name} fit the way you think?` : 'Which major fits the way you think?'}</h1>
       <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-ink-dim">

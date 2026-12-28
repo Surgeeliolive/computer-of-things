@@ -1,0 +1,479 @@
+{
+  "id": "cce-p4-m1-r3",
+  "code": "CCE 37",
+  "title": "Real-Time Operating Systems (FreeRTOS)",
+  "subtitle": "Many tasks, one processor",
+  "description": "Meet the small operating system in millions of devices, learn how tasks share a processor, and fix the same fault that once stopped a robot on Mars.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "FreeRTOS",
+    "Scheduling",
+    "Embedded"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "embedded-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to embedded-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "embedded-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "tasks.conf": "# name    priority  start  deadline  steps (a number = ms of work, L = lock the bus, U = unlock it)\nalarm     3         5      20        L 4 U\nvideo     2         7      60        24\nlogger    1         0      60        2 L 9 U 3\ninherit = off\n",
+          "weather.c": "#include \"FreeRTOS.h\"\n#include \"task.h\"\n#include \"queue.h\"\n\nstatic QueueHandle_t readings;\n\nvoid vMeasure(void *arg) {                     /* priority 2 */\n    for (;;) {\n        int value = read_sensor();\n        xQueueSend(readings, &value, 0);\n        vTaskDelay(pdMS_TO_TICKS(100));        /* sleep for 100 ms */\n    }\n}\n\nvoid vShow(void *arg) {                        /* priority 1 */\n    int value;\n    for (;;) {\n        xQueueReceive(readings, &value, portMAX_DELAY);   /* wait for data */\n        show(value);\n    }\n}\n\nint main(void) {\n    readings = xQueueCreate(8, sizeof(int));\n    xTaskCreate(vMeasure, \"measure\", 256, NULL, 2, NULL);\n    xTaskCreate(vShow,    \"show\",    256, NULL, 1, NULL);\n    vTaskStartScheduler();                     /* never returns */\n}\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "rtos": "import sys\nif len(sys.argv) < 2: print('usage: rtos FILE'); sys.exit(1)\ntry: L = open(sys.argv[1]).read().split('\\n')\nexcept OSError: print(f'rtos: {sys.argv[1]}: No such file or directory'); sys.exit(1)\nT = []; inherit = False\nfor no, l in enumerate(L, 1):\n    l = l.split('#')[0].strip()\n    if not l: continue\n    if l.replace(' ', '').startswith('inherit='): inherit = l.split('=')[1].strip() in ('on', 'yes', '1', 'true'); continue\n    w = l.split()\n    try: T.append({'n': w[0], 'p': int(w[1]), 's': int(w[2]), 'd': int(w[3]), 'q': [x if x in 'LU' else int(x) for x in w[4:]], 'line': '', 'end': None, 'work': ' '.join(w[2:])})\n    except (ValueError, IndexError): print(f'line {no}: I expect name, priority, start, deadline and steps'); sys.exit(1)\nown = None\ndef settle(t):\n    \"\"\"Handles locks at the front of the list. False: the task has to wait for the bus.\"\"\"\n    global own\n    while t['q'] and t['q'][0] in ('L', 'U'):\n        if t['q'][0] == 'L':\n            if own not in (None, t['n']): return False\n            own = t['n']\n        else: own = None\n        t['q'].pop(0)\n    return True\nfor now in range(80):\n    ready = [t for t in T if t['s'] <= now and t['end'] is None]\n    order = sorted(ready, key=lambda t: -t['p']); run = None; wait = []\n    for t in order:\n        if settle(t) and t['q']: run = t; break\n        if t['q']: wait.append(t)\n    if wait and inherit: run = next((t for t in ready if t['n'] == own), run)\n    for t in T: t['line'] += '#' if t is run else 'b' if t in wait else '.' if t in ready else ' '\n    if run:\n        run['q'][0] -= 1\n        if run['q'][0] == 0: run['q'].pop(0); settle(run)\n        if not run['q']: run['end'] = now + 1\nprint(' ' * 9 + ''.join(f'{x:<10}' for x in range(0, 60, 10)) + 'ms')\nlate = 0\nfor t in T:\n    ok = t['end'] is not None and t['end'] - t['s'] <= t['d']; late += not ok\n    print(f'{t[\"n\"]:<9}{t[\"line\"][:60].rstrip():<60} ' + (f'done after {t[\"end\"] - t[\"s\"]} ms' if t['end'] else 'never done') + ('' if ok else f'  TOO LATE (limit {t[\"d\"]})'))\nprint('\\n#  runs    .  ready, but somebody more important runs    b  blocked, waits for the bus')\nwant = {'alarm': '5 20 L 4 U', 'video': '7 60 24', 'logger': '0 60 2 L 9 U 3'}\nif {t['n']: t['work'] for t in T} != want: print('Please change only priorities and the inherit line. The work itself must stay.')\nelif not late: print('Everybody is on time. THM{lend_your_priority}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Why an Operating System?",
+      "gist": "A single endless loop works until some job takes too long. A small operating system gives every job its own endless loop and switches between them.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a real-time system promises",
+            "Read FreeRTOS code with tasks and queues",
+            "Predict which task runs",
+            "Recognise and fix priority inversion"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Many devices get along with one endless loop: read the sensor, update the display, check the buttons, start again. That works until one of the jobs takes long. If the display needs 80 ms, the button isn't seen for 80 ms."
+        },
+        {
+          "type": "p",
+          "text": "A **real-time operating system (RTOS)** gives each job its own endless loop, a **task**. The **scheduler** decides at every moment which one runs. FreeRTOS is the best-known example. It is free and needs only about 10 KB."
+        },
+        {
+          "type": "p",
+          "text": "**Real-time** doesn't mean fast. It means **on time**, guaranteed. An airbag must fire within 20 ms, every time. A system with an average of 1 ms that takes 200 ms now and then is useless for that."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kind",
+            "A missed deadline is"
+          ],
+          "rows": [
+            [
+              "hard real-time",
+              "a failure (airbag, pacemaker)"
+            ],
+            [
+              "soft real-time",
+              "annoying (a stuttering video)"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is Windows a real-time system?",
+          "answer": "No. It is fast on average but gives no guarantee when your program gets its turn."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What decides which task runs?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d569977f175d8abe7625cfaa6ce7ee12703ba52e284e93fe1d94619c7068cd79",
+              "e38494c228b9d245f4ea734ec72c5d4eab4cce3cd7700b46ce54710f2f795f5e"
+            ]
+          },
+          "hints": [
+            "It makes the schedule."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What kind of real-time system is an airbag controller?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "07da3eea76e6623312c9f5091e0b3cb009fa328c900eb592f35402ee496e772d",
+              "92e757d2329889072adb91b139d608805405de2d71549929cae778db5a2204a0"
+            ]
+          },
+          "hints": [
+            "A missed deadline would be a failure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Tasks in Code",
+      "gist": "Each task is a function that never returns. Sleeping hands the processor over, and a safe channel carries values between tasks.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat weather.c"
+        },
+        {
+          "type": "p",
+          "text": "Two tasks, two endless loops. Look at the details:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`xTaskCreate` gets a function, a name, the size of the task's own **stack** (in words, not bytes), a parameter and the **priority**. In FreeRTOS a larger number is more important.",
+            "`vTaskDelay` puts the task to sleep. During this time others run. An empty waiting loop would block everybody with a lower priority.",
+            "The **queue** hands over values. The receiver sleeps until something arrives. Nobody has to share a variable."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A task is always in one of these states: **running**, **ready** (could run, but somebody more important does), **blocked** (waits for time or data) or suspended."
+        },
+        {
+          "type": "p",
+          "text": "The rule of the scheduler is simple: **the ready task with the highest priority runs**. If a more important one becomes ready, it takes over at once. This is called **preemption**."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Stack too small",
+          "text": "Each task has its own stack of fixed size. If it is too small, the task quietly overwrites foreign memory. Switch on `configCHECK_FOR_STACK_OVERFLOW` during development."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A task with the highest priority never sleeps. What happens?",
+          "answer": "No other task ever runs again. This is called starvation."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which function puts a task to sleep for a certain time?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f9445035e4ca4d12898633839cc28bac899ce709db825faa4faa3288c89a821",
+              "964bf2bbf34140c5adb4e7dd0006304faa9860f25fda6326b137a442713c8db5"
+            ]
+          },
+          "hints": [
+            "You find it in `vMeasure`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which object hands over values from task to task in this program?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c8175549b683c619a5efa7a7556c20ecf5c8820fd829b01ba44ade105adc7620",
+              "8ff3df997decff9ea3384966f9ea115ab5e5d40ea9b24c071815c6eb756ea401",
+              "41d8c65471d50762f9082e497d64f5ba78321ae1b37ee3e6d481541fc8009aac",
+              "c86f4f5a1eeaf679e5f76976aaa785ed0deb233ede7e15de70388382c539cc9f"
+            ]
+          },
+          "hints": [
+            "`xQueueCreate`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Sharing Without Fighting",
+      "gist": "If two tasks use the same hardware, somebody must wait. A lock makes this safe, but it can also turn the order of importance upside down.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two tasks want to use the same bus, for example I²C. If they talk at the same time, both messages are garbage. A **mutex** (mutual exclusion) is the key to a room with one seat: whoever has it may go in, everybody else waits."
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "xSemaphoreTake(bus, portMAX_DELAY);\ni2c_write(...);\nxSemaphoreGive(bus);"
+        },
+        {
+          "type": "p",
+          "text": "Now imagine three tasks:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The unimportant **logger** holds the bus.",
+            "The important **alarm** needs it and waits. So far this is normal.",
+            "The medium **video** task becomes ready. It doesn't need the bus at all. It is more important than the logger, so the logger stops, **with the key in its pocket**."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Now the alarm waits for video, although it is more important. This is **priority inversion**."
+        },
+        {
+          "type": "p",
+          "text": "In 1997 it hit the Mars Pathfinder. On Mars the lander kept restarting, because an important task missed its deadline and a watchdog pulled the plug. The engineers found the cause on a copy on Earth and sent the fix across space: they switched on one option."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two tasks each hold one lock and wait for the other's. What is that called?",
+          "answer": "A deadlock. Both wait forever. If everybody takes the locks in the same order, it can't happen."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call it when an important task has to wait for a less important one that doesn't even use the resource?",
+          "kind": "answer",
+          "format": "******** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "738525769c9b94b7f39688ff2bc436faf9a7b27fa774fc7b59a5491a3e564f4f",
+              "0b2ddc7595a6ae9ae997db88c0e902dd07d6ac15cad058e5b2fd32069415d216"
+            ]
+          },
+          "hints": [
+            "The order of importance is upside down."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does a mutex allow? Only … task at a time may use the resource.",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8904421694d6b89e17469dd765aa63a9cdb2ba3cbf53921b3f30b86438154713",
+              "cd6d2f17294aeb02f47c297a4cd8caf873dab9c644f18ecbfb5d956a8db16ac2",
+              "e33b6767a052d3464007cf7af7527f3e82f7a8de86829e0d347189362efa46a3",
+              "dba2d0bbba7ee7dba50ee6dde816c1e42012c6a386cb80c7ccb66e4339a8c6e5"
+            ]
+          },
+          "hints": [
+            "Think of the small room and its key."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Late Alarm",
+      "gist": "Look at the timeline and find out who runs while the most important task is blocked. The option that saved the Mars mission lets the key holder borrow importance.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A camera system has the same three tasks. The alarm must be finished 20 ms after it starts."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat tasks.conf\n$ rtos tasks.conf"
+        },
+        {
+          "type": "p",
+          "text": "Every column is one millisecond. Follow the row of the alarm: from `b` on, it is waiting for the bus."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Study the timeline with `rtos`",
+          "Repair `tasks.conf` with `nano`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Who runs while the alarm is blocked? And who holds the bus at that time?",
+          "With **priority inheritance**, a task that holds a lock borrows the priority of the most important one waiting for it.",
+          "The last line of the file controls exactly that."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "After how many milliseconds is the alarm done with the original settings?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c395602f10d70fce59fc7ade6b7b3079f6b84a1e81b9ed63615112dde2141cf8"
+            ]
+          },
+          "hints": [
+            "It is at the end of its row."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which task runs while the alarm waits, although it doesn't need the bus?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "af306354fa00a3241ad39c22c0d86785475e6f00061a84efa17a6b02650fe5de"
+            ]
+          },
+          "hints": [
+            "Look at the `#` marks above and below the `b`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag do you get when everybody is on time?",
+          "kind": "flag",
+          "format": "THM{****_****_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "42a3482d3ef87ba377b32fc4df07f46275d7d9b03e25350cae3e114faf97c7b6"
+            ]
+          },
+          "hints": [
+            "Switch on the inheritance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Designing for Certainty",
+      "gist": "Calculate the worst case, not the average. Keep locked sections short, choose priorities by urgency, and have a last safety net for what you overlooked.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How do you choose priorities? A proven rule for tasks that repeat: **the shorter the period, the higher the priority** (rate-monotonic). With this rule and a processor load below about 69 %, all deadlines are safe, no matter how many tasks there are."
+        },
+        {
+          "type": "p",
+          "text": "More habits of good firmware:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Calculate with the **worst case**, not with the average.",
+            "Hold a lock as briefly as possible. Never wait for something else inside.",
+            "Use a mutex for locks, not a plain binary semaphore. In FreeRTOS only the mutex has priority inheritance.",
+            "A **watchdog** restarts the device if the software doesn't report in time. It is your last net, not a repair."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers can use timing. If a task handles network packets with a high priority, a flood of packets starves everything below it. Limit how much work a single packet may cause, and give the control of the machine a higher priority than the network."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A device restarts by watchdog every night. Problem solved, since it keeps running?",
+          "answer": "No. The watchdog hides a fault. Log the reason for each restart and look for the cause."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Where all of this lies in memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the hardware called that restarts a device when the software no longer reports?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "048c38db4be36f8615a6a53068dfd183416438711552a81c23a6b847750ba1f7",
+              "62c9c76a4013cc1fd81d694d8c5be9c9bbeb1c6d58b91c4b4e5194ec77b8a4a5",
+              "ba830e954a2a6a440b45ee9e313b904d24a9a3320f32870a24cece6d25731d61"
+            ]
+          },
+          "hints": [
+            "An animal that guards something."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "The task `motor` repeats every 10 ms, the task `screen` every 100 ms. Which of them gets the higher priority under the rate-monotonic rule?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aaeb89f032adf78c2107a195278319177bdcec84d13e8d570fb7fa12881a1d51",
+              "73eba967061bcdcd622688415cc65bce17ef716c30d7f7759f814d3f52e9a7ed",
+              "aaff1bae967b74858dd2a53e4aa581ea8f6e7855c2d32eaf98f153be19ca55c3",
+              "73e25d3d0833a7a540e249ad4eb2893382904fab60e8d770e1f352bbbd608335"
+            ]
+          },
+          "hints": [
+            "Compare the periods."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I fixed the bug from Mars.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

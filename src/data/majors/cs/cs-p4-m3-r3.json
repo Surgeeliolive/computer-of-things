@@ -1,0 +1,544 @@
+{
+  "id": "cs-p4-m3-r3",
+  "code": "CS 50",
+  "title": "Secure Coding in C & Python",
+  "subtitle": "Input is guilty until proven innocent",
+  "description": "A name, a file, a search word: harmless, until somebody types something you didn't expect. Repair one program in C and three functions in Python, and watch the attacks bounce off.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Secure coding",
+    "C",
+    "Python"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "secure-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to secure-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "secure-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "greet.c    a program in C with two holes     gcc -Wall greet.c -o greet\nattack     runs ./greet with three names\nsafe.py    three functions in Python with one hole each\ncheck      tests them\n",
+          "greet.c": "#include <stdio.h>\n#include <string.h>\n\nint main(int argc, char **argv) {\n    char name[16];\n    if (argc < 2) return 1;\n    strcpy(name, argv[1]);\n    printf(\"Hello, \");\n    printf(name);\n    printf(\"\\n\");\n    return 0;\n}\n",
+          "safe.py": "# Three helpers of a small web service. Each one trusts its input too much.\n\ndef report_path(name):\n    \"\"\"The path of a report in the folder reports/, or None if the name isn't allowed.\"\"\"\n    return \"reports/\" + name\n\ndef ping_command(host):\n    \"\"\"The command as a list of words, or None if the host isn't allowed.\"\"\"\n    return [\"sh\", \"-c\", \"ping -c 1 \" + host]\n\ndef find_user(name):\n    \"\"\"A question for the database, and a tuple with its values.\"\"\"\n    return \"SELECT id FROM users WHERE name = '\" + name + \"'\", ()\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "usr": {
+        "local": {
+          "bin": {
+            "check": "#!/bin/bash\n# runs your three functions with harmless and harmful input\ncat safe.py /usr/share/lab/tests.py > /tmp/all.py\npython3 /tmp/all.py 2>&1 | judge\n",
+            "attack": "#!/bin/bash\n# three names for your program\n(./greet mia; ./greet AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA; ./greet '%x.%x.%x') 2>&1 | judge greet\n"
+          }
+        },
+        "share": {
+          "lab": {
+            "tests.py": "\ndef _t(f, x):\n    try: return repr(f(x))\n    except Exception as e: return \"error: \" + type(e).__name__\nfor _x in [\"march.txt\", \"2026-q3.txt\"]: print(\"P+ \" + _t(report_path, _x))\nfor _x in [\"../secret.txt\", \"/etc/passwd\", \"a/../../b.txt\", \"..\", \"\"]: print(\"P- \" + _t(report_path, _x))\nfor _x in [\"lab.example\", \"192.0.2.7\"]: print(\"H+ \" + _t(ping_command, _x))\nfor _x in [\"x; cat /etc/passwd\", \"$(id)\", \"-f\", \"a b\"]: print(\"H- \" + _t(ping_command, _x))\nfor _x in [\"mia\", \"O'Brien\", \"x' OR '1'='1\"]: print(\"S \" + _t(find_user, _x))\n"
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "modes": {
+      "/usr/local/bin/check": "-rwxr-xr-x",
+      "/usr/local/bin/attack": "-rwxr-xr-x"
+    },
+    "tools": {
+      "@greet-c0": "import sys, re\nn = sys.argv[1] if len(sys.argv) > 1 else sys.exit(1)\nn = n[:15]\nprint(\"Hello, \" + n)\n",
+      "@greet-c1": "import sys, re\nn = sys.argv[1] if len(sys.argv) > 1 else sys.exit(1)\nn = n[:15]\nk = [\"f7e2a9c0\", \"1\", \"401156\", \"7ffd3a10\", \"0\"]\nfor i in range(5): n = n.replace(\"%x\", k[i], 1)\nprint(\"Hello, \" + n)\n",
+      "@greet-c2": "import sys, re\nn = sys.argv[1] if len(sys.argv) > 1 else sys.exit(1)\nlong = len(n) > 15\nprint(\"Hello, \" + n)\nif long: print(\"*** stack smashing detected ***: terminated\"); print(\"Aborted\"); sys.exit(134)\n",
+      "@greet-c3": "import sys, re\nn = sys.argv[1] if len(sys.argv) > 1 else sys.exit(1)\nlong = len(n) > 15\nk = [\"f7e2a9c0\", \"1\", \"401156\", \"7ffd3a10\", \"0\"]\nfor i in range(5): n = n.replace(\"%x\", k[i], 1)\nprint(\"Hello, \" + n)\nif long: print(\"*** stack smashing detected ***: terminated\"); print(\"Aborted\"); sys.exit(134)\n",
+      "gcc": "import os, re, sys\ntable = {'greet.c': [('(?s)\\\\A(?!.*printf\\\\s*\\\\(\\\\s*name\\\\s*\\\\))(?=.*snprintf\\\\s*\\\\(\\\\s*name\\\\s*,\\\\s*sizeof\\\\s*\\\\(?\\\\s*name\\\\s*\\\\)?\\\\s*,\\\\s*\"%s\"\\\\s*,\\\\s*argv\\\\[1\\\\]\\\\s*\\\\)).*(printf\\\\s*\\\\(\\\\s*\"%s(\\\\\\\\n)?\"\\\\s*,\\\\s*name\\\\s*\\\\)|puts\\\\s*\\\\(\\\\s*name\\\\s*\\\\)|fputs\\\\s*\\\\(\\\\s*name\\\\s*,\\\\s*stdout\\\\s*\\\\)|printf\\\\s*\\\\(\\\\s*\"Hello, %s(\\\\\\\\n)?\"\\\\s*,\\\\s*name\\\\s*\\\\))', '', '@greet-c0'), ('(?s)\\\\A(?=.*snprintf\\\\s*\\\\(\\\\s*name\\\\s*,\\\\s*sizeof\\\\s*\\\\(?\\\\s*name\\\\s*\\\\)?\\\\s*,\\\\s*\"%s\"\\\\s*,\\\\s*argv\\\\[1\\\\]\\\\s*\\\\)).*printf\\\\s*\\\\(\\\\s*name\\\\s*\\\\)', \"greet.c: In function 'main':\\ngreet.c:9:5: warning: format not a string literal and no format arguments [-Wformat-security]\\n    9 |     printf(name);\\n      |     ^~~~~~\", '@greet-c1'), ('(?s)\\\\A(?!.*printf\\\\s*\\\\(\\\\s*name\\\\s*\\\\))(?=.*strcpy).*(printf\\\\s*\\\\(\\\\s*\"%s(\\\\\\\\n)?\"\\\\s*,\\\\s*name\\\\s*\\\\)|puts\\\\s*\\\\(\\\\s*name\\\\s*\\\\)|fputs\\\\s*\\\\(\\\\s*name\\\\s*,\\\\s*stdout\\\\s*\\\\)|printf\\\\s*\\\\(\\\\s*\"Hello, %s(\\\\\\\\n)?\"\\\\s*,\\\\s*name\\\\s*\\\\))', '', '@greet-c2'), ('strcpy', \"greet.c: In function 'main':\\ngreet.c:9:5: warning: format not a string literal and no format arguments [-Wformat-security]\\n    9 |     printf(name);\\n      |     ^~~~~~\", '@greet-c3')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n",
+      "judge": "import sys, re\nt = []\nwhile True:\n    try: t.append(input())\n    except EOFError: break\ndef say(ok, good, bad):\n    print(('ok      ' if ok else 'FAILED  ') + (good if ok else bad)); return ok\nif sys.argv[1:] == ['greet']:\n    s = '\\n'.join(t)\n    a = say('Hello, mia' in s, 'a normal name', 'a normal name is not greeted. Did you compile greet.c?')\n    b = say('smashing' not in s and 'AAAAAAAAAAAAAAA' in s, 'a name with 40 letters', 'a name with 40 letters destroys the stack')\n    c = say('%x.%x' in s, 'a name such as %x.%x', 'a name such as %x.%x prints values from the memory')\n    if a and b and c: print('THM{sixteen_bytes_are_sixteen_bytes}')\n    sys.exit()\ng = lambda k: [x[len(k) + 1:] for x in t if x.startswith(k + ' ')]\nif len(t) < 16: print('Your file has a mistake:'); print('\\n'.join(t[-3:])); sys.exit(1)\na = say(g('P+') == [\"'reports/march.txt'\", \"'reports/2026-q3.txt'\"], 'report_path: normal names', 'report_path: a normal name such as march.txt must still work')\nb = say(set(g('P-')) == {'None'}, 'report_path: names that leave the folder', 'report_path: a name such as ../secret.txt leaves the folder')\nc = say(g('H+') == [\"['ping', '-c', '1', 'lab.example']\", \"['ping', '-c', '1', '192.0.2.7']\"], 'ping_command: normal hosts', 'ping_command: must return the words ping, -c, 1 and the host, without a shell')\nd = say(set(g('H-')) == {'None'}, 'ping_command: hosts with extra commands', 'ping_command: hosts such as \"x; cat /etc/passwd\" or \"-f\" must be refused')\nq = g('S')\ne = say(len(q) == 3 and len([x for x in q if '?' in x and re.search(r\"\\('mia',\\)|\\(\\\"O'Brien\\\",\\)|\\(\\\"x' OR '1'='1\\\",\\)|\\['mia'\\]\", x)]) == 3 and q[0].split(',')[0] == q[1].split(',')[0], 'find_user: the name stays a value', 'find_user: the name becomes part of the question. Use a ? and give the name as a value')\nif a and b and c and d and e: print('THM{data_never_becomes_code}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Common Root",
+      "gist": "Most holes arise when something that a stranger typed is treated as part of the program. Check what comes in, and keep data and instructions apart.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find the pattern behind many kinds of holes",
+            "Repair a buffer overflow and a format string",
+            "Stop attacks on paths, commands and databases",
+            "Choose the right treatment for each place"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Hundreds of kinds of security holes have names. Most of them share one root: **data from a stranger is treated as an instruction.**"
+        },
+        {
+          "type": "p",
+          "text": "A few examples:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A name is so long that it overwrites the return address.",
+            "A file name says \"go up two folders\".",
+            "A search word ends the database question and begins a new one.",
+            "A comment on a website contains a program."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two rules help against almost all of them:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Check the input.** Say what is **allowed**, not what is forbidden. An **allowlist** (\"letters, digits and hyphens\") is short and complete. A **denylist** (\"no semicolons\") always forgets something.",
+            "**Keep data and instructions apart.** Give them to the next program by separate ways."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "And where does input come from? Not only from forms. Also from files, cookies, headers, databases, environment variables and other servers. Everything that crosses a trust boundary counts."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "Checking in the browser is a service for honest users. Attackers don't use your form. The check that counts is the one on the server."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A form offers only the values \"small\" and \"large\". Must the server check this field?",
+          "answer": "Yes. Anybody can send the request by hand, with any value."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is better: a list of what is allowed, or a list of what is forbidden? Write its name.",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f30da4e19cf1fce85d3a4d4df8d32dd19ac921f442bd0a4968e5997bd143b707",
+              "4ea2e990fc481dd2c78584f60ffeddea7879de1fb18a061d4cbe33a1f06f3239",
+              "103e13aadb0d01193e0988965db43c2a224c7f8c2c1904491d1cb74a541520de",
+              "d2ece6ae51c25576cb36c9600ab24eba13cb21f804ad73c4da02a2b5bec45b79"
+            ]
+          },
+          "hints": [
+            "One of them always forgets something."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Two Holes in Eleven Lines",
+      "gist": "Copying without a limit writes over the end of the buffer, and printing a stranger's text as a format gives away memory. Both have a safe replacement.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "This program greets you. It has two holes:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat greet.c",
+          "caption": "A name goes in, a greeting comes out"
+        },
+        {
+          "type": "p",
+          "text": "**Hole 1:** `strcpy` copies until the text ends, no matter how much room there is. The buffer has 16 bytes. A longer name overwrites what comes after it, for example the return address. Since the 1980s, this **buffer overflow** has opened more computers than any other mistake."
+        },
+        {
+          "type": "p",
+          "text": "**Hole 2:** `printf(name)` uses the name as a **format**. If the name contains `%x`, printf believes that there is a number to print, and takes the next value from the memory."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ gcc -Wall greet.c -o greet",
+          "caption": "The compiler has a hint for you"
+        },
+        {
+          "type": "p",
+          "text": "Always switch on the warnings with `-Wall`, and take them seriously. The compiler has seen more mistakes than you."
+        },
+        {
+          "type": "p",
+          "text": "The safe versions:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "snprintf(name, sizeof(name), \"%s\", argv[1]);   // never writes more than 16 bytes\nprintf(\"%s\", name);                            // the name is only data"
+        },
+        {
+          "type": "p",
+          "text": "Such mistakes are the reason why new programs are often written in languages that check memory by themselves, such as **Rust**, Go, Java or Python."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compile `greet.c` and start `attack`",
+          "Repair both holes, compile again and start `attack` once more"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Two lines need a change. `sed -i 's/printf(name);/printf(\"%s\", name);/' greet.c` repairs the second hole."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which function in the original program doesn't care how much room there is?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2423b816e7c663ca25685c0a24164965706c849f0694ebc06985152842bcfe3a"
+            ]
+          },
+          "hints": [
+            "It copies the name."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which flag does `attack` print for the repaired program?",
+          "kind": "flag",
+          "format": "THM{*******_*****_***_*******_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c58cf08c900f190dcd091fa0a438ec24662999554e1ff282fd8da326bae1898c"
+            ]
+          },
+          "hints": [
+            "Don't forget to compile after the change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Up the Stairs, Through the Shell",
+      "gist": "A file name can contain steps upwards, and a host name can contain a second command. Accept only names that look as expected, and never build a line for the shell.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Python takes care of its memory. But it does exactly what you say, even if a stranger is speaking."
+        },
+        {
+          "type": "p",
+          "text": "**Path traversal.** A web service shows reports from the folder `reports/`. Somebody asks for the report `../secret.txt`. Two dots mean one folder up, and suddenly the service reads any file on the computer."
+        },
+        {
+          "type": "p",
+          "text": "**Command injection.** The service offers a ping. The programmer puts the host name into a line for the shell. Somebody enters:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "x; cat /etc/passwd"
+        },
+        {
+          "type": "p",
+          "text": "For the shell, the semicolon ends one command and begins the next."
+        },
+        {
+          "type": "p",
+          "text": "The solutions follow the two rules from the beginning:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "if not re.fullmatch(r\"[A-Za-z0-9_-]+\\.txt\", name):\n    return None",
+          "caption": "Rule 1: say what is allowed"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "[\"ping\", \"-c\", \"1\", host]",
+          "caption": "Rule 2: no shell, but a list of words"
+        },
+        {
+          "type": "p",
+          "text": "With a list, each word reaches the program as it is. A semicolon is just a semicolon then. But a host such as `-f` would still be read as an option. So a host must begin with a letter or a digit."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the functions `report_path` and `ping_command` in `safe.py`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which two characters mean \"one folder up\"?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "1d2e3287dcb45a046fdde4efa0a595c60b1cc3aa7e6dc22d41640ed2695eb392"
+            ]
+          },
+          "hints": [
+            "You find them in the name of the file outside of the folder."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "With which character does the attacker begin a second command in the example?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "f86138e1e103db9f5149095c1f3d81e181c68dae440863d7a035aaf3158aece8",
+              "d359b29a35c135d6a1d4fd1ddd4582a151476217461b0f1e9a1d0b0de58f9a59",
+              "62211dd6927d63075b948cc7946f7d90a26115871188132eb4a6b5195bd23f9f"
+            ]
+          },
+          "hints": [
+            "It stands directly after the x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Questions and Values",
+      "gist": "Send the question to the database with a placeholder and the value separately. Before text goes into a web page, signs with a special meaning must be rewritten.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A database understands a language, SQL. So the same mistake is possible there:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "\"SELECT id FROM users WHERE name = '\" + name + \"'\"",
+          "caption": "Dangerous"
+        },
+        {
+          "type": "p",
+          "text": "If somebody enters `x' OR '1'='1`, the question becomes: name is x, **or** 1 equals 1. That is always true, and the database returns everybody. This is **SQL injection**. You will practise it in a later room."
+        },
+        {
+          "type": "p",
+          "text": "The solution is old and simple, a **prepared statement**. The question contains a placeholder, and the value travels separately:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "\"SELECT id FROM users WHERE name = ?\", (name,)",
+          "caption": "Safe"
+        },
+        {
+          "type": "p",
+          "text": "The database reads the question first and fills in the value afterwards. It can't become part of the question any more. And Mrs O'Brien can finally register."
+        },
+        {
+          "type": "p",
+          "text": "**Going out**, the same applies. If a comment contains `<script>`, the browser of the next visitor runs it. That is **cross-site scripting**. Before you put text into a page, you must rewrite special characters. This is called **output encoding**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Character",
+            "In HTML"
+          ],
+          "rows": [
+            [
+              "<",
+              "&amp;lt;"
+            ],
+            [
+              ">",
+              "&amp;gt;"
+            ],
+            [
+              "&",
+              "&amp;amp;"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Modern template systems do this by themselves, as long as nobody switches it off."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What stands in the safe SQL question instead of the name?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "abd990a35c9a05e7370fc23a2e239ca3802ad8752cf54586db2969e350d880de",
+              "1c11ef52eab652689c1de3405cdeb80bbeac72d1375eaaeef9f87daa123e092c",
+              "1e14ee9aab28dd6aeaf6777d3dab1388e5f2c858257fe766664151bb549c2856",
+              "9f03f586a2a7b5e0eede154b0b3226f1c6cf96090d68e4ea4d57afb447dbb15d",
+              "84f30603a772397b236a1977482228d416e5755cc9eaff9cc3fe82640c4fa5bc"
+            ]
+          },
+          "hints": [
+            "A sign that you know from normal writing. It asks for something."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call a question with placeholders?",
+          "kind": "answer",
+          "format": "******** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9478a0f2746148041f5e03fc55393d6bebde2564755a17dc3d6c05b5413166b1",
+              "a94753147b609c3e61e47297005a5e91b088f90fb50be7500f44f0e6b9788d2f",
+              "97b8b9c4bb248a12064a0ccc2b6f9b461277fa3434e4baa2adbc5c6fb1bb138a",
+              "f3a97b33466b0db3f7de44cdae6db53d312c5652e1eec0e815599c1c1949d4a8"
+            ]
+          },
+          "hints": [
+            "Two words. Everything is made ready before the value comes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Three Repairs",
+      "gist": "Change the three functions so that normal input still works and hostile input is refused or stays harmless. The test shows both sides.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now repair the three functions in `safe.py`. The comments say what each one must return."
+        },
+        {
+          "type": "list",
+          "items": [
+            "`report_path`: normal names such as `march.txt` or `2026-q3.txt` lead to a path. Everything else returns `None`.",
+            "`ping_command`: returns the list `[\"ping\", \"-c\", \"1\", host]`, or `None` for suspicious hosts.",
+            "`find_user`: returns the question with a `?` and a tuple with the name."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ check",
+          "caption": "The present state"
+        },
+        {
+          "type": "p",
+          "text": "A good test always has two sides: harmless input must still **work**, and harmful input must **fail**. A function that refuses everything is secure and useless."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Never try to \"clean\" dangerous input. If you delete every `../`, then `....//` turns into `../`. Refuse it, and write it into the log."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Nobody can read a million lines by hand. In the next room, tools do the searching."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `safe.py` until `check` reports ok five times"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`import re` at the top. In report_path, test the name with re.fullmatch first and return None if it doesn't fit."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag does `check` print?",
+          "kind": "flag",
+          "format": "THM{****_*****_*******_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "afb15f107e04a1cd98f12defcf121164b464ab05b6837dab37ceec0611096700"
+            ]
+          },
+          "hints": [
+            "The patterns from task 3 are almost the whole solution."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "You delete every \"../\" from the text \"....//\". What is left?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "923ca7d1ba67906dd430ba4d2a7736e79b443fec55e24768befb28094f5de467"
+            ]
+          },
+          "hints": [
+            "Remove the three characters in the middle."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You repaired five classic holes, and you know the idea behind them.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

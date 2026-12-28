@@ -1,8 +1,8 @@
 // Timelines, room facts and the SQLite catalogue, worked out from the majors in this build.
-import type { CurriculumModule, CurriculumPhase, Pace, RoomStub, Stage, Tier, Track, TrackId } from '../types/content'
+import type { CurriculumModule, CurriculumPhase, Pace, RoomStub, Stage, Track, TrackId } from '../types/content'
 import { KIND_XP_MULTIPLIER, ROOM_DEFAULTS } from '../config/economy'
 import type { RoomSeedRow } from '../lib/db/repo'
-import { ROOMS, TRACK_LIST, TRACK_ORDER, getTrack } from './majors'
+import { ROOMS, TRACK_ORDER, getTrack } from './majors'
 
 export const STAGES: Record<Stage, { title: string; subtitle: string }> = {
   0: { title: 'Phase 0', subtitle: 'The foundation every major shares.' },
@@ -54,8 +54,6 @@ export interface RoomMeta extends RoomStub {
   minutes: number
   xp: number
   kind: NonNullable<RoomStub['kind']>
-  /** The phase decides, so a Pro room can't slip into Free content or the other way round. */
-  tier: Tier
   /** Has full content and can be opened. */
   playable: boolean
   track: TrackId
@@ -76,7 +74,6 @@ export function roomMeta(stub: RoomStub, track: TrackId, phase: CurriculumPhase,
     kind,
     minutes: stub.minutes ?? content?.minutes ?? defaults.minutes,
     xp: stub.xp ?? contentXp ?? Math.round(defaults.xp * KIND_XP_MULTIPLIER[kind]),
-    tier: phase.tier,
     playable: content !== undefined,
     track,
     phaseIndex: phase.index,
@@ -116,7 +113,6 @@ export function buildRoomSeed(): { rows: RoomSeedRow[]; fingerprint: string } {
         kind: room.kind,
         est_minutes: room.minutes,
         xp_reward: room.xp,
-        tier: room.tier,
         playable: room.playable ? 1 : 0,
         sort_order: order,
       })
@@ -146,13 +142,4 @@ export function locateRoom(roomId: string, trackId: TrackId) {
 /** The first rooms of a track, used for "what you'd study first" on the matcher results. */
 export function firstModules(trackId: TrackId, count = 3): CurriculumModule[] {
   return getTrack(trackId).phases.flatMap((p) => p.modules).slice(0, count)
-}
-
-/** Free or Pro, for any room in this build. Unknown rooms count as Pro, so a mistake never gives one away. */
-export function roomTier(roomId: string): Tier {
-  for (const track of TRACK_LIST) {
-    const place = locateRoom(roomId, track.id)
-    if (place) return place.phase.tier
-  }
-  return 'pro'
 }

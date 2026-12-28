@@ -1,0 +1,480 @@
+{
+  "id": "cce-p2-m3-r2",
+  "code": "CCE 12",
+  "title": "Pointers, Memory & Bitwise Operations",
+  "subtitle": "Reaching every bit of a machine",
+  "description": "Pointers hold addresses, and masks pick single bits out of a number. Together they let a program switch a lamp by writing to the right place in memory.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "C",
+    "Pointers",
+    "Bitwise"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "reg-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to reg-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "reg-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "peek.c": "#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint8_t data[4] = {0x11, 0x22, 0x33, 0x44};\n    uint8_t *p = data;                 // p holds the address of data[0]\n\n    printf(\"p        = %p\\n\", (void *)p);\n    printf(\"*p       = 0x%02x\\n\", *p);\n    p = p + 2;\n    printf(\"p + 2    = %p\\n\", (void *)p);\n    printf(\"*(p + 2) = 0x%02x\\n\", *p);\n    printf(\"as one 32-bit number: 0x%08x\\n\", *(uint32_t *)data);\n    return 0;\n}\n",
+          "status.txt": "Motor controller, STATUS register at address 0x40010804\nvalue now: 0x2C45   binary: 00101100 01000101\n\nbit   0      READY      1 = ready\nbit   1      ERROR      1 = fault\nbit   2      OVERHEAT   1 = too hot\nbits  4-7    CHANNEL    number of the active channel\nbits  8-13   LEVEL      motor level, 0 to 63\n",
+          "words.txt": "0x7B4D4854\n0x7474696C\n0x655F656C\n0x635F646E\n0x73656D6F\n0x7269665F\n0x207D7473\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "@peek-c0": "print(\"p        = 0x7ffc3a10\\n*p       = 0x11\\np + 2    = 0x7ffc3a12\\n*(p + 2) = 0x33\\nas one 32-bit number: 0x44332211\")",
+      "gcc": "import os, re, sys\ntable = {'peek.c': [('uint32_t', '', '@peek-c0')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n",
+      "regcheck": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'STATUS register, value 0x2C45':\n    print('STATUS register, value 0x2C45')\nfor ask, want in [('Is ERROR set? (yes or no)', 'no'), ('CHANNEL as a decimal number?', '4'), ('LEVEL as a decimal number?', '44'), ('New register value after clearing OVERHEAT, in hex (0x....)?', '0x2c41')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{mask_shift_done}')\n"
+    },
+    "starter": "# Each line of words.txt is a 32-bit number with four characters inside.\n# The lowest byte comes first.\ntext = \"\"\nfor line in open(\"words.txt\"):\n    word = int(line, 16)\n    for i in range(4):\n        byte = word & 0xFF          # TODO: shift first, so that i picks the byte\n        text += chr(byte)\nprint(text)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Pointers: Addresses with a Name",
+      "gist": "A pointer is a variable that holds an address. The ampersand asks where something lives, and the star goes there.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a pointer is",
+            "Set, clear, toggle and test single bits",
+            "Take a field out of a register",
+            "Put bytes together in the right order"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every byte in memory has a number, its **address**. A **pointer** is a variable that holds such a number."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Code",
+            "Means"
+          ],
+          "rows": [
+            [
+              "`int *p;`",
+              "p will hold the address of an int"
+            ],
+            [
+              "`p = &x;`",
+              "the address **of** x"
+            ],
+            [
+              "`*p`",
+              "the thing **at** that address"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "int x = 5;\nint *p = &x;\n*p = 8;            // x is now 8"
+        },
+        {
+          "type": "p",
+          "text": "Adding 1 to a pointer moves it to the **next element**, not to the next byte. With `uint32_t *p`, `p + 1` is 4 bytes further on. An array and a pointer are close relatives: `data[2]` is the same as `*(data + 2)`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@reg-lab:~$ gcc peek.c -o peek\nstudent@reg-lab:~$ ./peek"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "C doesn't check where a pointer goes. `data[10]` of an array with 4 elements reads whatever happens to be there. Most serious holes in old software are this one mistake in different clothes."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`int a = 3; int *p = &a; int b = *p; a = 7;` What is b?",
+          "answer": "3. The star copied the value at that moment. b is a box of its own and doesn't follow a."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which sign gives you the address of a variable?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "b765d1b372aee946db7386c877ee4a6c7bef1d0a32c0c4cf0808fc8a26b31f2f",
+              "c9c2c431dc3a216bcb225cf59ed6b7a889e93e065591cd6c3841713b605074d8"
+            ]
+          },
+          "hints": [
+            "It means \"address of\"."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "`uint16_t *p` holds 0x2000. Which address is `p + 3`? (in hex)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ab08be7c6420dbd506230e25341953fec31f54c7efaef9e93f697719988bb426",
+              "8e77d6b54636f41605098d3e11bb3f76f2b0234bcdd0403a859ca27e63f169d1"
+            ]
+          },
+          "hints": [
+            "Each element has 2 bytes.",
+            "Three elements further on is 6 bytes."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "Which value does `*(p + 2)` have in the output of `./peek`?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2155fd9864153c6a1f0799d06d337de20d5c09825fd6374552d4dbe59d77a3af",
+              "009041d6865e34009c97556fb6e14704943589ac5600bc6df4646052b4e23840"
+            ]
+          },
+          "hints": [
+            "Compile it and run it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Four Moves with Bits",
+      "gist": "OR sets a bit, AND with an inverted mask clears it, XOR toggles it, and AND tests it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **mask** is a number with ones only at the places you care about. `1 << 5` is a one, pushed 5 places to the left: 0010 0000."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Code",
+            "Why it works"
+          ],
+          "rows": [
+            [
+              "set bit 5",
+              "`x |= (1 << 5);`",
+              "OR with 1 gives 1"
+            ],
+            [
+              "clear bit 5",
+              "`x &= ~(1 << 5);`",
+              "AND with 0 gives 0, all others stay"
+            ],
+            [
+              "toggle bit 5",
+              "`x ^= (1 << 5);`",
+              "XOR with 1 turns around"
+            ],
+            [
+              "test bit 5",
+              "`if (x & (1 << 5))`",
+              "only bit 5 is left"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`~` turns every bit around: a mask with one 1 becomes a mask with one 0."
+        },
+        {
+          "type": "p",
+          "text": "A **field** is a number that uses several bits of a register. Shift it down to the right edge, then cut off the rest:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "level = (reg >> 8) & 0x3F;     // 6 bits, starting at bit 8"
+        },
+        {
+          "type": "p",
+          "text": "0x3F is 0011 1111, six ones. For n bits the mask is `(1 << n) - 1`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not simply write `x = (1 << 5)` to set bit 5?",
+          "answer": "Because it overwrites the other 7 bits with 0. In a hardware register that could switch off a motor or a safety function."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which value does `1 << 4` have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c0c9b1edebd27aee53933338f632fb7fd6c5cfefa3c1cb18002484b97dc62a50"
+            ]
+          },
+          "hints": [
+            "Count the places: 1, 2, 4, 8, ..."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "x is 0b1010. What is `x ^ 0b0110` in binary? (four digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "554570fe80883bba09c1973aaff54afe794b890c14faf265b2cdcf436e4dd063"
+            ]
+          },
+          "hints": [
+            "XOR gives 1 where the two bits differ."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which mask cuts out a field with 4 bits after shifting? (in hex)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5ffa605b530d06b2075317b6fc4186452bf0b781e1bfddd5b9989be398a03295",
+              "5f0f4c25907be905e1afbfd012007576c1181d3cc39b4fcecfa4fe3ed40a2caf",
+              "96d97b8ef01e66c55a83d35755e2cf7cb5e08a36652a4bab80e7c1fbb898308f",
+              "5e63b506b0900179b79ee4fcd34438d533a4ceab0234af758a8cfbbdf5b672d6"
+            ]
+          },
+          "hints": [
+            "Four ones in a row."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Read the Register",
+      "gist": "One 16-bit number describes the state of a motor. Take it apart with shifts and masks, then clear one bit without touching the rest.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Microcontrollers are steered through **registers**: fixed addresses in memory where each bit has a meaning. In C you reach them with a pointer:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "#define STATUS (*(volatile uint32_t *)0x40010804)"
+        },
+        {
+          "type": "p",
+          "text": "`volatile` tells the compiler that the hardware can change this value at any time, so it has to look again every time."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@reg-lab:~$ cat status.txt"
+        },
+        {
+          "type": "p",
+          "text": "Work out the fields on paper, or use the Code Sandbox as a calculator, for example `print((0x2C45 >> 4) & 0xF)`. Then run `regcheck`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `status.txt`",
+          "Run `regcheck`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The lowest four bits are 0101. Bit 0 (READY) and bit 2 (OVERHEAT) are set, and bit 1 (ERROR) isn't.",
+          "CHANNEL is (value >> 4) & 0xF, the second hex digit from the right.",
+          "LEVEL is (value >> 8) & 0x3F: 0x2C, which is 44.",
+          "Clear bit 2: 0x2C45 & ~0x4. The last digit goes from 5 to 1."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the value of LEVEL?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bee3918263141caf69a4ac156421a0d711ee1da57334930d892b1d76a2954a40"
+            ]
+          },
+          "hints": [
+            "Shift by 8, then mask with six ones."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Pass `regcheck`. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_*****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8562b20378e78876bcfaf3b1aa8115e0fbf001653bd0c838343be88dee1cdd1c"
+            ]
+          },
+          "hints": [
+            "Clearing OVERHEAT changes only the last hex digit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Which Byte Comes First?",
+      "gist": "Most processors store the lowest byte of a number first. Take each 32-bit word apart from the low end, and the characters appear in the right order.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You saw it in `./peek`: the bytes 11 22 33 44, read as one number, became **0x44332211**. The processor puts the lowest byte at the lowest address. This is **little-endian**, and nearly all PCs, phones and microcontrollers work that way. Network protocols do the opposite: **big-endian**, highest byte first."
+        },
+        {
+          "type": "p",
+          "text": "Forget it, and a length of 1 turns into 16,777,216."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@reg-lab:~$ head -3 words.txt"
+        },
+        {
+          "type": "p",
+          "text": "Each number holds four characters. The program in the Code Sandbox takes the same byte four times. Repair that line: shift `word` to the right by 0, 8, 16 and 24 places before you mask it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `words.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`word >> (8 * i)` moves byte number i to the right edge.",
+          "The line becomes `byte = (word >> (8 * i)) & 0xFF`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What do you call the order with the lowest byte first?",
+          "kind": "answer",
+          "format": "****** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e499b0bb128c5f3d45167df6dd8d7da9a7c4adde4c5c330d18079d1bb3d1daac"
+            ]
+          },
+          "hints": [
+            "The small end comes first."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Repair the program. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_***_*****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "430b3e7c812718eb1e3c19c93dc7cfda69a5327ea93aa0e599f0b98a0f3b37d7"
+            ]
+          },
+          "hints": [
+            "You need `>>` before the `&`.",
+            "`(word >> (8 * i)) & 0xFF`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "One Number, Many Switches",
+      "gist": "Registers, permissions and network headers all pack several facts into one number. You can now unpack them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The permissions of a file on Linux, the flags of a network packet, the colour of a pixel: all of them are fields in a number. Whoever can shift and mask can read them without a tool."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A pixel is stored as 0x00FF8020: red, green and blue with 8 bits each, blue lowest. How strong is green?",
+          "answer": "(0x00FF8020 >> 8) & 0xFF = 0x80, which is 128: half brightness."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Let Python do the boring part, with measurements from forty boards."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can take a register apart with a shift and a mask.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

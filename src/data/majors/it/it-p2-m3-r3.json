@@ -1,0 +1,629 @@
+{
+  "id": "it-p2-m3-r3",
+  "code": "IT 14",
+  "title": "Event Viewer & Windows Logging",
+  "subtitle": "Windows keeps a diary",
+  "description": "Find your way through thousands of events, learn the numbers that matter, and follow an intruder from the first wrong password to the service they left behind.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Windows",
+    "Event logs",
+    "Investigation"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "WS-LAB-03",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to WS-LAB-03, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "WS-LAB-03\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {}
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 08:02:25 4625 Information      An account failed to log on.\n12/02/2026 08:02:11 4625 Information      An account failed to log on.\n12/02/2026 02:21:32 4625 Information      An account failed to log on.\n12/02/2026 02:21:10 4625 Information      An account failed to log on.\n12/02/2026 02:20:44 4625 Information      An account failed to log on.\n12/02/2026 02:20:24 4625 Information      An account failed to log on.\n12/02/2026 02:20:03 4625 Information      An account failed to log on.\n12/02/2026 02:19:48 4625 Information      An account failed to log on.\n12/02/2026 02:19:39 4625 Information      An account failed to log on.\n12/02/2026 02:19:15 4625 Information      An account failed to log on.\n12/02/2026 02:19:05 4625 Information      An account failed to log on.\n12/02/2026 02:18:40 4625 Information      An account failed to log on.\n12/02/2026 02:18:28 4625 Information      An account failed to log on.\n12/02/2026 02:18:18 4625 Information      An account failed to log on.\n12/02/2026 02:18:04 4625 Information      An account failed to log on.\n12/02/2026 02:17:50 4625 Information      An account failed to log on.\n12/02/2026 02:17:26 4625 Information      An account failed to log on.\n12/02/2026 02:17:17 4625 Information      An account failed to log on.\n12/02/2026 02:17:02 4625 Information      An account failed to log on.\n12/02/2026 02:16:42 4625 Information      An account failed to log on.\n12/02/2026 02:16:26 4625 Information      An account failed to log on.\n12/02/2026 02:16:10 4625 Information      An account failed to log on.\n12/02/2026 02:15:42 4625 Information      An account failed to log on.\n12/02/2026 02:15:20 4625 Information      An account failed to log on.\n12/02/2026 02:15:03 4625 Information      An account failed to log on.\n12/02/2026 02:14:46 4625 Information      An account failed to log on.\n12/02/2026 02:14:33 4625 Information      An account failed to log on.\n12/02/2026 02:14:07 4625 Information      An account failed to log on.\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624}": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 08:30:09 4624 Information      An account was successfully logged on.\n12/02/2026 08:02:40 4624 Information      An account was successfully logged on.\n12/02/2026 03:00:01 4624 Information      An account was successfully logged on.\n12/02/2026 02:21:43 4624 Information      An account was successfully logged on.\n12/02/2026 01:00:02 4624 Information      An account was successfully logged on.\n",
+      "(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}).Count": "28\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720}": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 02:23:31 4720 Information      A user account was created.\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List": "\nA user account was created.\n\n    Creator:              WS-LAB-03\\helpdesk\n    New account:          svc-print$\n    Expires:              Never\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4732}": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 02:23:50 4732 Information      A member was added to a security-enabled local group.\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4732} | Format-List": "\nA member was added to a security-enabled local group.\n\n    Changed by:           WS-LAB-03\\helpdesk\n    Member:               svc-print$\n    Group:                Administrators\n",
+      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045}": "\n   ProviderName: Service Control Manager\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 02:25:12 7045 Information      A service was installed in the system.\n",
+      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} | Format-List": "\nA service was installed in the system.\n\n    Service Name:         THM{event_7045_tells_on_you}\n    Service File Name:    C:\\Windows\\Temp\\pr.exe\n    Service Type:         user mode service\n    Service Start Type:   auto start\n    Service Account:      LocalSystem\n",
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102}": "Get-WinEvent: No events were found that match the specified selection criteria.\n",
+      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=41}": "\n   ProviderName: Microsoft-Windows-Kernel-Power\n\nTimeCreated         Id LevelDisplayName Message\n-----------         -- ---------------- -------\n12/02/2026 07:59:41 41 Critical         The system has rebooted without cleanly shutting down first.\n",
+      "Get-WinEvent -LogName System -MaxEvents 4": "\n   ProviderName: several\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 08:00:03 6005 Information      The Event log service was started.\n12/02/2026 07:59:41   41 Critical         The system has rebooted without cleanly shutting down first.\n12/02/2026 02:25:12 7045 Information      A service was installed in the system.\n12/02/2026 01:00:00 7036 Information      The Windows Update service entered the running state.\n",
+      "Get-WinEvent -LogName Security -MaxEvents 5": "\n   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated           Id LevelDisplayName Message\n-----------           -- ---------------- -------\n12/02/2026 08:30:09 4624 Information      An account was successfully logged on.\n12/02/2026 08:02:40 4624 Information      An account was successfully logged on.\n12/02/2026 08:02:25 4625 Information      An account failed to log on.\n12/02/2026 08:02:11 4625 Information      An account failed to log on.\n12/02/2026 03:00:01 4624 Information      An account was successfully logged on.\n",
+      "Get-WinEvent -ListLog Security, System, Application": "\nLogMode  MaximumSizeInBytes RecordCount LogName\n-------  ------------------ ----------- -------\nCircular           20971520       28114 Security\nCircular           20971520        9120 System\nCircular           20971520        6033 Application\n",
+      ".\\Show-Logons.ps1 -Id 4625": "\nTime                Account       LogonType Source\n----                -------       --------- ------\n12/02/2026 02:14:07 Administrator         3 10.10.40.77\n12/02/2026 02:14:33 test                  3 10.10.40.77\n12/02/2026 02:14:46 service               3 10.10.40.77\n12/02/2026 02:15:03 service               3 10.10.40.77\n12/02/2026 02:15:20 scanner               3 10.10.40.77\n12/02/2026 02:15:42 Administrator         3 10.10.40.77\n12/02/2026 02:16:10 test                  3 10.10.40.77\n12/02/2026 02:16:26 test                  3 10.10.40.77\n12/02/2026 02:16:42 test                  3 10.10.40.77\n12/02/2026 02:17:02 helpdesk              3 10.10.40.77\n12/02/2026 02:17:17 test                  3 10.10.40.77\n12/02/2026 02:17:26 service               3 10.10.40.77\n12/02/2026 02:17:50 Administrator         3 10.10.40.77\n12/02/2026 02:18:04 service               3 10.10.40.77\n12/02/2026 02:18:18 test                  3 10.10.40.77\n12/02/2026 02:18:28 admin                 3 10.10.40.77\n12/02/2026 02:18:40 admin                 3 10.10.40.77\n12/02/2026 02:19:05 service               3 10.10.40.77\n12/02/2026 02:19:15 helpdesk              3 10.10.40.77\n12/02/2026 02:19:39 test                  3 10.10.40.77\n12/02/2026 02:19:48 Administrator        10 10.10.40.77\n12/02/2026 02:20:03 helpdesk             10 10.10.40.77\n12/02/2026 02:20:24 helpdesk             10 10.10.40.77\n12/02/2026 02:20:44 helpdesk             10 10.10.40.77\n12/02/2026 02:21:10 helpdesk             10 10.10.40.77\n12/02/2026 02:21:32 helpdesk             10 10.10.40.77\n12/02/2026 08:02:11 ines                  2 -\n12/02/2026 08:02:25 ines                  2 -\n",
+      ".\\Show-Logons.ps1 -Id 4624": "\nTime                Account  LogonType Source\n----                -------  --------- ------\n12/02/2026 01:00:02 SYSTEM           5 -\n12/02/2026 02:21:43 helpdesk        10 10.10.40.77\n12/02/2026 03:00:01 SYSTEM           5 -\n12/02/2026 08:02:40 ines             2 -\n12/02/2026 08:30:09 tom              3 10.10.20.114\n",
+      ".\\Show-Logons.ps1 -Id 4625 | Group-Object Source": "\nCount Name\n----- ----\n   26 10.10.40.77\n    2 -\n",
+      ".\\Show-Logons.ps1 -Id 4625 | Group-Object Account": "\nCount Name\n----- ----\n    7 test\n    7 helpdesk\n    5 service\n    4 Administrator\n    2 admin\n    2 ines\n    1 scanner\n",
+      ".\\Show-Logons.ps1 -Id 4624 | Where-Object LogonType -eq 10": "\nTime                Account  LogonType Source\n----                -------  --------- ------\n12/02/2026 02:21:43 helpdesk        10 10.10.40.77\n",
+      ".\\Show-Logons.ps1 -Id 4625 | Group-Object LogonType": "\nCount Name\n----- ----\n   20 3\n    6 10\n    2 2\n",
+      "auditpol /get /category:*": "System audit policy\nCategory/Subcategory                      Setting\nLogon/Logoff\n  Logon                                   Success and Failure\n  Logoff                                  Success\nAccount Management\n  User Account Management                 Success\n  Security Group Management               Success\nDetailed Tracking\n  Process Creation                        No Auditing\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Logs and a Number",
+      "gist": "Windows sorts its messages into a few large logs. Each message has a source, a level and a number, and the number always means the same.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find the right log and the right event",
+            "Know the most important event numbers",
+            "Filter thousands of events with one line",
+            "Follow an intruder through the logs"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Windows calls its log entries **events**. You read them in the **Event Viewer** (`eventvwr.msc`) or with PowerShell. Three logs matter most:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Log",
+            "Holds"
+          ],
+          "rows": [
+            [
+              "**System**",
+              "drivers, services, starts and shutdowns"
+            ],
+            [
+              "**Application**",
+              "messages of programs, crashes"
+            ],
+            [
+              "**Security**",
+              "logins, accounts, permissions"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each event has a time, a source, a level (information, warning, error, critical) and an **event ID**. The ID is the most useful part. It means the same on every PC in every language."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-WinEvent -LogName System -MaxEvents 4"
+        },
+        {
+          "type": "p",
+          "text": "The one with 41 is well known at every help desk: the PC was switched off hard, crashed or lost its power."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Don't panic",
+          "text": "A healthy Windows writes hundreds of yellow and red entries per week. Look for what happened **at the time of the trouble**, not for red entries in general."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program closes by itself around 10:15. Where do you look?",
+          "answer": "In the Application log, at 10:15. The entry names the program and often the module that crashed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "In which log do you find failed logins?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e9c05eae2b3239ca1a164a3068e6512eb4c2e8464ec155f6f12390c9298e3b4a",
+              "7a689a6e62f3099230d75bb1cae72bc9b9747feaeda7fe6bed08409d469983c4"
+            ]
+          },
+          "hints": [
+            "Third row."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which event ID says that the PC wasn't shut down properly?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b4b424e5ec6af6e8b45b4ad830e150c8c71ca4c560d0e41192b03c4be9c5b7e1"
+            ]
+          },
+          "hints": [
+            "It is in the output of the example."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Numbers You Should Know",
+      "gist": "A handful of numbers covers most investigations: signing in, failing to, new accounts, new members of a group, new services and a cleared log.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "ID",
+            "Log",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "4624",
+              "Security",
+              "login succeeded"
+            ],
+            [
+              "4625",
+              "Security",
+              "login failed"
+            ],
+            [
+              "4634",
+              "Security",
+              "logged off"
+            ],
+            [
+              "4672",
+              "Security",
+              "somebody with admin rights signed in"
+            ],
+            [
+              "4688",
+              "Security",
+              "a program was started (if switched on)"
+            ],
+            [
+              "4720",
+              "Security",
+              "an account was created"
+            ],
+            [
+              "4732",
+              "Security",
+              "an account was added to a local group"
+            ],
+            [
+              "4740",
+              "Security",
+              "an account was locked"
+            ],
+            [
+              "1102",
+              "Security",
+              "**the log was cleared**"
+            ],
+            [
+              "7045",
+              "System",
+              "a new service was installed"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Logins come with a second number, the **logon type**. It tells you how somebody came in:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Way in"
+          ],
+          "rows": [
+            [
+              "2",
+              "at the keyboard"
+            ],
+            [
+              "3",
+              "over the network, for example a shared folder"
+            ],
+            [
+              "5",
+              "a service"
+            ],
+            [
+              "7",
+              "screen unlocked"
+            ],
+            [
+              "10",
+              "Remote Desktop"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The event for a cleared log can't be avoided: clearing it is itself the first entry in the new, empty log. Hardly anybody has a good reason to do this. Set an alarm for it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Event 4625 for the same account every 30 seconds, all night, with type 3. Attack or accident?",
+          "answer": "Often an accident: a forgotten device or a service with an old password. Look at the source. Attackers usually try many accounts or many passwords."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which logon type does a Remote Desktop session have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d99016e54bdac9d8b6646c233b72a3db29613366b47c8fa1e608d1b053ce5b91",
+              "50b746b4ee93ace2e174ccf6bf9a1a2b466e8445d9897a887b49ae94f52afbb6"
+            ]
+          },
+          "hints": [
+            "Last row of the second table."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which event ID appears when somebody clears the Security log?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cbf8f407837d9e47979824fedd9ddf84f9fd4cb0b9592a9caa3285ce0a94d302"
+            ]
+          },
+          "hints": [
+            "The row in bold."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Ask Precisely",
+      "gist": "Filter at the source with a small table of conditions, because reading everything first takes minutes. What isn't switched on in the policy never gets written.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A server can have millions of events. If you fetch them all and filter afterwards, you wait for minutes. `-FilterHashtable` filters while reading and takes seconds:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720}\nPS C:\\Users\\student> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List"
+        },
+        {
+          "type": "p",
+          "text": "The brackets with `@{…}` are a table of conditions. You can add a time: `StartTime=(Get-Date).AddDays(-1)`. `Format-List` shows an event with all its details."
+        },
+        {
+          "type": "p",
+          "text": "Two settings decide whether you find anything at all:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **audit policy**: Windows only records what it is told to. `auditpol /get /category:*` shows the current state.",
+            "The **size**: a log is a ring. When it is full, the oldest entries are overwritten. 20 MB last a busy PC only a few days."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> auditpol /get /category:*"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You look for events from three weeks ago, but the log starts on Monday. What happened?",
+          "answer": "It was full and overwrote the old entries. Make it larger and send a copy to a central server."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which parameter limits how many events you get?",
+          "kind": "answer",
+          "format": "-*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "954eb43e9d151664c79145ad322495b430b0767908410358cf9f99b70da14b69"
+            ]
+          },
+          "hints": [
+            "You used it in the first task."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "According to `auditpol`, which activity is not recorded on this PC at all? (two words)",
+          "kind": "answer",
+          "format": "******* ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7b62024555ab04f8541865e674e93dcf0d1b42ef2ca109ca70b38122c9e76389"
+            ]
+          },
+          "hints": [
+            "Look for \"No Auditing\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Night on WS-LAB-03",
+      "gist": "Start with the failed logins, find the login that worked from the same place, and then look for new accounts, new group members and new services.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The virus scanner of this PC reported a strange file at half past eight. You look at the night before. The team has a small script that turns login events into a table:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> .\\Show-Logons.ps1 -Id 4625"
+        },
+        {
+          "type": "p",
+          "text": "`-Id 4624` shows the successful ones. You can add `| Group-Object Source` to count per source, or per `Account`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the failed logins with `.\\Show-Logons.ps1`",
+          "Search for new accounts and services with `Get-WinEvent`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`.\\Show-Logons.ps1 -Id 4625 | Group-Object Source`",
+          "`.\\Show-Logons.ps1 -Id 4624 | Where-Object LogonType -eq 10`",
+          "Then the events 4720, 4732 and 7045, each with `| Format-List`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "From which address do most of the failed logins come?",
+          "kind": "answer",
+          "format": "**.**.**.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de4c5a627a32befc920587869465c59a0589fc0ccfc3d715d32f19f2aba1e7e3"
+            ]
+          },
+          "hints": [
+            "Group them by source."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Into which account did the intruder get?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c0daa3e2c37a25bcde30b2fce223e8984a86eb4d0d49dee11ae9d113a6067271",
+              "02a8df70fc0c03ffc9883588a8b3a00a73da404d72c4da68b16f9f4381c528fc"
+            ]
+          },
+          "hints": [
+            "Look for a successful login from the same source."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which account did they create?",
+          "kind": "answer",
+          "format": "***-*****$",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0dbb7c5ba3305b2629667e70b758a6360c5b16732257888ed6b9e8304ef1818c"
+            ]
+          },
+          "hints": [
+            "Event 4720 with all details."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "Which group did they put it into?",
+          "kind": "answer",
+          "format": "**************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a747535e3a6aa355f23712cab32733ba0a99cc2d83170eae1b6b43ce1b56609c"
+            ]
+          },
+          "hints": [
+            "The event for new group members is 4732."
+          ]
+        },
+        {
+          "id": "t4-q5",
+          "prompt": "They installed a service as well. What is its name (a flag)?",
+          "kind": "flag",
+          "format": "THM{*****_****_*****_**_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "1efb684120120af768eaee4d532c47c9c3deed99a9b493522a2b7b23dc2c2bfd"
+            ]
+          },
+          "hints": [
+            "A new service is event 7045, and it is in the other log."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Logs That Survive",
+      "gist": "An intruder with admin rights can clear the local log, so send events to another machine right away. A free extra tool records much more detail.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Everything you just found was on the PC itself. An attacker with admin rights could have cleared it. So companies send the events away the moment they happen:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Windows Event Forwarding** is built in: PCs send chosen events to a collecting server.",
+            "A **SIEM** collects from Windows, Linux, firewalls and cloud services, searches them and raises alarms.",
+            "**Sysmon**, a free tool from Microsoft, adds what Windows leaves out: which program started which, with which arguments, and where it connected to."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A few good first alarms, with almost no false ones:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Alarm",
+            "Event"
+          ],
+          "rows": [
+            [
+              "Security log cleared",
+              "1102"
+            ],
+            [
+              "New member in the administrators group",
+              "4732"
+            ],
+            [
+              "New service on a server",
+              "7045"
+            ],
+            [
+              "Many failed logins, then a success from the same source",
+              "4625 → 4624"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You built the last one by hand in the lab."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Logs are about people",
+          "text": "They show who worked when. Use them for security and troubleshooting, limit who can read them, and follow the rules of your company and country."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is one alarm per failed login a bad idea?",
+          "answer": "Everybody mistypes. The team would get hundreds of alarms per day and soon ignore all of them, including the real one. Count, and compare with what is normal."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Repeating work by hand is over: scripting."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the name of Microsoft's free tool that records program starts and connections in detail?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4a9daee147da6cad5ef5c07041fd378dc7a3e5f32e2cc5c69958d05ce816839",
+              "2318350c3ee4581090955702bbcb24349bc44e9d8871eb2e32647f2501bedbe7"
+            ]
+          },
+          "hints": [
+            "Third in the list."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call a system that collects logs from everywhere and raises alarms? (short name)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2636839547f0f6247847bafb39a1d3fea8a1849d3240de579a00c66118d6d944",
+              "b34acc643561a6380e2ab295843b4416008d7e48d8980d53a97569968f5fbf29"
+            ]
+          },
+          "hints": [
+            "Four letters."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I followed an intruder through five kinds of events.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "id": "cs-p3-m2-r1",
+  "code": "CS 24",
+  "title": "Data Representation & Integer Bugs",
+  "subtitle": "Numbers with edges",
+  "description": "In mathematics, numbers go on forever. In a computer they end, wrap around and change sign. Learn exactly how, and why a wrong size check is one of the oldest holes in software.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "C",
+    "Integers",
+    "Memory safety"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "int-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to int-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "int-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "asint TYPE VALUE   shows what is left of a number in a C type, for example: asint u8 300\nload.c             reads pictures that users upload\nuploads/           today's pictures\n\ngcc load.c -o load && ./load uploads/cat.img\n",
+          "load.c": "#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Every pixel needs 4 bytes. */\nunsigned char *load(uint32_t width, uint32_t height) {\n    uint32_t size = width * height * 4;\n    unsigned char *pixels = malloc(size);\n    if (pixels == NULL) return NULL;\n    /* ... then width * height pixels are copied into the block ... */\n    printf(\"%u x %u: block of %u bytes\\n\", width, height, size);\n    return pixels;\n}\n",
+          "uploads": {
+            "cat.img": "IMG1\nwidth=640\nheight=480\n",
+            "beach.img": "IMG1\nwidth=1920\nheight=1080\n",
+            "logo.img": "IMG1\nwidth=800\nheight=600\n",
+            "poster.img": "IMG1\nwidth=3000\nheight=2000\n",
+            "icon.img": "IMG1\nwidth=64\nheight=64\n",
+            "screen.img": "IMG1\nwidth=1280\nheight=720\n",
+            "photo.img": "IMG1\nwidth=4000\nheight=3000\n",
+            "avatar.img": "IMG1\nwidth=65536\nheight=16385\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "asint": "import sys\nT = {'u8': (8, 0), 'i8': (8, 1), 'u16': (16, 0), 'i16': (16, 1), 'u32': (32, 0), 'i32': (32, 1), 'u64': (64, 0), 'i64': (64, 1)}\ntry:\n    t = sys.argv[1]; b, s = T[t]; v = 1; parts = ' '.join(sys.argv[2:]).replace('x', '*').replace('0*', '0x').split('*')\n    for p in parts: v *= int(p.strip(), 0)\nexcept (IndexError, KeyError, ValueError): print('usage: asint u8|i8|u16|i16|u32|i32|u64|i64 VALUE        (or a product: 640x480x4)'); sys.exit(1)\nr = v % 2 ** b; n = r - 2 ** b if s and r >= 2 ** (b - 1) else r\nprint(f'exact   {v}'); print(f'stored  0x{r:0{b // 4}x}'); print(f'{t:<7} {n}' + ('' if n == v else '    <- changed'))\n",
+      "@load-c0": "import sys\nif len(sys.argv) != 2: print('usage: ./load FILE'); sys.exit(1)\ntry: d = dict(l.split('=') for l in open(sys.argv[1]).read().split('\\n') if '=' in l)\nexcept OSError: print('load: cannot open ' + sys.argv[1]); sys.exit(1)\nw, h = int(d['width']), int(d['height']); need = w * h * 4\n\nif need > 2 ** 32 - 1: print(f'{w} x {h}: rejected, too large'); print('THM{check_before_you_multiply}'); sys.exit(0)\nprint(f'{w} x {h}: block of {need} bytes'); print('ok')\n",
+      "@load-c1": "import sys\nif len(sys.argv) != 2: print('usage: ./load FILE'); sys.exit(1)\ntry: d = dict(l.split('=') for l in open(sys.argv[1]).read().split('\\n') if '=' in l)\nexcept OSError: print('load: cannot open ' + sys.argv[1]); sys.exit(1)\nw, h = int(d['width']), int(d['height']); need = w * h * 4\nsize = need % 2 ** 32\nprint(f'{w} x {h}: block of {size} bytes')\nif size < need: print('Segmentation fault'); sys.exit(139)\nprint('ok')\n",
+      "@load-c2": "import sys\nif len(sys.argv) != 2: print('usage: ./load FILE'); sys.exit(1)\ntry: d = dict(l.split('=') for l in open(sys.argv[1]).read().split('\\n') if '=' in l)\nexcept OSError: print('load: cannot open ' + sys.argv[1]); sys.exit(1)\nw, h = int(d['width']), int(d['height']); need = w * h * 4\nsize = need % 2 ** 32\nprint(f'{w} x {h}: block of {size} bytes')\nif size < need: print('Segmentation fault'); sys.exit(139)\nprint('ok')\n",
+      "gcc": "import os, re, sys\ntable = {'load.c': [('if\\\\s*\\\\([^;{]*(SIZE_MAX|UINT32_MAX)\\\\s*/[^;{]*\\\\)[^;]*(return|\\\\{)[\\\\s\\\\S]*size\\\\s*=|size_t\\\\s+size\\\\s*=\\\\s*\\\\(\\\\s*size_t\\\\s*\\\\)\\\\s*width|uint64_t\\\\s+size\\\\s*=\\\\s*\\\\(\\\\s*(uint64_t|size_t)\\\\s*\\\\)\\\\s*width|__builtin_mul_overflow', '', '@load-c0'), ('(uint64_t|size_t)\\\\s+size\\\\s*=\\\\s*width\\\\s*\\\\*', \"load.c: warning: result of 'uint32_t * uint32_t' is still 32 bits wide before it is stored in 'size'\", '@load-c1'), ('uint32_t\\\\s+size\\\\s*=\\\\s*width\\\\s*\\\\*\\\\s*height\\\\s*\\\\*\\\\s*4', '', '@load-c2')]}\nargs = sys.argv[1:]\nfiles = [a for a in args if re.search(r\"[.](c|java|cpp|s)$\", a)]\nif not files:\n    print(\"gcc: \" + (\"error: no source files\" if False else \"fatal error: no input files\"))\n    raise SystemExit(1)\nmain = [f for f in files if os.path.basename(f) in table]\nfor f in files:\n    if not os.path.exists(f):\n        print(\"gcc: error: \" + f + \": No such file or directory\")\n        raise SystemExit(1)\nif not main:\n    print(\"(simulator) This lab's compiler only knows: \" + \", \".join(table))\n    raise SystemExit(1)\nsource = open(main[0]).read()\nclean = re.sub(r\"/[*].*?[*]/\", \"\", re.sub(r\"//[^\\n]*\", \"\", source), flags=re.S)\nif clean.count(\"{\") != clean.count(\"}\") or clean.count(\"(\") != clean.count(\")\"):\n    print(main[0] + \": error: the brackets don't match\")\n    raise SystemExit(1)\nfor pattern, messages, key in table[os.path.basename(main[0])]:\n    if re.search(pattern, clean, re.S):\n        if messages and (key is None or False or any(a.startswith(\"-W\") for a in args)):\n            print(messages)\n        if key is None:\n            raise SystemExit(1)\n        if isinstance(key, dict):\n            key = ([key[f] for f in key if f and f in args] + [key[\"\"]])[0]\n        out = os.path.basename(main[0])[:-5] + \".class\" if False else (args[args.index(\"-o\") + 1] if \"-o\" in args else \"a.out\")\n        with open(out, \"w\") as f:\n            f.write(\"ELF\\n\" + key + \"\\n\")\n        os.chmod(out, 0o755)\n        raise SystemExit(0)\nprint(\"(simulator) This lab's compiler knows the original file and the changes the task describes. Compare your version with the task.\")\nraise SystemExit(1)\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Bits Without a Sign",
+      "gist": "The same bits can mean different numbers. The type in the source code decides how they are read, and each type has a smallest and a largest value.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read a bit pattern as signed and as unsigned",
+            "Predict what happens when a number doesn't fit",
+            "Explain why 0.1 + 0.2 isn't 0.3",
+            "Find and repair an integer overflow in C"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A byte has 8 bits, so it can hold 256 different patterns. What they mean is a matter of agreement."
+        },
+        {
+          "type": "p",
+          "text": "**Unsigned**: the patterns stand for 0 to 255."
+        },
+        {
+          "type": "p",
+          "text": "**Signed**: half of them stand for negative numbers. Computers use **two's complement**: the highest bit counts negative. In 8 bits, it is worth −128."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "unsigned:   128 + 64 + 32 + 16 = 240\nsigned:    −128 + 64 + 32 + 16 = −16",
+          "caption": "The byte 1111 0000 = 0xF0"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type in C",
+            "Bits",
+            "Smallest",
+            "Largest"
+          ],
+          "rows": [
+            [
+              "uint8_t",
+              "8",
+              "0",
+              "255"
+            ],
+            [
+              "int8_t",
+              "8",
+              "−128",
+              "127"
+            ],
+            [
+              "uint16_t",
+              "16",
+              "0",
+              "65,535"
+            ],
+            [
+              "int32_t (int)",
+              "32",
+              "−2,147,483,648",
+              "2,147,483,647"
+            ],
+            [
+              "uint32_t",
+              "32",
+              "0",
+              "4,294,967,295"
+            ],
+            [
+              "uint64_t, size_t",
+              "64",
+              "0",
+              "about 1.8 × 10¹⁹"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There is one more negative number than positive ones. So −(−128) doesn't fit into an int8_t."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ asint u8 0xF0\n$ asint i8 0xF0",
+          "caption": "The same value in two types"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "All 32 bits of an int are 1. Which number is it?",
+          "answer": "−1. As an unsigned number, the same bits are 4,294,967,295."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which number is the byte 0xFE as a signed value?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "179fb5dc22d14b1c314840a0b968e290e8bb2dabdada876107c43456bd2f420f"
+            ]
+          },
+          "hints": [
+            "0xFF is −1."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the largest value of an int16_t?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "507221591ed25afa3e26fa127d7fe9858db2bde52072ce6f18516a99cf448f14",
+              "d789c3de534126f6e23553d2dedcc699dcd8aa08c77f4b89887e5786b7e0f752"
+            ]
+          },
+          "hints": [
+            "Half of 65,536, minus one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "When Numbers Don't Fit",
+      "gist": "A result that is too big loses its upper bits. Comparing signed with unsigned values and storing a large number in a small type cause the same kind of surprise.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Four things go wrong again and again:"
+        },
+        {
+          "type": "p",
+          "text": "**Overflow.** The result of a calculation needs more bits than there are. In unsigned types it wraps around: 255 + 1 = 0. In C, overflow of **signed** types is **undefined behaviour**. The compiler may assume that it never happens, and even delete your check for it."
+        },
+        {
+          "type": "p",
+          "text": "**Truncation.** A large number goes into a small type, and the upper bits are cut off."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ asint u8 300",
+          "caption": "300 needs nine bits"
+        },
+        {
+          "type": "p",
+          "text": "**Sign confusion.** A length of −1 passes the test `if (len < 100)`. Then `memcpy(dst, src, len)` reads it as an unsigned number: 18 quintillion bytes."
+        },
+        {
+          "type": "p",
+          "text": "**Mixed comparison.** In `if (-1 < 1u)`, C turns the −1 into an unsigned number first. The test is false."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Let the compiler help",
+          "text": "`-Wall -Wextra -Wconversion` warns about most of these cases. `-fsanitize=undefined` stops the program at the moment of the overflow."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A game stores money in an int16_t. You have 32,767 coins and earn one more. What do you see?",
+          "answer": "On most computers −32,768. In C, nobody promises even that."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A uint8_t holds 250. You add 10. What does it hold then?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d9562ed78fe834f700cc5304fcf4f3c1300d8a603322a37b9cdedf321a470712",
+              "6bf857642ffcaed5bcd53a5f6b560ae9697010bc351c3ea94baafe99870a35f6"
+            ]
+          },
+          "hints": [
+            "260 is 256 plus something."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "The value 70000 is stored in a uint16_t. What is left?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d1875f2ae0c6eae0ffb4fad37aaa93a42c4b95b0bb9ad0636643978f789dadbe",
+              "80808661cd00b84625d5795d4af220f0d8cd3a05c741218da23f8ec68054c96e"
+            ]
+          },
+          "hints": [
+            "Let `asint` do the work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Fractions and Rounding",
+      "gist": "Floating-point numbers store a sign, an exponent and a limited number of binary digits. Many simple decimal fractions can't be stored exactly.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **double** has 64 bits: 1 for the sign, 11 for the exponent, 52 for the digits. It works like scientific notation, just in base two: ±1.something × 2ᵉ."
+        },
+        {
+          "type": "p",
+          "text": "One third has no end in decimal notation: 0.333… In the same way, **one tenth has no end in binary**. The computer stores the nearest value it has."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "print(0.1 + 0.2)              # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)       # False\nprint(2.0 ** 53 + 1)          # 9007199254740992.0",
+          "caption": "Try it in the Code Sandbox"
+        },
+        {
+          "type": "p",
+          "text": "The last line shows another edge: above 2⁵³, a double can no longer store every whole number."
+        },
+        {
+          "type": "p",
+          "text": "Three rules follow:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Never compare doubles with ==. Ask whether the difference is tiny.",
+            "Never store **money** in a double. Count cents in an integer.",
+            "Adding a tiny number to a huge one may change nothing at all."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There are special values too: infinity, and **NaN**, \"not a number\". NaN isn't equal to anything, not even to itself."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "A costly example",
+          "text": "In 1991, an air-defence system counted time in tenths of a second with a rounded value. After 100 hours of operation it was off by a third of a second, enough to miss its target."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A shop computes 3 × 19.99 with doubles and gets 59.97 on the screen. Is everything fine?",
+          "answer": "The screen rounds. Inside, the value is slightly off, and after thousands of bookings the sums no longer match."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What does the Code Sandbox print for `0.1 + 0.2 == 0.3`?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dac998d5bd4686f997a938655529791b28a812f66a5fd2aae42afe0077891078"
+            ]
+          },
+          "hints": [
+            "The two sides differ in the last digit."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In which unit should a program store the price 19.99, to calculate exactly?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f0d520d7ab20acfce00dbc024f04877fe3fa1881b468547f7c35fa1f9843d74e",
+              "e5b52aaf3efb98de7600c1fa8ab73e7941fa286b372a9515faf40010360536b4",
+              "a59771d491b8ad05551adfba41c8628b4646ea7075ac61b7bd44d0c20b61648e",
+              "0a4b54f53a5f73dfb4a90e5f0a2234f3060a35c62103cc84c34d5d8d4b29c5fd"
+            ]
+          },
+          "hints": [
+            "Use whole numbers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "A Picture That Breaks the Loader",
+      "gist": "The loader multiplies width, height and four. For one uploaded picture the product doesn't fit into 32 bits, so the reserved block is far too small.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now a real pattern. The program `load.c` reads pictures from users. Each pixel needs 4 bytes, so it reserves width × height × 4 bytes."
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "uint32_t size = width * height * 4;\nunsigned char *pixels = malloc(size);\n/* ... then width * height pixels are copied into the block ... */",
+          "caption": "The heart of load.c"
+        },
+        {
+          "type": "p",
+          "text": "Width and height come from the file. **The person who sends the file chooses them.** If the product is larger than 32 bits, only the lower bits remain. The program reserves a small block and copies a huge picture into it."
+        },
+        {
+          "type": "p",
+          "text": "What follows is a **heap buffer overflow**: foreign data lands on top of other data in memory. Many attacks on picture and video players began exactly like this."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ gcc load.c -o load && ./load uploads/cat.img",
+          "caption": "Build it and load a normal picture"
+        },
+        {
+          "type": "p",
+          "text": "One of the files in `uploads` was not made by a camera."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the sizes: `grep -H . uploads/*`",
+          "Load the suspicious picture with `./load` and compare the block with what is needed"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`for f in uploads/*; do ./load $f; done` tries them all.",
+          "`asint u32 65536x16385x4` shows the exact product and what is left of it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which file makes the loader crash?",
+          "kind": "answer",
+          "format": "******.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c0d8034ebb520340e90a40c37c85bd1279980cc78591fe736f4b513146d1d23e",
+              "653bc4de8a222d6357a210b252aec1de07dc833b6b17ede928aadbfe08cbcab7"
+            ]
+          },
+          "hints": [
+            "Two dimensions look strange: one is a power of two, the other one is just above one."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many bytes does the loader reserve for it?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e6ee4a5b7dad20d97ff5fbd444f2d131193a6d263b01d09477456dfe8a353cc6",
+              "2ba802b695221a8bdd5ce9451cf3fbd323860a4e49f8f4e0143523394824f801"
+            ]
+          },
+          "hints": [
+            "The program prints it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Repair It",
+      "gist": "Test whether the product would be too large before you calculate it, or calculate in a wider type from the first step on.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A check after the multiplication comes too late, because the wrong number looks harmless. Two repairs work:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "if (height != 0 && width > UINT32_MAX / 4 / height) return NULL;\nuint32_t size = width * height * 4;",
+          "caption": "Repair 1: divide instead of multiplying"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "size_t size = (size_t)width * height * 4;",
+          "caption": "Repair 2: calculate in 64 bits from the start"
+        },
+        {
+          "type": "p",
+          "text": "In the second one, the **cast** matters. Without it, C multiplies in 32 bits first and widens the wrong result afterwards."
+        },
+        {
+          "type": "p",
+          "text": "Even with a correct size, set a limit. Nobody needs a picture with 200,000 pixels on each side."
+        },
+        {
+          "type": "p",
+          "text": "GCC and Clang also offer `__builtin_mul_overflow(a, b, &result)`. It returns true when the result doesn't fit."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Search for this pattern in every review: **a size from outside, multiplied or added, then used to reserve memory**. Languages such as Python have integers without a limit. Rust stops with an error in debug builds, and Java wraps around silently."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the first repair divide?",
+          "answer": "A division can't overflow. It asks \"would it fit?\" without calculating the dangerous product."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have seen what C does with numbers. The next room shows the machine code behind it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `load.c` with one of the two methods, for example in `nano load.c`",
+          "Build it again and load the suspicious picture with `./load`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sed -i 's/uint32_t size = width/size_t size = (size_t)width/' load.c` does repair 2 in one line."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does the repaired loader print for the suspicious picture, besides \"rejected, too large\"?",
+          "kind": "flag",
+          "format": "THM{*****_******_***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8fc1f184bce6bd138f8ae008aa64c612dac30423fab5bae3e199b62ec02562af"
+            ]
+          },
+          "hints": [
+            "Change the line with `size`, build again and run the loader with that file."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What must stand in front of `width`, so that C calculates in 64 bits from the start?",
+          "kind": "answer",
+          "format": "(****_*)",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cfd5fbf6ce41771d6e8026d26bdbf8d57c63cd343261a5a3b242e40578087fc2",
+              "2450af975f70a4b47ce64845767e79aef72e0eaf5f39a76ebf5add14a8f259f9",
+              "a440490db02159a0cf3499cd127d58b82319f0a207fe048c863051dd1408bfd2",
+              "5a521cc92c9d1f3e18bc26f6cb084304e5ce4eddb9577320106f7a61d3182124"
+            ]
+          },
+          "hints": [
+            "Look at the second repair."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know where numbers end, and which line of code to look at twice.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

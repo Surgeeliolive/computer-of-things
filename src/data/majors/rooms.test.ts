@@ -19,7 +19,7 @@ const plays: Record<string, Record<string, Play>> = Object.assign(
 )
 
 /** Commands that succeed without printing anything. */
-const SILENT = /^(cd|mkdir|touch|cp|mv|rm|chmod|export|clear)\b/
+const SILENT = /^((sudo )?(cd|mkdir|touch|cp|mv|rm|chmod|chown|export|clear|gcc|make|javac)\b|sed -i|git (add|switch|checkout|branch \S)|\w+=)|[^2&]>\s*\S+$/
 
 const questionsOf = (room: RoomContent): Question[] => room.tasks.flatMap((t) => t.questions)
 
@@ -34,7 +34,7 @@ function play(room: RoomContent, { run, code }: Play): string {
 
 /** Is the answer somewhere in this text, as a word or a word without its punctuation? */
 async function shows(question: Question, text: string): Promise<boolean> {
-  const words = new Set([...(text.match(/THM\{[^}]+\}/g) ?? []), ...text.split(/\s+/).flatMap((w) => [w, w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}}]+$/gu, ''), ...w.split(/[^\p{L}\p{N}.-]+/u)])])
+  const words = new Set([...(text.match(/THM\{[^}]+\}/g) ?? []), ...text.split(/\n|\s{2,}/).map((l) => l.trim()), ...text.split(/\s+/).flatMap((w) => [w, w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}}]+$/gu, ''), ...w.split(/[^\p{L}\p{N}.-]+/u)])])
   for (const word of words) if (word && (await checkAnswer(question, word))) return true
   return false
 }
@@ -45,7 +45,12 @@ describe.each(Object.values(ROOMS))('room $id', (room) => {
     task.blocks.flatMap((block) => {
       if (block.type !== 'code' || block.lang !== 'shell') return []
       const lines = block.code.split('\n')
-      const typed = lines.some((l) => l.includes('$ ')) ? lines.filter((l) => l.includes('$ ')).map((l) => l.slice(l.indexOf('$ ') + 2)) : lines
+      const powershell = /^PS [^>]*> /
+      const typed = lines.some((l) => powershell.test(l))
+        ? lines.filter((l) => powershell.test(l)).map((l) => l.replace(powershell, ''))
+        : lines.some((l) => l.includes('$ '))
+          ? lines.filter((l) => l.includes('$ ')).map((l) => l.slice(l.indexOf('$ ') + 2))
+          : lines
       return [typed.map((l) => l.replace(/\s+#.*$/, '').trim()).filter(Boolean)]
     }),
   )
@@ -53,9 +58,11 @@ describe.each(Object.values(ROOMS))('room $id', (room) => {
   it.skipIf(!examples.length)('has examples that work in its own lab', () => {
     const broken = examples.flatMap((lines) => {
       const shell = new Shell(room.lab)
+      // Showing an error that was saved with 2> is the point of the example, not a mistake in it.
+      const saved = lines.flatMap((l) => /2>\s*(\w[\w./-]*)/.exec(l)?.[1] ?? [])
       return lines.flatMap((command) => {
         const text = shell.submit(command).chunks.map((c) => c.text).join('')
-        const failed = /command not found|No such file/i.test(text) || (!text.trim() && !SILENT.test(command))
+        const failed = (/command not found|No such file/i.test(text) && !saved.some((file) => command.includes(file))) || (!text.trim() && !SILENT.test(command))
         return failed ? [`${command}: ${text}`] : []
       })
     })
@@ -64,7 +71,7 @@ describe.each(Object.values(ROOMS))('room $id', (room) => {
 
   it('hides only flags that a question asks for', async () => {
     const orphans: string[] = []
-    for (const flag of new Set(JSON.stringify(room.lab).match(/THM\{[^}]+\}/g))) {
+    for (const flag of new Set(JSON.stringify(room.lab).match(/THM\{[^}\\"\s]+\}/g))) {
       const asked = await Promise.all(questions.map((q) => checkAnswer(q, flag)))
       if (questions.filter((q, i) => q.kind === 'flag' && asked[i]).length !== 1) orphans.push(flag)
     }

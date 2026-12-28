@@ -1,5 +1,5 @@
 // Renders a lesson's content blocks: text, code, callouts, tables, videos and diagrams.
-import { Brain, Check, CircleCheckBig, CirclePlay, Copy, ExternalLink, Info, Lightbulb, Scale, Target, TriangleExclamationPoint, WifiOff } from 'lucide-react'
+import { Brain, Check, CircleCheckBig, CirclePlay, Copy, ExternalLink, Info, Lightbulb, LoaderCircle, Scale, Target, TriangleExclamationPoint, WifiOff } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Rich } from '../components/ui'
 import { TRACK_LIST } from '../data/majors'
@@ -51,7 +51,22 @@ export function CopyButton({ text, className = '' }: { text: string; className?:
 }
 
 /** Prompts and comments get a little colour; everything else stays plain. */
+/** What a learner wants to copy from an example with prompts: the commands only. */
+function typedLines(code: string): string {
+  const typed = code.split('\n').flatMap((l) => /^(?:\S+@\S+?:\S+?[$#]|PS [^>]*>) (.*)$/.exec(l)?.[1] ?? [])
+  return typed.length ? typed.join('\n') : code
+}
+
 function shellLine(line: string, key: number): ReactNode {
+  const powershell = /^(PS [^>]*>) ?(.*)$/.exec(line)
+  if (powershell) {
+    return (
+      <span key={key}>
+        <span className="text-tool">{powershell[1]}</span> {powershell[2]}
+        {'\n'}
+      </span>
+    )
+  }
   const prompt = /^(\S+@\S+?):(\S+?)([$#]) ?(.*)$/.exec(line)
   if (prompt) {
     return (
@@ -83,7 +98,7 @@ function CodeBlock({ code, lang, caption }: { code: string; lang?: string; capti
     <figure>
       <div className="group relative rounded-md border border-line bg-chrome">
         <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.65] text-[#d7dce4]">{lang === 'shell' ? code.split('\n').map(shellLine) : code}</pre>
-        <CopyButton text={code} className="absolute right-1.5 top-1.5 bg-chrome opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />
+        <CopyButton text={lang === 'shell' ? typedLines(code) : code} className="absolute right-1.5 top-1.5 bg-chrome opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />
       </div>
       {caption && <figcaption className="mt-2 text-[13px] text-ink-mute">{caption}</figcaption>}
     </figure>
@@ -93,6 +108,7 @@ function CodeBlock({ code, lang, caption }: { code: string; lang?: string; capti
 /** Shows only a thumbnail until it is clicked, so YouTube loads nothing before the learner asks for it. */
 export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; title: string; channel?: string }) {
   const [playing, setPlaying] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [offline, setOffline] = useState(false)
   return (
     <figure className="min-w-0">
@@ -105,6 +121,7 @@ export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; t
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
+            onLoad={() => setLoading(false)}
           />
         ) : (
           <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} className="group absolute inset-0 h-full w-full">
@@ -133,7 +150,14 @@ export function VideoEmbed({ youtubeId, title, channel }: { youtubeId: string; t
       <figcaption className="mt-2 flex items-start justify-between gap-4 text-[13px]">
         <span className="min-w-0 text-ink-dim">
           {title}
-          {channel && <span className="block text-ink-mute">{channel} on YouTube</span>}
+          {/* The box stays black until YouTube's player has arrived. This sits below it, because a video can start before its page has finished loading. */}
+          {playing && loading ? (
+            <span role="status" className="flex items-center gap-1.5 text-ink-mute">
+              <LoaderCircle size={13} className="shrink-0 animate-spin" /> Loading from YouTube. On a slow connection this can take a minute or two.
+            </span>
+          ) : (
+            channel && <span className="block text-ink-mute">{channel} on YouTube</span>
+          )}
         </span>
         <button
           type="button"

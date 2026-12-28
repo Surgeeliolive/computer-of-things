@@ -23,6 +23,17 @@ export function parseExpression(source: string, line: number): Expr {
   return e
 }
 
+/** Does this body belong to a generator? Functions and classes inside it don't count. */
+export function hasYield(stmts: Stmt[]): boolean {
+  return stmts.some((s) => {
+    if (s.k === 'yield') return true
+    if (s.k === 'def' || s.k === 'class') return false
+    if ('body' in s && hasYield(s.body)) return true
+    if ('orelse' in s && hasYield(s.orelse)) return true
+    return s.k === 'try' && (hasYield(s.final) || s.handlers.some((h) => hasYield(h.body)))
+  })
+}
+
 class Parser {
   private tokens: Token[]
   private pos = 0
@@ -94,6 +105,16 @@ class Parser {
 
   private statement(): Stmt[] {
     const t = this.peek()
+    if (this.isOp('@')) {
+      const decorators: Expr[] = []
+      while (this.eatOp('@')) {
+        decorators.push(this.test())
+        while (this.peek().type === 'NEWLINE') this.pos++
+      }
+      const stmt = this.compound()
+      if (stmt.k !== 'def' && stmt.k !== 'class') throw syntaxError('invalid syntax', stmt.line)
+      return [{ ...stmt, decorators }]
+    }
     if (t.type === 'NAME' && COMPOUND.has(t.value)) return [this.compound()]
     return this.simpleLine()
   }
@@ -167,7 +188,7 @@ class Parser {
         this.expectOp(')')
         if (this.eatOp('->')) this.test()
         const body = this.block()
-        return { k: 'def', name, params, body, line }
+        return { k: 'def', name, params, body, gen: hasYield(body), line }
       }
       case 'try': {
         const body = this.block()
@@ -197,7 +218,18 @@ class Parser {
         return { k: 'with', items, body, line }
       }
       case 'class':
-        throw syntaxError('classes are not supported in this sandbox yet', line)
+      {
+        const name = this.expectName()
+        const bases: Expr[] = []
+        if (this.eatOp('(')) {
+          while (!this.isOp(')')) {
+            bases.push(this.test())
+            if (!this.eatOp(',')) break
+          }
+          this.expectOp(')')
+        }
+        return { k: 'class', name, bases, body: this.block(), line }
+      }
       default:
         throw syntaxError(`'${t.value}' statements are not supported in this sandbox`, line)
     }
@@ -206,8 +238,13 @@ class Parser {
   private params(close: string): Param[] {
     const params: Param[] = []
     while (!this.isOp(close)) {
-      if (this.eatOp('**')) throw syntaxError('**kwargs is not supported in this sandbox', this.peek().line)
+      if (this.eatOp('**')) {
+        params.push({ name: this.expectName(), default: null, dstar: true })
+        this.eatOp(',')
+        continue
+      }
       const star = this.eatOp('*')
+      if (star && this.eatOp(',')) continue // a bare * only marks what follows as keyword-only
       const name = this.expectName()
       if (close === ')' && this.eatOp(':')) this.test() // annotation
       const def = !star && this.eatOp('=') ? this.test() : null
@@ -222,6 +259,8 @@ class Parser {
     const line = t.line
     if (t.type === 'NAME') {
       switch (t.value) {
+        case 'yield':
+          return this.yieldStmt(null, line)
         case 'pass':
           this.pos++
           return { k: 'pass', line }
@@ -305,6 +344,7 @@ class Parser {
       const targets: Target[] = [this.toTarget(first)]
       let value: Expr = first
       while (this.eatOp('=')) {
+        if (this.isKw('yield') && targets.length === 1) return this.yieldStmt(targets[0], line)
         value = this.testlist()
         if (this.isOp('=')) targets.push(this.toTarget(value))
       }
@@ -318,6 +358,13 @@ class Parser {
       return { k: 'aug', target, op: op.value.slice(0, -1), value: this.testlist(), line }
     }
     return { k: 'expr', e: first, line }
+  }
+
+  private yieldStmt(target: Target | null, line: number): Stmt {
+    this.pos++
+    const from = this.eatKw('from')
+    const e = this.atLineEnd() ? null : this.testlist()
+    return { k: 'yield', e, from, target, line }
   }
 
   private atLineEnd(): boolean {
@@ -334,8 +381,13 @@ class Parser {
       case 'attr':
         return { k: 'attr', obj: e.obj, name: e.name }
       case 'tuple':
-      case 'list':
-        return { k: 'tuple', items: e.items.map((x) => this.toTarget(x)) }
+      case 'list': {
+        const items = e.items.map((x) => this.toTarget(x))
+        if (items.filter((x) => x.k === 'star').length > 1) throw syntaxError('multiple starred expressions in assignment', this.peek().line)
+        return { k: 'tuple', items }
+      }
+      case 'star':
+        return { k: 'star', target: this.toTarget(e.e) }
       default:
         throw syntaxError('cannot assign to expression', this.peek().line)
     }
@@ -343,12 +395,13 @@ class Parser {
 
   /** `for` targets: primaries separated by commas (stops before `in`). */
   private targetList(): Target {
-    const items = [this.toTarget(this.primary())]
+    const one = (): Target => (this.eatOp('*') ? { k: 'star', target: this.toTarget(this.primary()) } : this.toTarget(this.primary()))
+    const items = [one()]
     let tuple = false
     while (this.eatOp(',')) {
       tuple = true
       if (this.isKw('in')) break
-      items.push(this.toTarget(this.primary()))
+      items.push(one())
     }
     return tuple ? { k: 'tuple', items } : items[0]
   }
@@ -356,14 +409,25 @@ class Parser {
   /* ------------------------------ expressions ------------------------------ */
 
   testlist(): Expr {
-    const first = this.test()
-    if (!this.isOp(',')) return first
+    const first = this.starTest()
+    if (!this.isOp(',')) return this.plain(first)
     const items = [first]
     while (this.eatOp(',')) {
       if (this.atLineEnd() || this.isOp('=') || this.isOp(')') || this.isOp(':') || AUG_OPS.has(this.peek().value)) break
-      items.push(this.test())
+      items.push(this.starTest())
     }
     return { k: 'tuple', items }
+  }
+
+  /** An item of a list, tuple, set or call: `x` or `*x`. */
+  private starTest(): Expr {
+    return this.eatOp('*') ? { k: 'star', e: this.orTest() } : this.test()
+  }
+
+  /** `*x` makes no sense on its own. */
+  private plain(e: Expr): Expr {
+    if (e.k === 'star') throw syntaxError("can't use starred expression here", this.peek().line)
+    return e
   }
 
   /** test with optional walrus (x := value). */
@@ -494,11 +558,12 @@ class Parser {
 
   private callArgs(fn: Expr): Expr {
     const args: Expr[] = []
-    const kwargs: [string, Expr][] = []
-    let starArgs: Expr | null = null
+    const kwargs: [string | null, Expr][] = []
     while (!this.isOp(')')) {
-      if (this.eatOp('*')) {
-        starArgs = this.test()
+      if (this.eatOp('**')) {
+        kwargs.push([null, this.test()])
+      } else if (this.isOp('*')) {
+        args.push(this.starTest())
       } else if (this.peek().type === 'NAME' && this.isOp('=', 1)) {
         const name = this.next().value
         this.pos++
@@ -512,7 +577,7 @@ class Parser {
       if (!this.eatOp(',')) break
     }
     this.expectOp(')')
-    return { k: 'call', fn, args, kwargs, starArgs }
+    return { k: 'call', fn, args, kwargs }
   }
 
   private subscript(): Expr {
@@ -570,24 +635,24 @@ class Parser {
     }
     if (this.eatOp('(')) {
       if (this.eatOp(')')) return { k: 'tuple', items: [] }
-      const first = this.test()
+      const first = this.starTest()
       if (this.isKw('for')) {
         const gens = this.compFor()
         this.expectOp(')')
         return { k: 'comp', kind: 'gen', elt: first, val: null, gens }
       }
-      if (this.eatOp(')')) return first
+      if (this.eatOp(')')) return this.plain(first)
       const items = [first]
       while (this.eatOp(',')) {
         if (this.isOp(')')) break
-        items.push(this.test())
+        items.push(this.starTest())
       }
       this.expectOp(')')
       return { k: 'tuple', items }
     }
     if (this.eatOp('[')) {
       if (this.eatOp(']')) return { k: 'list', items: [] }
-      const first = this.test()
+      const first = this.starTest()
       if (this.isKw('for')) {
         const gens = this.compFor()
         this.expectOp(']')
@@ -596,24 +661,29 @@ class Parser {
       const items = [first]
       while (this.eatOp(',')) {
         if (this.isOp(']')) break
-        items.push(this.test())
+        items.push(this.starTest())
       }
       this.expectOp(']')
       return { k: 'list', items }
     }
     if (this.eatOp('{')) {
       if (this.eatOp('}')) return { k: 'dict', entries: [] }
-      const first = this.test()
-      if (this.eatOp(':')) {
-        const val = this.test()
-        if (this.isKw('for')) {
+      const merge = this.eatOp('**')
+      const first = merge ? this.orTest() : this.starTest()
+      if (merge || this.eatOp(':')) {
+        const val = merge ? first : this.test()
+        if (!merge && this.isKw('for')) {
           const gens = this.compFor()
           this.expectOp('}')
           return { k: 'comp', kind: 'dict', elt: first, val, gens }
         }
-        const entries: [Expr, Expr][] = [[first, val]]
+        const entries: [Expr | null, Expr][] = [[merge ? null : first, val]]
         while (this.eatOp(',')) {
           if (this.isOp('}')) break
+          if (this.eatOp('**')) {
+            entries.push([null, this.orTest()])
+            continue
+          }
           const key = this.test()
           this.expectOp(':')
           entries.push([key, this.test()])
@@ -629,7 +699,7 @@ class Parser {
       const items = [first]
       while (this.eatOp(',')) {
         if (this.isOp('}')) break
-        items.push(this.test())
+        items.push(this.starTest())
       }
       this.expectOp('}')
       return { k: 'set', items }
@@ -683,7 +753,6 @@ export function decodeEscapes(body: string, isBytes: boolean, line: number): str
       case 'n': out += '\n'; break
       case 't': out += '\t'; break
       case 'r': out += '\r'; break
-      case '0': out += '\0'; break
       case 'a': out += '\x07'; break
       case 'b': out += '\b'; break
       case 'f': out += '\f'; break
@@ -709,8 +778,21 @@ export function decodeEscapes(body: string, isBytes: boolean, line: number): str
         }
         out += '\\u'
         break
-      default:
-        out += '\\' + (n ?? '')
+      case 'U': {
+        const hex = body.slice(i + 1, i + 9)
+        if (isBytes) { out += '\\U'; break }
+        if (!/^00(0\d|0[a-fA-F]|10)[0-9a-fA-F]{4}$/.test(hex)) throw syntaxError('invalid \\U escape', line)
+        out += String.fromCodePoint(parseInt(hex, 16))
+        i += 8
+        break
+      }
+      default: {
+        const octal = /^[0-7]{1,3}/.exec(body.slice(i, i + 3))?.[0]
+        if (octal) {
+          out += String.fromCharCode(parseInt(octal, 8))
+          i += octal.length - 1
+        } else out += '\\' + (n ?? '')
+      }
     }
   }
   return out

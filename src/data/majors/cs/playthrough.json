@@ -46,6 +46,182 @@
       ]
     }
   },
+  "cs-p2-m1-r1": {
+    "t4-q1": {
+      "run": [
+        "guess",
+        "500",
+        "750",
+        "625",
+        "562",
+        "593",
+        "609",
+        "617",
+        "621",
+        "619",
+        "618"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "guess",
+        "500",
+        "750",
+        "625",
+        "562",
+        "593",
+        "609",
+        "617",
+        "621",
+        "619",
+        "618",
+        "echo 618"
+      ]
+    },
+    "t5-q1": {
+      "code": "best = 0\nrecords = 0\nfor line in open(\"numbers.txt\"):\n    n = int(line)\n    if n > best:\n        best = n\n        records = records + 1\nprint(records)\n"
+    }
+  },
+  "cs-p2-m1-r2": {
+    "t4-q1": {
+      "code": "failed = {}\nfor line in open(\"logins.txt\"):\n    time, user, result = line.split()\n    if result == \"FAILED\":\n        failed[user] = failed.get(user, 0) + 1\nprint(max(failed, key=failed.get))\n"
+    },
+    "t4-q2": {
+      "code": "failed = {}\nfor line in open(\"logins.txt\"):\n    time, user, result = line.split()\n    if result == \"FAILED\":\n        failed[user] = failed.get(user, 0) + 1\nprint(max(failed.values()))\n"
+    },
+    "t5-q1": {
+      "code": "print(\"\".join(chr(int(n) - 7) for n in open(\"codes.txt\").read().split()))\n"
+    }
+  },
+  "cs-p2-m1-r3": {
+    "t4-q1": {
+      "run": [
+        "find archive -type f | wc -l"
+      ]
+    },
+    "t4-q2": {
+      "code": "import os\ndef search(folder):\n    found = []\n    for name in os.listdir(folder):\n        path = folder + \"/\" + name\n        if os.path.isdir(path):\n            found += search(path)\n        else:\n            found.append(open(path).read().strip())\n    return found\nprint(\"\".join(p[3:] for p in sorted(search(\"archive\"))))\n"
+    }
+  },
+  "cs-p2-m1-r4": {
+    "t2-q1": {
+      "run": [
+        "gcc swap.c -o swap"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "sed -i 's/swap(x, y)/swap(\\&x, \\&y)/' swap.c",
+        "gcc swap.c -o swap",
+        "./swap"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "gcc -g -fsanitize=address badge.c -o badge",
+        "./badge"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i 's/name\\[8\\]/name[13]/' badge.c",
+        "gcc -g -fsanitize=address badge.c -o badge",
+        "./badge"
+      ]
+    }
+  },
+  "cs-p2-m1-r5": {
+    "t1-q2": {
+      "run": [
+        "quiz",
+        "40",
+        "22",
+        "10",
+        "0x2010",
+        "3"
+      ]
+    },
+    "t2-q2": {
+      "code": "mem = {}\nfor line in open(\"memory.txt\"):\n    address, data = line.split(\": \")\n    for i, byte in enumerate(data.split()):\n        mem[int(address, 16) + i] = int(byte, 16)\na = mem[0x1008] + mem[0x1009] * 256\nword = \"\"\nwhile mem[a]:\n    word += chr(mem[a])\n    a += 1\nprint(word)\n"
+    },
+    "t3-q1": {
+      "run": [
+        "grep \"^1010\" memory.txt | awk '{print \"0x\" $3 $2}'"
+      ]
+    },
+    "t3-q2": {
+      "code": "mem = {}\nfor line in open(\"memory.txt\"):\n    address, data = line.split(\": \")\n    for i, byte in enumerate(data.split()):\n        mem[int(address, 16) + i] = int(byte, 16)\ndef pointer(a):\n    return mem[a] + mem[a + 1] * 256 + mem[a + 2] * 65536 + mem[a + 3] * 16777216\nat, text = pointer(0x1010), \"\"\nwhile at != 0:\n    text += chr(mem[at])\n    at = pointer(at + 4)\nprint(text)\n"
+    }
+  },
+  "cs-p2-m2-r1": {
+    "t3-q1": {
+      "code": "n = 0\nwhile all((n * n + n + 41) % d for d in range(2, 60) if d < n * n + n + 41):\n    n += 1\nprint(n)\n"
+    },
+    "t5-q1": {
+      "code": "for c in [\"Ana\", \"Ben\", \"Cem\", \"Dia\", \"Eli\"]:\n    s = [c in (\"Ben\", \"Dia\"), c != \"Ben\", c in (\"Ana\", \"Eli\"), c != \"Cem\", c in (\"Cem\", \"Dia\")]\n    if sum(s) == 4:\n        print(c)\n"
+    },
+    "t5-q2": {
+      "run": [
+        "solve",
+        "Dia",
+        "Cem"
+      ]
+    }
+  },
+  "cs-p2-m2-r2": {
+    "t4-q1": {
+      "code": "d = 1.0\nfor i in range(23):\n    d = d * (365 - i) / 365\nprint(round((1 - d) * 100, 1))\n"
+    },
+    "t5-q1": {
+      "run": [
+        "comm -12 left.txt vpn.txt | wc -l"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "audit",
+        "3",
+        "3",
+        "19"
+      ]
+    }
+  },
+  "cs-p2-m2-r3": {
+    "t1-q2": {
+      "run": [
+        "tr ' ' '\\n' < network.txt | sort | uniq -c | sort -rn | head -1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "grep -E \"switch1|switch2\" network.txt | tr ' ' '\\n' | sort | uniq -c | sort -rn | sed -n 3p"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep -c firewall network.txt"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "wc -l < letters.txt"
+      ]
+    },
+    "t5-q2": {
+      "code": "edges = [line.split() for line in open(\"before.txt\")]\nletter = dict(line.split() for line in open(\"letters.txt\"))\nwaiting = {t: 0 for t in letter}\nfor a, b in edges:\n    waiting[b] += 1\nready, text = [t for t in waiting if waiting[t] == 0], \"\"\nwhile ready:\n    task = ready.pop()\n    text += letter[task]\n    for a, b in edges:\n        if a == task:\n            waiting[b] -= 1\n            if waiting[b] == 0:\n                ready.append(b)\nprint(text)\n"
+    }
+  },
+  "cs-p2-m2-r4": {
+    "t5-q1": {
+      "code": "n = 9523\np = 2\nwhile n % p:\n    p += 1\nprint(p)\n"
+    },
+    "t5-q2": {
+      "code": "print(pow(5, -1, 9328))\n"
+    },
+    "t5-q3": {
+      "code": "print(\"\".join(chr(pow(int(c), 5597, 9523)) for c in open(\"message.txt\").read().split()))\n"
+    }
+  },
   "cs-p2-m3-r1": {
     "t4-q2": {
       "run": [
@@ -60,6 +236,1725 @@
     },
     "t6-q2": {
       "code": "stack = []\nresult = \"\"\nfor line in open(\"vault/events.txt\").read().strip().split(\"\\n\"):\n    step = line.split()\n    if step[0] == \"push\":\n        stack.append(step[1])\n    else:\n        result = result + stack.pop()\nprint(result)\n"
+    }
+  },
+  "cs-p2-m3-r2": {
+    "t5-q1": {
+      "code": "def bucket(name):\n    h = 0\n    for c in name:\n        h = (h * 31 + ord(c)) % 64\n    return h\ncount = [0] * 64\nfor line in open(\"requests.log\"):\n    count[bucket(line.split()[1])] += 1\nprint(count.index(max(count)))\n"
+    },
+    "t5-q2": {
+      "run": [
+        "report",
+        "13",
+        "46",
+        "203.0.113.77"
+      ]
+    }
+  },
+  "cs-p2-m3-r3": {
+    "t4-q2": {
+      "run": [
+        "awk '/value/ {print $7}' heap.txt"
+      ]
+    },
+    "t5-q1": {
+      "code": "tree = {}\nfor line in open(\"tree.txt\"):\n    number, left, right, letter = line.split()\n    tree[number] = (left, right, letter)\ndef walk(n):\n    return \"\" if n == \"-\" else walk(tree[n][0]) + tree[n][2] + walk(tree[n][1])\nprint(walk(\"104\"))\n"
+    },
+    "t5-q2": {
+      "code": "tree = {}\nfor line in open(\"tree.txt\"):\n    number, left, right, letter = line.split()\n    tree[number] = (left, right, letter)\ndef levels(n):\n    return 0 if n == \"-\" else 1 + max(levels(tree[n][0]), levels(tree[n][1]))\nprint(levels(\"104\"))\n"
+    },
+    "t5-q3": {
+      "run": [
+        "grep -c -- \"- -\" tree.txt"
+      ]
+    }
+  },
+  "cs-p2-m3-r4": {
+    "t4-q1": {
+      "code": "maze = open(\"maze.txt\").read().split(\"\\n\")\nstart, goal = (1, 1), (39, 15)\ncame, queue = {start: None}, [start]\nwhile queue:\n    x, y = queue.pop(0)\n    for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n        if maze[n[1]][n[0]] != \"#\" and n not in came:\n            came[n] = (x, y)\n            queue.append(n)\nway, at = [], goal\nwhile at:\n    way.append(at)\n    at = came[at]\nway.reverse()\nprint(len(way) - 1)\n"
+    },
+    "t4-q2": {
+      "code": "maze = open(\"maze.txt\").read().split(\"\\n\")\nstart, goal = (1, 1), (39, 15)\ncame, queue = {start: None}, [start]\nwhile queue:\n    x, y = queue.pop(0)\n    for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n        if maze[n[1]][n[0]] != \"#\" and n not in came:\n            came[n] = (x, y)\n            queue.append(n)\nway, at = [], goal\nwhile at:\n    way.append(at)\n    at = came[at]\nway.reverse()\nprint(\"\".join(maze[y][x] for x, y in way if maze[y][x] not in \".@$\"))\n"
+    }
+  },
+  "cs-p2-m4-r1": {
+    "t1-q2": {
+      "run": [
+        "cd shop",
+        "git log --oneline | wc -l"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "cd shop",
+        "git blame price.py | grep round | cut -c 10-14"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cd shop",
+        "git show HEAD | grep \"^-SHIPPING\""
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "cd shop",
+        "git merge free-shipping"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "cd shop",
+        "git merge free-shipping",
+        "sed -i '/^<<<<<<<\\|^=======\\|^>>>>>>>\\|round(gross + SHIPPING/d' price.py",
+        "sed -i 's/return gross if net >= 50 else gross + SHIPPING/return round(gross if net >= 50 else gross + SHIPPING, 2)/' price.py",
+        "git add price.py",
+        "git commit -m \"Merge free shipping\"",
+        "review"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "cd shop",
+        "git log -p payment.ini"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "cd shop",
+        "git log payment.ini | grep Author | tail -1"
+      ]
+    }
+  },
+  "cs-p2-m4-r2": {
+    "t1-q2": {
+      "run": [
+        "bash greet.sh ; echo $?"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "grep -l ERROR logs/*.log | wc -l"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "wc -l < \"logs/app one.log\""
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "head -1 order.txt"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "while read name; do cat \"download/$name\"; done < order.txt | tr -d '\\n'"
+      ]
+    }
+  },
+  "cs-p2-m4-r3": {
+    "t1-q2": {
+      "run": [
+        "grep -v == requirements.txt | cut -d'>' -f1"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "python3 cart.py | grep -c FAILED"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "python3 cart.py | grep FAILED | cut -d: -f1 | cut -c 9-"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "grep \"tests failed\" last-run.log | cut -c 18"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep skipped last-run.log"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "ci"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i 's/requests>=2.31/requests==2.31.0/' requirements.txt",
+        "sed -i 's/s > 100/s >= 100/' cart.py",
+        "ci"
+      ]
+    }
+  },
+  "cs-p2-m4-r4": {
+    "t2-q1": {
+      "run": [
+        "python3 report.py"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "grep -v \";\" sales.txt"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "trybuild 86",
+        "trybuild 87"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "sed -i '/^#/d' sales.txt",
+        "python3 report.py"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i '/^#/d' sales.txt",
+        "sed -i 's/decode(row))/decode(rows))/' report.py",
+        "sed -i 's/range(1, len/range(0, len/' report.py",
+        "python3 report.py"
+      ]
+    }
+  },
+  "cs-p3-m1-r1": {
+    "t3-q1": {
+      "run": [
+        "steps alpha 1000"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "steps alpha 2000",
+        "classify",
+        "alpha",
+        "beta",
+        "gamma"
+      ]
+    },
+    "t4-q1": {
+      "code": "names = open(\"names.txt\").read().split()\nn = len(names)\nsteps = 0\nfor i in range(n):\n    for j in range(i + 1, n):\n        steps += 1\nprint(\"steps:\", steps)\n"
+    },
+    "t4-q2": {
+      "code": "seen = set()\nfor name in open(\"names.txt\").read().split():\n    if name in seen:\n        print(\"twice:\", name)\n    seen.add(name)\n"
+    },
+    "t5-q1": {
+      "run": [
+        "rxtest 12"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "sort -k3 -n forms.log | tail -1"
+      ]
+    }
+  },
+  "cs-p3-m1-r2": {
+    "t2-q1": {
+      "run": [
+        "probe --reset",
+        "probe 499",
+        "probe 249",
+        "probe 374",
+        "probe 436",
+        "probe 467",
+        "probe 451",
+        "probe 443",
+        "probe 439",
+        "probe 437"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "probe 437"
+      ]
+    },
+    "t3-q1": {
+      "code": "a = [242, 431, 434, 472, 572, 596, 644, 686, 783, 855, 924, 960]\nb = [298, 396, 466, 512, 515, 616, 784, 889, 977]\nout = []\ni = j = 0\nwhile i < len(a) and j < len(b):\n    if a[i] <= b[j]:\n        out.append(a[i]); i += 1\n    else:\n        out.append(b[j]); j += 1\nout += a[i:] + b[j:]\nprint(\"checksum:\", sum(k * x for k, x in enumerate(out, 1)) % 9973)\n"
+    },
+    "t3-q2": {
+      "run": [
+        "seal",
+        "953"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "sortlab quick random.txt"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sortlab quick sorted.txt"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "sortlab insertion sorted.txt"
+      ]
+    }
+  },
+  "cs-p3-m1-r3": {
+    "t5-q1": {
+      "code": "graph = {}\nfor line in open(\"edges.txt\"):\n    a, b = line.split()\n    graph.setdefault(a, []).append(b)\ncame = {\"laptop-17\": None}\nqueue = [\"laptop-17\"]\nwhile queue:\n    here = queue.pop(0)\n    for there in graph.get(here, []):\n        if there not in came:\n            came[there] = here\n            queue.append(there)\nx = \"vault\"\nwhile x:\n    print(x)\n    x = came[x]\nprint(\"before db-main:\", came[\"db-main\"])\n"
+    },
+    "t5-q3": {
+      "run": [
+        "cut wiki build-srv"
+      ]
+    }
+  },
+  "cs-p3-m1-r4": {
+    "t3-q1": {
+      "code": "def distance(a, b):\n    row = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        new = [i]\n        for j, y in enumerate(b, 1):\n            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (x != y)))\n        row = new\n    return row[-1]\nnames = open(\"domains.txt\").read().split()\nnear = [n for n in names if distance(n, \"northbank\") <= 2]\nprint(near)\nprint(\"near:\", len(near))\n"
+    },
+    "t3-q2": {
+      "code": "def distance(a, b):\n    row = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        new = [i]\n        for j, y in enumerate(b, 1):\n            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (x != y)))\n        row = new\n    return row[-1]\nfor n in open(\"domains.txt\").read().split():\n    if distance(n, \"northbank\") == 2:\n        print(2, n)\n"
+    },
+    "t4-q1": {
+      "code": "updates = []\nfor line in open(\"patches.txt\"):\n    name, h, p = line.split()\n    updates.append((int(h), int(p)))\nhours = 10\nbest = [0] * (hours + 1)\nfor h, p in updates:\n    for t in range(hours, h - 1, -1):\n        best[t] = max(best[t], best[t - h] + p)\nprint(\"best:\", best[hours])\n"
+    },
+    "t4-q2": {
+      "run": [
+        "plan",
+        "47",
+        "47"
+      ]
+    }
+  },
+  "cs-p3-m2-r1": {
+    "t1-q1": {
+      "run": [
+        "asint i8 0xFE"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "asint u8 260"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "asint u16 70000"
+      ]
+    },
+    "t3-q1": {
+      "code": "print(0.1 + 0.2 == 0.3)\n"
+    },
+    "t4-q1": {
+      "run": [
+        "gcc load.c -o load",
+        "for f in uploads/*; do ./load $f | grep -q fault && basename $f; done"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "gcc load.c -o load",
+        "./load uploads/avatar.img | grep -o 'of [0-9]* bytes'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sed -i 's/uint32_t size = width/size_t size = (size_t)width/' load.c",
+        "gcc load.c -o load",
+        "./load uploads/avatar.img"
+      ]
+    }
+  },
+  "cs-p3-m2-r2": {
+    "t1-q2": {
+      "run": [
+        "x86 area.s rdi=12 rsi=5"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "x86 total.s"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "x86 total.s | grep -o '[0-9]* instructions'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "for c in 100 267 300; do x86 gate.s rdi=$c | grep -q 'rax = 1 ' && echo \"open with\" $c; done"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "x86 frame.s"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "gcc -O2 -S -masm=intel area.c -o - | grep -c '^ '"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "cat > count.s <<'E'",
+        "# long count_big(long *a, long n, long limit)",
+        "# rdi = address of the numbers, rsi = how many, rdx = limit",
+        "# Return in rax how many of the numbers are greater than limit.",
+        "count_big:",
+        "    xor  eax, eax",
+        "    xor  ecx, ecx",
+        ".next:",
+        "    cmp  rcx, rsi",
+        "    jge  .done",
+        "    cmp  [rdi + rcx*8], rdx",
+        "    jle  .skip",
+        "    inc  rax",
+        ".skip:",
+        "    inc  rcx",
+        "    jmp  .next",
+        ".done:",
+        "    ret",
+        "E",
+        "check count.s"
+      ]
+    }
+  },
+  "cs-p3-m2-r3": {
+    "t1-q1": {
+      "run": [
+        "nm main.o | grep greet | tr -d ' ' | cut -c1"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "nm greet.o | grep ' b '"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "readelf -h app | grep Entry"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "readelf -p .note.team app"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "ldd app | grep metrics | tr ' ' '\\n' | grep opt | xargs dirname"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "readelf -d app | grep -o RUNPATH"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "ls -ld /opt/shared/lib"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "patchelf --remove-rpath app",
+        "whichlib"
+      ]
+    }
+  },
+  "cs-p3-m2-r4": {
+    "t2-q1": {
+      "run": [
+        "heap one.heap | grep 'b = malloc' | grep -o '[0-9]* bytes'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "heap one.heap | grep 'd = malloc' | grep -o '0x[0-9a-f]*'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "heap bugs.heap | grep overflow | grep -o 'line [0-9]*'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "heap uaf.heap | grep -o 'use after free'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "awk '$1 == \"malloc\" { size[$2] = $3 } $1 == \"free\" { delete size[$2] } END { for (a in size) sum += size[a]; print sum }' malloc.log"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "audit",
+        "image.c:130",
+        "2400"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "heap server.heap --quiet | tail -1 | cut -d , -f 1"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "sed -i -e 's/user = malloc 32/user = malloc 40/' -e '/write buf 10/d' -e '0,/^free conn$/{/^free conn$/d}' server.heap",
+        "echo 'free msg' >> server.heap",
+        "verify server.heap"
+      ]
+    }
+  },
+  "cs-p3-m3-r1": {
+    "t3-q1": {
+      "run": [
+        "sched fifo jobs.txt"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sched rr jobs.txt 4"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "tune",
+        "24.75",
+        "5",
+        "sjf"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "ps -ef | awk '$NF ~ /^\\[k/ && $3 != 2 && $3 != 0 { print $2 }'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "cat /proc/634/status"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cat /proc/2290/environ"
+      ]
+    }
+  },
+  "cs-p3-m3-r2": {
+    "t3-q1": {
+      "code": "SIZE = 8\ntable = {}\nfor line in open(\"pagetable.txt\"):\n    page, frame = line.split()\n    table[int(page)] = int(frame)\nram = [int(x) for x in open(\"ram.txt\").read().split()]\ntext = \"\"\nfor address in range(len(table) * SIZE):\n    text += chr(ram[table[address // SIZE] * SIZE + address % SIZE])\nprint(text)\n"
+    },
+    "t3-q2": {
+      "run": [
+        "head -1 pagetable.txt | cut -d ' ' -f 2"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "pager fifo 4 refs.txt | tail -1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "pager opt 3 refs.txt | tail -1"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "grep rwx /proc/3120/maps | cut -d - -f 1"
+      ]
+    }
+  },
+  "cs-p3-m3-r3": {
+    "t2-q1": {
+      "run": [
+        "strace ./report | grep report.conf | grep -v ENOENT | cut -d '\"' -f 2"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "strace ./report | grep -o 'E[A-Z]*' | grep NO"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "ls -li files | awk '$1 == 1835021 { print $NF }' | tail -1"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "lsof +L1 | sort -k7 -n | tail -1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "lsof +L1 | awk '/webshop/ { print $2 }'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sandbox policy.txt"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "strace -c ./report | awk 'NR > 2 { print $NF }' > policy.txt",
+        "sandbox policy.txt"
+      ]
+    }
+  },
+  "cs-p3-m3-r4": {
+    "t1-q1": {
+      "run": [
+        "awk '/reads/ { k = $3 \" \" $6; if (seen[k]++) print $3 }' wallet.log | sort | uniq"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "grep 'eva pays' wallet.log | awk '{ gsub(\",\", \"\"); s += $5 } END { print s }'"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "explore withdraw.race"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "explore withdraw.race | grep break | cut -d ' ' -f 1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "sed -i -e 's/^  x = balance/  lock m\\n  x = balance/' -e 's/^  paid = paid + 80/  paid = paid + 80\\n  unlock m/' withdraw.race",
+        "explore withdraw.race"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "explore transfer.race | grep deadlock | cut -d ' ' -f 1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i '/thread B/,$ { s/lock tom_lock/lock X/; s/lock mia_lock/lock tom_lock/; s/lock X/lock mia_lock/ }' transfer.race",
+        "sed -i '/thread B/,$ { s/unlock tom_lock/unlock X/; s/unlock mia_lock/unlock tom_lock/; s/unlock X/unlock mia_lock/ }' transfer.race",
+        "explore transfer.race"
+      ]
+    }
+  },
+  "cs-p3-m4-r1": {
+    "t1-q1": {
+      "run": [
+        "ss -tan | grep -c ESTAB"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "ss -tln | awk '/127.0.0.1/ { print $NF }'"
+      ]
+    },
+    "t3-q1": {
+      "code": "print(int.from_bytes(bytes.fromhex(\"012c\"), \"big\"))\n"
+    },
+    "t4-q1": {
+      "code": "buffer = b\"\"\nfor line in open(\"chunks.txt\"):\n    buffer += bytes.fromhex(line.strip())\n    while len(buffer) >= 2 and len(buffer) >= 2 + int.from_bytes(buffer[:2], \"big\"):\n        n = int.from_bytes(buffer[:2], \"big\")\n        print(buffer[2:2 + n].decode())\n        buffer = buffer[2 + n:]\n"
+    },
+    "t4-q2": {
+      "code": "buffer = b\"\"\nbest = 0\nfor line in open(\"chunks.txt\"):\n    buffer += bytes.fromhex(line.strip())\n    while len(buffer) >= 2 and len(buffer) >= 2 + int.from_bytes(buffer[:2], \"big\"):\n        n = int.from_bytes(buffer[:2], \"big\")\n        best = max(best, n)\n        buffer = buffer[2 + n:]\nprint(\"longest:\", best)\n"
+    },
+    "t4-q3": {
+      "run": [
+        "tshark -r chat.pcap -Y \"tcp.flags.push == 1\" | wc -l"
+      ]
+    },
+    "t5-q1": {
+      "code": "print(int.from_bytes(bytes.fromhex(open(\"evil.txt\").read())[:2], \"big\"))\n"
+    }
+  },
+  "cs-p3-m4-r2": {
+    "t2-q1": {
+      "run": [
+        "curl -s -o /dev/null -w '%{http_code}\\n' http://cafe.lab/staff"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "curl -sI http://cafe.lab/shop | grep Location"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "curl -sI http://cafe.lab/api/today"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "curl -sI http://cafe.lab/store/"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "curl -sI http://cafe.lab/menu | grep -i cache | cut -d = -f 2"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "curl -sI http://cafe.lab/login | grep -o Set-Cookie"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "printf 'GET /by-hand.txt HTTP/1.1\\r\\nHost: cafe.lab\\r\\n\\r\\n' | nc cafe.lab 80"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "curl -sI http://cafe.lab/logo.png | grep Length | cut -d ' ' -f 2"
+      ]
+    }
+  },
+  "cs-p3-m4-r3": {
+    "t2-q1": {
+      "code": "print(\"send:\", pow(7, 6155, 7919))\n"
+    },
+    "t2-q2": {
+      "code": "import hashlib\ns = pow(4318, 6155, 7919)\nkey = hashlib.sha256(str(s).encode()).digest() * 3\nmessage = bytes.fromhex(\"d6debc8c0a2214f998ffc8544340fad4982bc1eba19ef9c65a1de640b99b\")\nprint(bytes(x ^ y for x, y in zip(message, key)).decode())\n"
+    },
+    "t3-q1": {
+      "run": [
+        "openssl x509 -in certs/shop.pem -noout -text | grep issuer | cut -d = -f 3 | sed 's/^ //'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "openssl x509 -in certs/issuing.pem -noout -text | grep issuer | cut -d = -f 3 | sed 's/^ //'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "openssl s_client -connect old.example:443 | grep New | cut -d , -f 2"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "openssl x509 -in certs/mail.pem -noout -text | grep notAfter | awk '{ print $4 }'"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "certaudit",
+        "mail",
+        "bank",
+        "blog"
+      ]
+    }
+  },
+  "cs-p3-m4-r4": {
+    "t1-q2": {
+      "run": [
+        "curl -s http://api.library.lab/v1/books/7 | jq -r .author"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "curl -s http://api.library.lab/v1/books | jq .total"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "curl -s http://api.library.lab/v1/books/5 | jq .copies"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "for p in 1 2 3; do curl -s \"http://api.library.lab/v1/books?page=$p\" | jq '.items[].copies'; done | awk '{ s += $1 } END { print s }'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "inventory",
+        "11",
+        "36"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "curl -i -X POST http://api.library.lab/v1/books -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}' | head -1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "curl -i -X POST http://api.library.lab/v1/books -H 'Authorization: Bearer lab-token' -d '{\"title\":\"Night Shift\",\"author\":\"Lea Moor\",\"year\":2024}' | tail -1 | jq .id"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "curl -s http://api.library.lab/v1/members/1 | grep -o passwordHash"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "curl -s http://api.library.lab/v1/members/3 | jq -r .internalNote"
+      ]
+    }
+  },
+  "cs-p3-m5-r1": {
+    "t1-q1": {
+      "run": [
+        "javac Hello.java",
+        "java Hello"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "javac Hello.java",
+        "ls | grep Hello"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "java Game.java"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "javac Cheat.java | head -1 | cut -d : -f 2"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep -o private Player.java | head -1"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "java Login.java"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "java Guest.java | grep -o 'Null[A-Za-z]*'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "cat > Locker.java <<'E'",
+        "public class Locker {",
+        "    private final String code;",
+        "    private int wrong = 0;",
+        "",
+        "    public Locker(String code) {",
+        "        this.code = code;",
+        "    }",
+        "",
+        "    public boolean open(String attempt) {",
+        "        if (isBlocked()) return false;",
+        "        if (code.equals(attempt)) {",
+        "            wrong = 0;",
+        "            return true;",
+        "        }",
+        "        wrong++;",
+        "        return false;",
+        "    }",
+        "",
+        "    public boolean isBlocked() {",
+        "        return wrong >= 3;",
+        "    }",
+        "}",
+        "E",
+        "check"
+      ]
+    }
+  },
+  "cs-p3-m5-r2": {
+    "t1-q1": {
+      "run": [
+        "java Alarms.java"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "javac BrokenRule.java | grep -o 'matches([A-Za-z]*)'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "grep -o implements WordRule.java"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep allowed Vault.java | head -1"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "cat > LengthRule.java <<'E'",
+        "public class LengthRule implements Rule {",
+        "    private final int max;",
+        "",
+        "    public LengthRule(int max) {",
+        "        this.max = max;",
+        "    }",
+        "",
+        "    @Override",
+        "    public boolean matches(String line) {",
+        "        return line.length() > max;",
+        "    }",
+        "}",
+        "E",
+        "cat > NotRule.java <<'E'",
+        "public class NotRule implements Rule {",
+        "    private final Rule inner;",
+        "",
+        "    public NotRule(Rule inner) {",
+        "        this.inner = inner;",
+        "    }",
+        "",
+        "    @Override",
+        "    public boolean matches(String line) {",
+        "        return !inner.matches(line);",
+        "    }",
+        "}",
+        "E",
+        "check"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "cat > LengthRule.java <<'E'",
+        "public class LengthRule implements Rule {",
+        "    private final int max;",
+        "",
+        "    public LengthRule(int max) {",
+        "        this.max = max;",
+        "    }",
+        "",
+        "    @Override",
+        "    public boolean matches(String line) {",
+        "        return line.length() > max;",
+        "    }",
+        "}",
+        "E",
+        "sed -i 's/scanner.add(new WordRule(\"<script\"));/scanner.add(new WordRule(\"<script\")); scanner.add(new LengthRule(80));/' LogScanner.java",
+        "java LogScanner.java"
+      ]
+    }
+  },
+  "cs-p3-m5-r3": {
+    "t1-q1": {
+      "run": [
+        "javac Types.java | head -1 | cut -d : -f 2"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "java Count.java | tail -1"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "java Cleanup.java | grep -o 'Concurrent[A-Za-z]*'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "sed -i '6,10d' Cleanup.java",
+        "sed -i '5a users.removeIf(user -> user.startsWith(\"test\"));' Cleanup.java",
+        "java Cleanup.java"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "java Settings.java words.txt | grep -o 'Number[A-Za-z]*'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "java Settings.java nothing.txt | grep -o 'NoSuch[A-Za-z]*'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "junit | tail -1 | cut -d , -f 3"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "junit | grep 'expected: <b' | tr '<>' '\\n\\n' | sed -n 2p"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "cat > LoginReport.java <<'E'",
+        "import java.io.IOException;",
+        "import java.nio.file.*;",
+        "import java.util.*;",
+        "",
+        "public class LoginReport {",
+        "    /**",
+        "     * Counts the failed logins of each address.",
+        "     * A line looks like this:  10:02 FAIL 203.0.113.9 root",
+        "     * Damaged lines are skipped.",
+        "     */",
+        "    public static Map<String, Integer> failures(List<String> lines) {",
+        "        Map<String, Integer> result = new TreeMap<>();",
+        "        for (String line : lines) {",
+        "            String[] parts = line.split(\" \");",
+        "            if (parts.length < 4 || !parts[1].equals(\"FAIL\")) continue;",
+        "            result.put(parts[2], result.getOrDefault(parts[2], 0) + 1);",
+        "        }",
+        "        return result;",
+        "    }",
+        "",
+        "    /** The address with the most failures, or null if there are none. */",
+        "    public static String worst(Map<String, Integer> failures) {",
+        "        String best = null;",
+        "        for (String address : failures.keySet()) {",
+        "            if (best == null || failures.get(address) > failures.get(best)) best = address;",
+        "        }",
+        "        return best;",
+        "    }",
+        "",
+        "    public static void main(String[] args) throws IOException {",
+        "        List<String> lines = Files.readAllLines(Path.of(\"logins.txt\"));",
+        "        Map<String, Integer> result = failures(lines);",
+        "        System.out.println(result);",
+        "        System.out.println(\"worst: \" + worst(result));",
+        "    }",
+        "}",
+        "E",
+        "check"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "cat > LoginReport.java <<'E'",
+        "import java.io.IOException;",
+        "import java.nio.file.*;",
+        "import java.util.*;",
+        "",
+        "public class LoginReport {",
+        "    /**",
+        "     * Counts the failed logins of each address.",
+        "     * A line looks like this:  10:02 FAIL 203.0.113.9 root",
+        "     * Damaged lines are skipped.",
+        "     */",
+        "    public static Map<String, Integer> failures(List<String> lines) {",
+        "        Map<String, Integer> result = new TreeMap<>();",
+        "        for (String line : lines) {",
+        "            String[] parts = line.split(\" \");",
+        "            if (parts.length < 4 || !parts[1].equals(\"FAIL\")) continue;",
+        "            result.put(parts[2], result.getOrDefault(parts[2], 0) + 1);",
+        "        }",
+        "        return result;",
+        "    }",
+        "",
+        "    /** The address with the most failures, or null if there are none. */",
+        "    public static String worst(Map<String, Integer> failures) {",
+        "        String best = null;",
+        "        for (String address : failures.keySet()) {",
+        "            if (best == null || failures.get(address) > failures.get(best)) best = address;",
+        "        }",
+        "        return best;",
+        "    }",
+        "",
+        "    public static void main(String[] args) throws IOException {",
+        "        List<String> lines = Files.readAllLines(Path.of(\"logins.txt\"));",
+        "        Map<String, Integer> result = failures(lines);",
+        "        System.out.println(result);",
+        "        System.out.println(\"worst: \" + worst(result));",
+        "    }",
+        "}",
+        "E",
+        "java LoginReport.java"
+      ]
+    }
+  },
+  "cs-p3-m5-r4": {
+    "t1-q1": {
+      "run": [
+        "java Thief.java | grep small"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "review",
+        "6000",
+        "toString",
+        "getHistory",
+        "balance"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "junit | tail -1"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sed -i 's/public int balance/private int balance/' Account.java",
+        "javac Thief.java && echo yes || echo no"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "cat > Account.java <<'E'",
+        "import java.util.*;",
+        "",
+        "public class Account {",
+        "    private final String owner;",
+        "    private int balance;",
+        "    private final String pin;",
+        "    private final List<String> history = new ArrayList<>();",
+        "",
+        "    public Account(String owner, int balance, String pin) {",
+        "        this.owner = owner;",
+        "        this.balance = balance;",
+        "        this.pin = pin;",
+        "    }",
+        "",
+        "    private static void check(int cents) {",
+        "        if (cents <= 0) throw new IllegalArgumentException(\"the amount must be positive\");",
+        "    }",
+        "",
+        "    public void deposit(int cents) {",
+        "        check(cents);",
+        "        balance = Math.addExact(balance, cents);",
+        "        history.add(\"deposit \" + cents);",
+        "    }",
+        "",
+        "    public boolean withdraw(int cents, String pin) {",
+        "        check(cents);",
+        "        if (!this.pin.equals(pin) || cents > balance) return false;",
+        "        balance -= cents;",
+        "        history.add(\"withdraw \" + cents);",
+        "        return true;",
+        "    }",
+        "",
+        "    public boolean transfer(Account to, int cents, String pin) {",
+        "        Math.addExact(to.balance, cents);",
+        "        if (!withdraw(cents, pin)) return false;",
+        "        to.deposit(cents);",
+        "        return true;",
+        "    }",
+        "",
+        "    public int getBalance() {",
+        "        return balance;",
+        "    }",
+        "",
+        "    public List<String> getHistory() {",
+        "        return List.copyOf(history);",
+        "    }",
+        "",
+        "    @Override",
+        "    public String toString() {",
+        "        return owner + \": \" + balance + \" cents\";",
+        "    }",
+        "}",
+        "E",
+        "check"
+      ]
+    }
+  },
+  "cs-p4-m1-r1": {
+    "t2-q1": {
+      "run": [
+        "ls -l /srv/clinic/office | awk '/^-......r/ { print $NF }'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cd /srv/clinic/public && sha256sum -c SHA256SUMS | grep FAILED | cut -d : -f 1"
+      ]
+    },
+    "t2-q3": {
+      "run": [
+        "awk '$2 == \"booking\" { s += $3 } END { print s }' /var/log/downtime.log"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "awk -F, 'NR > 1 { print $3 * $4, $1 }' risks.csv | sort -n | tail -1"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "triage",
+        "owners.txt",
+        "medicine.txt",
+        "237",
+        "R3"
+      ]
+    }
+  },
+  "cs-p4-m1-r2": {
+    "t2-q2": {
+      "run": [
+        "grep -c '^flow' shop.model"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "tm shop.model"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "stride",
+        "spoofing",
+        "tampering",
+        "repudiation",
+        "denial of service",
+        "elevation of privilege"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sed -i -e 's/auth=none/auth=passkey/' -e 's/log=no /log=yes/' -e 's/runs=root/runs=shop/' -e 's/encrypted=no/encrypted=yes/' -e 's/over http /over https /' -e 's/limit=no/limit=yes/' shop.model",
+        "tm shop.model"
+      ]
+    }
+  },
+  "cs-p4-m1-r3": {
+    "t2-q1": {
+      "run": [
+        "cut -d : -f 2 users.txt | sort | uniq -d",
+        "grep fc5930a6007fef9b7d998f205417e671 users.txt | tail -1 | cut -d : -f 1"
+      ]
+    },
+    "t2-q2": {
+      "code": "import hashlib\nstolen = {}\nfor line in open(\"users.txt\"):\n    name, h = line.strip().split(\":\")\n    stolen[name] = h\nfor word in open(\"words.txt\").read().split():\n    if hashlib.md5(word.encode()).hexdigest() == stolen[\"mia\"]:\n        print(word)\n"
+    },
+    "t3-q1": {
+      "code": "import hashlib\ndef hmac_sha1(key, message):\n    key = key + b\"\\0\" * (64 - len(key))\n    inner = hashlib.sha1(bytes(k ^ 0x36 for k in key) + message).digest()\n    return hashlib.sha1(bytes(k ^ 0x5c for k in key) + inner).digest()\nnow = int(open(\"clock.txt\").read())\nh = hmac_sha1(open(\"secret.txt\").read().strip().encode(), (now // 30).to_bytes(8, \"big\"))\ni = h[-1] & 15\nprint(f\"{(int.from_bytes(h[i:i + 4], 'big') & 0x7FFFFFFF) % 1000000:06d}\")\n"
+    },
+    "t3-q2": {
+      "run": [
+        "login mia pancake 066851"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep -E 'accounting' people.txt | grep management | cut -d : -f 1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep delete_log roles.txt | cut -d : -f 1"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "sed -i -e 's/^fay: .*/fay: accounting/' -e '/^gus:/d' people.txt",
+        "sed -i 's/ delete_log//' roles.txt",
+        "audit"
+      ]
+    }
+  },
+  "cs-p4-m1-r4": {
+    "t3-q1": {
+      "run": [
+        "grep '\\.shop\\.example$' hosts.txt | grep -vc '^pay'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "curl -s http://www.shop.example/.well-known/security.txt | grep Contact | sed 's/.*mailto://'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "cat > report.txt <<'E'",
+        "Summary: Logged-in customers can open the invoices of other customers.",
+        "Affected: www.shop.example, page /invoice?id=NUMBER",
+        "Steps: 1. Log in with a test account. 2. Open your own invoice. 3. Change the number in the address by one.",
+        "Impact: Every customer can read names, addresses and orders of all others.",
+        "Contact: researcher@mail.example",
+        "E",
+        "review report.txt"
+      ]
+    }
+  },
+  "cs-p4-m2-r1": {
+    "t1-q1": {
+      "code": "text = open(\"order.txt\").read()\nfor k in range(1, 26):\n    out = \"\"\n    for c in text:\n        if c.isalpha():\n            b = ord(\"A\") if c.isupper() else ord(\"a\")\n            c = chr((ord(c) - b - k) % 26 + b)\n        out += c\n    if \" the \" in out: print(k, \" \", out)\n"
+    },
+    "t1-q2": {
+      "code": "text = open(\"order.txt\").read()\nprint(\"\".join(chr((ord(c) - 97 - 11) % 26 + 97) if c.islower() else chr((ord(c) - 65 - 11) % 26 + 65) if c.isupper() else c for c in text))\n"
+    },
+    "t2-q1": {
+      "run": [
+        "grep -o '[A-Za-z]' story.txt | tr a-z A-Z | sort | uniq -c | sort -rn | head -1"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cat > key.txt <<'E'",
+        "A=F",
+        "B=Z",
+        "C=P",
+        "D=W",
+        "E=K",
+        "F=M",
+        "G=I",
+        "H=L",
+        "I=U",
+        "J=R",
+        "K=T",
+        "L=O",
+        "M=G",
+        "N=S",
+        "O=D",
+        "P=Q",
+        "Q=E",
+        "R=C",
+        "S=J",
+        "T=N",
+        "U=X",
+        "V=B",
+        "W=A",
+        "X=H",
+        "Y=V",
+        "Z=Y",
+        "E",
+        "sub key.txt story.txt"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "repeats letter.txt | awk '{ a = $4; while (g && a) { t = g % a; g = a; a = t } if (!g) g = $4 } END { print g }'"
+      ]
+    },
+    "t3-q2": {
+      "code": "text = open(\"letter.txt\").read()\nletters = [c for c in text.upper() if \"A\" <= c <= \"Z\"]\nkey = \"\"\nfor i in range(5):\n    column = letters[i::5]\n    common = max(sorted(set(column)), key=column.count)\n    key += chr((ord(common) - ord(\"E\")) % 26 + ord(\"A\"))\nprint(key)\n"
+    },
+    "t3-q3": {
+      "code": "text = open(\"letter.txt\").read()\nkey = \"TIGER\"; out = \"\"; i = 0\nfor c in text:\n    if c.isalpha():\n        b = ord(\"A\") if c.isupper() else ord(\"a\")\n        c = chr((ord(c) - b - ord(key[i % 5]) + 65) % 26 + b); i += 1\n    out += c\nprint(out)\n"
+    }
+  },
+  "cs-p4-m2-r2": {
+    "t1-q1": {
+      "run": [
+        "aes enc ecb key.txt a.txt | head -1 | awk '{ print length($1) / 2 }'"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "awk '{ print length($1) * 4 }' key.txt"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "sort -u picture.ecb | wc -l"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "cat > flip.py <<'E'",
+        "lines = open(\"token.txt\").read().split()",
+        "old = bytes.fromhex(lines[1])",
+        "lines[1] = bytes(a ^ b ^ c for a, b, c in zip(old, b\"role=guest;v=001\", b\"role=admin;v=001\")).hex()",
+        "print(\"\\n\".join(lines))",
+        "E",
+        "python3 flip.py > new.txt",
+        "door new.txt"
+      ]
+    },
+    "t4-q1": {
+      "code": "def load(name):\n    lines = open(name).read().split()\n    return lines[0], bytes.fromhex(\"\".join(lines[1:]))\nnonce1, c1 = load(\"notice.ctr\")\nnonce2, c2 = load(\"letter.ctr\")\nknown = open(\"notice.txt\").read().encode()\nstream = bytes(a ^ b for a, b in zip(c1, known))\nprint(bytes(a ^ b for a, b in zip(c2, stream)).decode())\n"
+    },
+    "t5-q1": {
+      "run": [
+        "aes dec gcm gcm.key order.gcm"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "tail -1 order.gcm | awk '{ print length($1) / 2 }'"
+      ]
+    }
+  },
+  "cs-p4-m2-r3": {
+    "t2-q1": {
+      "code": "print(pow(3, -1, (59 - 1) * (83 - 1)))\n"
+    },
+    "t2-q2": {
+      "code": "numbers = open(\"small.txt\").read().split(\"message = \")[1].split()\nd = pow(3, -1, 4756)\nprint(\"\".join(chr(pow(int(c), d, 4897)) for c in numbers))\n"
+    },
+    "t3-q1": {
+      "code": "import math\nkeys = {}\nfor line in open(\"keys.txt\"):\n    name, n, e = line.split()\n    keys[name] = int(n)\nfor name in keys:\n    if name != \"eva\" and math.gcd(keys[name], keys[\"eva\"]) > 1:\n        print(name)\n"
+    },
+    "t3-q2": {
+      "code": "import math\nkeys = {}\nfor line in open(\"keys.txt\"):\n    name, n, e = line.split()\n    keys[name] = int(n)\nn = keys[\"eva\"]\np = math.gcd(n, keys[\"max\"])\nq = n // p\nd = pow(65537, -1, (p - 1) * (q - 1))\ntext = b\"\"\nfor c in open(\"message.txt\").read().split()[2:]:\n    text += pow(int(c), d, n).to_bytes(12, \"big\").strip(b\"\\0\")\nprint(text.decode())\n"
+    },
+    "t4-q1": {
+      "code": "import hashlib\nn, e = [int(x) for x in open(\"bank.txt\").read().split()]\nfor name in [\"mail1.txt\", \"mail2.txt\", \"mail3.txt\"]:\n    text, signature = open(name).read().strip().split(\"\\n\")\n    h = int(hashlib.sha256(text.encode()).hexdigest()[:16], 16)\n    if pow(int(signature), e, n) == h: print(name)\n"
+    },
+    "t5-q1": {
+      "run": [
+        "ec 110 8,164"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "ec 110 207,199"
+      ]
+    }
+  },
+  "cs-p4-m2-r4": {
+    "t2-q1": {
+      "run": [
+        "python3 attack.py 3",
+        "oracle tries.txt | awk '$2 == \"ok\" { print $1 - 1 }'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "python3 attack.py 3",
+        "python3 -c \"print($(oracle tries.txt | awk '$2 == \"ok\" { print $1 - 1 }') ^ 1)\""
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "cat > attack.py <<'E'",
+        "import os, sys",
+        "",
+        "# One step of the attack on one block. It is started again and again:",
+        "#   python3 attack.py 3     writes tries.txt with 256 tokens",
+        "#   oracle tries.txt | grep ok > answer.txt",
+        "# found.txt remembers the bytes that the cipher produced, from the end of the block.",
+        "",
+        "token = bytes.fromhex(open(\"token.txt\").read())",
+        "blocks = [token[i:i + 16] for i in range(0, len(token), 16)]     # blocks[0] is the IV",
+        "number = int(sys.argv[1])",
+        "",
+        "found = b\"\"",
+        "if os.path.exists(\"found.txt\"):",
+        "    found = bytes.fromhex(open(\"found.txt\").read())",
+        "",
+        "if os.path.exists(\"answer.txt\"):",
+        "    guess = int(open(\"answer.txt\").read().split()[0]) - 1        # which of the 256 tries was ok?",
+        "    pad = len(found) + 1",
+        "    new = guess ^ pad",
+        "    found = bytes([new]) + found",
+        "    open(\"found.txt\", \"w\").write(found.hex())",
+        "",
+        "if len(found) == 16:",
+        "    plain = bytes(a ^ b for a, b in zip(found, blocks[number - 1]))",
+        "    print(plain)",
+        "    sys.exit(1)                    # finished, this ends the loop",
+        "",
+        "pad = len(found) + 1",
+        "tail = bytes(x ^ pad for x in found)",
+        "with open(\"tries.txt\", \"w\") as out:",
+        "    for g in range(256):",
+        "        before = bytes(16 - pad) + bytes([g]) + tail",
+        "        out.write((before + blocks[number]).hex() + \"\\n\")",
+        "E",
+        "rm -f found.txt answer.txt; while python3 attack.py 1; do oracle tries.txt | grep ok > answer.txt; done > all.txt",
+        "rm -f found.txt answer.txt; while python3 attack.py 2; do oracle tries.txt | grep ok > answer.txt; done >> all.txt",
+        "rm -f found.txt answer.txt; while python3 attack.py 3; do oracle tries.txt | grep ok > answer.txt; done >> all.txt",
+        "tr -d \"\\n\" < all.txt | sed \"s/'b'//g\" | tr \"'\" ' ' | sed 's/.*note=/note= /; s/}/} /'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "sed -i -e 's/aes-128-cbc  /aes-128-gcm  /' -e 's/detailed  /uniform  /' server.conf",
+        "harden server.conf"
+      ]
+    }
+  },
+  "cs-p4-m3-r1": {
+    "t1-q1": {
+      "run": [
+        "grep -ciE 'modern|some |is fast|as soon as' requirements.txt"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "while read id rest; do grep -q \",$id\" tests.csv || echo \"$id $rest\"; done < requirements.txt | grep '[0-9] books'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "awk -F, 'NR > 1 { s += $2; n++ } END { print s / n }' velocity.csv"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "printf '1: S3 S1 S2 S9\\n2: S4 S6 S12 S5 S8\\n3: S7 S10 S11\\n' > plan.txt",
+        "sprint plan.txt"
+      ]
+    }
+  },
+  "cs-p4-m3-r2": {
+    "t1-q1": {
+      "run": [
+        "awk -F, '$3 == \"operation\" { s += $4; n++ } END { print s / n }' bugs.csv"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "awk -F, '$3 == \"coding\" { s += $4; n++ } END { print s / n }' bugs.csv"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "when",
+        "design",
+        "requirements",
+        "coding",
+        "testing",
+        "operation"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "ci | tail -1"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "ci | grep dependencies | grep -o '[0-9.]*$'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i -e 's/^DEBUG = True/DEBUG = False/' -e 's/^DB_PASSWORD = .*/DB_PASSWORD = os.environ[\"DB_PASSWORD\"]/' app/config.py",
+        "sed -i 's/2\\.1\\.0/2.1.4/' app/requirements.txt",
+        "ci"
+      ]
+    }
+  },
+  "cs-p4-m3-r3": {
+    "t2-q1": {
+      "run": [
+        "grep -o 'str[a-z]*(name' greet.c | tr -d '(' | sed 's/name//'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cat > greet.c <<'E'",
+        "#include <stdio.h>",
+        "#include <string.h>",
+        "",
+        "int main(int argc, char **argv) {",
+        "    char name[16];",
+        "    if (argc < 2) return 1;",
+        "    snprintf(name, sizeof(name), \"%s\", argv[1]);",
+        "    printf(\"Hello, \");",
+        "    printf(\"%s\", name);",
+        "    printf(\"\\n\");",
+        "    return 0;",
+        "}",
+        "E",
+        "gcc -Wall greet.c -o greet",
+        "attack"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "cat > safe.py <<'E'",
+        "import re",
+        "",
+        "def report_path(name):",
+        "    if not re.fullmatch(r\"[A-Za-z0-9_-]+\\.txt\", name):",
+        "        return None",
+        "    return \"reports/\" + name",
+        "",
+        "def ping_command(host):",
+        "    if not re.fullmatch(r\"[A-Za-z0-9][A-Za-z0-9.-]*\", host):",
+        "        return None",
+        "    return [\"ping\", \"-c\", \"1\", host]",
+        "",
+        "def find_user(name):",
+        "    return \"SELECT id FROM users WHERE name = ?\", (name,)",
+        "E",
+        "check"
+      ]
+    },
+    "t5-q2": {
+      "code": "print(\"....//\".replace(\"../\", \"\"))\n"
+    }
+  },
+  "cs-p4-m3-r4": {
+    "t2-q1": {
+      "run": [
+        "scan"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "grep -l 'Not a secret' src/*.py"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "echo 'PY04 | high   | pickle\\.loads\\(  | pickle can run code while it reads' >> rules.txt",
+        "scan | grep PY04 | cut -d : -f 1"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "findings",
+        "cache.py",
+        "help.py",
+        "session.py"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "target seeds.txt | tail -1 | awk '{ print $6 }'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "echo '90:hi' > inputs.txt",
+        "target inputs.txt | grep ERROR | awk '{ print $3 }'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "echo '90:hi' > inputs.txt",
+        "target inputs.txt | grep behind | tr '=' ' '"
+      ]
+    }
+  },
+  "cs-p4-m3-r5": {
+    "t2-q1": {
+      "run": [
+        "jq -r '.[] | \"\\(.sha256)  \\(.file)\"' lock.json | sha256sum -c 2>/dev/null | grep FAILED | sed 's/vendor.//; s/-0.*//'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "cat vendor/shorttext-0.4.2.js | tr '=&' '  '"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "cut -d = -f 1 wanted.txt | while read p; do grep -qx \"$p\" popular.txt || echo \"$p\"; done"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "jq '.components | length' sbom.json"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "jq -r '.components[] | select(.name == \"zipper\" or .name == \"tinytemplate\") | \"\\(.name) \\(.version)\"' sbom.json | grep '1.4.0' | cut -d ' ' -f 1"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "jq -r '.[] | \"\\(.name)==\\(.version) --hash=sha256:\\(.sha256)\"' lock.json > deps.txt",
+        "pincheck deps.txt"
+      ]
+    }
+  },
+  "cs-p4-m4-r1": {
+    "t1-q1": {
+      "run": [
+        "curl -s -X OPTIONS -i http://notes.lab/notes | grep Allow"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "curl -s -i -X DELETE http://notes.lab/notes | head -1 | grep -o '[0-9]*'"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "curl -s -X PUT http://notes.lab/notes/secret -d hello | grep -o 'THM{[^}]*}'"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "curl -sI http://notes.lab/ | grep -i powered"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "headers",
+        "Content-Security-Policy",
+        "X-Frame-Options",
+        "X-Powered-By"
+      ]
+    }
+  },
+  "cs-p4-m4-r2": {
+    "t1-q1": {
+      "run": [
+        "cut -d . -f 2 token.txt | base64 -d 2>/dev/null; echo"
+      ]
+    },
+    "t2-q1": {
+      "code": "import base64, hashlib\ndef jb(b): return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\ndef hm(key, m):\n    key = key + b\"\\0\" * (64 - len(key))\n    return hashlib.sha256(bytes(k ^ 0x5c for k in key) + hashlib.sha256(bytes(k ^ 0x36 for k in key) + m).digest()).digest()\nh, p, s = open(\"token.txt\").read().strip().split(\".\")\nfor w in open(\"words.txt\").read().split():\n    if jb(hm(w.encode(), (h + \".\" + p).encode())) == s:\n        print(w)\n"
+    },
+    "t3-q1": {
+      "run": [
+        "echo 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoibWlhIiwicm9sZSI6ImFkbWluIiwiaWQiOjEwMjF9.rsMNI-5OxLFF8NbCI4dj1PXLGaeXH-p7LubwROG8XO8' > my-token.txt",
+        "vault my-token.txt"
+      ]
+    }
+  },
+  "cs-p4-m4-r3": {
+    "t2-q1": {
+      "run": [
+        "curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/public | grep -i allow-origin"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "audit",
+        "/me",
+        "yes",
+        "1"
+      ]
+    }
+  },
+  "cs-p4-m4-r4": {
+    "t2-q1": {
+      "run": [
+        "curl -s http://shop.lab/api/coupon?code=NOPE | grep -o '\"ok\":[a-z]*'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "curl -s -o /dev/null -w '%{http_code}\\n' http://shop.lab/api/coupon?code=NOPE"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "while read c; do echo \"$(curl -s \"http://shop.lab/api/coupon?code=$c\" | wc -c) $c\"; done < codes.txt | sort -n | tail -1"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "curl -s http://shop.lab/api/coupon?code=BONUS500 | grep -o '\"discount\":[0-9]*' | cut -d : -f 2"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "claim",
+        "BONUS500"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "base64 -d cookie.txt"
+      ]
     }
   }
 }

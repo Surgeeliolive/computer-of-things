@@ -1,0 +1,518 @@
+{
+  "id": "cce-p3-m1-r2",
+  "code": "CCE 20",
+  "title": "Pipelining & Hazards",
+  "subtitle": "Five commands at once",
+  "description": "Watch commands move through a processor like cars through a factory, find out what makes the line stop, and rewrite a program so that it flows.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Architecture",
+    "Pipeline",
+    "RISC-V"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "arch-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to arch-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "arch-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "demo.s": "main:\n    li   t0, 5\n    addi t1, t0, 1\n    add  t2, t1, t0\n    ret\n",
+          "loop.s": "main:\n    li   a0, 0\n    li   t0, 4\nagain:\n    add  a0, a0, t0\n    addi t0, t0, -1\n    bnez t0, again\n    ret\n",
+          "sensor.s": "# adds up four readings of a sensor\n.data\nvalues: .word 21, 24, 19, 36\n.text\nmain:\n    la   a1, values\n    lw   t0, 0(a1)\n    lw   t1, 4(a1)\n    add  a0, t0, t1\n    lw   t2, 8(a1)\n    add  a0, a0, t2\n    lw   t3, 12(a1)\n    add  a0, a0, t3\n    ret\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "rv": "import sys, re\nABI = 'zero ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6'.split()\nNUM = {n: i for i, n in enumerate(ABI)}\nfor i in range(32): NUM[f'x{i}'] = i\nNUM['fp'] = 8\nX = [0] * 32; MEM = {}; LAB = {}; CODE = []; OUT = []; HIST = []; M = 0xffffffff; END = 0xdeadbee0\nclass Bad(Exception): pass\ndef sgn(v, n=32): v &= (1 << n) - 1; return v - (1 << n) if v >> (n - 1) else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-')\n    if len(t) == 3 and t[0] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no number and no label')\n    return -v if s.startswith('-') else v\ndef reg(s):\n    if s.strip() not in NUM: raise Bad(f'\"{s.strip()}\" is not a register')\n    return NUM[s.strip()]\ndef load(a, n): return sum(MEM.get(a + i, 0) << 8 * i for i in range(n))\ndef save(a, v, n):\n    for i in range(n): MEM[a + i] = v >> 8 * i & 255\nALU = {'add': lambda a, b: a + b, 'sub': lambda a, b: a - b, 'and': lambda a, b: a & b, 'or': lambda a, b: a | b, 'xor': lambda a, b: a ^ b, 'sll': lambda a, b: a << (b & 31), 'srl': lambda a, b: (a & M) >> (b & 31), 'sra': lambda a, b: sgn(a) >> (b & 31), 'slt': lambda a, b: int(sgn(a) < sgn(b)), 'sltu': lambda a, b: int(a & M < b & M), 'mul': lambda a, b: a * b, 'div': lambda a, b: -1 if sgn(b) == 0 else abs(sgn(a)) // abs(sgn(b)) * (1 if (sgn(a) < 0) == (sgn(b) < 0) else -1), 'rem': lambda a, b: a if sgn(b) == 0 else abs(sgn(a)) % abs(sgn(b)) * (-1 if sgn(a) < 0 else 1), 'divu': lambda a, b: M if not b else a // b, 'remu': lambda a, b: a if not b else a % b}\nCMP = {'beq': lambda a, b: a == b, 'bne': lambda a, b: a != b, 'blt': lambda a, b: sgn(a) < sgn(b), 'bge': lambda a, b: sgn(a) >= sgn(b), 'bltu': lambda a, b: a < b, 'bgeu': lambda a, b: a >= b}\ndef assemble(src):\n    MEM.clear(); LAB.clear(); CODE.clear(); OUT.clear(); HIST.clear(); data = 0x10000000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:#|//|;).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|half|word|zero|space)\\s+(.*)', line)\n        if m:\n            kind, rest = m[1], m[2]\n            for l in pend: LAB[l] = data\n            pend = []\n            if kind in ('asciz', 'string', 'ascii'):\n                for ch in re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n') + ('' if kind == 'ascii' else '\\0'): MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space'): data += num(rest)\n            else:\n                z = {'byte': 1, 'half': 2, 'word': 4}[kind]\n                for x in rest.split(','): save(data, num(x), z); data += z\n            continue\n        if line.startswith('.'): continue\n        for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); CODE.append((op.lower(), [a.strip() for a in rest.split(',')] if rest.strip() else [], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\ndef step(op, a, pc):\n    \"\"\"Runs one instruction. Returns next pc, target register, source registers, is it a load.\"\"\"\n    nxt = pc + 4; rd = 0; src = []; ld = False\n    def w(r, v): X[r] = v & M if r else 0\n    if op == 'nop': pass\n    elif op in ('li', 'la'): rd = reg(a[0]); w(rd, num(a[1]))\n    elif op == 'lui': rd = reg(a[0]); w(rd, num(a[1]) << 12)\n    elif op in ('mv', 'neg', 'not', 'seqz', 'snez'):\n        rd = reg(a[0]); src = [reg(a[1])]; v = X[src[0]]; w(rd, {'mv': v, 'neg': -v, 'not': ~v, 'seqz': int(v == 0), 'snez': int(v != 0)}[op])\n    elif op in ALU or op[:-1] in ALU and op[-1] == 'i' or op == 'sltiu':\n        imm = op not in ALU; f = 'sltu' if op == 'sltiu' else op[:-1] if imm else op\n        if imm and f in ('sub', 'mul', 'div', 'rem'): raise Bad(f'\"{op}\" does not exist. ' + ('Add a negative number with addi' if f == 'sub' else 'Put the number into a register first'))\n        rd = reg(a[0]); src = [reg(a[1])] + ([] if imm else [reg(a[2])]); b = num(a[2]) if imm else X[src[1]]\n        if imm and not -2048 <= b <= 2047: raise Bad(f'{b} does not fit into 12 bits (-2048 to 2047). Use li')\n        w(rd, ALU[f](X[src[0]], b & M if imm and f in ('and', 'or', 'xor', 'sltu') else b))\n    elif op in ('lw', 'lh', 'lb', 'lhu', 'lbu', 'sw', 'sh', 'sb'):\n        m = re.fullmatch(r'(.*)\\((\\w+)\\)', a[1]); base = reg(m[2]); ad = (X[base] + (num(m[1]) if m[1].strip() else 0)) & M; z = {'w': 4, 'h': 2, 'b': 1}[op[1]]\n        if ad % z: raise Bad(f'address {ad:#x} is not a multiple of {z}')\n        if op[0] == 'l': rd = reg(a[0]); src = [base]; ld = True; v = load(ad, z); w(rd, v if op.endswith('u') else sgn(v, 8 * z))\n        else: src = [base, reg(a[0])]; save(ad, X[src[1]], z)\n    elif op[0] == 'b' and op != 'break':\n        t = {'beqz': 'beq', 'bnez': 'bne', 'bltz': 'blt', 'bgez': 'bge'}\n        if op in t: src = [reg(a[0]), 0]; go = CMP[t[op]](X[src[0]], 0)\n        elif op in ('bgtz', 'blez'): src = [0, reg(a[0])]; go = CMP['blt' if op == 'bgtz' else 'bge'](0, X[src[1]])\n        elif op in ('bgt', 'ble', 'bgtu', 'bleu'): src = [reg(a[1]), reg(a[0])]; go = CMP[{'bgt': 'blt', 'ble': 'bge', 'bgtu': 'bltu', 'bleu': 'bgeu'}[op]](X[src[0]], X[src[1]])\n        elif op in CMP: src = [reg(a[0]), reg(a[1])]; go = CMP[op](X[src[0]], X[src[1]])\n        else: raise Bad(f'\"{op}\" is not part of this simulator')\n        if go: nxt = num(a[-1])\n    elif op == 'j': nxt = num(a[0])\n    elif op == 'jal' or op == 'call': rd = 1 if len(a) == 1 else reg(a[0]); w(rd, nxt); nxt = num(a[-1])\n    elif op == 'ret': src = [1]; nxt = X[1]\n    elif op == 'jr': src = [reg(a[0])]; nxt = X[src[0]]\n    elif op == 'jalr': src = [reg(a[-1])]; t = X[src[0]]; rd = 1; w(1, nxt); nxt = t\n    elif op == 'ecall':\n        s = X[17]; src = [10, 17]\n        if s == 1: OUT.append(str(sgn(X[10])))\n        elif s == 4:\n            p = X[10]\n            while MEM.get(p, 0): OUT.append(chr(MEM[p])); p += 1\n        elif s == 11: OUT.append(chr(X[10] & 127))\n        elif s in (10, 93): nxt = END\n        else: raise Bad(f'system call {s} is not part of this simulator (1 print number, 4 print text, 10 exit, 11 print character)')\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt, rd, [r for r in src if r], ld\ndef run(src, regs=(), trace=0, limit=8000, entry=None):\n    for i in range(32): X[i] = 0\n    assemble(src); X[2] = 0x7ffffff0; X[1] = END; pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x400000); n = 0\n    for r, v in dict(regs).items(): X[reg(r)] = v & M\n    while pc != END:\n        i = (pc - 0x400000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code')\n        op, a, no, line = CODE[i]\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = X[:]\n        try: nxt, rd, sr, ld = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        HIST.append((line, rd, sr, ld, nxt != pc + 4)); pc = nxt; n += 1\n        if trace: print(f'{n:>4}  {line:<26} ' + '  '.join(f'{ABI[r]}={sgn(X[r])}' for r in range(32) if X[r] != before[r]))\n    return n\ndef timing(forward=True):\n    \"\"\"Cycle of the ID stage of every instruction that ran, in a five-stage pipeline.\"\"\"\n    ids = []; made = {}\n    for k, (line, rd, src, ld, taken) in enumerate(HIST):\n        t = ids[-1] + 1 if ids else 2\n        if k and HIST[k - 1][4]: t = max(t, ids[-1] + 3)\n        base = t\n        for r in src:\n            if r in made: p, was_load = made[r]; t = max(t, p + (2 if was_load else 1) if forward else p + 3)\n        ids.append(t)\n        if rd: made[rd] = (t, ld)\n    return ids\ndef pipe(forward=True, rows=14):\n    ids = timing(forward); print(' ' * 24 + ''.join(f'{c:<3}' for c in range(1, min(ids[min(rows, len(ids)) - 1] + 3, 26) + 1)))\n    for k in range(min(rows, len(ids))):\n        first = 1 if k == 0 else ids[k - 1] if not HIST[k - 1][4] else ids[k - 1] + 2\n        print(f'{HIST[k][0]:<24}' + '   ' * (first - 1) + 'IF ' + '-- ' * (ids[k] - first - 1) + 'ID EX ME WB')\n    if len(ids) > rows: print(f'... {len(ids) - rows} more')\n    return ids[-1] + 3\ndef main():\n    args = sys.argv[1:]; files = [a for a in args if not a.startswith('-') and '=' not in a]\n    if not files: print('usage: rv FILE.s [a0=5 a1=7 ...] [--trace] [--pipe] [--no-forward]'); sys.exit(1)\n    try: src = open(files[0]).read(); n = run(src, {k: int(v, 0) for k, v in (a.split('=', 1) for a in args if '=' in a)}, '--trace' in args)\n    except OSError: print(f'rv: {files[0]}: No such file or directory'); sys.exit(1)\n    except ValueError: print('rv: give registers a number, for example a0=5'); sys.exit(1)\n    except Bad as e: print(''.join(OUT), end=''); print(f'rv: {e}'); sys.exit(1)\n    print(''.join(OUT), end='' if ''.join(OUT).endswith('\\n') or not OUT else '\\n')\n    if '--pipe' in args or '--no-forward' in args: c = pipe('--no-forward' not in args); print(f'{n} instructions in {c} cycles, CPI {c / n:.2f}')\n    print(f'a0 = {sgn(X[10])} ({X[10]:#x})   {n} instructions')\nmain()\n",
+      "race": "import sys, re\nABI = 'zero ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6'.split()\nNUM = {n: i for i, n in enumerate(ABI)}\nfor i in range(32): NUM[f'x{i}'] = i\nNUM['fp'] = 8\nX = [0] * 32; MEM = {}; LAB = {}; CODE = []; OUT = []; HIST = []; M = 0xffffffff; END = 0xdeadbee0\nclass Bad(Exception): pass\ndef sgn(v, n=32): v &= (1 << n) - 1; return v - (1 << n) if v >> (n - 1) else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-')\n    if len(t) == 3 and t[0] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no number and no label')\n    return -v if s.startswith('-') else v\ndef reg(s):\n    if s.strip() not in NUM: raise Bad(f'\"{s.strip()}\" is not a register')\n    return NUM[s.strip()]\ndef load(a, n): return sum(MEM.get(a + i, 0) << 8 * i for i in range(n))\ndef save(a, v, n):\n    for i in range(n): MEM[a + i] = v >> 8 * i & 255\nALU = {'add': lambda a, b: a + b, 'sub': lambda a, b: a - b, 'and': lambda a, b: a & b, 'or': lambda a, b: a | b, 'xor': lambda a, b: a ^ b, 'sll': lambda a, b: a << (b & 31), 'srl': lambda a, b: (a & M) >> (b & 31), 'sra': lambda a, b: sgn(a) >> (b & 31), 'slt': lambda a, b: int(sgn(a) < sgn(b)), 'sltu': lambda a, b: int(a & M < b & M), 'mul': lambda a, b: a * b, 'div': lambda a, b: -1 if sgn(b) == 0 else abs(sgn(a)) // abs(sgn(b)) * (1 if (sgn(a) < 0) == (sgn(b) < 0) else -1), 'rem': lambda a, b: a if sgn(b) == 0 else abs(sgn(a)) % abs(sgn(b)) * (-1 if sgn(a) < 0 else 1), 'divu': lambda a, b: M if not b else a // b, 'remu': lambda a, b: a if not b else a % b}\nCMP = {'beq': lambda a, b: a == b, 'bne': lambda a, b: a != b, 'blt': lambda a, b: sgn(a) < sgn(b), 'bge': lambda a, b: sgn(a) >= sgn(b), 'bltu': lambda a, b: a < b, 'bgeu': lambda a, b: a >= b}\ndef assemble(src):\n    MEM.clear(); LAB.clear(); CODE.clear(); OUT.clear(); HIST.clear(); data = 0x10000000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:#|//|;).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|half|word|zero|space)\\s+(.*)', line)\n        if m:\n            kind, rest = m[1], m[2]\n            for l in pend: LAB[l] = data\n            pend = []\n            if kind in ('asciz', 'string', 'ascii'):\n                for ch in re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n') + ('' if kind == 'ascii' else '\\0'): MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space'): data += num(rest)\n            else:\n                z = {'byte': 1, 'half': 2, 'word': 4}[kind]\n                for x in rest.split(','): save(data, num(x), z); data += z\n            continue\n        if line.startswith('.'): continue\n        for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); CODE.append((op.lower(), [a.strip() for a in rest.split(',')] if rest.strip() else [], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\ndef step(op, a, pc):\n    \"\"\"Runs one instruction. Returns next pc, target register, source registers, is it a load.\"\"\"\n    nxt = pc + 4; rd = 0; src = []; ld = False\n    def w(r, v): X[r] = v & M if r else 0\n    if op == 'nop': pass\n    elif op in ('li', 'la'): rd = reg(a[0]); w(rd, num(a[1]))\n    elif op == 'lui': rd = reg(a[0]); w(rd, num(a[1]) << 12)\n    elif op in ('mv', 'neg', 'not', 'seqz', 'snez'):\n        rd = reg(a[0]); src = [reg(a[1])]; v = X[src[0]]; w(rd, {'mv': v, 'neg': -v, 'not': ~v, 'seqz': int(v == 0), 'snez': int(v != 0)}[op])\n    elif op in ALU or op[:-1] in ALU and op[-1] == 'i' or op == 'sltiu':\n        imm = op not in ALU; f = 'sltu' if op == 'sltiu' else op[:-1] if imm else op\n        if imm and f in ('sub', 'mul', 'div', 'rem'): raise Bad(f'\"{op}\" does not exist. ' + ('Add a negative number with addi' if f == 'sub' else 'Put the number into a register first'))\n        rd = reg(a[0]); src = [reg(a[1])] + ([] if imm else [reg(a[2])]); b = num(a[2]) if imm else X[src[1]]\n        if imm and not -2048 <= b <= 2047: raise Bad(f'{b} does not fit into 12 bits (-2048 to 2047). Use li')\n        w(rd, ALU[f](X[src[0]], b & M if imm and f in ('and', 'or', 'xor', 'sltu') else b))\n    elif op in ('lw', 'lh', 'lb', 'lhu', 'lbu', 'sw', 'sh', 'sb'):\n        m = re.fullmatch(r'(.*)\\((\\w+)\\)', a[1]); base = reg(m[2]); ad = (X[base] + (num(m[1]) if m[1].strip() else 0)) & M; z = {'w': 4, 'h': 2, 'b': 1}[op[1]]\n        if ad % z: raise Bad(f'address {ad:#x} is not a multiple of {z}')\n        if op[0] == 'l': rd = reg(a[0]); src = [base]; ld = True; v = load(ad, z); w(rd, v if op.endswith('u') else sgn(v, 8 * z))\n        else: src = [base, reg(a[0])]; save(ad, X[src[1]], z)\n    elif op[0] == 'b' and op != 'break':\n        t = {'beqz': 'beq', 'bnez': 'bne', 'bltz': 'blt', 'bgez': 'bge'}\n        if op in t: src = [reg(a[0]), 0]; go = CMP[t[op]](X[src[0]], 0)\n        elif op in ('bgtz', 'blez'): src = [0, reg(a[0])]; go = CMP['blt' if op == 'bgtz' else 'bge'](0, X[src[1]])\n        elif op in ('bgt', 'ble', 'bgtu', 'bleu'): src = [reg(a[1]), reg(a[0])]; go = CMP[{'bgt': 'blt', 'ble': 'bge', 'bgtu': 'bltu', 'bleu': 'bgeu'}[op]](X[src[0]], X[src[1]])\n        elif op in CMP: src = [reg(a[0]), reg(a[1])]; go = CMP[op](X[src[0]], X[src[1]])\n        else: raise Bad(f'\"{op}\" is not part of this simulator')\n        if go: nxt = num(a[-1])\n    elif op == 'j': nxt = num(a[0])\n    elif op == 'jal' or op == 'call': rd = 1 if len(a) == 1 else reg(a[0]); w(rd, nxt); nxt = num(a[-1])\n    elif op == 'ret': src = [1]; nxt = X[1]\n    elif op == 'jr': src = [reg(a[0])]; nxt = X[src[0]]\n    elif op == 'jalr': src = [reg(a[-1])]; t = X[src[0]]; rd = 1; w(1, nxt); nxt = t\n    elif op == 'ecall':\n        s = X[17]; src = [10, 17]\n        if s == 1: OUT.append(str(sgn(X[10])))\n        elif s == 4:\n            p = X[10]\n            while MEM.get(p, 0): OUT.append(chr(MEM[p])); p += 1\n        elif s == 11: OUT.append(chr(X[10] & 127))\n        elif s in (10, 93): nxt = END\n        else: raise Bad(f'system call {s} is not part of this simulator (1 print number, 4 print text, 10 exit, 11 print character)')\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt, rd, [r for r in src if r], ld\ndef run(src, regs=(), trace=0, limit=8000, entry=None):\n    for i in range(32): X[i] = 0\n    assemble(src); X[2] = 0x7ffffff0; X[1] = END; pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x400000); n = 0\n    for r, v in dict(regs).items(): X[reg(r)] = v & M\n    while pc != END:\n        i = (pc - 0x400000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code')\n        op, a, no, line = CODE[i]\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = X[:]\n        try: nxt, rd, sr, ld = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        HIST.append((line, rd, sr, ld, nxt != pc + 4)); pc = nxt; n += 1\n        if trace: print(f'{n:>4}  {line:<26} ' + '  '.join(f'{ABI[r]}={sgn(X[r])}' for r in range(32) if X[r] != before[r]))\n    return n\ndef timing(forward=True):\n    \"\"\"Cycle of the ID stage of every instruction that ran, in a five-stage pipeline.\"\"\"\n    ids = []; made = {}\n    for k, (line, rd, src, ld, taken) in enumerate(HIST):\n        t = ids[-1] + 1 if ids else 2\n        if k and HIST[k - 1][4]: t = max(t, ids[-1] + 3)\n        base = t\n        for r in src:\n            if r in made: p, was_load = made[r]; t = max(t, p + (2 if was_load else 1) if forward else p + 3)\n        ids.append(t)\n        if rd: made[rd] = (t, ld)\n    return ids\ndef pipe(forward=True, rows=14):\n    ids = timing(forward); print(' ' * 24 + ''.join(f'{c:<3}' for c in range(1, min(ids[min(rows, len(ids)) - 1] + 3, 26) + 1)))\n    for k in range(min(rows, len(ids))):\n        first = 1 if k == 0 else ids[k - 1] if not HIST[k - 1][4] else ids[k - 1] + 2\n        print(f'{HIST[k][0]:<24}' + '   ' * (first - 1) + 'IF ' + '-- ' * (ids[k] - first - 1) + 'ID EX ME WB')\n    if len(ids) > rows: print(f'... {len(ids) - rows} more')\n    return ids[-1] + 3\n\ndef judge():\n    if len(sys.argv) < 2: print('usage: race FILE.s'); return\n    try: src = open(sys.argv[1]).read()\n    except OSError: print(f'{sys.argv[1]}: No such file or directory'); return\n    try:\n        run(re.sub(r'\\.word.*', '.word 7, 100, 30, 4', src)); second = sgn(X[10]); n = run(src)\n    except Bad as e: print(e); return\n    if sgn(X[10]) != 100 or second != 141: print(f'The sum is wrong: a0 = {sgn(X[10])}'); return\n    c = timing()[-1] + 3; print(f'The sum is right. {n} instructions, {c} cycles')\n    print('No stall left. THM{no_bubbles_left}' if c <= 13 else 'There is still a stall. Look at it with: rv FILE.s --pipe')\njudge()\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Assembly Line",
+      "gist": "Each command passes five stations, one cycle each. While one is being calculated, the next is already being read, so ideally one is finished in every cycle.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read a pipeline diagram",
+            "Recognise the three kinds of hazards",
+            "Say what forwarding can and can't do",
+            "Remove stalls by reordering"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Washing, drying and folding take an hour each. Nobody waits until the first load is folded before starting the second one. As soon as the washer is empty, the next load goes in."
+        },
+        {
+          "type": "p",
+          "text": "Processors do the same. It is called **pipelining**. In the classic design a command passes five stages:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Stage",
+            "Short",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "Fetch",
+              "IF",
+              "the command is read from memory"
+            ],
+            [
+              "Decode",
+              "ID",
+              "it is taken apart, the registers are read"
+            ],
+            [
+              "Execute",
+              "EX",
+              "the calculation"
+            ],
+            [
+              "Memory",
+              "ME",
+              "loads and stores access memory"
+            ],
+            [
+              "Write back",
+              "WB",
+              "the result goes into its register"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ rv demo.s --pipe"
+        },
+        {
+          "type": "p",
+          "text": "Each row is a command, each column a **clock cycle**. In cycle 5 the first command writes its result while the fourth is being decoded."
+        },
+        {
+          "type": "p",
+          "text": "A single command still takes five cycles. But at the end of the line, one falls out **per cycle**. For `n` commands without trouble you need n + 4 cycles."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not just build a processor that does everything for one command in a single cycle?",
+          "answer": "Then the cycle would have to be long enough for all five steps together. Short steps allow a much faster clock."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many cycles do 100 commands need in this pipeline if nothing goes wrong?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d5dc1797e4cfeed4f2774e2c7e1d0fb439f33abf735759eee636f509a87ce6c6"
+            ]
+          },
+          "hints": [
+            "The first one takes five, and each further one adds one."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which stage does the addition itself happen? (two letters)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d5fe76290474b803125941676ea35c9308ad0bdd9289c40dce2f43ea257fae63",
+              "96bf18a0a769bf0ac55ef6faeb9a79b3e1404633a892d5474b1756e7773ad68e"
+            ]
+          },
+          "hints": [
+            "Third row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Three Things That Stop the Line",
+      "gist": "Sometimes the next command can't go on: it needs a result that isn't there yet, two want the same part of the chip, or nobody knows yet where the program continues.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **hazard** is a situation in which the next command can't simply follow."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kind",
+            "Reason",
+            "Example"
+          ],
+          "rows": [
+            [
+              "data hazard",
+              "a result is needed before it is written",
+              "`addi t1, t0, 1` right after `li t0, 5`"
+            ],
+            [
+              "structural hazard",
+              "two commands need the same unit",
+              "one memory for commands and data"
+            ],
+            [
+              "control hazard",
+              "the next address isn't known yet",
+              "after `bnez`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The simple solution is waiting. The command stays where it is, and an empty cycle moves through the line. That is a **stall**, also called a bubble."
+        },
+        {
+          "type": "p",
+          "text": "See what happens if the processor only waits:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ rv demo.s --no-forward"
+        },
+        {
+          "type": "p",
+          "text": "The `--` marks are stalls. `addi` can read `t0` only when the first command has written it, in its last stage."
+        },
+        {
+          "type": "p",
+          "text": "The last line shows **CPI**, the cycles per instruction. 1.0 is perfect for this pipeline."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Which data hazard is there in `add t2, t1, t0`?",
+          "answer": "It needs `t1`, which the command directly before it is just calculating."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many cycles does `demo.s` need if the processor only waits?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7ac74c61405c4a1319c6f469ccb6d608be546fcf9bfc39a05c4b9a9f123a73c6"
+            ]
+          },
+          "hints": [
+            "Use `--no-forward` and read the last lines."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What kind of hazard does a conditional jump cause?",
+          "kind": "answer",
+          "format": "******* ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0e94dec2398305f6ed4a81e3cace275c82afe7570e8707b5d1ec00af9de42b4b",
+              "345742a6eefc91c5a0b81a3171d0492fe0832a604674773673effc04332a4a7d",
+              "ef99600619da4d782e57fb57ad25aa9c25423b089b1242ccc83a0fc104c48206",
+              "25e6b1aec0c13c3799f0af05cf838ac872f0ff52290f8e71992728a59daf96a9"
+            ]
+          },
+          "hints": [
+            "It is about where the program continues."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Handing Over Directly",
+      "gist": "A result exists before it is stored, so an extra wire can bring it straight to the next calculation. Only a value fetched from memory still comes one cycle too late.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The result of `li t0, 5` is known at the end of its EX stage. Writing it into the register is just paperwork. So engineers added wires that carry it straight back to the entrance of EX. That is **forwarding**, or bypassing."
+        },
+        {
+          "type": "p",
+          "text": "That is how the first diagram works without a single stall."
+        },
+        {
+          "type": "p",
+          "text": "One case remains. A **load** has its value only after the ME stage. If the very next command needs it, even forwarding comes one cycle too late. This is the **load-use hazard**, and it costs one cycle:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "                        1  2  3  4  5  6  7\nlw t0, 0(a1)            IF ID EX ME WB\nadd a0, a0, t0             IF -- ID EX ME WB"
+        },
+        {
+          "type": "p",
+          "text": "The remedy costs nothing: put a useful command **between** the load and its first use. Good compilers do that by themselves."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`lw t0, 0(a1)`, then `addi a1, a1, 4`, then `add a0, a0, t0`. Is there a stall?",
+          "answer": "No. When `add` reaches EX, the load has already left ME."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the technique called that carries a result straight to the next calculation?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4013764f9b419098ece72c5f5b746119c11f6a49bed726beba240828716a6361",
+              "4d4f91467f45fa67f2a92dea23af93243509ac05e1f0978a135ab3528e8a0725",
+              "bf2964e4296562febe63731fd8788ce4de71c4f898a7d48042fed826430bb08f"
+            ]
+          },
+          "hints": [
+            "Like sending on a letter."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many stalls does a load-use hazard cost in this pipeline, with forwarding?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8904421694d6b89e17469dd765aa63a9cdb2ba3cbf53921b3f30b86438154713",
+              "cd6d2f17294aeb02f47c297a4cd8caf873dab9c644f18ecbfb5d956a8db16ac2",
+              "dba2d0bbba7ee7dba50ee6dde816c1e42012c6a386cb80c7ccb66e4339a8c6e5"
+            ]
+          },
+          "hints": [
+            "Count the `--` in the diagram."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Guessing the Way",
+      "gist": "After a jump the processor doesn't know what comes next. It guesses, starts, and throws the work away if the guess was wrong. Long pipelines pay a high price for that.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "At `bnez t0, again` the processor learns only in EX whether it jumps. Two commands have entered the line by then. If they are the wrong ones, they are thrown out. Two cycles are lost."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ rv loop.s --pipe"
+        },
+        {
+          "type": "p",
+          "text": "Look at the gaps after each `bnez` that jumps."
+        },
+        {
+          "type": "p",
+          "text": "Real processors have 10 to 20 stages, so a wrong guess costs 10 to 20 cycles. That is why they put a lot of effort into **branch prediction**. A small table remembers how each jump went the last few times. A loop that ran 99 rounds will probably run another one. Modern predictors are right in well over 90 % of all cases."
+        },
+        {
+          "type": "p",
+          "text": "While the processor doesn't know for sure, it already works on the guessed path. This is **speculative execution**. If the guess was wrong, it erases the results."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "It erases the results, but not all traces. A value that was loaded on the wrong path stays in the cache, and its presence can be measured. That was the idea behind **Spectre** (2018). It affected nearly every fast processor of the previous 20 years, because the ISA never promised anything about timing."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Sorting an array before a loop with `if (x > 100)` can make the loop much faster. Why?",
+          "answer": "First the condition is always false, then always true. The predictor is almost never wrong."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many cycles does `loop.s` take, with forwarding?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "57ca5bf3a96a7370229ac80c2f61cead89fb1abbc6715aaddb8a1d14a952ac9e"
+            ]
+          },
+          "hints": [
+            "It is in the line with \"CPI\"."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call it when a processor works on a path before it knows whether it is the right one?",
+          "kind": "answer",
+          "format": "*********** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e9cfad801b2cfe0749557eea162ab1ab5e381d2c9dc25c780fb85ccc9109e8f0",
+              "f9f266e08c9c07b9da50f15bd71f5c06b8b95a08c8381969d17bd24206375f51",
+              "f363720bc8738524f64a85a9fe6dee3d6f1edff629850139abf9c38b8985786e"
+            ]
+          },
+          "hints": [
+            "The word also describes risky business on the stock market."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Remove the Bubbles",
+      "gist": "Look at the diagram, find the loads whose value is used right away, and move the loads up so that something useful lies in between. The sum must stay the same.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`sensor.s` adds up four readings. The result is right, but the line stops several times."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat sensor.s\n$ rv sensor.s --pipe"
+        },
+        {
+          "type": "p",
+          "text": "Write a faster version: same result, no stall, no command more or less. `race` checks it."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "One stage often takes much longer than drawn here: memory."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the stalls with `rv`",
+          "Write `fast.s` and test it with `race`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cp sensor.s fast.s`, then open it with `nano fast.s`.",
+          "Which commands may change places? A load that depends on nobody can move up.",
+          "Look at the result: `rv fast.s --pipe`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many cycles does the original `sensor.s` need?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "472bc33e89e7f452b6eaa46c0362f42306db0ed797f692660c96aa32dfc9e0de"
+            ]
+          },
+          "hints": [
+            "The diagram ends with a summary."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many stalls are in it?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7b57f2d85f6e39bad84a130b1106972363afddc260ba974ec2663f814389d80"
+            ]
+          },
+          "hints": [
+            "Count the `--` marks."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What flag does `race` give you for a version without stalls?",
+          "kind": "flag",
+          "format": "THM{**_*******_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c7d4beda7d847e1264a9e301a4d727c47d11b6c655b7e883717a98e232da3389"
+            ]
+          },
+          "hints": [
+            "Do all four loads first, then all the additions.",
+            "The last load must not be directly followed by the addition that needs it. Let the others go first."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I know why the order of commands matters.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

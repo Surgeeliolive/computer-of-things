@@ -8,8 +8,9 @@ dist-ssr
 src-tauri/target
 src-tauri/gen/schemas
 
-# License signing keys and demo licenses: never commit these
+# Private files: never commit these
 .secrets/
+authoring/
 
 # Private settings
 .env*

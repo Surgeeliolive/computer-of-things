@@ -1,0 +1,464 @@
+{
+  "id": "cs-p2-m4-r4",
+  "code": "CS 19",
+  "title": "The Debugging Mindset",
+  "subtitle": "Be a detective, not a gambler",
+  "description": "Changing things at random until it works is not debugging. Learn a method: reproduce, read the message, halve the search area, and fix the cause instead of the symptom.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Debugging",
+    "Tracebacks",
+    "Method"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "debug-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to debug-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "debug-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "report.py     prints a report from sales.txt. It has more than one bug.\ntrybuild N    tests an old build of another program (1 to 128)\n",
+          "report.py": "def read(path):\n    rows = []\n    for line in open(path):\n        number, amount = line.strip().split(\";\")\n        rows.append(int(amount))\n    return rows\n\n\ndef decode(rows):\n    text = \"\"\n    for i in range(1, len(rows)):\n        text = text + chr(rows[i] - 1000)\n    return text\n\n\nrows = read(\"sales.txt\")\nprint(len(rows), \"rows\")\nprint(\"message:\", decode(row))\n",
+          "sales.txt": "1;1084\n2;1072\n3;1077\n4;1123\n5;1114\n6;1101\n7;1097\n8;1100\n9;1095\n# corrected by hand\n10;1116\n11;1104\n12;1101\n13;1095\n14;1108\n15;1097\n16;1115\n17;1116\n18;1095\n19;1108\n20;1105\n21;1110\n22;1101\n23;1095\n24;1102\n25;1105\n26;1114\n27;1115\n28;1116\n29;1125\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "trybuild": "import sys\nif len(sys.argv) != 2 or not sys.argv[1].isdigit() or not 1 <= int(sys.argv[1]) <= 128:\n    print(\"usage: trybuild N       tests build number N (1 to 128)\")\n    raise SystemExit(1)\nn = int(sys.argv[1])\nprint(\"build \" + str(n) + \": \" + (\"works\" if n < 87 else \"export button does nothing\"))\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "First, Make It Happen Again",
+      "gist": "A bug that you can repeat at will is half solved. Write down the exact steps, the input and what you expected instead.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe a bug so that others can repeat it",
+            "Read a traceback from the bottom up",
+            "Halve the search area",
+            "Fix causes instead of symptoms"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"It doesn't work\" is not a bug report. Before you touch the code, answer three questions:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**What did you do?** The exact steps, with the exact input.",
+            "**What happened?** The full message, copied and not retold.",
+            "**What did you expect?**"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Then make it happen again. If you can trigger a bug whenever you want, you can test every idea in seconds. If it comes only sometimes, find out **when**: the time, the amount of data, the user, the order."
+        },
+        {
+          "type": "p",
+          "text": "Then make it smaller. Take away everything that isn't needed for the bug. Often you see the cause before you are done."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program crashes for one customer and never for you. What do you ask for?",
+          "answer": "Their input, their version and the complete message. The difference between their situation and yours is where the cause is hiding."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the first step when you hunt a bug: to change the code, or to reproduce the bug? (one word)",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1c29039cbdface71bee51437963b2269c9127f400f1eb331b45f1f91824fcff1",
+              "c94d7d494591c7c40012d6038a9d547eb5a02265c763294509371e14d677d635",
+              "b24664f9992c1268860208a7237050404aa011e989be67151ac9bcec59ef3b5b",
+              "bc321b1fb472fb17af8d8997547ee41539cb21792caf8e5c405027b31fd7a0f5"
+            ]
+          },
+          "hints": [
+            "If you can't trigger it, you can't tell whether you fixed it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Reading a Traceback",
+      "gist": "The last line says what went wrong, and the lines above say where. Start at the bottom, then look for the lowest line that is your own code.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Run the report:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@debug-lab:~$ python3 report.py"
+        },
+        {
+          "type": "p",
+          "text": "Python prints a **traceback**. Beginners see a wall of text and panic. Read it like this:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **last line** first: the kind of error and a message.",
+            "The line above it: the **place**, with file and line number.",
+            "Further up: who called whom."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Error",
+            "Usually means"
+          ],
+          "rows": [
+            [
+              "`NameError`",
+              "a typo, or used before it was created"
+            ],
+            [
+              "`TypeError`",
+              "wrong kind of value: text instead of a number"
+            ],
+            [
+              "`ValueError`",
+              "right kind, impossible content: `int(\"abc\")`"
+            ],
+            [
+              "`IndexError`",
+              "a position that doesn't exist"
+            ],
+            [
+              "`KeyError`",
+              "a key that isn't in the dictionary"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Here the last line is a ValueError about unpacking: a line of the file doesn't have two parts. The program is fine, but the **data** isn't."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The message points at line 40 of a library that you didn't write. Is the library broken?",
+          "answer": "Rarely. Go up in the traceback to the last line that is yours. That is where the wrong value was handed over."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `report.py`",
+          "Search `sales.txt` for a strange line"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Two parts are expected, separated by a semicolon. Show the lines without one: `grep -v \";\" sales.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which kind of error does the program stop with first?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c403379290fbef30df9a532538b29afc56592ff4ca0c36402d9efd98d5feaec6"
+            ]
+          },
+          "hints": [
+            "The first word of the last line."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which character does the strange line in `sales.txt` start with?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "f01316cd5abc6b7539f5b699842426624e71426b4fe60199719cbcc3c77374ca",
+              "3a9638458dac634712704e9bb342d38202b760ced5b988b91e3b577ad350e3c9"
+            ]
+          },
+          "hints": [
+            "`grep -v \";\" sales.txt`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Halve the Search",
+      "gist": "Test in the middle. If it works there, the bug is in the second half, and if not, in the first. A thousand candidates need only ten tests.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You know binary search. It works for bugs too:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**In code**: print a value in the middle of the program. Is it still right? Then the bug comes later.",
+            "**In data**: the file with 10,000 lines crashes. Does the first half crash too?",
+            "**In time**: it worked in version 1 and fails in version 128. Test version 64."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Git has a command for the last one, `git bisect`. Try it by hand: build 1 works, build 128 is broken, and somewhere in between somebody broke it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@debug-lab:~$ trybuild 64"
+        },
+        {
+          "type": "p",
+          "text": "Find the **first** build that is broken. Seven tests are enough."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same method answers \"since when is the attacker in?\" Take the backups of the last months and look at the one in the middle first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does halving fail if a bug appears only sometimes?",
+          "answer": "A test that says \"works\" could be luck. Then you have to repeat each test until you can trust it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Test some builds with `trybuild`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "64 works, so go up: 96 is broken, 80 works, 88 is broken, 84 works, 86 works, 87 is broken."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which is the first broken build?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "935f46437517606f4bba65d036f196069076057cc895a75c0e5ea0b09b85ea36"
+            ]
+          },
+          "hints": [
+            "Always test the middle of what is left."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many tests do you need at most for 1,000 builds?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0f6835ae88620a74542ddb93060b094852e2934f93ad55bf527751a618c29cc8",
+              "00c39c8206a8e16df545a14f4376e15785f9f8ebf9d3ccbaac8263aef78993ba"
+            ]
+          },
+          "hints": [
+            "2 to the power of 10 is 1,024."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Three Bugs in a Row",
+      "gist": "Fix the data first, then the typo, then the loop that skips the first row. After each repair, run the program and read the new message.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now repair `report.py` completely. There are three problems, and you only see the next one when the last one is gone. For each: run, read, find, fix **one** thing, run again."
+        },
+        {
+          "type": "p",
+          "text": "Useful commands:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sed -i '/^#/d' sales.txt                 delete lines that start with #\nsed -i 's/wrong/right/' report.py        replace a text\nsed -n '9,14p' report.py                 show lines 9 to 14"
+        },
+        {
+          "type": "p",
+          "text": "The third bug gives no error message. The program runs, and the result is still wrong. Compare the number of rows with the length of the message, and look at where the loop starts."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair the data in `sales.txt`",
+          "Repair the code in `report.py`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "First bug: `sed -i '/^#/d' sales.txt` removes the line that somebody added by hand.",
+          "Second bug: a NameError. The variable is called `rows`, not `row`: `sed -i 's/decode(row))/decode(rows))/' report.py`",
+          "Third bug: `range(1, ...)` skips the first row, because lists start at 0: `sed -i 's/range(1, len/range(0, len/' report.py`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which kind of error is the second bug?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0755cfa0d73cf80a56da41a2a661e71a051b7c9a2778d4d0547d59d830457b2a"
+            ]
+          },
+          "hints": [
+            "Repair the data first, then run it again."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Repair all three. What is the message? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{****_***_****_****_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "0466ad7021c66b0627bd56ce1e5beb3ca8d5f2bc93194d95e5e5b9a2517aa417"
+            ]
+          },
+          "hints": [
+            "The first letter is missing? Then think about where a list starts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Cause, Not the Symptom",
+      "gist": "Ask why until you reach something you can change. Then write a test, so that the same bug can't return.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The strange line in `sales.txt` is gone. Is the problem solved? Ask **why**, more than once:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Why did the program crash? A line had no semicolon.",
+            "Why? Somebody had written a comment into the file.",
+            "Why did that reach the program? It doesn't check its input.",
+            "Why did nobody notice? There is no test with a broken file."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Now you have two real repairs: check each line when reading, and add a test. Deleting the line only cured the symptom."
+        },
+        {
+          "type": "p",
+          "text": "A trick for when you are stuck: explain the problem aloud, line by line, to a colleague or to a **rubber duck** on your desk. While explaining you notice the step that you had only assumed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You changed five things, and now it works. What is wrong with that?",
+          "answer": "You don't know which change helped, and the other four may cause the next bug. Change one thing at a time, and take back what didn't help."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You finished the first stage. In Stage 2 you look at how fast algorithms really are."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do programmers explain their code to when nobody has time? (two words)",
+          "kind": "answer",
+          "format": "****** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "924ec280946cee891bee8a678c57962f1b93808676d71d204d3e8f954c2209f0",
+              "5ee8a19405b163245d7a2bd27b5910fd73bc55c0db93938ed8c8f1c4ff6cdaf5",
+              "0f3422092ac9c57ba56d980b0338fc63ce24f31754ad1bf36d4f2aa35c00a955"
+            ]
+          },
+          "hints": [
+            "It is yellow, and it swims."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I read the last line first.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

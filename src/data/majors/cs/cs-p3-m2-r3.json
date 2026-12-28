@@ -1,0 +1,620 @@
+{
+  "id": "cs-p3-m2-r3",
+  "code": "CS 26",
+  "title": "Linking, Loading & ELF",
+  "subtitle": "From object file to running program",
+  "description": "Between the compiler and the first line of main, two quiet helpers do a lot of work. Meet the linker and the loader, and learn to read what is written in every Linux program.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Linux",
+    "ELF",
+    "Reverse engineering"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "elf-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to elf-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "elf-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "main.c greet.c   the source code\napp              the finished program\nwhichlib         shows which library app would load\n",
+          "main.c": "#include <stdio.h>\nvoid greet(void);\nint version = 3;\nint main(void) {\n    greet();\n    printf(\"version %d\\n\", version);\n    return 0;\n}\n",
+          "greet.c": "#include <stdio.h>\nstatic int counter;\nvoid greet(void) {\n    counter++;\n    puts(\"hello\");\n}\n",
+          "app": "ELF\u0002\u0001\u0001 (program)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "gcc -c main.c greet.c": "",
+      "gcc main.o -o app": "[exit 1]\n/usr/bin/ld: main.o: in function `main':\nmain.c:(.text+0x15): undefined reference to `greet'\ncollect2: error: ld returned 1 exit status\n",
+      "gcc main.o greet.o -o app": "",
+      "nm main.o": "0000000000000000 T main\n                 U greet\n                 U printf\n0000000000000000 D version\n",
+      "nm greet.o": "0000000000000000 T greet\n0000000000000000 b counter\n                 U puts\n",
+      "file app": "app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped\n",
+      "readelf -h app": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00\n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Type:                              DYN (Position-Independent Executable file)\n  Machine:                           Advanced Micro Devices X86-64\n  Entry point address:               0x10a0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          14208 (bytes into file)\n  Number of program headers:         13\n  Number of section headers:         32\n",
+      "readelf -S app": "There are 32 section headers, starting at offset 0x3780:\n\nSection Headers:\n  [Nr]  Name            Type      Address   Offset  Size    Flags\n  [14]  .text           PROGBITS  00001080  001080  0001c5  AX\n  [16]  .rodata         PROGBITS  00002000  002000  00004a  A\n  [23]  .got            PROGBITS  00003fb8  002fb8  000048  WA\n  [24]  .data           PROGBITS  00004000  003000  000018  WA\n  [25]  .bss            NOBITS    00004020  003018  000400  WA\n  [26]  .comment        PROGBITS  00000000  003018  00002b\n  [27]  .note.team      PROGBITS  00000000  003043  000022\nKey to Flags:  W (write), A (loaded into memory), X (execute)\n",
+      "readelf -l app": "Program Headers:\n  Type           Offset    Address   Size in file  Size in memory  Flags\n  LOAD           0x000000  0x000000  0x000630      0x000630        R\n  LOAD           0x001000  0x001000  0x000251      0x000251        R E\n  LOAD           0x002000  0x002000  0x0000f4      0x0000f4        R\n  LOAD           0x002da8  0x003da8  0x000270      0x000678        RW\n  DYNAMIC        0x002db8  0x003db8  0x0001f0      0x0001f0        RW\n  GNU_STACK      0x000000  0x000000  0x000000      0x000000        RW\n  GNU_RELRO      0x002da8  0x003da8  0x000258      0x000258        R\n",
+      "readelf -d app": "Dynamic section at offset 0x2db8 contains 28 entries:\n  Tag                 Type       Name/Value\n  0x0000000000000001  (NEEDED)   Shared library: [libmetrics.so.2]\n  0x0000000000000001  (NEEDED)   Shared library: [libc.so.6]\n  0x000000000000001d  (RUNPATH)  Library runpath: [/opt/shared/lib]\n  0x000000000000001e  (FLAGS)    BIND_NOW\n",
+      "readelf -p .note.team app": "String dump of section '.note.team':\n  [     0]  THM{sections_tell_stories}\n",
+      "readelf -p .comment app": "String dump of section '.comment':\n  [     0]  GCC: (Ubuntu 13.2.0) 13.2.0\n",
+      "ldd app": "\tlinux-vdso.so.1 (0x00007ffd3a5f2000)\n\tlibmetrics.so.2 => /opt/shared/lib/libmetrics.so.2 (0x00007f1c2a400000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1c2a000000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f1c2a63e000)\n",
+      "checksec app": "RELRO        Stack canary   NX           PIE          RUNPATH            Symbols\nFull RELRO   Canary found   NX enabled   PIE enabled  RW-RUNPATH found   71 symbols\n",
+      "ls -ld /opt/shared/lib": "drwxrwxr-x 2 root staff 4096 Nov  3 09:12 /opt/shared/lib\n",
+      "ls -l /opt/shared/lib": "total 24\n-rwxrwxr-x 1 root staff 21384 Nov  3 09:12 libmetrics.so.2\n"
+    },
+    "tools": {
+      "patchelf": "import os, sys\na = sys.argv[1:]\nS = '/tmp/.runpath'\nnow = open(S).read() if os.path.exists(S) else '/opt/shared/lib'\nif a == ['--print-rpath', 'app']: print(now)\nelif len(a) == 3 and a[0] == '--set-rpath' and a[2] == 'app': open(S, 'w').write(a[1])\nelif a == ['--remove-rpath', 'app']: open(S, 'w').write('')\nelse: print('usage: patchelf --print-rpath app | --set-rpath PATH app | --remove-rpath app'); sys.exit(1)\n",
+      "whichlib": "import os\nS = '/tmp/.runpath'\nnow = open(S).read() if os.path.exists(S) else '/opt/shared/lib'\nif now in ('', '/usr/lib', '/usr/lib/x86_64-linux-gnu', '/lib/x86_64-linux-gnu'):\n    print('libmetrics.so.2 => /usr/lib/x86_64-linux-gnu/libmetrics.so.2'); print('Only root can change that folder.'); print('THM{no_path_no_surprise}')\nelif now == '/opt/shared/lib': print('libmetrics.so.2 => /opt/shared/lib/libmetrics.so.2'); print('Everybody in the group \"staff\" can replace that file.')\nelse: print(f'libmetrics.so.2 => not found in {now}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Four Steps to a Program",
+      "gist": "Preprocessor, compiler, assembler and linker work one after the other. The linker joins object files and connects each use of a name with its definition.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow a program from source code to process",
+            "Read symbols, sections and segments",
+            "Explain dynamic linking",
+            "Check a program for weak settings"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "One `gcc` command hides four steps:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "Input",
+            "Output"
+          ],
+          "rows": [
+            [
+              "Preprocessor",
+              "main.c",
+              "the same with all includes filled in"
+            ],
+            [
+              "Compiler",
+              "C",
+              "assembly, main.s"
+            ],
+            [
+              "Assembler",
+              "assembly",
+              "machine code, main.o"
+            ],
+            [
+              "Linker",
+              "all .o files and libraries",
+              "the program"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each .c file is compiled **on its own**. When the compiler meets a call to greet() in main.c, it doesn't know where greet is. It leaves a gap and a note: \"address of greet, please fill in\"."
+        },
+        {
+          "type": "p",
+          "text": "Filling these gaps is the job of the **linker**. The names of functions and global variables are called **symbols**. `nm` lists them:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ gcc -c main.c greet.c\n$ nm main.o",
+          "caption": "Compile without linking, then list the names"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letter",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "T",
+              "defined here, a function"
+            ],
+            [
+              "D / B",
+              "defined here, a variable with or without a start value"
+            ],
+            [
+              "U",
+              "undefined, somebody else must provide it"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A small letter means that the symbol is private to its file. That is what `static` does in C."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The error \"undefined reference\" comes from the linker, not from the compiler. What is missing?",
+          "answer": "The file or library that contains the function. The declaration was there, or the compiler would have complained."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which letter does `nm` show for greet in main.o?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6510762bc2bcec8513ce1d7efd70d1516ee5fc225adef7f2b79780ba5cdde9a9"
+            ]
+          },
+          "hints": [
+            "main.c uses it but doesn't contain it."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the name of the variable in greet.o that is private to its file?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bd18ae80d5eef562b18dc7528a63cf21a86201d7456f16b304c9a0a47f6b32d5"
+            ]
+          },
+          "hints": [
+            "Look for a small letter in the output of `nm greet.o`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Inside an ELF File",
+      "gist": "Linux programs begin with a fixed signature, followed by headers. Sections have names and hold code, constants and variables.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Programs, libraries and object files on Linux share one format: **ELF**, the \"Executable and Linkable Format\". It starts with four fixed bytes: 7f and the letters E, L, F."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ readelf -h app",
+          "caption": "The first page of the book"
+        },
+        {
+          "type": "p",
+          "text": "The **entry point** is the address of the first instruction. It isn't main: a bit of start code runs first, prepares everything and then calls main."
+        },
+        {
+          "type": "p",
+          "text": "The content is divided into **sections**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Section",
+            "Content"
+          ],
+          "rows": [
+            [
+              ".text",
+              "the machine code"
+            ],
+            [
+              ".rodata",
+              "constants, such as texts"
+            ],
+            [
+              ".data",
+              "variables with a start value"
+            ],
+            [
+              ".bss",
+              "variables that start at zero, takes no room in the file"
+            ],
+            [
+              ".symtab",
+              "the names, removed by `strip`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Developers can add sections of their own. The compiler does it too: `.comment` holds its version."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Look at the size of .bss",
+          "text": "An array of 10 megabytes that starts at zero adds nothing to the file. The header only says \"reserve this much\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "List the sections with `readelf -S app` and find one that isn't in the table above",
+          "Print its text with `readelf -p NAME app`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the entry point address of app?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1ec012827edaecf3c238545816f8b6ed3d6ffa163bbb20a6ab747ecbac730a82",
+              "24f21013def925dc2fad1d930ed46a9837a6f19007485a5a4e871c937eb02e01"
+            ]
+          },
+          "hints": [
+            "It is in the header."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which text is stored in the section that the developers added themselves?",
+          "kind": "flag",
+          "format": "THM{********_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "82f8344ced8398620f1ac61ee49e677908df56bf9f01e540e7fc358a982c95b1"
+            ]
+          },
+          "hints": [
+            "Its name begins with .note."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which section holds the variables that start at zero?",
+          "kind": "answer",
+          "format": ".***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1e634ca73765c5e5ac6d69fd87ebfd7324d556c13d23c823cb6b170d5f23ad84"
+            ]
+          },
+          "hints": [
+            "It takes no room in the file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Loading: From File to Process",
+      "gist": "The kernel maps segments of the file into memory, each with its own permissions. Code can be executed but not changed, data can be changed but not executed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sections are for the linker. For the start of a program, the kernel looks at the **segments**, a coarser division:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ readelf -l app",
+          "caption": "What goes where, and with which rights"
+        },
+        {
+          "type": "p",
+          "text": "Look at the flags. R means read, W write, E execute. No line has W **and** E. That is on purpose."
+        },
+        {
+          "type": "p",
+          "text": "This rule is called **NX** or W^X: memory is either writable or executable, never both. Foreign data that lands on the stack or heap can't be run as code."
+        },
+        {
+          "type": "p",
+          "text": "The type \"DYN (Position-Independent Executable)\" tells you that the program can be loaded at any address. The kernel picks a new one at each start. This is **ASLR**, \"address space layout randomisation\". An attacker who needs the address of a function has to guess."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The last LOAD segment is bigger in memory than in the file. What is the difference?",
+          "answer": "The .bss section: variables that start at zero."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which flags does the segment with the code have: R, RW or R E?",
+          "kind": "answer",
+          "format": "* *",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "edbdcbbc8f1ca226a67daf2e48de6e8b1346bcbb27fc4b028998c94f5e51018f",
+              "370a905b877579d6810cab242970eae56c650efddc6ac0473d4bbca6098e23f3",
+              "1385f54611b43d64c629632ba5fa2aac3fc746a22b263758c51ae0b7b21d4cd6"
+            ]
+          },
+          "hints": [
+            "Code is read and executed, but never changed."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the technique called that loads a program at a new random address each time?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1b483b63a34ccbda2f744db090cf197afa903203257cfae3ce02ac14882e3bd4",
+              "72fecc7149e4afc843e4d5c6e11a62250f0a6ae958b21d5d10fc384731c7a525",
+              "6d02daf8f0af5c763535420477a32f653e5c06c1f3baf8a67083f391c63c58a0"
+            ]
+          },
+          "hints": [
+            "The abbreviation has four letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Shared Libraries",
+      "gist": "Most programs borrow common functions from shared libraries when they start. The dynamic linker searches for them in a fixed order of places.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Almost every program uses printf. It would be wasteful to store a copy in each of them. **Shared libraries** (.so files) are loaded once and used by all."
+        },
+        {
+          "type": "p",
+          "text": "The program only lists what it needs. At the start, the **dynamic linker** (ld-linux) finds the libraries and connects the names:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ldd app",
+          "caption": "Which libraries, and from where?"
+        },
+        {
+          "type": "p",
+          "text": "When the program calls puts, it goes through a small table, the **GOT** (\"global offset table\"). The dynamic linker writes the real addresses there. With **Full RELRO**, the table becomes read-only afterwards, so nobody can redirect a call later."
+        },
+        {
+          "type": "p",
+          "text": "Where does the dynamic linker search? In this order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "the list in the variable LD_LIBRARY_PATH",
+            "the **RUNPATH** that is stored in the program itself",
+            "the system's cache and the standard folders, such as /usr/lib"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The first match wins."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Whoever can write into a folder early in this list can slip in a library of their own, and the program loads it with all its rights. That is **library hijacking**. For programs with special rights (setuid), the system ignores LD_LIBRARY_PATH for this reason."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Security holes in a shared library are repaired by one update of the library. What about programs with a static copy inside?",
+          "answer": "Each of them must be rebuilt. And first you have to know which ones contain it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "From which folder does app load libmetrics.so.2?",
+          "kind": "answer",
+          "format": "/***/******/***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c1ec5ddc429af62414f9cbfbae43e67c4f1b9a3afa42cfacec47324b90a245d4"
+            ]
+          },
+          "hints": [
+            "Read the second line of `ldd app`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which entry inside the program points to that folder?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fabdc933b44f4048fec1522180996beba57d69bc12748d225d2a020d0875969e",
+              "eb1fe53993e7f878c2b3eb6f7964aa877e8b95e3a9b7642ea21a068acdd52b06"
+            ]
+          },
+          "hints": [
+            "`readelf -d app` shows what the dynamic linker reads."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "A Check-Up",
+      "gist": "A checklist shows whether a program was built with the usual protections. A library folder that others can write to undoes them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tools such as `checksec` summarise the protections of a program:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ checksec app",
+          "caption": "One line, six answers"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Column",
+            "Good",
+            "Protects against"
+          ],
+          "rows": [
+            [
+              "RELRO",
+              "Full",
+              "changed function tables"
+            ],
+            [
+              "Stack canary",
+              "found",
+              "overwritten return addresses"
+            ],
+            [
+              "NX",
+              "enabled",
+              "running data as code"
+            ],
+            [
+              "PIE",
+              "enabled",
+              "known addresses"
+            ],
+            [
+              "RUNPATH",
+              "none",
+              "foreign libraries"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Five of six look fine. The sixth says RW: other people can write to that folder."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ls -ld /opt/shared/lib",
+          "caption": "Who may write there?"
+        },
+        {
+          "type": "p",
+          "text": "The same library also lies in the system folder /usr/lib/x86_64-linux-gnu, which only root can change. The entry in the program is simply not needed."
+        },
+        {
+          "type": "p",
+          "text": "`patchelf` can change or remove it without a new build. `whichlib` shows the effect."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is a program with all protections safe?",
+          "answer": "No. They make an attack harder, but they don't repair a mistake in the code."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "One area of memory is still missing: the heap, where malloc does its work. That is the next room."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the current value: `patchelf --print-rpath app`",
+          "Remove it and run `whichlib`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which group may write to the folder of the library?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4e8a2ef2044371998b626087d0f7ad016a50b7c604f861ccdbf0ce92c16805e"
+            ]
+          },
+          "hints": [
+            "The group is the second name in the output of `ls -ld`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag does `whichlib` print when the program loads the safe library?",
+          "kind": "flag",
+          "format": "THM{**_****_**_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ff2eaf3c07935c70cbb80e5f885fe81fa634dd9811b84c5c2e363fc656160cad"
+            ]
+          },
+          "hints": [
+            "`patchelf --remove-rpath app`"
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can read an ELF file, and you know who fills the gaps the compiler leaves.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 [package]
 name = "computer-of-things"
-version = "0.1.0"
+version = "1.0.0"
 description = "Computer of Things: offline-first cybersecurity learning for CCE, CS and IT students"
 authors = ["Computer of Things"]
 edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/Surgeeliolive/computer-of-things"
 
 [lib]
 # The `_lib` suffix avoids a name clash with the bin target on Windows (cargo#8519).

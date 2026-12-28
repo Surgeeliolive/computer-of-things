@@ -1,7 +1,6 @@
 // One question: the prompt, an answer box that shows the expected shape, progressive hints and feedback.
 import { Check, Lightbulb, LoaderCircle } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { useApp } from '../app/context'
 import { Button, Rich } from '../components/ui'
 import { formatProblem, normalizeAnswer } from '../lib/answers'
 import type { Question } from '../types/content'
@@ -14,11 +13,8 @@ export interface QuestionProgress {
   answer: string | null
 }
 
-/**
- * 'misfit' is a wrong answer that can't fit the format shown. It's free, like any other slip.
- * 'blocked' means no moves were left.
- */
-export type SubmitResult = 'correct' | 'wrong' | 'misfit' | 'blocked'
+/** 'misfit' is a wrong answer that can't fit the format shown. It doesn't count as an attempt. */
+export type SubmitResult = 'correct' | 'wrong' | 'misfit'
 
 export function QuestionRow({
   question,
@@ -35,7 +31,6 @@ export function QuestionRow({
   onHint: (count: number) => Promise<void>
   onAskTutor: () => void
 }) {
-  const app = useApp()
   const id = useId()
   const [value, setValue] = useState('')
   const [busy, setBusy] = useState(false)
@@ -57,7 +52,7 @@ export function QuestionRow({
     }
     const key = normalizeAnswer(value, question.answer?.mode ?? 'exact')
     if (tried.current.has(key)) {
-      setNote({ tone: 'info', text: `You already tried that one.${app.isPro ? '' : " It didn't use a move."}` })
+      setNote({ tone: 'info', text: 'You already tried that one.' })
       return
     }
     setBusy(true)
@@ -67,7 +62,7 @@ export function QuestionRow({
         setJustSolved(true)
         setNote(null)
       } else if (result === 'misfit') {
-        setNote({ tone: 'info', text: `That doesn't fit the answer format, \`${question.format}\`.${app.isPro ? '' : " It didn't use a move."}` })
+        setNote({ tone: 'info', text: `That doesn't fit the answer format, \`${question.format}\`.` })
       } else if (result === 'wrong') {
         tried.current.add(key)
         setNote({

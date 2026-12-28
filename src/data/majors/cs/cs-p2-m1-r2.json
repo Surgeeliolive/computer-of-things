@@ -1,0 +1,473 @@
+{
+  "id": "cs-p2-m1-r2",
+  "code": "CS 4",
+  "title": "Python Fundamentals",
+  "subtitle": "The language you will use every day",
+  "description": "Types, texts, lists, dictionaries and loops: everything a small tool needs. At the end you read a login log and find the account that somebody is attacking.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Python",
+    "Programming",
+    "Data types"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "python-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to python-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "python-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "logins.txt": "08:10 ivan ok\n08:11 ivan ok\n08:12 backup FAILED\n08:13 tom ok\n08:14 ivan ok\n08:15 lena ok\n08:16 lena ok\n08:17 lena ok\n08:18 paul FAILED\n08:19 ivan ok\n08:20 backup FAILED\n08:21 backup FAILED\n08:22 backup FAILED\n08:23 mia ok\n08:24 paul ok\n08:25 paul ok\n08:26 ivan ok\n08:27 mia ok\n08:28 backup ok\n08:29 paul ok\n08:30 sara ok\n08:31 tom ok\n08:32 lena ok\n08:33 tom ok\n08:34 lena ok\n08:35 paul ok\n08:36 lena ok\n08:37 sara ok\n08:38 mia ok\n08:39 sara ok\n08:40 paul FAILED\n08:41 backup FAILED\n08:42 backup FAILED\n08:43 paul ok\n08:44 mia ok\n08:45 mia FAILED\n08:46 paul ok\n08:47 mia ok\n08:48 backup ok\n08:49 lena ok\n09:10 tom ok\n09:11 mia ok\n09:12 sara ok\n09:13 tom ok\n09:14 backup FAILED\n09:15 mia ok\n09:16 mia ok\n09:17 sara ok\n09:18 tom ok\n09:19 lena ok\n09:20 sara ok\n09:21 sara ok\n09:22 backup ok\n09:23 tom ok\n09:24 lena ok\n09:25 paul ok\n09:26 lena ok\n09:27 ivan ok\n09:28 lena ok\n09:29 tom ok\n09:30 sara ok\n09:31 mia ok\n09:32 ivan ok\n09:33 tom ok\n09:34 ivan ok\n09:35 backup FAILED\n09:36 tom ok\n09:37 ivan ok\n09:38 ivan ok\n09:39 sara ok\n09:40 mia FAILED\n09:41 sara ok\n09:42 tom ok\n09:43 sara ok\n09:44 sara ok\n09:45 mia ok\n09:46 mia ok\n09:47 lena ok\n09:48 ivan ok\n09:49 ivan ok\n10:10 sara FAILED\n10:11 ivan ok\n10:12 sara FAILED\n10:13 lena ok\n10:14 lena ok\n10:15 backup ok\n10:16 lena ok\n10:17 tom FAILED\n10:18 mia ok\n10:19 mia ok\n10:20 sara ok\n10:21 mia ok\n10:22 mia ok\n10:23 sara ok\n10:24 backup FAILED\n10:25 tom ok\n10:26 sara FAILED\n10:27 sara ok\n10:28 paul ok\n10:29 lena FAILED\n10:30 tom ok\n10:31 tom ok\n10:32 backup ok\n10:33 backup ok\n10:34 tom ok\n10:35 sara ok\n10:36 sara ok\n10:37 backup FAILED\n10:38 sara ok\n10:39 mia ok\n10:40 sara ok\n10:41 sara ok\n10:42 backup FAILED\n10:43 backup FAILED\n10:44 backup FAILED\n10:45 lena ok\n10:46 mia ok\n10:47 backup FAILED\n10:48 paul FAILED\n10:49 ivan ok\n11:10 mia ok\n11:11 tom ok\n11:12 paul ok\n11:13 tom ok\n11:14 ivan FAILED\n11:15 tom ok\n11:16 sara ok\n11:17 backup FAILED\n11:18 sara ok\n11:19 sara ok\n11:20 lena ok\n11:21 tom ok\n11:22 sara ok\n11:23 sara ok\n11:24 sara ok\n11:25 backup FAILED\n11:26 sara ok\n11:27 tom ok\n11:28 sara ok\n11:29 mia ok\n11:30 tom ok\n11:31 lena ok\n11:32 paul ok\n11:33 lena ok\n11:34 sara ok\n11:35 lena ok\n11:36 ivan ok\n11:37 backup FAILED\n11:38 sara ok\n11:39 sara ok\n11:40 ivan ok\n11:41 backup FAILED\n11:42 backup ok\n11:43 mia ok\n11:44 mia ok\n11:45 mia ok\n11:46 sara ok\n11:47 lena ok\n11:48 ivan ok\n11:49 sara ok\n12:10 sara FAILED\n12:11 sara ok\n12:12 sara FAILED\n12:13 ivan ok\n12:14 backup ok\n12:15 mia FAILED\n12:16 paul ok\n12:17 paul ok\n12:18 mia ok\n12:19 tom ok\n12:20 lena ok\n12:21 ivan FAILED\n12:22 tom ok\n12:23 paul ok\n12:24 backup FAILED\n12:25 tom ok\n12:26 lena ok\n12:27 lena ok\n12:28 paul ok\n12:29 paul ok\n12:30 mia ok\n12:31 ivan ok\n12:32 mia ok\n12:33 sara ok\n12:34 mia ok\n12:35 backup FAILED\n12:36 ivan ok\n12:37 sara FAILED\n12:38 mia ok\n12:39 lena ok\n12:40 ivan FAILED\n12:41 lena ok\n12:42 ivan ok\n12:43 sara ok\n12:44 tom ok\n12:45 sara ok\n12:46 lena ok\n12:47 backup FAILED\n12:48 sara ok\n12:49 mia ok\n13:10 ivan ok\n13:11 paul ok\n13:12 tom ok\n13:13 sara ok\n13:14 paul ok\n13:15 sara ok\n13:16 sara ok\n13:17 paul ok\n13:18 backup ok\n13:19 tom FAILED\n13:20 ivan ok\n13:21 backup FAILED\n13:22 sara ok\n13:23 backup FAILED\n13:24 ivan ok\n13:25 mia ok\n13:26 ivan ok\n13:27 tom ok\n13:28 paul ok\n13:29 paul ok\n13:30 mia ok\n13:31 paul FAILED\n13:32 tom ok\n13:33 mia ok\n13:34 paul ok\n13:35 tom ok\n13:36 mia ok\n13:37 paul ok\n13:38 lena ok\n13:39 tom ok\n13:40 lena ok\n13:41 backup FAILED\n13:42 mia ok\n13:43 tom ok\n13:44 backup ok\n13:45 sara ok\n13:46 lena ok\n13:47 ivan ok\n13:48 ivan ok\n13:49 ivan ok\n",
+          "codes.txt": "91 79 84 130 107 112 106 123 112 118 117 104 121 112 108 122 102 106 118 124 117 123 102 109 118 121 102 128 118 124 132\n",
+          "README.txt": "logins.txt   time, account, result (one login per line)\ncodes.txt    a text as numbers. Every number is 7 too high.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "failed = {}\nfor line in open(\"logins.txt\"):\n    time, user, result = line.split()\n    # TODO: if the result is \"FAILED\", count it for this user\n\nfor user in failed:\n    print(user, failed[user])\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Values Have a Type",
+      "gist": "Whole numbers, decimals, texts and true or false are different types. Python never guesses which one you mean, and input always arrives as text.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell the basic types apart",
+            "Cut texts into pieces",
+            "Choose between a list and a dictionary",
+            "Count things in a log file"
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Example",
+            "For"
+          ],
+          "rows": [
+            [
+              "`int`",
+              "`42`",
+              "whole numbers, as large as you like"
+            ],
+            [
+              "`float`",
+              "`3.14`",
+              "decimals, not always exact"
+            ],
+            [
+              "`str`",
+              "`\"42\"`",
+              "text"
+            ],
+            [
+              "`bool`",
+              "`True`",
+              "yes or no"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`\"42\"` and `42` are not the same. `\"42\" + \"1\"` is `\"421\"`, while `42 + 1` is `43`. Everything that comes from the keyboard or from a file is text. `int(\"42\")` turns it into a number."
+        },
+        {
+          "type": "p",
+          "text": "Division has three forms:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "7 / 2      # 3.5   normal\n7 // 2     # 3     how many times does it fit?\n7 % 2      # 1     what is left over?"
+        },
+        {
+          "type": "p",
+          "text": "The rest, `%`, is more useful than it looks: `n % 2 == 0` asks \"is n even?\", and `n % 10` is the last digit."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Decimals are approximations",
+          "text": "`0.1 + 0.2` gives `0.30000000000000004`. Never compare floats with `==`, and calculate money in whole cents."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`age = input(\"Age? \")` and then `age + 1`. What happens?",
+          "answer": "A TypeError. `age` is text, and you can't add a number to a text. Write `int(age) + 1`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What does `\"3\" + \"4\"` give?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f5d2e090d59e884554295ab953ea97d1d4912ec7626295bee45aafcdfd68b305"
+            ]
+          },
+          "hints": [
+            "Both are texts, so they are joined."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does `29 % 6` give?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9d5246bd81627a685e20475a61af7b00476e7dd43a19025258ca706db01a950b"
+            ]
+          },
+          "hints": [
+            "6 fits into 29 four times. What is left?"
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "Which type does `input()` always return? (the short Python name)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c423bc02a0398511cd332a4dd7538ff935e6c6f76c121b7441615ec76d15e501"
+            ]
+          },
+          "hints": [
+            "It is text."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Texts: Index and Slice",
+      "gist": "Every character has a number, starting at zero. A slice takes a piece from a start up to, but not including, an end.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "s = \"network\"\ns[0]       # 'n'     the first character has the number 0\ns[-1]      # 'k'     counted from the end\ns[0:3]     # 'net'   from 0 up to, but not including, 3\ns[3:]      # 'work'  from 3 to the end\nlen(s)     # 7"
+        },
+        {
+          "type": "p",
+          "text": "Useful tools for texts: `s.upper()`, `s.replace(\"a\", \"b\")`, `s.strip()` cuts spaces at the ends, `line.split()` cuts a line into words, and `\"-\".join(words)` glues them together again."
+        },
+        {
+          "type": "p",
+          "text": "With an **f-string** you put values into a text: `f\"{user} failed {n} times\"`."
+        },
+        {
+          "type": "p",
+          "text": "A text can't be changed. `s.upper()` gives you a **new** one, and `s` stays as it was."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is `\"network\"[2:5]`?",
+          "answer": "\"two\": the characters number 2, 3 and 4."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is `\"database\"[4:]`?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bfe7d1daf33b1ec5548164f2679e50a4f58b79c652003ab4c9d9b0dd6501302d"
+            ]
+          },
+          "hints": [
+            "Count from 0: d is 0, a is 1, t is 2, a is 3."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is `\"python\"[-1]`?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6bca743e40ecdf592443f6ae72ec29e027ce9af74773f378b17a35a7bb887f92"
+            ]
+          },
+          "hints": [
+            "Minus one is the last character."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lists and Dictionaries",
+      "gist": "A list keeps things in order and finds them by position. A dictionary finds them by a name, and it is the perfect tool for counting.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **list** is a row of values: `ports = [22, 80, 443]`. You can add with `ports.append(8080)`, ask `80 in ports`, and count with `len(ports)`."
+        },
+        {
+          "type": "p",
+          "text": "A **dictionary** stores pairs: a key and its value."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "ages = {\"mia\": 31, \"tom\": 27}\nages[\"mia\"]             # 31\nages[\"lena\"] = 44       # a new pair\nages.get(\"paul\", 0)     # 0, because there is no paul"
+        },
+        {
+          "type": "p",
+          "text": "The last line is the trick for counting. `count[x] = count.get(x, 0) + 1` means: take the number so far, or 0 if there is none, and add one."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "count = {}\nfor letter in \"banana\":\n    count[letter] = count.get(letter, 0) + 1\n# {'b': 1, 'a': 3, 'n': 2}"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Use"
+          ],
+          "rows": [
+            [
+              "What is at position 5?",
+              "list"
+            ],
+            [
+              "What belongs to this name?",
+              "dictionary"
+            ],
+            [
+              "Have I seen this before?",
+              "set, `{1, 2, 3}`"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want to store the price of each product. List or dictionary?",
+          "answer": "A dictionary: `price[\"apple\"]` says what you mean. With a list you would have to remember that the apple is number 17."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "`ports = [22, 80, 443]`. What is `ports[1]`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "add623d14000276dff596a075c78a086c301f517d30954211338782116bde01c"
+            ]
+          },
+          "hints": [
+            "The first element has the number 0."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In the dictionary above, what does `ages.get(\"anna\", 0)` return?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c69f59b8143064d90a47361827f8b25d5b023fb04da62f4fb846d1609c1fb721",
+              "281c0616c85b37f572702650c998215baddde0c0efb234953b4af120837cbbaa"
+            ]
+          },
+          "hints": [
+            "There is no anna, so you get the second value."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Who Is Under Attack?",
+      "gist": "Go through the login log line by line and count the failed logins for every account. The account with far more failures than the others is the one under attack.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@python-lab:~$ cat README.txt\nstudent@python-lab:~$ head -4 logins.txt"
+        },
+        {
+          "type": "p",
+          "text": "Each line has a time, an account and a result. One account has many more failures than all the others: somebody is trying passwords."
+        },
+        {
+          "type": "p",
+          "text": "The program in the Code Sandbox splits each line already. Fill in the TODO: if `result` is `\"FAILED\"`, add one for this `user`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Counting failures per account finds an attack on one account. An attacker who tries one password on a thousand accounts stays below that. Count per password or per address as well."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `logins.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The missing lines: `if result == \"FAILED\":` and, indented, `failed[user] = failed.get(user, 0) + 1`.",
+          "Compare the numbers in the output. One of them stands out."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which account is under attack?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "22a911559ebe21543a6471389d6f5e49f0e699a7b4f3c22089eed9b551e40432"
+            ]
+          },
+          "hints": [
+            "Count the failures for each account and look for the largest number."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many failed logins does that account have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "709b1e49cbe778d31889cf20a4b209dbfd9b4b27fa6b2e9d55f8b3bc73f0c978"
+            ]
+          },
+          "hints": [
+            "It is the number next to the name in the output of your program."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: Numbers That Are Text",
+      "gist": "Each number in the file is the code of a character, but seven too high. Subtract, turn it into a character, and join them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Inside the computer every character is a number: `ord(\"A\")` is 65, and `chr(65)` is `\"A\"`. The file `codes.txt` holds a message as numbers, and someone added 7 to each of them."
+        },
+        {
+          "type": "p",
+          "text": "Write a program that turns it back into text. You need a loop, `split()`, `int()` and `chr()`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "text = \"\"\nfor number in open(\"codes.txt\").read().split():\n    text = text + \"?\"          # something is missing here\nprint(text)",
+          "caption": "A start"
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Functions, functions that call themselves, and files."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at `codes.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`int(number) - 7` gives the real code, and `chr(...)` turns it into a character.",
+          "So the line is `text = text + chr(int(number) - 7)`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does the message say? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{************_*****_***_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "a32f681a1111b266724431907585c08aded115df4be49920ab1f2df48c34224a"
+            ]
+          },
+          "hints": [
+            "`number` is still a text. Turn it into an int before you calculate.",
+            "`chr(int(number) - 7)`"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I can count things with a dictionary.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

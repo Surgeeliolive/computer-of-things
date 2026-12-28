@@ -1,9 +1,8 @@
 // Information Technology: the roadmap after Phase 0, and the rooms that can be played.
 // Self-contained on purpose: leaving this major out of a build (see BUILD.md) drops this file and its folder.
 import type { Major, RoomContent } from '../../types/content'
-import p1m1r1 from './it/it-p1-m1-r1.json'
-import p1m2r1 from './it/it-p1-m2-r1.json'
-import p2m2r1 from './it/it-p2-m2-r1.json'
+
+const ROOM_FILES = import.meta.glob<RoomContent>('./it/it-*.json', { eager: true, import: 'default' })
 
 export const it: Major = {
   id: 'it',
@@ -30,7 +29,6 @@ export const it: Major = {
       subtitle: 'Staying safe online, and how networks find their way',
       level: 'Foundation',
       weeks: 2,
-      tier: 'free',
       outcomes: [
         'Recognise phishing, weak passwords and tampered downloads',
         'Explain what two-factor authentication and updates protect you from',
@@ -71,7 +69,6 @@ export const it: Major = {
       subtitle: 'Support, Linux, Windows and automation',
       level: 'Beginner',
       weeks: 18,
-      tier: 'pro',
       outcomes: [
         'Install, configure and troubleshoot Windows and Linux systems',
         'Administer users, services, packages and logs',
@@ -159,7 +156,6 @@ export const it: Major = {
       subtitle: 'TCP/IP, routing, services and network defence',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Subnet IPv4 networks and explain TCP, UDP, ARP and ICMP',
         'Configure VLANs, routing protocols and NAT',
@@ -249,7 +245,6 @@ export const it: Major = {
       subtitle: 'Active Directory, hardening, risk and vulnerability management',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Deploy Active Directory with OUs, GPOs and Kerberos',
         'Harden Linux and Windows servers against CIS benchmarks',
@@ -324,7 +319,6 @@ export const it: Major = {
       subtitle: 'Penetration testing and Active Directory attack and defence',
       level: 'Advanced',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Run structured penetration tests from recon to report',
         'Attack Active Directory: Kerberoasting, AS-REP roasting, pass-the-hash and delegation',
@@ -398,7 +392,6 @@ export const it: Major = {
       subtitle: 'Monitor, detect, respond, and secure the cloud',
       level: 'Expert',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Triage alerts and run playbooks in a SOC mapped to MITRE ATT&CK',
         'Write SIEM searches and Sigma detection rules; hunt threats',
@@ -472,7 +465,6 @@ export const it: Major = {
       subtitle: 'Adversary emulation, detection engineering and unguided Insane scenarios',
       level: 'Extreme',
       weeks: 15,
-      tier: 'pro',
       outcomes: [
         'Plan and run red-team operations with OPSEC and C2 concepts',
         'Attack AD forests, trusts and certificate services (ADCS)',
@@ -537,5 +529,5 @@ export const it: Major = {
       ],
     },
   ],
-  rooms: [p1m1r1, p1m2r1, p2m2r1] as unknown as RoomContent[],
+  rooms: Object.values(ROOM_FILES),
 }

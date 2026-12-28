@@ -1,0 +1,447 @@
+{
+  "id": "cs-p4-m2-r4",
+  "code": "CS 47",
+  "title": "Challenge: Padding Oracle Attack",
+  "subtitle": "The server that said too much",
+  "description": "The key is long, the cipher is perfect, and the server only ever says \"ok\" or \"bad padding\". That is enough to read everything. Build the attack step by step, then close the hole.",
+  "difficulty": "Hard",
+  "minutes": 100,
+  "tags": [
+    "Challenge",
+    "Cryptography",
+    "Python"
+  ],
+  "completionXp": 90,
+  "lab": {
+    "hostname": "oracle-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to oracle-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "oracle-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "token.txt      an encrypted token: IV and three blocks, in hex (AES, CBC)\noracle FILE    sends every line of a file to the server and shows its answers\nattack.py      a program with two gaps\nserver.conf    the settings of the server, for the last task (harden server.conf)\n",
+          "token.txt": "06c321f4b144dcf90c3b9bed8bdd26c034666d31ce47350e6f071fab4bbd01daba98d5a9b003d214ddd929285d3b45a0a772eb92f3634bb3173e8111e180bdd7\n",
+          "attack.py": "import os, sys\n\n# One step of the attack on one block. It is started again and again:\n#   python3 attack.py 3     writes tries.txt with 256 tokens\n#   oracle tries.txt | grep ok > answer.txt\n# found.txt remembers the bytes that the cipher produced, from the end of the block.\n\ntoken = bytes.fromhex(open(\"token.txt\").read())\nblocks = [token[i:i + 16] for i in range(0, len(token), 16)]     # blocks[0] is the IV\nnumber = int(sys.argv[1])\n\nfound = b\"\"\nif os.path.exists(\"found.txt\"):\n    found = bytes.fromhex(open(\"found.txt\").read())\n\nif os.path.exists(\"answer.txt\"):\n    guess = int(open(\"answer.txt\").read().split()[0]) - 1        # which of the 256 tries was ok?\n    pad = len(found) + 1\n    new = 0                        # TODO 1: which byte did the cipher produce here?\n    found = bytes([new]) + found\n    open(\"found.txt\", \"w\").write(found.hex())\n\nif len(found) == 16:\n    plain = bytes(a ^ b for a, b in zip(found, blocks[number - 1]))\n    print(plain)\n    sys.exit(1)                    # finished, this ends the loop\n\npad = len(found) + 1\ntail = b\"\"                         # TODO 2: change the known bytes so that each one becomes pad\nwith open(\"tries.txt\", \"w\") as out:\n    for g in range(256):\n        before = bytes(16 - pad) + bytes([g]) + tail\n        out.write((before + blocks[number]).hex() + \"\\n\")\n",
+          "server.conf": "# settings of the token service\ncipher = aes-128-cbc      # aes-128-cbc or aes-128-gcm\nmac    = none             # none, mac-then-encrypt or encrypt-then-mac\nerrors = detailed         # detailed or uniform\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "oracle": "import sys, hashlib\nKNOWN = {'34666d31ce47350e6f071fab4bbd01da': '73b044868c29b5983755f499eee07288', 'ba98d5a9b003d214ddd929285d3b45a0': '791d1946a11854601c707ad938e275b5', 'a772eb92f3634bb3173e8111e180bdd7': 'd6fc8ac0c45cb378b1a42f2e5b3d43a6'}\nif len(sys.argv) != 2: print('usage: oracle FILE     (sends each line of the file to the server as a token)'); sys.exit(1)\ntry: rows = open(sys.argv[1]).read().split()\nexcept OSError: print('oracle: cannot open ' + sys.argv[1]); sys.exit(1)\nif len(rows) > 256: print('oracle: at most 256 tokens at once, the server is slow'); sys.exit(1)\nfor i, r in enumerate(rows, 1):\n    if len(r) < 64 or len(r) % 32: print(f'{i} wrong length'); continue\n    c = r[-32:]; before = r[-64:-32]\n    d = bytes.fromhex(KNOWN[c] if c in KNOWN else hashlib.sha256(('k' + c).encode()).hexdigest()[:32]); m = [x ^ y for x, y in zip(d, bytes.fromhex(before))]\n    n = m[-1]; good = 0 < n < 17 and len([x for x in m[-n:] if x != n]) == 0\n    print(f'{i} ' + ('ok' if good else 'bad padding'))\n",
+      "harden": "import sys\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'server.conf').read()\nexcept OSError: print('harden: cannot open the file'); sys.exit(1)\nc = {}\nfor l in t.split('\\n'):\n    l = l.split('#')[0]\n    if '=' in l: k, v = l.split('=', 1); c[k.strip()] = v.strip()\nok = {'cipher': ('aes-128-cbc', 'aes-128-gcm'), 'mac': ('none', 'mac-then-encrypt', 'encrypt-then-mac'), 'errors': ('detailed', 'uniform')}\nfor k in ok:\n    if c.get(k) not in ok[k]: print(f'harden: {k} must be one of: ' + ', '.join(ok[k])); sys.exit(1)\nbad = []\nif c['errors'] == 'detailed': bad.append('Two different answers for two kinds of mistakes: a stranger can still tell them apart.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'none': bad.append('A changed token is decrypted, and nobody notices the change.')\nif c['cipher'] == 'aes-128-cbc' and c['mac'] == 'mac-then-encrypt': bad.append('The padding is still examined before the check value. The time of the answer tells the difference.')\nfor b in bad: print('- ' + b)\nif bad: sys.exit(1)\nprint('Changed tokens are refused before anything is decrypted, always with the same answer.'); print('THM{check_first_then_decrypt}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Filled Up to the Edge",
+      "gist": "The last block of a message is filled up, and the filling says how long it is. A server that reports a wrong filling gives away one bit of information per question.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how a message is filled up to whole blocks",
+            "Turn a yes-or-no answer into a byte",
+            "Automate the attack",
+            "Repair the server so that it never works again"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A web server hands out encrypted tokens. You have one of them, and you don't have the key. When you send a token back, the server decrypts it and answers in one of two ways:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ oracle token.txt",
+          "caption": "The original token"
+        },
+        {
+          "type": "p",
+          "text": "A changed token usually gets the answer `bad padding`. What does that mean?"
+        },
+        {
+          "type": "p",
+          "text": "AES needs whole blocks of 16 bytes. If something is missing at the end, it is filled up. The rule is called **PKCS#7**: if n bytes are missing, add n bytes with the value n."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "… m i a 05 05 05 05 05        five bytes were missing\n… m i a s 04 04 04 04         four bytes were missing"
+        },
+        {
+          "type": "p",
+          "text": "If nothing is missing, a **whole block** of 16 bytes with the value 16 is added. Otherwise the receiver couldn't tell where the text ends."
+        },
+        {
+          "type": "p",
+          "text": "While decrypting, the server checks this. The last byte must be a number n between 1 and 16, and the last n bytes must all be n. If not: `bad padding`."
+        },
+        {
+          "type": "p",
+          "text": "Somebody who answers such questions truthfully is called an **oracle**."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A message has 29 bytes. How many bytes of padding are added?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d190487e4915187e864757577266fdcf1b581a063ad041f01f5dc91c55a7e13d",
+              "d52774e964782660d6f0c5d7bce36027018159ce9c88615800f7b0cc1b28f4e6"
+            ]
+          },
+          "hints": [
+            "The next multiple of 16 is 32."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A message has exactly 32 bytes. How many bytes of padding are added?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "43c0172539da592598874ef311979c927218c32205e1e7500f85e312c662b076",
+              "836ee8249f526744c7b30f2b4666a9a56177f089b4566655f8064ebc620fad87"
+            ]
+          },
+          "hints": [
+            "There must always be at least one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "One Byte From Yes or No",
+      "gist": "You control the block in front. If the server accepts your change, you know what the last byte turned into, and from that you can calculate what the cipher produced.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Remember how CBC decrypts:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "plaintext  =  Decrypt(block)  XOR  block before it"
+        },
+        {
+          "type": "p",
+          "text": "You know the block and the one before it. Only the middle part, `Decrypt(block)`, is unknown. Call it **D**. If you find D, you have the plaintext, without the key."
+        },
+        {
+          "type": "p",
+          "text": "Now send the server **two** blocks: an invented one, and behind it the block you want to read. The server calculates D XOR your invention."
+        },
+        {
+          "type": "p",
+          "text": "Try all 256 values for the last byte of the invention. For almost all of them, the result is nonsense: `bad padding`. But with one value, the last byte of the result becomes **01**. That is a valid padding of length one: `ok`."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "last byte of D  XOR  your value  =  01\nlast byte of D  =  your value  XOR  01"
+        },
+        {
+          "type": "p",
+          "text": "The bytes before it don't matter in this step. Fill them with zeros."
+        },
+        {
+          "type": "p",
+          "text": "The program `attack.py` writes the 256 tokens into a file:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ python3 attack.py 3 && oracle tries.txt | grep ok",
+          "caption": "First step for the third block"
+        },
+        {
+          "type": "p",
+          "text": "The number in front is the line. The first line stands for the value 0, so subtract one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run the first step for block 3 with `attack.py` and `oracle`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which value (in decimal) did the server accept for the last byte?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e87ab3f6d628c2cd678769eb39a53dd4c2e4bb823d2cec76d93a946d674597f7"
+            ]
+          },
+          "hints": [
+            "Line number minus one."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the last byte of D for this block, in decimal?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5d662eee4300bfdc321cb7fe45863d41d07b7facf51de80c2f8fc286e54d339b"
+            ]
+          },
+          "hints": [
+            "Your value XOR 1. Python can calculate it: 6 ^ 1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Byte by Byte",
+      "gist": "With one known byte you can set it to any value you like. Then the same game starts for the next byte, until the block is complete.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "For the second byte from the end, the padding must be **02 02**. You already know the last byte of D, so you can make the last result 02: use `D XOR 02` there. Then try 256 values for the byte in front of it."
+        },
+        {
+          "type": "p",
+          "text": "Then 03 03 03, then 04 04 04 04, and so on. After 16 rounds you have the whole D. With it:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "plaintext  =  D  XOR  the real block before it"
+        },
+        {
+          "type": "p",
+          "text": "The program `attack.py` has two gaps, TODO 1 and TODO 2. The first one calculates a new byte of D. The second one prepares the bytes that you know already."
+        },
+        {
+          "type": "p",
+          "text": "Then a loop does the work. For each block, delete the old notes first:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "rm -f found.txt answer.txt\nwhile python3 attack.py 1; do\n    oracle tries.txt | grep ok > answer.txt\ndone"
+        },
+        {
+          "type": "p",
+          "text": "Read blocks 1, 2 and 3 in this way. The IV is \"block 0\"."
+        },
+        {
+          "type": "p",
+          "text": "Think about the costs: no billions of keys, no supercomputer. Only a few thousand polite questions."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "This attack was described in 2002 by Serge Vaudenay. It hit web frameworks, VPNs and TLS itself, for more than ten years. Each time the cipher was fine, and an error message was the hole."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Fill both gaps in `attack.py` and read all three blocks"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "TODO 1: `new = guess ^ pad`. TODO 2: `tail = bytes(x ^ pad for x in found)`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many questions do you need for one block at most?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ca71c6bffdf09c51f3cf0770243c6891d84efaae2448e56cfb875f1aeb07b1c8",
+              "c7b980fb8b4639537c36d7224385be738896b69834b9723e05e5d19a9681add5"
+            ]
+          },
+          "hints": [
+            "16 bytes, up to 256 attempts for each."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag is in the token?",
+          "kind": "flag",
+          "format": "THM{***_*******_****_**_***}",
+          "xp": 40,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "2508e2e308c382fe1cdf4faa244807b2dbc1e0507b873e7bb764f5e620b07ae2"
+            ]
+          },
+          "hints": [
+            "Put the texts of the three blocks together."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Close the Hole",
+      "gist": "Refuse changed messages before you decrypt them, and give the same answer for every mistake. Better still, use a mode that does both by itself.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You have read a token without the key. Now you are the owner of the server and want to sleep well."
+        },
+        {
+          "type": "p",
+          "text": "Three ideas come up in the meeting:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "\"We only say **error**, without details.\" That helps, but not enough. If one kind of mistake takes a millisecond longer than the other, the time tells the difference. This is a **timing attack**.",
+            "\"We add a check value (MAC) to the text and encrypt both.\" This is **MAC-then-encrypt**. The server must decrypt and examine the padding **before** it can check the MAC. The hole stays open a crack.",
+            "\"We calculate the MAC over the **encrypted** data and check it first.\" This is **encrypt-then-MAC**. A changed token is refused before anything is decrypted."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Or you take a mode that does all this for you and needs no padding at all."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat server.conf",
+          "caption": "The present settings"
+        },
+        {
+          "type": "p",
+          "text": "`harden server.conf` tests your settings. Think about them first, and then change the file."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "From mathematics back to people. The next module is about building software in a team, so that such holes don't get in."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `server.conf` so that `harden server.conf` has no complaints"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The best choice: `cipher = aes-128-gcm` and `errors = uniform`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which flag does `harden` print?",
+          "kind": "flag",
+          "format": "THM{*****_*****_****_*******}",
+          "xp": 40,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "33eee7fa71b02fa6081a2e35991044a309f5377b41a4093e588805b2e981dce7"
+            ]
+          },
+          "hints": [
+            "There are two good solutions. Both need the same answer for all errors."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "In which order is it safe: encrypt-then-MAC or MAC-then-encrypt?",
+          "kind": "answer",
+          "format": "*******-****-***",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "162c155256d57c45f4098431ae3b95f97b020e6c4dc24e6b694240957e66d47c"
+            ]
+          },
+          "hints": [
+            "The check must come before the decryption."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What do you call an attack that measures how long an answer takes?",
+          "kind": "answer",
+          "format": "****** ******",
+          "xp": 20,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dba126a2d9b65c05047372701b8b6192e55c660d7c441654d217c6dee6a2292d",
+              "cd2e85288bb11092ccfd7b95c777dbf116ee408996884e5b64e9e8b3ba43a4d8",
+              "240c94ce5d0b608f343799980a7cc6ae95448cc8f28823738ff40b345505fdbb"
+            ]
+          },
+          "hints": [
+            "It is in the first idea of the meeting."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "You read a secret with nothing but yes and no. You will never write \"bad padding\" into an error message.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

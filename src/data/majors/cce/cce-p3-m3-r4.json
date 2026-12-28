@@ -1,0 +1,500 @@
+{
+  "id": "cce-p3-m3-r4",
+  "code": "CCE 30",
+  "title": "Noise, SNR & Channel Capacity",
+  "subtitle": "The limit nobody can beat",
+  "description": "Learn to calculate in decibels, find out how many bits a channel can carry at most, and dig a message out of noise that is much stronger than the signal.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Signals",
+    "Noise",
+    "Shannon"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "radio-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to radio-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "radio-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "probe.txt": "6 7 20 -14 -29 -3 37 38 -36 -1 -7 -21 -4 -26 25 11 -25 -21 -42 32 8 24 17 18 -28 2 -37 15 8 10 -30 11\n26 37 16 14 19 -35 -6 10 -9 40 22 -38 29 -6 -41 -6 24 -16 23 8 -2 0 -8 -23 -16 -22 -17 -45 -4 46 -27 21\n-33 15 21 10 33 -17 20 3 -21 27 -38 -3 17 11 -17 34 -43 -28 15 -23 -22 0 25 -10 17 -8 -11 -11 -18 24 -34 -21\n-25 0 0 -42 -7 -24 41 36 10 46 21 -33 -21 7 18 -7 29 41 -15 -14 27 47 -40 -19 -42 7 -12 -26 0 -24 -10 47\n-10 18 -35 4 -19 -27 35 39 -13 21 -19 -31 -21 16 -14 46 -27 -1 15 2 -3 32 9 23 21 -10 23 20 -42 19 -23 -21\n-25 15 27 18 22 -17 41 22 -39 13 -40 11 4 -10 -29 -5 -6 2 10 -1 -7 -7 23 -32 29 37 0 -2 3 45 -16 -29\n-39 25 -2 -13 33 18 -1 47 -19 14 -43 -28 -28 -24 -11 -20 12 16 3 6 27 -2 -35 7 -20 -16 12 -45 -15 -15 28 26\n17 17 -21 -23 4 -1 -3 -18 -3 -15 -5 11 22 -8 28 -11 -11 40 7 39 -1 -7 10 -11 -41 -3 -36 -34 -28 -8 -42 8\n-14 30 14 -33 -16 3 20 37 -17 31 -41 8 -1 20 -5 2 27 20 14 8 -5 10 -30 -31 16 18 9 -26 -7 47 -39 -28\n-23 -8 -41 25 -11 23 7 8 -37 41 29 25 22 -11 1 28 14 1 -32 7 10 -12 -32 -14 25 9 -22 -42 -7 44 -34 -9\n-35 -18 -46 -5 40 -26 11 27 -20 47 -9 -13 -28 -7 -21 -4 -39 11 -15 16 18 -17 -44 -47 -13 -16 6 -25 -38 -19 -23 -17\n15 -11 -40 -25 28 -6 -3 -4 -4 23 -33 19 -25 -3 29 25 -8 5 1 0 -17 -7 -47 -16 28 25 -16 -44 -31 -18 15 20\n-47 -27 -18 16 23 -8 -25 -10 -36 37 -10 -1 16 0 28 34 -47 -24 19 -1 6 -1 7 -22 -44 44 -33 17 -46 17 -34 -4\n-42 9 18 -26 -10 -14 18 -24 10 -1 -41 -28 26 29 -2 40 22 -26 23 -24 -40 4 2 7 18 -14 -18 -22 -46 -2 28 -26\n1 -17 12 -9 -24 -22 -2 20 -28 -25 -47 -7 34 -30 5 42 -38 -24 -21 -26 14 30 -46 -26 7 -9 7 24 -13 14 -17 29\n-11 -18 -1 -15 -26 -21 29 21 -47 12 4 -2 -19 1 -1 31 -1 7 1 -11 8 -10 23 -40 -40 43 -40 -40 -7 39 19 33\n19 1 21 -37 11 28 -14 3 -47 9 -37 -34 7 -17 4 35 -18 13 -24 -4 6 22 -39 -43 -39 -12 -9 28 -12 -14 21 10\n-35 -8 20 -30 18 26 34 34 -30 31 -3 -23 -29 -20 22 4 18 46 -39 1 25 12 16 11 -43 32 -3 28 16 -22 19 6\n-4 -12 -43 -19 2 10 -9 22 12 30 28 26 12 0 -23 4 19 16 -9 -4 -44 28 -46 -30 -11 42 10 12 4 -6 -44 -6\n-7 18 -42 -46 21 -7 34 16 -46 5 -13 4 13 -43 23 -25 -9 -2 13 44 -21 -26 -19 -45 -42 -17 13 -31 10 1 -44 -20\n-21 7 -25 -42 7 13 -14 -2 3 34 -1 -34 19 -31 -43 46 -2 4 -10 31 -36 26 8 -16 27 -17 0 -2 9 -10 -17 37\n11 44 -14 14 27 15 36 32 -37 4 -43 -14 20 -2 9 4 3 41 -35 22 -43 18 6 2 -30 -13 -3 15 20 -7 -30 -19\n-34 -19 -11 -14 13 17 -29 -3 12 -5 -47 -4 15 -37 -43 35 10 15 21 7 -4 -17 14 -37 9 12 13 -39 -39 45 16 44\n3 -21 29 9 30 11 -10 46 -2 40 0 -11 -29 -27 -41 40 -15 40 -23 24 -7 8 -10 -34 18 13 -11 15 25 -23 18 11\n-34 -28 14 -3 1 22 4 10 -13 -27 -17 -12 40 -17 11 42 -10 -2 -34 -3 -45 37 2 10 -45 42 25 17 11 -16 25 40\n-46 4 2 -40 -10 -36 -16 -12 -34 30 -6 24 33 -21 13 40 -1 11 -28 -2 -37 40 -29 23 -22 -15 -27 26 8 -8 -16 3\n-35 29 -30 -14 0 -28 3 11 29 25 -43 17 -25 -7 -30 -5 -47 -11 29 -5 15 37 26 -28 15 26 -12 -47 -45 3 -45 1\n-15 -20 18 -1 18 -24 46 6 -27 -23 -4 -8 8 -38 23 25 -27 2 -21 34 -39 30 -24 -6 -6 2 -30 -28 9 -9 -37 -6\n-46 -23 24 -34 40 -16 11 39 -6 30 12 6 -3 -45 29 28 -41 -4 28 2 -20 29 -25 5 19 -15 -22 -2 -8 17 -32 0\n-12 -2 -31 -15 31 -15 0 5 -31 4 11 20 0 18 11 -4 -22 40 -46 15 -31 25 -35 7 -15 -18 -47 5 -6 24 -17 -24\n29 12 -43 -14 -7 28 -25 36 -29 -6 -16 -12 -24 29 -42 18 -25 12 -26 14 -24 -14 0 9 2 28 16 -39 -16 -15 -15 -2\n-40 -14 25 -43 -8 -36 47 14 -2 -24 6 -32 9 -28 3 -16 7 38 26 35 -12 -8 0 -12 -26 27 -22 -19 16 6 1 38\n3 -3 7 -1 -12 -23 46 9 6 23 1 -14 18 13 -18 44 15 -3 -3 2 -41 43 29 17 -14 42 -43 18 17 -28 -22 28\n-40 24 24 5 46 6 1 36 -11 26 -38 -13 -19 -3 -39 -21 -13 3 -1 -11 17 47 -8 -30 -15 9 1 -46 -3 6 -38 42\n-23 4 29 -29 40 -39 -4 17 -45 23 -9 8 44 -2 -6 26 -23 15 -18 -2 -2 35 -23 10 15 27 29 -47 -34 -7 -12 -26\n3 14 -4 19 14 -4 -4 37 0 35 -47 22 -24 -33 2 40 22 -25 -36 46 -4 -11 10 -39 14 4 -42 -7 -36 24 -24 -4\n-15 -25 18 -8 18 12 -8 42 -17 -6 11 -19 36 0 -19 20 -17 45 13 -9 -47 1 -20 -9 -46 6 -5 17 22 31 4 -4\n19 -2 -35 26 10 -10 22 -5 -42 7 11 -31 7 -46 -18 -1 16 11 2 21 -9 13 24 9 0 29 -34 14 -12 6 10 17\n26 9 28 9 -9 -39 29 -2 9 -27 -8 -14 8 -15 18 8 27 -16 -14 14 -4 42 -28 -47 12 -22 -22 -28 -16 39 -34 22\n8 38 -10 -10 26 15 28 28 -8 31 25 1 17 -36 19 46 5 -28 -33 16 -4 7 -33 23 -30 7 19 -38 26 -24 -28 6\n-5 29 -25 -36 19 -47 16 24 14 -14 -36 5 34 -15 -21 19 -14 29 29 29 8 -16 23 11 19 -12 -12 -39 -34 -23 -15 19\n-1 -13 11 -31 1 -27 -26 30 24 -12 11 22 -12 -11 -11 4 -30 41 18 41 8 12 9 5 13 0 -43 18 7 -25 3 10\n-11 -29 -38 -35 -27 -3 -25 -22 9 27 -28 -19 -10 -35 18 19 -29 22 3 8 15 -9 3 -44 6 33 -10 -36 4 46 -40 41\n-13 5 -36 12 13 -22 -9 3 1 -3 25 -27 38 0 -27 31 -1 45 -1 -11 -42 -28 1 -10 12 41 -21 22 9 -27 -37 22\n-46 40 -20 -31 39 27 -25 46 -30 36 -41 24 31 28 -7 39 20 -27 -14 -20 -16 -7 22 -2 8 5 -15 2 -44 7 5 23\n24 5 -42 28 44 -5 -10 -24 -17 11 11 26 -14 12 20 -26 -35 40 0 -7 -31 -17 -21 14 22 2 -41 -33 -7 -26 -33 19\n-2 -8 -36 16 -25 25 -25 21 8 0 4 -33 22 -22 -23 23 -39 25 27 17 22 25 1 -3 -33 -10 -11 -41 -19 6 -46 20\n-46 14 -47 27 36 -5 -13 -16 -19 -29 -11 -31 17 9 -5 8 -29 46 -22 31 -47 -27 5 -43 -42 17 8 -41 20 -10 18 9\n-43 8 29 -13 -9 -16 30 -2 -16 34 21 27 -19 -38 11 -3 13 18 -22 -9 27 33 28 -17 -23 18 -15 2 -37 -28 -27 -10\n-27 43 20 -33 3 12 23 10 -39 -17 -25 -8 46 -46 -47 -24 7 32 26 22 26 6 -25 -9 -46 31 -44 -3 -34 -19 8 -27\n11 3 -14 26 -2 5 47 24 2 -15 -1 -21 13 -35 13 14 -18 36 29 18 -6 29 7 22 -45 -9 6 17 19 -3 29 39\n23 -12 21 -26 27 -42 -26 -11 -40 -29 21 10 -24 16 -45 9 -39 37 -23 39 -35 -7 12 -42 -3 18 -35 6 -3 9 -33 4\n8 39 14 7 8 -25 8 -17 4 -16 -9 6 12 -15 -39 29 -3 -18 15 -17 23 -12 27 -5 0 33 -30 24 -20 45 -29 -7\n-19 26 -42 15 14 4 -13 28 1 -15 29 26 12 6 13 -19 -38 25 -46 -11 23 8 -17 6 -15 12 14 -6 -21 28 23 -8\n-18 33 21 -9 20 8 -17 19 -11 36 -3 -14 29 17 -14 45 -24 12 5 -19 12 47 -5 -22 -14 31 24 -32 -33 19 -41 -1\n7 9 -4 15 12 -27 20 6 -24 -19 17 3 44 19 -13 6 -18 -4 -24 4 1 3 -41 -1 -28 -3 -46 27 -12 -19 -6 46\n23 28 9 5 37 2 -19 -16 29 -19 15 -46 5 -30 -40 -19 -38 28 -44 24 -44 -9 28 -41 11 -11 17 -21 -29 -6 -26 37\n-34 2 23 -8 -15 10 -28 32 -12 -24 -23 17 -11 -32 -7 -11 -26 0 -37 41 23 29 -31 -34 26 26 4 -23 6 30 7 30\n25 -7 -33 -15 -2 -14 11 10 -22 20 -43 23 -26 8 -37 39 14 31 23 9 17 -29 25 -24 20 35 -35 -39 -22 -26 8 46\n-30 -19 -28 -5 33 -26 0 45 17 43 -28 -32 -23 19 -15 -29 22 20 25 -19 -30 -15 -38 -31 -4 23 -4 -45 -16 -4 -16 37\n",
+          "links.csv": "name,bandwidth_MHz,snr_dB\nroof,20,24\ntower,40,13\nvalley,10,33\nharbour,80,4\n",
+          "NOTES.txt": "A space probe sends the same 32 bits again and again: + for 1, - for 0.\nprobe.txt has one line per repetition and 32 numbers per line.\nThe bits are four letters in ASCII.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "station": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('What does the probe say (4 letters)?', 'KITE')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The control room frowns.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{averages_beat_the_noise}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Counting in Decibels",
+      "gist": "Radio powers differ by factors of billions, so engineers count with logarithms. Ten more means ten times the power, three more means double.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Calculate with decibels in your head",
+            "Estimate the noise floor of a receiver",
+            "Use Shannon's formula",
+            "Recover a signal that lies below the noise"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Your Wi-Fi router sends with 100 milliwatts. At your laptop perhaps 0.00000001 milliwatts arrive. Nobody wants to calculate with such numbers. The **decibel (dB)** turns factors into sums:"
+        },
+        {
+          "type": "p",
+          "text": "**dB = 10 · log₁₀(power ratio)**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "dB",
+            "Factor",
+            "",
+            "dB",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "",
+              "−3",
+              "half"
+            ],
+            [
+              "10",
+              "10",
+              "",
+              "−10",
+              "a tenth"
+            ],
+            [
+              "20",
+              "100",
+              "",
+              "−20",
+              "a hundredth"
+            ],
+            [
+              "30",
+              "1,000",
+              "",
+              "−30",
+              "a thousandth"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The rest you get by adding: 13 dB = 10 + 3, so a factor of 10 × 2 = 20."
+        },
+        {
+          "type": "p",
+          "text": "**dBm** is an absolute power, compared with 1 milliwatt. 0 dBm = 1 mW, 20 dBm = 100 mW. A Wi-Fi signal of −50 dBm is excellent, −80 dBm is just usable."
+        },
+        {
+          "type": "p",
+          "text": "A **link budget** is then a simple sum: sent power + antenna gains − losses = received power."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A transmitter sends 20 dBm, both antennas add 3 dB each, the way costs 80 dB. What arrives?",
+          "answer": "20 + 3 + 3 − 80 = −54 dBm. That is a strong signal."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "By which factor does the power grow with 23 dB?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de58dbeee2a21cc751e328506f5edc7911355ab66ea8eb262105ddba775284f2"
+            ]
+          },
+          "hints": [
+            "20 + 3, so 100 × 2."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many milliwatts are 10 dBm?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a2282b96de70ac51edc4752d167b2f5afa9de0d5608fa43cd8fb662d6d5bb87e",
+              "827fa773bc2ebc3c9d4aaee1ca767ae669ccd47dcc5588802d888e6f1bb01043",
+              "b8cca64dde3fc83dcb508a1172dd0d0bee6643a6bff2008c53f051e76ec1b7f3"
+            ]
+          },
+          "hints": [
+            "0 dBm is 1 mW."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Hiss Under Everything",
+      "gist": "Warm electronics always hiss, and a wider receiver picks up more of it. What counts is how far the signal stands above this hiss.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Turn up the volume of a radio between two stations, and you hear **noise**. A part of it is unavoidable: in every material the electrons move because of its temperature. This thermal noise is −174 dBm per hertz at room temperature."
+        },
+        {
+          "type": "p",
+          "text": "A receiver with more bandwidth collects more of it:"
+        },
+        {
+          "type": "p",
+          "text": "**noise floor = −174 dBm + 10 · log₁₀(bandwidth in Hz)**"
+        },
+        {
+          "type": "p",
+          "text": "For a 20 MHz Wi-Fi channel: −174 + 73 = −101 dBm. The receiver's own electronics add another 5 to 10 dB."
+        },
+        {
+          "type": "p",
+          "text": "The distance between signal and noise is the **SNR** (signal-to-noise ratio). If −54 dBm arrive and the noise lies at −95 dBm, the SNR is 41 dB. That is the number that decides whether a link works. A strong signal alone is worth nothing if the noise is strong as well."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do sensors that send only a few bytes per hour use very narrow channels?",
+          "answer": "Little bandwidth means little noise. The same weak signal then stands out more, and the range grows."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the thermal noise floor of a receiver with 1 MHz bandwidth, in dBm?",
+          "kind": "answer",
+          "format": "-***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4025810cb5e1305c9e6454dd74a0a91991b929f025df9ca9f2209605b0e81505",
+              "97df82eeee8a309c967f18da981367d68c607bf9abd944d7139a284f5d1f63c9"
+            ]
+          },
+          "hints": [
+            "1 MHz is 10⁶ Hz, so add 60."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "A signal of −70 dBm meets a noise of −95 dBm. What is the SNR in dB?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9ef65ab65e55a29df2d257572bf94f82fca2fadc109b24f52f17bf260431eebd",
+              "06a1963435af3bd988012dd24d617d0794c6a34238b0da30498819b0e8c6624d"
+            ]
+          },
+          "hints": [
+            "Take the difference."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Shannon's Limit",
+      "gist": "Bandwidth and the distance to the noise determine the highest possible data rate. Below this limit, almost error-free transmission is possible, above it never.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In 1948 Claude Shannon answered the question of how much information fits through a channel:"
+        },
+        {
+          "type": "p",
+          "text": "**C = B · log₂(1 + S/N)**"
+        },
+        {
+          "type": "p",
+          "text": "C is the capacity in bits per second, B the bandwidth in hertz, S/N the ratio as a plain **factor**, not in dB."
+        },
+        {
+          "type": "p",
+          "text": "Example: 1 MHz with an SNR of 20 dB. The factor is 100, log₂(101) is about 6.66. So the limit is 6.66 Mbit/s. No trick in the world gets more through, and modern codes come very close."
+        },
+        {
+          "type": "p",
+          "text": "The formula shows two ways to more data:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**more bandwidth** helps directly: twice as much, twice the rate,",
+            "**more power** helps little: double power gives at most one more bit per hertz."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "That explains why every new Wi-Fi and phone generation asks for wider channels."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat links.csv"
+        },
+        {
+          "type": "p",
+          "text": "With Python you calculate the limit in one line. For the link \"roof\":"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ python3 -c \"import math; print(20 * math.log2(1 + 10 ** (24 / 10)))\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What if the signal is weaker than the noise, say S/N = 0.1?",
+          "answer": "log₂(1.1) is 0.14. Still more than nothing! You can transmit below the noise, just slowly."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many Mbit/s are possible at most with 1 MHz of bandwidth and an SNR of 0 dB?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "869036d4c261edd5a56344e777ee5ddb9ce68987dd7e5952dadaa371be580385",
+              "b9aaee8af4a60a04f852e094c3c415b48c8632b82209e35ec41cf229af57ee79",
+              "3f15d69716bda827e92f87a5452bf20a9c7c3b8d4f72822c94f3742c39d176a6"
+            ]
+          },
+          "hints": [
+            "First turn 0 dB into a plain factor: signal and noise are equally strong."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which link in `links.csv` has the highest capacity?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "46d072549863c983324858f3fb6edfdc7551161cfa0d6922a0102c9e46ca6abc"
+            ]
+          },
+          "hints": [
+            "Calculate all four. In `python3`, a loop over the lines saves typing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: A Whisper from Space",
+      "gist": "One line alone is useless. Add up each column over all repetitions: the noise cancels itself out, while the signal grows, and the sign shows the bit.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A small space probe has almost no power left. It repeats four letters again and again."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat NOTES.txt\n$ head -2 probe.txt"
+        },
+        {
+          "type": "p",
+          "text": "The signal is ±9, the noise goes up to ±38. In a single line many signs are wrong. But noise is random and **averages out**. The signal is the same each time and remains."
+        },
+        {
+          "type": "p",
+          "text": "With n repetitions, the ratio of signal to noise power improves by the factor n."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Average the 32 columns of `probe.txt`",
+          "Turn the signs into letters and tell the `station`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk '{for (i = 1; i <= NF; i++) s[i] += $i} END {for (i = 1; i <= 32; i++) printf \"%d\", s[i] > 0; print \"\"}' probe.txt`",
+          "Cut the 32 bits into four groups of 8. `echo $((2#01001011))` gives 75, and that is a `K`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How often was the message repeated?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3f9be5ba6cff5cf53fbbe4c1012e334b699962bb5e8dff1c0a02bd877be6286a",
+              "37750d5803b451f7e5c55c1382e7958e5d863637f7ca37722ed4401ff87a0325"
+            ]
+          },
+          "hints": [
+            "One line per repetition."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which four letters does the probe send?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b485ab9669b6e51cc2453e5346a6603d8a2cd033188ca475e8b9fc87b28f8dc4"
+            ]
+          },
+          "hints": [
+            "Add up the columns, then look only at the signs."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does the station give you?",
+          "kind": "flag",
+          "format": "THM{********_****_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e49c5614e47047a1f83d3068a69988a087d97305b9c40d3f7cbdb58185794bee"
+            ]
+          },
+          "hints": [
+            "Start `station` and type the letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Hiding and Jamming",
+      "gist": "Signals can hide in the noise if both sides know a secret pattern. And whoever wants to stop a link only has to raise the noise at the receiver.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "What you did by averaging is called **processing gain**, and it is used every day. A GPS satellite is 20,000 km away. Its signal reaches your phone about 20 dB **below** the noise. The phone knows the pattern that each satellite repeats, compares it with what it hears, and lifts the signal out of the noise. This technique is called **spread spectrum**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A link dies when the noise at the receiver gets too strong. Doing this on purpose is called **jamming**. It is easy, cheap and forbidden in nearly every country, because it can hit emergency services and aircraft. Good systems expect it: they hop between frequencies, notice that they are being disturbed, and raise an alarm instead of silently failing. An alarm system that just stays quiet when its radio is jammed is badly designed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your wireless burglar alarm loses contact with a sensor for two minutes. What should it do?",
+          "answer": "Report it. A missing sign of life may be an empty battery, but also an intruder with a jammer."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "From waves to packets: how devices talk to each other."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call disturbing a radio link on purpose with noise?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4a368042f470455424f4c96faff5a31b155efd5c604aa0d769a0852302a729d7",
+              "8d781e966c3655d3fba7e52eabe682a56df532d9fd4707d6791479af7681b262",
+              "c9ec6d760e7b658f6ed121be942f093988cc8ffc3aeb42913cb2577e63d213ac"
+            ]
+          },
+          "hints": [
+            "It also happens on roads with too many cars."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "By how many dB does the SNR improve if you average 100 repetitions?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "83a915a3ed928ac9a51d3c8c3247d5da72ce4882d8c4e6dcec9d641eb919353d",
+              "49eb81149ea88ec7be14144016f0756d19a13178a9b07b7b94faaa35febec1f5"
+            ]
+          },
+          "hints": [
+            "A factor of 100 in dB."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I heard a whisper below the noise.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

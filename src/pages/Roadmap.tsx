@@ -1,5 +1,5 @@
 // The 1–3 year roadmaps: phases on a timeline that follows the chosen pace, grouped into three stages.
-import { Award, BookOpen, Check, ChevronDown, Crown, Shield } from 'lucide-react'
+import { Award, BookOpen, Check, ChevronDown, Shield } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { useApp } from '../app/context'
 import { RoomRow } from '../components/RoomRow'
@@ -140,7 +140,6 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
             const phaseRooms = rooms.filter((r) => r.phaseIndex === phase.index)
             const done = phaseRooms.filter((r) => app.completedRoomIds.has(r.id)).length
             const isOpen = open.has(phase.id)
-            const locked = phase.tier === 'pro' && !app.isPro
             const complete = phaseRooms.length > 0 && done === phaseRooms.length
             return (
               <Fragment key={phase.id}>
@@ -176,29 +175,11 @@ export function Roadmap({ initialTrack }: { initialTrack?: TrackId }) {
                         </span>
                       </div>
                     </div>
-                    {phase.tier === 'free' ? (
-                      <span className="rounded-full bg-go/15 px-2.5 py-1 text-xs text-go">Free</span>
-                    ) : (
-                      <span className="flex items-center gap-1 rounded-full bg-medium/15 px-2.5 py-1 text-xs text-medium">
-                        <Crown size={12} /> Pro
-                      </span>
-                    )}
                     <ChevronDown size={18} className={`mt-1 shrink-0 text-ink-mute transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {isOpen && (
                     <div className="border-t border-line px-5 pb-5 pt-4">
-                      {locked && (
-                        <div className="mb-5 flex items-center justify-between gap-4 rounded-md border border-medium/30 bg-medium/[0.06] px-4 py-3">
-                          <p className="text-sm text-ink-dim">
-                            This phase is part of Pro Mentor, with step-by-step walkthroughs and unlimited AI tutoring.
-                            {!phaseRooms.some((r) => r.playable) && ' Its rooms are still in development.'}
-                          </p>
-                          <Button variant="go" size="sm" onClick={() => app.openUpgrade(`Phase ${phase.index}`)}>
-                            <Crown size={14} /> See Pro Mentor
-                          </Button>
-                        </div>
-                      )}
                       <div className="grid grid-cols-2 gap-6">
                         <div>
                           <h3 className="text-sm font-medium text-ink-dim">You'll be able to</h3>

@@ -1,0 +1,604 @@
+{
+  "id": "cce-p3-m4-r1",
+  "code": "CCE 31",
+  "title": "OSI & TCP/IP for Engineers",
+  "subtitle": "Seven layers and a real frame",
+  "description": "Learn how networks divide their work into layers, then take a real Ethernet frame apart byte by byte until you find the message inside.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Networking",
+    "OSI",
+    "Packets"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "net-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to net-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "net-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "frame.hex": "0200c0a828080200c0a8281708004500007c3a7c400039063590c0a82817c0a82808c3c01f905e1c22a111f0730b501801f6141c0000474554202f73746174757320485454502f312e310d0a486f73743a20706c616e742e6578616d706c650d0a582d4e6f74653a2054484d7b686561646572735f616c6c5f7468655f7761795f646f776e7d0d0a0d0a\n",
+          "LAYOUT.txt": "Positions in frame.hex, in hex digits (2 digits = 1 byte)\nEthernet   0  destination address (12 digits)\n          12  source address (12)\n          24  type of the content (4)\nIPv4      28  version and header length (2)\n          32  total length (4)\n          44  time to live (2)\n          46  protocol (2)\n          52  source address (8)\n          60  destination address (8)\nTCP       68  source port (4)\n          72  destination port (4)\ndata     108  everything up to the end\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Why Layers?",
+      "gist": "Networks split their work into layers. Each one offers a service to the layer above, and nobody needs to know how the others do their job.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the seven OSI layers and the four of TCP/IP",
+            "Explain encapsulation",
+            "Find header fields in raw bytes",
+            "Assign devices, addresses and attacks to layers"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You write a letter. The post office packs it into a bag, the bag goes into a truck, the truck onto a ferry. You don't care about the ferry, and the captain doesn't care about your letter."
+        },
+        {
+          "type": "p",
+          "text": "Networks work the same way. The work is split into **layers**. Each one uses the service of the layer below and offers its own to the one above. So you can replace a cable by Wi-Fi without changing your browser."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "OSI layer",
+            "Task",
+            "Example"
+          ],
+          "rows": [
+            [
+              "7 Application",
+              "what programs say to each other",
+              "HTTP, DNS, MQTT"
+            ],
+            [
+              "6 Presentation",
+              "format, encryption",
+              "TLS (roughly)"
+            ],
+            [
+              "5 Session",
+              "keep a conversation together",
+              "–"
+            ],
+            [
+              "4 Transport",
+              "from program to program",
+              "TCP, UDP"
+            ],
+            [
+              "3 Network",
+              "from network to network",
+              "IP"
+            ],
+            [
+              "2 Data link",
+              "from device to device in one network",
+              "Ethernet, Wi-Fi"
+            ],
+            [
+              "1 Physical",
+              "bits as voltage, light or radio",
+              "cable, plug, antenna"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "A sentence for the order, from 1 to 7",
+          "text": "**P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A colleague says: \"That's a layer 1 problem.\" What should you check?",
+          "answer": "Cable, plug, power, antenna. The physical part."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "On which OSI layer does a switch work that forwards frames by MAC address? (number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "179fb5dc22d14b1c314840a0b968e290e8bb2dabdada876107c43456bd2f420f",
+              "06617f1e0ed5638b74dce985779e333d6ef01f0a542d97e2e7a7cf4515e0d785",
+              "7fa76c191e9fbaab3736d957461936bdf92a8cdda537c2141726d1886a438248"
+            ]
+          },
+          "hints": [
+            "From device to device inside one network."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which OSI layer has the task \"from program to program\"?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cd467f5efed51b120b54ac60e8652956d44022603e04fac023b50e8a158be9ac",
+              "172882c5dcc40ab52176dbd23478ca66d45091bfbccdeb06e39dbf2b754a883d",
+              "fe87a3de8dd4d27015a03fd47fbe5ac772e20383d3963da9ceb06685dd303f7f",
+              "d1d688576e8fd98b5f6cfe9fd088005e8334482e85944228977955ac7d9567ca"
+            ]
+          },
+          "hints": [
+            "TCP and UDP live there."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Four Layers That Were Built",
+      "gist": "The internet itself uses a simpler model with four layers. Each has its own kind of address and its own name for a piece of data.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "OSI is a model for thinking and talking. The internet was built with a simpler one, **TCP/IP**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "TCP/IP",
+            "OSI",
+            "Address",
+            "Name of a piece"
+          ],
+          "rows": [
+            [
+              "Application",
+              "5–7",
+              "URL, topic",
+              "message"
+            ],
+            [
+              "Transport",
+              "4",
+              "port",
+              "segment (TCP), datagram (UDP)"
+            ],
+            [
+              "Internet",
+              "3",
+              "IP address",
+              "packet"
+            ],
+            [
+              "Link",
+              "1–2",
+              "MAC address",
+              "frame"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The three addresses answer three questions. The **IP address**: which device in the world? The **port**: which program on it? The **MAC address**: who is next on this cable?"
+        },
+        {
+          "type": "p",
+          "text": "The MAC address changes at every router. The IP addresses stay the same from start to end (if no address translation gets in the way)."
+        },
+        {
+          "type": "widget",
+          "widget": "network-path"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't the MAC address enough for the whole internet?",
+          "answer": "It says nothing about where a device is. Routers would need a list of all devices in the world. IP addresses are grouped by network."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which address changes from one router to the next?",
+          "kind": "answer",
+          "format": "*** *******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fad453ceb4a26f251617a2230f5d3968ba9c7663cd39003d18e88ce4ab150ebc",
+              "0ceeb3f6b624c106a1f6ebf08a30b6eab1ac460e575a8ecf43f703921f824e41",
+              "b0738e3d6b1ea7020392c55a4ece4700231d2fcc7161700ef36dc96ce8066088",
+              "457ab7e150647fde8d66c59f19c91f01a5152f56e666a474609a3cb5858c7106",
+              "b11eecbea9238720ddf69dd76c53b18abd976e6f4d6f9b3c4d87cb2b5597629b"
+            ]
+          },
+          "hints": [
+            "It is only valid on one cable."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What do you call a piece of data on the Internet layer?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3630adc0a5f9bdb5c14e5fb9b4f8aec09e8547acc34da69dbb9241ccba3543bd",
+              "df6efc774c6107302fe7264542929a155f16558f5abe7586059a139783426b39",
+              "ad866f8b4b4f80d8574b5e4cbd86b9e3322d318f3dd34191359a0e7fed4f2e95",
+              "b5879ef57cff6897641b38f123b119882eb4eb314685ff4f073e3a905a10e7c9"
+            ]
+          },
+          "hints": [
+            "Third row, last column."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Packed Four Times",
+      "gist": "On the way down each layer puts its own header in front, on the way up each one removes it again. A small number in every header says what comes next.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "When your program sends something, each layer adds its own **header** in front. That is **encapsulation**:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "| Ethernet 14 | IP 20 | TCP 20 | data ... |"
+        },
+        {
+          "type": "p",
+          "text": "At the receiver, each layer reads its own header, removes it and passes the rest up."
+        },
+        {
+          "type": "p",
+          "text": "How does a layer know who gets the rest? Every header has a field for that:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Field",
+            "Value",
+            "Next is"
+          ],
+          "rows": [
+            [
+              "Ethernet: type",
+              "`0800`",
+              "IPv4"
+            ],
+            [
+              "Ethernet: type",
+              "`86dd`",
+              "IPv6"
+            ],
+            [
+              "Ethernet: type",
+              "`0806`",
+              "ARP"
+            ],
+            [
+              "IPv4: protocol",
+              "1 / 6 / 17",
+              "ICMP / TCP / UDP"
+            ],
+            [
+              "TCP: port",
+              "80, 443, 1883",
+              "the program that listens there"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "All numbers in these headers are sent with the largest byte first (**big-endian**, or network byte order)."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A sensor sends 4 bytes of data every second over TCP. How much is overhead?",
+          "answer": "54 bytes of headers for 4 bytes of data, plus the confirmations. That is why small devices like more compact protocols."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many bytes of headers come before the data in a normal TCP packet over Ethernet?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "df95f78218f4ef24b8d9ca80148e8456951ea0fd9171455096d3ee941183ffbf",
+              "d6d0434e635ee42b738a9b382266830836df41524283e156aaee6fdd7c05efca"
+            ]
+          },
+          "hints": [
+            "Add the three numbers from the picture."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which protocol number in the IPv4 header stands for UDP?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3aed43b47cf6921a0bc62930e2c4c0cc6958eb056345d889d773762b67fe74e4"
+            ]
+          },
+          "hints": [
+            "It is in the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Byte by Byte",
+      "gist": "Cut the fields out of the long line at the positions in the layout file and convert them. The data at the end is plain text in hexadecimal.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`frame.hex` is a frame from the network of a small factory, exactly as it was on the wire. Two digits are one byte."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat frame.hex\n$ cat LAYOUT.txt"
+        },
+        {
+          "type": "p",
+          "text": "Bash can cut out a piece of text: `${h:24:4}` means \"from position 24, four characters\"."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ h=$(cat frame.hex); echo ${h:24:4}"
+        },
+        {
+          "type": "p",
+          "text": "`0800`, so an IPv4 packet follows. A hexadecimal number becomes decimal with `$((16#1f90))`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the fields in `frame.hex` with the positions from `LAYOUT.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The IP addresses have 8 digits: four bytes. Convert each pair on its own.",
+          "`xxd -r -p` turns hexadecimal digits back into text."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the time to live of the packet, as a decimal number?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b3cfb3ae462a50e3312465712c9893774c7410744f5eff8918a7b626106ceff4"
+            ]
+          },
+          "hints": [
+            "Two digits at position 44."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which destination port does it go to? (decimal)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "568aabc231617a350f8fc168abfc70d7e94c3e1978ffd9692b7d07f1a3fa005c"
+            ]
+          },
+          "hints": [
+            "Four digits at position 72."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What is the source IP address? (decimal, with dots)",
+          "kind": "answer",
+          "format": "***.***.**.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b2bf336ecd47716952dc17dabef89a5a8d70ae6dd6781d3eaad49d99fac094e7"
+            ]
+          },
+          "hints": [
+            "`c0` is 192, `a8` is 168."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What flag is in the data?",
+          "kind": "flag",
+          "format": "THM{*******_***_***_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "7c5899ae6cf09e642eef3a980bcf9b25bd758cb0f790cdb13f4c600e358c3d37"
+            ]
+          },
+          "hints": [
+            "Everything from position 108 on: `${h:108}`. Send it to `xxd -r -p`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Thinking in Layers",
+      "gist": "Search for faults from the bottom to the top. Attacks sit on certain layers too, and a protection on one layer doesn't help against an attack on another.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Layers are most useful when something is broken. Go from bottom to top: is there a link? Do I have an address? Can I reach the router? The other network? The port? Does the program answer properly?"
+        },
+        {
+          "type": "p",
+          "text": "Attacks have their layer as well:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Layer",
+            "Attack",
+            "Protection"
+          ],
+          "rows": [
+            [
+              "1",
+              "cut or tap the cable, jam the radio",
+              "locked rooms, fibre"
+            ],
+            [
+              "2",
+              "false ARP answers, MAC flooding",
+              "port security, inspection in the switch"
+            ],
+            [
+              "3",
+              "false sender address",
+              "filters at the border"
+            ],
+            [
+              "4",
+              "flood of connection requests",
+              "SYN cookies, rate limits"
+            ],
+            [
+              "7",
+              "attacks on the application itself",
+              "clean code, updates"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A lower layer never protects the one above. In your lab the data was readable for everybody on the cable, although Ethernet, IP and TCP did everything right. Confidentiality needs its own step, usually TLS."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A firewall allows only port 443. Does that stop attacks on the web application behind it?",
+          "answer": "No. The attack uses exactly this port. The firewall works on layers 3 and 4, the attack on layer 7."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The layer that does the hard work in every office: Ethernet."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "On which layer does a flood of TCP connection requests work? (number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac0574edfecae57c66524d5645964afac2ce7a4dda8ea0d44d1cba51f497d054",
+              "52f16ac86364b3100b5dd0725f5445fc1823d702d448f8810bbc6e619aa2e234",
+              "9b2093ece7bda39a1191cb58a0dc960201e71d15c674886dcea65d9d979c83c7"
+            ]
+          },
+          "hints": [
+            "TCP is a transport protocol."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "In which order are the largest and smallest byte of a number sent on the network?",
+          "kind": "answer",
+          "format": "***-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "69b8451e3dfa690539fd9e4d232e2636b72c0b5df374f8153516d9b3f535b06b",
+              "ce9a6de58af8c11817165e3e7aca49b3b4fa1aa18d8978ab9ce7917d7f74974d",
+              "d2cba15db54e157a2435b70a5420a30d5728f411828197e5204c451dfecc7f1d",
+              "2dc2e8da756ba7e566b2e60b7ba2507d80135c1b37d39d7b6537a4bf7a59f73a"
+            ]
+          },
+          "hints": [
+            "It also has the name \"network byte order\"."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I took a frame apart without any tool.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

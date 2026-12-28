@@ -1,0 +1,614 @@
+{
+  "id": "it-p2-m3-r1",
+  "code": "IT 12",
+  "title": "PowerShell Fundamentals",
+  "subtitle": "Commands that hand over objects",
+  "description": "Learn the language of Windows administration. Commands read like small sentences, and what they pass on is not text but things with properties.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "PowerShell",
+    "Windows",
+    "Command line"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "WS-ADMIN",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to WS-ADMIN, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "WS-ADMIN\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {}
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "Get-Process": "\nName          Id     CPU WS_MB\n----          --     --- -----\nchrome      9120  310.42   412\nchrome      9344    88.1   236\nchrome      9612   12.75   154\nexplorer    5520   71.33   188\nLabelPrint  7788 4821.55    96\nMsMpEng     3140   640.2   301\nolk         8420   143.9   377\npowershell 10264    2.11    84\nspoolsv     2904    0.95    21\nsvchost     1188    25.4    58\nSystem         4   902.7    12\nTeams       8816  260.05   498\n",
+      "Get-Process | Sort-Object CPU -Descending": "\nName          Id     CPU WS_MB\n----          --     --- -----\nLabelPrint  7788 4821.55    96\nSystem         4   902.7    12\nMsMpEng     3140   640.2   301\nchrome      9120  310.42   412\nTeams       8816  260.05   498\nolk         8420   143.9   377\nchrome      9344    88.1   236\nexplorer    5520   71.33   188\nsvchost     1188    25.4    58\nchrome      9612   12.75   154\npowershell 10264    2.11    84\nspoolsv     2904    0.95    21\n",
+      "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3": "\nName         Id     CPU WS_MB\n----         --     --- -----\nLabelPrint 7788 4821.55    96\nSystem        4   902.7    12\nMsMpEng    3140   640.2   301\n",
+      "Get-Process | Sort-Object CPU -Descending | Select-Object -First 1": "\nName         Id     CPU WS_MB\n----         --     --- -----\nLabelPrint 7788 4821.55    96\n",
+      "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5": "\nName         Id     CPU WS_MB\n----         --     --- -----\nLabelPrint 7788 4821.55    96\nSystem        4   902.7    12\nMsMpEng    3140   640.2   301\nchrome     9120  310.42   412\nTeams      8816  260.05   498\n",
+      "Get-Process | Where-Object CPU -gt 500": "\nName         Id     CPU WS_MB\n----         --     --- -----\nLabelPrint 7788 4821.55    96\nMsMpEng    3140   640.2   301\nSystem        4   902.7    12\n",
+      "Get-Process chrome": "\nName     Id    CPU WS_MB\n----     --    --- -----\nchrome 9120 310.42   412\nchrome 9344   88.1   236\nchrome 9612  12.75   154\n",
+      "Get-Process -Name chrome": "\nName     Id    CPU WS_MB\n----     --    --- -----\nchrome 9120 310.42   412\nchrome 9344   88.1   236\nchrome 9612  12.75   154\n",
+      "(Get-Process).Count": "12\n",
+      "(Get-Process chrome).Count": "3\n",
+      "Get-Process | Get-Member": "\n   TypeName: System.Diagnostics.Process\n\nName        MemberType     Definition\n----        ----------     ----------\nKill        Method         void Kill()\nCPU         ScriptProperty System.Object CPU {get;}\nId          Property       int Id {get;}\nProcessName Property       string ProcessName {get;}\nStartTime   Property       datetime StartTime {get;}\n",
+      "Get-Service": "\nStatus  Name             DisplayName\n------  ----             -----------\nRunning Dhcp             DHCP Client\nRunning Dnscache         DNS Client\nRunning EventLog         Windows Event Log\nStopped LabelPrintUpdate LabelPrint Update Service\nRunning LanmanServer     Server\nStopped RemoteRegistry   Remote Registry\nRunning Schedule         Task Scheduler\nStopped Spooler          Print Spooler\nRunning W32Time          Windows Time\nRunning WinDefend        Microsoft Defender Antivirus Service\nStopped WSearch          Windows Search\n",
+      "Get-Service | Where-Object Status -eq Stopped": "\nStatus  Name             DisplayName\n------  ----             -----------\nStopped LabelPrintUpdate LabelPrint Update Service\nStopped RemoteRegistry   Remote Registry\nStopped Spooler          Print Spooler\nStopped WSearch          Windows Search\n",
+      "Get-Service | Where-Object Status -eq Running": "\nStatus  Name         DisplayName\n------  ----         -----------\nRunning Dhcp         DHCP Client\nRunning Dnscache     DNS Client\nRunning EventLog     Windows Event Log\nRunning LanmanServer Server\nRunning Schedule     Task Scheduler\nRunning W32Time      Windows Time\nRunning WinDefend    Microsoft Defender Antivirus Service\n",
+      "(Get-Service | Where-Object Status -eq Stopped).Count": "4\n",
+      "Get-Service | Where-Object Status -eq Stopped | Measure-Object": "\nCount : 4\n",
+      "(Get-Service).Count": "11\n",
+      "Get-Service -Name Spooler": "\nStatus  Name    DisplayName\n------  ----    -----------\nStopped Spooler Print Spooler\n",
+      "Get-Service Spooler": "\nStatus  Name    DisplayName\n------  ----    -----------\nStopped Spooler Print Spooler\n",
+      "Get-Command -Noun Service": "\nCommandType Name            Version\n----------- ----            -------\nCmdlet      Get-Service     7.0.0.0\nCmdlet      New-Service     7.0.0.0\nCmdlet      Remove-Service  7.0.0.0\nCmdlet      Restart-Service 7.0.0.0\nCmdlet      Resume-Service  7.0.0.0\nCmdlet      Set-Service     7.0.0.0\nCmdlet      Start-Service   7.0.0.0\nCmdlet      Stop-Service    7.0.0.0\nCmdlet      Suspend-Service 7.0.0.0\n",
+      "Get-Help Get-Service": "\nNAME\n    Get-Service\n\nSYNOPSIS\n    Gets the services on the computer.\n\nSYNTAX\n    Get-Service [[-Name] <String[]>] [-Include <String[]>] [-Exclude <String[]>]\n\nREMARKS\n    To see the examples, type: \"Get-Help Get-Service -Examples\"\n",
+      "Get-Help Get-Service -Examples": "\n    Example 1: Get all services on the computer\n    Get-Service\n\n    Example 2: Get services that begin with a search string\n    Get-Service \"wmi*\"\n",
+      "Get-ChildItem C:\\Logs": "\n    Directory: C:\\Logs\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14          48211 app.log\n-a---           12/02/2026   08:14           9120 install.log\n-a---           12/02/2026   08:14      734003200 label-debug.log\n-a---           12/02/2026   08:14          22340 print.log\nd----           12/02/2026   08:14                archive\n",
+      "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object -First 1": "\n    Directory: C:\\Logs\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14      734003200 label-debug.log\n",
+      "Get-ChildItem C:\\Logs | Sort-Object Length -Descending": "\n    Directory: C:\\Logs\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14      734003200 label-debug.log\n-a---           12/02/2026   08:14          48211 app.log\n-a---           12/02/2026   08:14          22340 print.log\n-a---           12/02/2026   08:14           9120 install.log\nd----           12/02/2026   08:14                archive\n",
+      "Get-ChildItem C:\\Logs | Where-Object Length -gt 1MB": "\n    Directory: C:\\Logs\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14      734003200 label-debug.log\n",
+      "Get-ChildItem C:\\Logs -Recurse -Filter *.txt": "\n    Directory: C:\\Logs\\archive\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14            104 note.txt\n",
+      "Get-ChildItem C:\\Logs\\archive": "\n    Directory: C:\\Logs\\archive\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           12/02/2026   08:14            104 note.txt\n-a---           12/02/2026   08:14           5120 october.log\n",
+      "Get-Content C:\\Logs\\app.log -Tail 3": "2026-12-02 08:01:44 INFO  user jonas signed in\n2026-12-02 08:03:05 ERROR service Spooler is not running\n2026-12-02 08:05:12 INFO  debug mode is still on\n",
+      "Select-String -Path C:\\Logs\\app.log -Pattern ERROR": "C:\\Logs\\app.log:112:2026-12-02 07:41:10 ERROR cannot reach printer P2-07\nC:\\Logs\\app.log:187:2026-12-02 07:52:31 ERROR label queue is full (14 jobs)\nC:\\Logs\\app.log:201:2026-12-02 08:03:05 ERROR service Spooler is not running\n",
+      "(Select-String -Path C:\\Logs\\app.log -Pattern ERROR).Count": "3\n",
+      "Get-Content C:\\Logs\\archive\\note.txt": "Remember: switch off the debug mode of LabelPrint after the test.\nTHM{objects_not_text}\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Verbs and Nouns",
+      "gist": "Every command is a verb and a noun joined by a hyphen. Three helpers tell you which commands exist, how to use them and what their results contain.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find commands and their help yourself",
+            "Filter, sort and count with the pipeline",
+            "Look through folders and log files",
+            "Work without breaking things"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**PowerShell** is the command line of Windows administration. It also runs on Linux and macOS. Its commands are called **cmdlets** and always look the same: `Verb-Noun`."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Verb",
+            "Does",
+            "Example"
+          ],
+          "rows": [
+            [
+              "`Get-`",
+              "reads, changes nothing",
+              "`Get-Process`"
+            ],
+            [
+              "`Set-`",
+              "changes",
+              "`Set-Service`"
+            ],
+            [
+              "`New-`, `Remove-`",
+              "creates, deletes",
+              "`New-LocalUser`"
+            ],
+            [
+              "`Start-`, `Stop-`",
+              "starts, ends",
+              "`Stop-Process`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Everything that begins with `Get-` is harmless. That makes it easy to look around."
+        },
+        {
+          "type": "p",
+          "text": "You don't have to learn hundreds of names. Three cmdlets are enough to find the rest:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`Get-Command -Noun Service` lists everything about services,",
+            "`Get-Help Get-Service -Examples` shows how to use one,",
+            "`Get-Process | Get-Member` shows what the results contain."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Command -Noun Service\nPS C:\\Users\\student> Get-Help Get-Service"
+        },
+        {
+          "type": "p",
+          "text": "Capital letters don't matter, and Tab completes the names."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "This practice window",
+          "text": "It knows the commands from the text and many small variations of them. If one isn't recorded, it shows you similar ones that are."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You need the list of network adapters and guess `Get-NetworkAdapter`. It doesn't exist. How do you find the right name?",
+          "answer": "`Get-Command *adapter*`. It shows `Get-NetAdapter`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which cmdlet explains how another cmdlet is used?",
+          "kind": "answer",
+          "format": "***-****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "014299738ad897ee0abc179ca4cda8ee3a17ea85ca42d473e3eb73630390f6a4"
+            ]
+          },
+          "hints": [
+            "You are asking for assistance."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which cmdlet lists the services? (verb-noun)",
+          "kind": "answer",
+          "format": "***-*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bcdfb3acfad58a194c7f6e3f8b3e4be9c46b1b0a0aa8f74340fc74226651860e"
+            ]
+          },
+          "hints": [
+            "You only want to look, so the verb is harmless."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Things, Not Text",
+      "gist": "Between two commands travel objects with named properties. You filter, sort and count by the names, without cutting text apart.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In Bash, commands hand over **text**, and you cut out the column you need. In PowerShell they hand over **objects**. A process has a name, an Id, a CPU time, and you simply use these names:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Process | Sort-Object CPU -Descending | Select-Object -First 3"
+        },
+        {
+          "type": "p",
+          "text": "Read it from left to right: get all processes, sort them by CPU, largest first, keep three."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Cmdlet",
+            "Does"
+          ],
+          "rows": [
+            [
+              "`Where-Object CPU -gt 500`",
+              "keeps what meets the condition"
+            ],
+            [
+              "`Sort-Object CPU -Descending`",
+              "sorts"
+            ],
+            [
+              "`Select-Object -First 3`",
+              "keeps the first three"
+            ],
+            [
+              "`Select-Object Name, Id`",
+              "keeps only these properties"
+            ],
+            [
+              "`Measure-Object`",
+              "counts, adds up"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The comparisons are written with letters, because `>` already means \"write into a file\":"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "`-eq`",
+            "`-ne`",
+            "`-gt`",
+            "`-lt`",
+            "`-like`",
+            "`-match`"
+          ],
+          "rows": [
+            [
+              "equal",
+              "not equal",
+              "greater than",
+              "less than",
+              "with `*`",
+              "with a regular expression"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For a quick count, put the command in brackets and ask for its property: `(Get-Process).Count`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does `Get-Process | Where-Object CPU > 500` not do what you expect?",
+          "answer": "`>` writes into a file. You get a file named 500. For \"greater than\" use `-gt`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How do you write \"greater than\" in PowerShell?",
+          "kind": "answer",
+          "format": "-**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "522533a2ae380e6ca020c29a44bf751ac2c6e550d07be4a03129c8d2b01adc18"
+            ]
+          },
+          "hints": [
+            "Two letters after a hyphen."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which cmdlet keeps only the objects that meet a condition?",
+          "kind": "answer",
+          "format": "*****-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d03cbf5020469c9ffe8f5ed9153f19a70c50c42f93a699037ab963e87525746"
+            ]
+          },
+          "hints": [
+            "First row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Files and Folders",
+      "gist": "The same few cmdlets list folders, read files and search in them. Before a command that changes a lot, ask it what it would do.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Task",
+            "PowerShell",
+            "Short form"
+          ],
+          "rows": [
+            [
+              "list a folder",
+              "`Get-ChildItem`",
+              "`ls`, `dir`, `gci`"
+            ],
+            [
+              "change to it",
+              "`Set-Location`",
+              "`cd`"
+            ],
+            [
+              "read a file",
+              "`Get-Content`",
+              "`cat`, `gc`"
+            ],
+            [
+              "only the end",
+              "`Get-Content app.log -Tail 20`",
+              ""
+            ],
+            [
+              "follow new lines",
+              "`Get-Content app.log -Wait`",
+              ""
+            ],
+            [
+              "search in files",
+              "`Select-String -Path *.log -Pattern ERROR`",
+              "`sls`"
+            ],
+            [
+              "copy, move, delete",
+              "`Copy-Item`, `Move-Item`, `Remove-Item`",
+              ""
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Use the short forms while you type, and the full names in scripts. In a year you will still be able to read them."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-ChildItem C:\\Logs\nPS C:\\Users\\student> Get-Content C:\\Logs\\app.log -Tail 3"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Rehearse first",
+          "text": "Most cmdlets that change something understand `-WhatIf`. `Remove-Item C:\\Logs\\* -WhatIf` lists what it would delete and deletes nothing. `-Confirm` asks before each step."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want to delete all log files older than 30 days. Which two things do you do first?",
+          "answer": "Run the `Get-` part alone and read the list, then add `Remove-Item -WhatIf`. Only then the real thing."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which parameter shows what a command would do, without doing it?",
+          "kind": "answer",
+          "format": "-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d00e8791bf5760ba62140789388a97a6ba01758b9deb64cb838731319e88aa34"
+            ]
+          },
+          "hints": [
+            "It is a question: \"What … ?\""
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which cmdlet searches for a word inside files, like `grep`?",
+          "kind": "answer",
+          "format": "******-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b9076f6273aaaa63a93504a4421b559439f20c75ed56cd286631cc40a80870c7",
+              "70bbcd1c28fdb5e033cc7f4d540e8ecd822bcbd01af74a7fe13f0d9d2bc57ca2"
+            ]
+          },
+          "hints": [
+            "It selects lines that contain the text."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Slow Warehouse PC",
+      "gist": "Sort the processes, list the services that don't run, and find the largest log file. An old note in a subfolder explains it all.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Jonas from the warehouse says his PC is slow and doesn't print. You are connected to it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Process\nPS C:\\Users\\student> Get-Service"
+        },
+        {
+          "type": "p",
+          "text": "Lists like these are too long to read on real machines. Use the pipeline."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Sort the processes with `Get-Process`",
+          "Find stopped services with `Get-Service`",
+          "Look through the logs with `Get-ChildItem`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`Get-Process | Sort-Object CPU -Descending | Select-Object -First 1`",
+          "`Get-Service | Where-Object Status -eq Stopped`. One of them explains why nothing comes out of the printer.",
+          "`Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object -First 1`",
+          "`-Recurse` also looks into subfolders: `Get-ChildItem C:\\Logs -Recurse -Filter *.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which process has used the most CPU time?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "517b41562f052a8fc4718443072e89efdad4d69565f8a92341fdae863d6a4e87"
+            ]
+          },
+          "hints": [
+            "Sort in descending order and keep the first one."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many services are stopped?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b1d008d6748a2a1a09a6c52b9505d285c6b2e396192a4a3b60544f850c2fc70c"
+            ]
+          },
+          "hints": [
+            "Put the whole filter in brackets and add `.Count`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which file in C:\\Logs is by far the largest?",
+          "kind": "answer",
+          "format": "*****-*****.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "08a268573205d7f858049b9ac3acc5f4afc91120f74713af8ff5531552344fa6"
+            ]
+          },
+          "hints": [
+            "It has 700 MB. Somebody forgot to switch something off."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "There is a text file in a subfolder of C:\\Logs. What flag does it contain?",
+          "kind": "flag",
+          "format": "THM{*******_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b3755602afdf6ff489c75a37310a50a70c0cb135b71292ada27347717971e976"
+            ]
+          },
+          "hints": [
+            "First find it with `-Recurse -Filter *.txt`, then read it with `Get-Content`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Good Habits",
+      "gist": "Work with normal rights, know where a script comes from, and record what you do. Attackers use the same tool, so its log is worth a lot.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are two PowerShells. **Windows PowerShell 5.1** (`powershell`) is part of every Windows. **PowerShell 7** (`pwsh`) is newer, faster and has to be installed. Most commands work in both."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Open a window **with admin rights** only when a command needs them.",
+            "The **execution policy** decides whether script files may run. `RemoteSigned` is a sensible setting: scripts from the internet need a signature. It protects you from accidents, not from attackers.",
+            "`Start-Transcript` writes everything you do into a file. Your future self will thank you."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "PowerShell can do everything an administrator can do, and it is on every PC. That is why attackers like it. Switch on **script block logging**: Windows then writes each executed piece of code to the log with the event number **4104**, even if it was hidden or encoded."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A website says: \"Open PowerShell and paste this line to fix the error.\" What do you think of it?",
+          "answer": "It is a common trick. The line downloads and runs somebody else's program with your rights. Never paste what you can't explain."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Three places where Windows remembers what to start."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "With which event number does Windows record executed script code?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c8b9eb62bf47fa16aa68bacddf5879678946d9230b668b0546c1c0ddcbf85318"
+            ]
+          },
+          "hints": [
+            "It is in the box above."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you type to start the newer PowerShell 7?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b84a54b3494de784cd538dbdcabd0259ba04a378d0acf30f663d2964d0422419",
+              "d6873f14c0518024e40d6349a6436d6fc15b2bfb99e04a69a8c376e22c5a127b"
+            ]
+          },
+          "hints": [
+            "It is a very short form of the name."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can filter and sort without cutting text apart.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

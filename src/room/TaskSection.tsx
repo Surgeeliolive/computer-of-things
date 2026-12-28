@@ -1,10 +1,7 @@
 // A numbered, collapsible task: lesson, lab exercise, walkthrough and questions.
-import { Check, ChevronDown, ChevronRight, Circle, CircleCheck, Crown, Lock, LockOpen, SquareTerminal } from 'lucide-react'
+import { Check, ChevronDown, Circle, CircleCheck, ListOrdered, Lock, LockOpen, SquareTerminal } from 'lucide-react'
 import { useState } from 'react'
-import { useApp } from '../app/context'
-import { RefillTime } from '../components/Moves'
 import { Button, Rich } from '../components/ui'
-import { MOVE_COSTS } from '../config/economy'
 import type { Question, RoomContent, Task, Walkthrough } from '../types/content'
 import { Blocks, VideoEmbed } from './Blocks'
 import { QuestionRow, type QuestionProgress, type SubmitResult } from './QuestionRow'
@@ -29,24 +26,20 @@ export function ObjectiveList({ task, done, className = '' }: { task: Task; done
 }
 
 function WalkthroughPanel({ walkthrough, taskTitle }: { walkthrough: Walkthrough; taskTitle: string }) {
-  const app = useApp()
   const [open, setOpen] = useState(false)
   return (
     <section className="rounded-md border border-line">
       <button
         type="button"
-        aria-expanded={app.isPro ? open : undefined}
-        onClick={() => (app.isPro ? setOpen((o) => !o) : app.openUpgrade('step-by-step walkthroughs'))}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center gap-3 px-5 py-3.5 text-left text-[15px] hover:bg-raised/50"
       >
-        <Crown size={17} className="text-medium" />
-        <span className="flex-1">
-          Step-by-step walkthrough
-          {!app.isPro && <span className="ml-2 text-sm text-ink-mute">Included in Pro Mentor</span>}
-        </span>
-        {app.isPro ? <ChevronDown size={17} className={`text-ink-mute transition-transform ${open ? 'rotate-180' : ''}`} /> : <ChevronRight size={17} className="text-ink-mute" />}
+        <ListOrdered size={17} className="text-medium" />
+        <span className="flex-1">Step-by-step walkthrough</span>
+        <ChevronDown size={17} className={`text-ink-mute transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {app.isPro && open && (
+      {open && (
         <div className="selectable border-t border-line px-5 py-4">
           <ol className="list-decimal space-y-2.5 pl-5 text-[15px] leading-relaxed marker:text-ink-mute">
             {walkthrough.steps.map((s) => (
@@ -76,8 +69,6 @@ export interface TaskSectionProps {
   objectivesDone: Set<string>
   /** The lab is on screen and showing this task's objectives. */
   labActive: boolean
-  /** Opening the lab would use a move (Free plan, first time today). */
-  labCosts: boolean
   next: { number: number; title: string } | null
   onToggle: () => void
   onUnlock: () => Promise<void>
@@ -90,13 +81,11 @@ export interface TaskSectionProps {
 }
 
 export function TaskSection(p: TaskSectionProps) {
-  const app = useApp()
   const { task, number, open, locked, progress } = p
   const solved = task.questions.filter((q) => progress.get(q.id)?.solved).length
   const total = task.questions.length
   const complete = solved === total
   const bodyId = `task-${task.id}-body`
-  const costly = !app.isPro && task.questions.some((q) => q.kind !== 'none' && !progress.get(q.id)?.solved)
 
   return (
     <section id={`task-${task.id}`} className="scroll-mt-4 overflow-hidden rounded-lg border border-line bg-card">
@@ -130,11 +119,6 @@ export function TaskSection(p: TaskSectionProps) {
           <Button variant="ghost" onClick={() => void p.onUnlock()}>
             <LockOpen size={15} />
             Unlock now
-            {!app.isPro && (
-              <span className="text-ink-mute">
-                {MOVE_COSTS.unlock_task} {MOVE_COSTS.unlock_task === 1 ? 'move' : 'moves'}
-              </span>
-            )}
           </Button>
         </div>
       )}
@@ -150,11 +134,6 @@ export function TaskSection(p: TaskSectionProps) {
                   <SquareTerminal size={19} className="text-go" /> Lab exercise
                 </h3>
                 <div className="flex items-center gap-3">
-                  {p.labCosts && (
-                    <span className="text-sm text-ink-mute" title="Once open, the lab is yours for the rest of the day.">
-                      Uses {MOVE_COSTS.launch_lab} move
-                    </span>
-                  )}
                   <Button variant="go" onClick={p.onLaunchLab}>
                     {p.labActive ? 'Go to the terminal' : 'Launch Lab Exercise'}
                   </Button>
@@ -173,17 +152,6 @@ export function TaskSection(p: TaskSectionProps) {
           <section className="mt-9">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 className="text-xl font-medium">Answer the questions below</h3>
-              {costly && (
-                <p className="text-sm text-ink-mute">
-                  {app.movesLeft > 0 ? (
-                    `Submitting uses 1 move, and you have ${app.movesLeft} left today`
-                  ) : (
-                    <>
-                      No moves left. They refill in <RefillTime />.
-                    </>
-                  )}
-                </p>
-              )}
             </div>
             <div className="mt-1 divide-y divide-line">
               {task.questions.map((q) => (

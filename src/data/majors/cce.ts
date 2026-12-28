@@ -1,9 +1,8 @@
 // Computer & Communications Engineering: the roadmap after Phase 0, and the rooms that can be played.
 // Self-contained on purpose: leaving this major out of a build (see BUILD.md) drops this file and its folder.
 import type { Major, RoomContent } from '../../types/content'
-import p1m1r1 from './cce/cce-p1-m1-r1.json'
-import p1m2r1 from './cce/cce-p1-m2-r1.json'
-import p2m1r1 from './cce/cce-p2-m1-r1.json'
+
+const ROOM_FILES = import.meta.glob<RoomContent>('./cce/cce-*.json', { eager: true, import: 'default' })
 
 export const cce: Major = {
   id: 'cce',
@@ -30,7 +29,6 @@ export const cce: Major = {
       subtitle: 'How switches add numbers, and how things talk to each other',
       level: 'Foundation',
       weeks: 2,
-      tier: 'free',
       outcomes: [
         'Convert between binary, hexadecimal and negative numbers',
         'Explain how logic gates combine into a circuit that adds',
@@ -77,7 +75,6 @@ export const cce: Major = {
       subtitle: 'Circuits, gates and the code that drives them',
       level: 'Beginner',
       weeks: 18,
-      tier: 'pro',
       outcomes: [
         'Analyse DC/RC circuits and use a multimeter, oscilloscope and logic analyser',
         'Design combinational and sequential logic, including state machines',
@@ -159,7 +156,6 @@ export const cce: Major = {
       subtitle: 'How processors execute, and how bits cross a channel',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Explain pipelines, caches and virtual memory in hardware terms',
         'Read and write x86-64 and ARM assembly',
@@ -235,7 +231,6 @@ export const cce: Major = {
       subtitle: 'Microcontrollers, buses, IoT, and security as engineering',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Program Cortex-M microcontrollers with interrupts and an RTOS',
         'Analyse UART, SPI, I2C, CAN and USB traffic',
@@ -318,7 +313,6 @@ export const cce: Major = {
       subtitle: 'Open the case, find the debug port, own the firmware',
       level: 'Advanced',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Identify components, test points and debug headers on unknown PCBs',
         'Gain shells over UART and control CPUs over JTAG/SWD',
@@ -392,7 +386,6 @@ export const cce: Major = {
       subtitle: 'Software-defined radio, cellular networks and industrial systems',
       level: 'Expert',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Capture, demodulate and reverse unknown radio protocols with SDR',
         'Assess Wi-Fi, BLE and sub-GHz systems against real attacks',
@@ -467,7 +460,6 @@ export const cce: Major = {
       subtitle: 'Unguided, Insane-difficulty hardware and firmware challenges',
       level: 'Extreme',
       weeks: 15,
-      tier: 'pro',
       outcomes: [
         'Develop reliable exploits for ARM and MIPS targets without debug symbols',
         'Run timing, power-analysis and glitching attacks against secure hardware',
@@ -534,5 +526,5 @@ export const cce: Major = {
       ],
     },
   ],
-  rooms: [p1m1r1, p1m2r1, p2m1r1] as unknown as RoomContent[],
+  rooms: Object.values(ROOM_FILES),
 }

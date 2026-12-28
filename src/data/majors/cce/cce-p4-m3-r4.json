@@ -1,0 +1,495 @@
+{
+  "id": "cce-p4-m3-r4",
+  "code": "CCE 46",
+  "title": "Secure Firmware Updates",
+  "subtitle": "New software without nasty surprises",
+  "description": "Learn what a safe update consists of, find the holes in a real-looking check program, and pick the only package that may be installed.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Firmware",
+    "Updates",
+    "Signatures"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "update-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to update-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "update-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "check.py": "# The check that runs in every thermostat before an update\nimport hashlib, sys\n\nN, E = 876333035293, 65537            # public key of the maker\nMODEL, INSTALLED = \"TH-200\", \"2.9.3\"\n\nfirst, rest = open(sys.argv[1]).read().split(\"\\n\", 1)\nsignature = int(first.split(\": \")[1])\ndigest = int(hashlib.sha256(rest.encode()).hexdigest()[:8], 16)\n\nif pow(signature, E, N) != digest:\n    print(\"REJECTED: wrong signature\")\n    sys.exit(1)\n\nversion = rest.split(\"\\n\")[1].split(\": \")[1]\nif version < INSTALLED:\n    print(\"REJECTED: older than\", INSTALLED)\n    sys.exit(1)\n\nprint(\"ACCEPTED\")\n",
+          "updates": {
+            "amber.pkg": "signature: 355490893919\nmodel: TH-300\nversion: 3.0.2\n\nfor the big thermostat\nf36bba428fea2ea76368839b041c33cef749eb49\nb81c6701d3b8bcc84d3ad823ca831970ee537eaa\nf933226c6a4168fefc33fb383e235c052eeac0b6\neda969b8711e5d12c6c5687af25544dd56e2f84c\n",
+            "birch.pkg": "signature: 600284294728\nmodel: TH-200\nversion: 2.10.0\n\nkeeps the hole in the web interface\nedec118edd39574562a775efb3b03046ec065b15\n4153c33f95cb961cbbad2999ac8a273dbfa20830\n00bf0c7aa81f7f55441804b51e11faf21dd6f0c6\n1afac8c396d5e1473412e7af13d490ac5aeece25\n",
+            "cedar.pkg": "signature: 139248745583\nmodel: TH-200\nversion: 2.9.3\n\nthe version that is installed now\naf0d9a3053b809e085323a6f7b4b4769975eed50\n90177ad5eaa367481a6308566e74462c0c5979a1\n01ffe9b05a62b903e200197cb65c320f0cc213d5\n8901d629d49bf0b853b122146f74759bad2a5131\n",
+            "delta.pkg": "signature: 110556445262\nmodel: TH-200\nversion: 2.10.0\n\nfixes the hole in the web interface\n30ac5709e4acd7de7cb48e9ea09b3e1b4d2c8042\n315ef2a6bf49c3b7147d935a2a09c3ed66a581cd\naa5e67a186da5f6c119c7571abafd4653cdda07d\n326d6679f1fde314e3a099e3e14a83dccdc41679\n",
+            "ember.pkg": "signature: 601135420053\nmodel: TH-200\nversion: 2.11.0\n\nfixes everything\n2d33e7fae43092a6301c46edd667ff2c4f6e55a9\nb4e0ffa0b2aba7c34e144c71c5f74bce20a16237\nf3a0d2952dda587ed03c4168f764acf275121cb5\n1b8604b01959740eb1a0228977da43f35034763d\n",
+            "flint.pkg": "signature: 770396519540\nmodel: TH-200\nversion: 2.9.1\n\nlast version with the hole in the web interface\n44dcb655b85f1417eebe12fcafc28231dfb2d27e\n25366cf3f0381b9e4ea28f2c7709362cde539212\neab66fb66595ce6ab273963559bcbb0e07b87d65\n2d75da22882028ac2fcc20535a1fbfd63b751142\n"
+          },
+          "device.txt": "Model:      TH-200\nInstalled:  2.9.3\nProblem:    hole in the web interface, repaired in 2.10.0\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "install": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Name of the package (without .pkg)?', 'delta')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The thermostat refuses, or worse: it accepts. Think again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{newer_is_not_a_string}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Device Without Updates Ages Badly",
+      "gist": "Holes are found in every product after its sale. Whoever can't repair a device from afar has to live with them, but the repair channel itself is a tempting target.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the checks a safe update needs",
+            "Explain protection against going back to old versions",
+            "Find mistakes in a check program",
+            "Describe how a device survives a failed update"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "No software is free of faults. A device that hangs on the internet for ten years will need repairs. Without **over-the-air updates (OTA)** you would have to send a technician to every single one."
+        },
+        {
+          "type": "p",
+          "text": "In the European Union the Cyber Resilience Act makes this a duty: makers of connected products must deliver security updates for the expected lifetime."
+        },
+        {
+          "type": "p",
+          "text": "But the update channel is also the most powerful way into a device. Whoever controls it can load anything onto all devices at once. So it needs the best protection of the whole system."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A light bulb gets no updates. Does it matter?",
+          "answer": "If it's in your Wi-Fi, yes. It can be used as a way into your network."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the usual short form for updates through the network? ",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4627645e662160316e94c88cc27ba4cb5c73cfad4e42cb1173910d3de2bee51e",
+              "3dd2cfe2ce16e5d0da712ba8c869ee4cfe7cb22bb1a6beaefe0e6e6ba26ed6ff"
+            ]
+          },
+          "hints": [
+            "Three letters, from \"through the air\"."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which law makes security updates a duty in the European Union? (three words)",
+          "kind": "answer",
+          "format": "***** ********** ***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "003617ca1e4d9d1edbb60f9594ebb52f3e4cad3d48d3ceaf0adaf48023fd8697",
+              "9c6f0b6f451e325778e799848a5de07c775a987baf2e0090b7f599a445f20d86",
+              "f773b7915ebbe7a4722bbbebb3e23e845dc5101f0d60a4ded236e25abe426250"
+            ]
+          },
+          "hints": [
+            "It is in the text above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Four Questions Before Installing",
+      "gist": "The device must ask who made the package, whether it is meant for this model, whether it is newer, and whether it has arrived completely.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A device should answer these questions **itself**, before it installs anything:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Check"
+          ],
+          "rows": [
+            [
+              "Is it from the maker?",
+              "signature with the maker's private key"
+            ],
+            [
+              "Is it complete and unchanged?",
+              "the hash that is covered by the signature"
+            ],
+            [
+              "Is it for me?",
+              "model and hardware revision, **inside** the signed part"
+            ],
+            [
+              "Is it newer?",
+              "version number against the installed one"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The last one is called **anti-rollback**. Without it an attacker can take an old version, perfectly signed by the maker, and install it together with its known holes."
+        },
+        {
+          "type": "p",
+          "text": "HTTPS alone isn't enough. It protects the way, but not against a hacked server. The signature protects the package, no matter which way it came."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Sign everything that has an influence. If the model name stands outside the signed part, an attacker simply changes it and gets the wrong firmware onto a device. The result is a dead device, a \"brick\"."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Is it bad if the update is not encrypted?",
+          "answer": "It is still authentic. But attackers can compare the old and the new version and see which hole was repaired. Then the race begins against all who haven't updated yet."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call the protection against installing older versions?",
+          "kind": "answer",
+          "format": "****-********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc439403d0507bf31629c27c6c78dc66357d1fec290bd88430a0dec16b4d397a",
+              "7a679ad257975768fb0b726efbf3b9f4671d51230e5ff37bfe9c88578dc76ee4",
+              "02eac0a7861bd7d5c6884b84b6423c7d261c5db7d3510899dfcc8bb4089dcb9b",
+              "7c74e77f8fb5862508517eacaa9f4626f103d8e6b890d58492dc57dc76985db4"
+            ]
+          },
+          "hints": [
+            "Rolling back is what it should prevent."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What protects the package itself, no matter over which way it came?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0152a47976ea5707f50a344903ca09e91668dce28378ebb19f74bb301532f1fc",
+              "7ec12b8e0733ed3f2acb7863e82f2af881cd0ab46e2bc30e9f0130e20f9c1d13",
+              "4b46e3d65fb54c380e9d26a435cdcb7812ec0b04ddc14965cf93ef5521ec1c04",
+              "fec68b74069a6a8643a5c24483973c54d6f53a921ee04fdc23fa9a80e14bd3b6"
+            ]
+          },
+          "hints": [
+            "HTTPS protects only the way."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Half Installed",
+      "gist": "Power can fail at the worst moment. With two memory areas the old system stays untouched until the new one has proved that it runs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Somebody pulls the plug in the middle of the update. Half old, half new, and the device never starts again. For this there are **A/B updates**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The device runs from area A. The new version is written to area B, in the background.",
+            "The bootloader is told: \"Try B next time.\"",
+            "B starts and must report \"I'm fine\" within a certain time.",
+            "If the report doesn't come, the bootloader goes back to A."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "It costs twice the memory. Phones, cars and routers work this way."
+        },
+        {
+          "type": "p",
+          "text": "Another good habit is the **staged rollout**: first 1 % of the devices, then 10 %, then all of them. If something goes wrong, it hits only a few. In July 2024 a faulty update of a security product went to all customers at once and stopped 8.5 million Windows computers, among them airports and hospitals."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What counts as \"I'm fine\"? Only starting isn't enough.",
+          "answer": "For example: the network works, the update server can be reached. Otherwise you have a running device that can never be updated again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A device has 8 MB of flash. How large may the firmware be at most with A/B updates, in MB?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68bacab3958a6a2bc79f926d698a343a5549f089bf24eb906f86729c0d356525",
+              "aa465d40e09ccb3c82f4ffeb935309e35ae4425af8c6856ba4ff5968cf49f48b",
+              "bb034f7eec523b24a610e1a4f0e7725abb144f8bce38ad848eec9ad7ec5952ba"
+            ]
+          },
+          "hints": [
+            "Both areas need room for a complete version."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What do you call it when an update goes to 1 % of the devices first?",
+          "kind": "answer",
+          "format": "****** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2b06131b94e20b028a645e6824eaa12d129bc950367e3166aea6d89976d35fd6",
+              "703ca67deee1fe3ba5b2b4ca0b7dffc98c5976881864179685522fa97d674e6c",
+              "cbd30e257887bf440a5072a36977364c4a60373d4173fa6c1f05c1c0d25835ff",
+              "93a4508222a09891e60a757f5855ea6707d689dc9d0e2ea87bf4ab2bf301e389",
+              "1485cf7e059c6f1e02d2a52df8c18895aa0fa874ac793d590cd78dc455079e59",
+              "12142c3138575f44dfb6edc6969e586cc2f684e7e4b21ecbf91ff5fcceda4533"
+            ]
+          },
+          "hints": [
+            "In stages."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Six Packages, One Good",
+      "gist": "Run the check program on every package, but don't trust it. Read its source and look for a question it forgot and for a comparison that goes wrong.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A thermostat needs a repair for its web interface. On the update server lie six packages with nice names and no description."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat device.txt\n$ cat check.py\n$ head -3 updates/amber.pkg"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check all packages with `check.py`",
+          "Find the mistakes in `check.py`",
+          "Install the right package with `install`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`for f in updates/*.pkg; do echo \"$f $(python3 check.py $f)\"; done`",
+          "Compare versions properly with `sort -V`. In Python, texts are compared letter by letter: `\"2.10.0\" < \"2.9.3\"` is `True`.",
+          "`grep -H version updates/*` and `grep -H model updates/*` show the rest."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many of the six packages have a wrong signature?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cca9c0fe838c9a85e19cf16d9cf1c415c93eff051a3e7ca94cb931f26f2564af",
+              "7ad343cacd55eacea1c14db89f2de4aa2e6fcdf5713d13feb32ed99933f453c2"
+            ]
+          },
+          "hints": [
+            "Count the messages."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "`check.py` accepts a package that is meant for another device. Which one? (name without .pkg)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c339e52f5ed299cf71585f0a2821c86128c3c6fd6f631d7906bf7d002c94436"
+            ]
+          },
+          "hints": [
+            "Look at the models."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "`check.py` thinks that version 2.10.0 is older than 2.9.3. What does the program compare instead of numbers?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "095d707b2bafb120bc0c23929323f2c2eb139476b061b392655615a62f198923",
+              "a2eb4552afd8f264a94712660484c81af623d01f79fb4e2df41d71abd61a5c2d",
+              "7e94667e4682eaf50c4caabc8ed609d6e85bea62a6ec49096a8ec70c0fc30914",
+              "89686a22e53bc4895f55d6607212de670e07ec8b21d64141c20532d48779dae6",
+              "abdc2b327eeaccc34cedd94ae5bca7cc20f12f9b6be6b1a3780d674617cf8b31"
+            ]
+          },
+          "hints": [
+            "The version comes from a file, and nobody converts it."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What flag do you get for installing the right package?",
+          "kind": "flag",
+          "format": "THM{*****_**_***_*_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "2aef4927a0a2c8b1a99111b4c6de4c2fdac764cb460de937bdb229b52073f067"
+            ]
+          },
+          "hints": [
+            "Right signature, right model, really newer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Building It Right",
+      "gist": "Use a finished, tested update system, keep the signing key away from the network, and plan what happens on the last day of support.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Things you should decide before the first device is sold:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Where is the signing key?** In a hardware security module, not on the build server. Two people have to agree for each signature.",
+            "**What if the key is stolen?** The device needs a second, reserve key and a way to block the first one.",
+            "**How do you compare versions?** As numbers. Best is a single counter that only goes up.",
+            "**How long do you deliver?** Write it on the box."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You don't have to invent it yourself. MCUboot, RAUC, Mender and The Update Framework (TUF) solve exactly these problems."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "The fix for your program",
+          "text": "`tuple(int(x) for x in version.split(\".\"))` turns `2.10.0` into three numbers. Tuples are compared number by number, so (2, 10, 0) is bigger than (2, 9, 3)."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The company goes bankrupt. What should happen to the devices?",
+          "answer": "Ideally they keep working without the cloud, and the owner can install other software. That has to be planned from the start."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What you may do with all this knowledge, and what not."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is `sorted([\"2.9.3\", \"2.10.0\"])[-1]` in Python? In other words: which one does it take for the newer version?",
+          "kind": "answer",
+          "format": "*.*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac3070bc347b1048d37d93877471c43cdce83bf054a4d8454aca0a72731aee3a"
+            ]
+          },
+          "hints": [
+            "Letter by letter: which is bigger, \"9\" or \"1\"?"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Where should the signing key be kept? In a hardware security … ",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d35d87c027c7ff4678a32e35d06598cfadcd421f9363923caf17c7033701ce8",
+              "64231b252f615d13cce288738f815bb05dd66492984907663bab06bf7b8cc1d8",
+              "1a34b077b8b3b0c3d68168e7e3206ed06b524b6bb9b0d867fa5b8490c8c5239e"
+            ]
+          },
+          "hints": [
+            "The short form is HSM."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I chose the right one of six packages.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

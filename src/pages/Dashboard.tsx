@@ -1,14 +1,12 @@
-import { ArrowRight, Clock, Compass, Crown, Flame, Map as MapIcon, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, Clock, Compass, Flame, Map as MapIcon, Trophy, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
 import { RoomRow } from '../components/RoomRow'
-import { Countdown, MoveBits } from '../components/Moves'
 import { Button, DifficultyBadge, ProgressBar } from '../components/ui'
-import { DAILY_MOVES, PRO_PRICE, STREAK_DISCOUNTS } from '../config/economy'
 import { PACES, monthRange, phaseTimeline, trackRooms } from '../data/curriculum'
 import { TRACK_ORDER, getRoom, getTrack } from '../data/majors'
 import * as repo from '../lib/db/repo'
-import { addDays, applyDiscount, formatPrice, rankFor } from '../lib/gamification'
+import { addDays, rankFor } from '../lib/gamification'
 
 function greeting(): string {
   const h = new Date().getHours()
@@ -100,11 +98,9 @@ export function Dashboard() {
   const trackId = app.user.active_track ?? TRACK_ORDER[0]
   const track = getTrack(trackId)
   const rooms = useMemo(() => trackRooms(trackId), [trackId])
-  // What the learner can open comes first, so a Free learner isn't sent to a Pro room while Free ones are left.
   const waiting = rooms.filter((r) => r.playable && !app.completedRoomIds.has(r.id))
-  const next = waiting.find((r) => app.isPro || r.tier === 'free') ?? waiting[0] ?? rooms.find((r) => !app.completedRoomIds.has(r.id)) ?? rooms[0]
+  const next = waiting[0] ?? rooms.find((r) => !app.completedRoomIds.has(r.id)) ?? rooms[0]
   const content = getRoom(next.id)
-  const needsPro = next.tier === 'pro' && !app.isPro
   const total = content ? content.tasks.reduce((n, t) => n + t.questions.length, 0) : 0
   const solved = app.solvedByRoom[next.id] ?? 0
   const timeline = phaseTimeline(track, app.user.pace)
@@ -167,11 +163,7 @@ export function Dashboard() {
                         </div>
                       )}
                     </div>
-                    {content && needsPro ? (
-                      <Button variant="go" size="lg" onClick={() => app.openUpgrade('this room')}>
-                        <Crown size={16} /> See Pro Mentor
-                      </Button>
-                    ) : content ? (
+                    {content ? (
                       <Button variant="go" size="lg" onClick={() => app.navigate({ name: 'room', roomId: next.id })}>
                         {solved > 0 ? 'Resume room' : 'Start room'}
                       </Button>
@@ -224,28 +216,6 @@ export function Dashboard() {
         </div>
 
         <aside className="space-y-4">
-          <Card title="Today">
-            {app.isPro ? (
-              <p className="flex items-center gap-2 text-[15px]">
-                <Crown size={17} className="text-go" /> Unlimited moves with Pro Mentor
-              </p>
-            ) : (
-              <>
-                <div className="flex items-center gap-4">
-                  <MoveBits left={app.movesLeft} size="lg" />
-                  <p className="text-[15px]">
-                    <span className="text-xl font-medium">{app.movesLeft}</span>
-                    <span className="text-ink-dim"> of {DAILY_MOVES} moves left</span>
-                  </p>
-                </div>
-                <p className="mt-3 text-sm text-ink-dim">
-                  Refill in <Countdown className="text-ink" />
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-ink-mute">Submitting an answer, unlocking a task early or opening a room's lab each use one move.</p>
-              </>
-            )}
-          </Card>
-
           <Card title="Streak">
             <div className="flex items-baseline gap-2">
               <Flame size={20} className={app.streak.lastActiveDay === app.today ? 'self-center fill-[#f97316] text-[#fb923c]' : 'self-center text-ink-mute'} />
@@ -257,31 +227,6 @@ export function Dashboard() {
               <ActivityGrid rows={activity} today={app.today} />
             </div>
           </Card>
-
-          {!app.isPro && (
-            <Card title="Your discount">
-              {app.discount.percent > 0 ? (
-                <p className="text-[15px]">
-                  <span className="text-xl font-medium text-go">{app.discount.percent}% off</span>
-                  <span className="text-ink-dim"> Pro Mentor, {formatPrice(applyDiscount(PRO_PRICE.yearly, app.discount.percent))} a year</span>
-                </p>
-              ) : (
-                <p className="text-[15px] text-ink-dim">Keep a {STREAK_DISCOUNTS[0].label} to earn {STREAK_DISCOUNTS[0].percent}% off Pro Mentor.</p>
-              )}
-              {app.discount.next && (
-                <div className="mt-3">
-                  <div className="flex justify-between text-xs text-ink-dim">
-                    <span>Next: {app.discount.next.description}</span>
-                    <span>+{app.discount.next.percent}%</span>
-                  </div>
-                  <ProgressBar value={app.discount.next.progress} className="mt-1.5" label={app.discount.next.description} />
-                </div>
-              )}
-              <Button variant="ghost" size="sm" className="mt-4 w-full" onClick={() => app.openUpgrade()}>
-                See Pro Mentor
-              </Button>
-            </Card>
-          )}
 
           <Card title="Rank">
             <div className="flex items-center gap-3">

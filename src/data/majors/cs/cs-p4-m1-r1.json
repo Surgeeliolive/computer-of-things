@@ -1,0 +1,502 @@
+{
+  "id": "cs-p4-m1-r1",
+  "code": "CS 40",
+  "title": "Security Principles & the CIA Triad",
+  "subtitle": "Three questions behind every decision",
+  "description": "Before you learn attacks, learn what there is to protect. Three goals and a handful of old rules explain almost every security decision. Use them to examine the server of a small animal clinic.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Security",
+    "Principles",
+    "Linux"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "clinic",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to clinic, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "clinic\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "/srv/clinic/public     pages for the website, with checksums from last week\n/srv/clinic/office     files of the office\n/var/log/downtime.log  when something was not available, in minutes\nrisks.csv              the risk list of the clinic\ntriage                 asks for your results\n",
+          "risks.csv": "id,what,likelihood,impact\nR1,Laptop stolen from a car,3,3\nR2,Fire in the server room,1,5\nR3,Phishing mail opens the way in,4,5\nR4,Printer out of paper,5,1\nR5,Backup cannot be restored,3,5\nR6,Wrong price on the website,4,2\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "downtime.log": "2026-11-02 booking 44\n2026-11-04 website 48\n2026-11-05 booking 89\n2026-11-06 phone 21\n2026-11-07 booking 39\n2026-11-12 website 52\n2026-11-14 booking 25\n2026-11-18 phone 76\n2026-11-22 website 80\n2026-11-26 booking 40\n2026-11-30 website 90\n"
+        }
+      },
+      "root": {
+        ".keep": ""
+      },
+      "srv": {
+        "clinic": {
+          "public": {
+            "opening-hours.txt": "Mon-Fri 8-18\nSat 9-12\n",
+            "medicine.txt": "Painkiller, cats: 1.0 mg per kg\nPainkiller, dogs: 0.2 mg per kg\n",
+            "prices.txt": "Check-up 38.00\nVaccination 45.00\nTeeth 120.00\nX-ray 85.00\n",
+            "emergency.txt": "At night call 555-0142.\n",
+            "SHA256SUMS": "ee7a2561f2d0fc4c8837f67470f800792c001904bdf97a211085fa37b295dab6  opening-hours.txt\n84dfe464a18f4dbbb068da14b8104f1ae82a115b7d06864c3b500a3199fd91e1  medicine.txt\nec16d74e88d86227ecb7f3cc41285b7861e61e28817579cb5bc9d0eb5df49467  prices.txt\n0c6356d53b0d3135ff3e1e89baa68b2c3230a705022511aad578a2ae1a49b8e0  emergency.txt\n"
+          },
+          "office": {
+            "owners.txt": "Bello;Mora Lind;555-0119\nMinka;Ivo Brand;555-0163\n",
+            "salaries.txt": "locked\n",
+            "contracts.txt": "locked\n"
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "modes": {
+      "/srv/clinic/office/owners.txt": "-rw-r--r--",
+      "/srv/clinic/office/salaries.txt": "-rw-r-----",
+      "/srv/clinic/office/contracts.txt": "-rw-r-----"
+    },
+    "tools": {
+      "triage": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Security review of the animal clinic':\n    print('Security review of the animal clinic')\nfor ask, want in [('Which file in the office can every user read?', 'owners.txt'), ('Which public file was changed?', 'medicine.txt'), ('How many minutes was the booking system down?', '237'), ('Which risk comes first? Give its id.', 'R3')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{secret_correct_and_always_there}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Three Goals",
+      "gist": "Security wants three things: only the right people see the data, the data is correct, and the systems work when somebody needs them.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the three goals and recognise them in real cases",
+            "Find a violation of each goal on a server",
+            "Apply six rules that have proved themselves",
+            "Put risks in an order"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Is this secure?\" is a bad question. Secure against what? Better to ask three questions:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Question",
+            "Example of a failure"
+          ],
+          "rows": [
+            [
+              "**Confidentiality**",
+              "Can only the right people read it?",
+              "a list of patients on the internet"
+            ],
+            [
+              "**Integrity**",
+              "Is it correct and unchanged?",
+              "a changed bank account number in an invoice"
+            ],
+            [
+              "**Availability**",
+              "Is it there when it is needed?",
+              "the emergency call centre is offline"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Together they are called the **CIA triad**, after their first letters."
+        },
+        {
+          "type": "p",
+          "text": "The goals pull in different directions. A safe at the bottom of the sea is confidential, but nobody can use it. Ten copies of a file make it more available, and they give a thief ten chances. Security means finding the right balance for **this** system."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Two more words",
+          "text": "**Authenticity** means that something really comes from the person it claims to come from. **Accountability** means that actions can be traced back to somebody."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A pacemaker, a newspaper archive, a diary. Which of the three goals comes first for each?",
+          "answer": "Pacemaker: it must work, and correctly. Archive: it must be correct. Diary: nobody else may read it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Criminals encrypt all files of a hospital, so that nobody can work any more. Which goal is hit first?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7768d2b125baaa2b917bacd31545b5bb96437a18375a512c0a952ec57c9835da"
+            ]
+          },
+          "hints": [
+            "The data is still there, but nobody can use it when it is needed."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "A student changes a grade in the school's database. Which goal is violated?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "70c8b02c11f554d89a3d9c547e60adb15be0331054216d28e0f27980b5946be5"
+            ]
+          },
+          "hints": [
+            "Nobody stole anything. But is it still correct?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "One Server, Three Problems",
+      "gist": "Permissions show who can read a file, checksums show changes, and a log shows when a service was missing.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The animal clinic has one server. For each goal there is a simple check:"
+        },
+        {
+          "type": "p",
+          "text": "**Who can read it?** The last three letters of the permissions stand for everybody:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ls -l /srv/clinic/office",
+          "caption": "The files of the office"
+        },
+        {
+          "type": "p",
+          "text": "**Was it changed?** A **checksum** is a fingerprint of a file. Last week somebody saved the fingerprints of all public pages. `sha256sum -c` compares them with today:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cd /srv/clinic/public && sha256sum -c SHA256SUMS",
+          "caption": "Go to the folder and compare"
+        },
+        {
+          "type": "p",
+          "text": "**Was it there?** Every failure stands in a log, with its length in minutes:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 /var/log/downtime.log",
+          "caption": "The first lines"
+        },
+        {
+          "type": "p",
+          "text": "A checksum has one condition: the attacker must not be able to change the list of checksums as well. So keep it somewhere else, or sign it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Check the permissions in `/srv/clinic/office`",
+          "Compare the public files with `sha256sum -c SHA256SUMS`",
+          "Add up the minutes of the booking system in `/var/log/downtime.log`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which file with customer data can every user of the server read?",
+          "kind": "answer",
+          "format": "******.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d2b9299df05b5b848eca905811d93d1a39ddd20d8c1dd83babc47fa7879a6b6e"
+            ]
+          },
+          "hints": [
+            "Look for an r in the eighth place after the first letter."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which public file has changed since last week?",
+          "kind": "answer",
+          "format": "********.***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a85a21a389b551ebe5894d64c6258f0c2961976ecbf56b31f8253848aca211af"
+            ]
+          },
+          "hints": [
+            "Look for the word FAILED."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "For how many minutes was the booking system unavailable in November?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fc3c80591c610dbc63cc5f279aa03b962b302eefbf15abbfd9f67c549951297b"
+            ]
+          },
+          "hints": [
+            "Only the lines with booking count."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Six Rules That Last",
+      "gist": "Give few rights, build several layers, decide safely when something fails, share critical power, keep things simple, and don't rely on secret designs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Most of these rules are fifty years old. They still explain why systems break today."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Least privilege**: every user and program gets only the rights needed for the job. A receptionist doesn't need to delete log files.",
+            "**Defence in depth**: several layers, so that one mistake isn't the end. A firewall, **and** updates, **and** backups.",
+            "**Fail closed**: if a check breaks down, the answer is no. If the server for passwords doesn't answer, nobody gets in.",
+            "**Separation of duties**: one person enters a payment, another one approves it.",
+            "**Keep it simple**: every extra function is one more thing that can break.",
+            "**Open design**: a system must be secure even if everybody knows how it works. Only the key is secret."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Rule 6 is known as **Kerckhoffs's principle**. Relying on nobody finding out is called **security through obscurity**, and it regularly fails."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Rules can conflict with safety. A fire door must open when the power fails, even though a thief could use that. Where lives are at stake, \"fail open\" can be right."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program runs as administrator \"because otherwise there were strange errors\". Which rule is broken, and what is the danger?",
+          "answer": "Least privilege. If somebody takes over this program, they own the whole computer."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which rule says that one mistake must not be the end, because there are several layers?",
+          "kind": "answer",
+          "format": "******* ** *****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1ff4a3437920e963c4a288dd4a8287c892401afe86eed4332a245432491063a5",
+              "4c98ad11777a155ba870cdbecb8f33f42ffe09716c5957d1539aadd69beba0c4"
+            ]
+          },
+          "hints": [
+            "Three words. The last one is also a word for how far down the sea goes."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "The server that checks passwords is broken, and the login page lets everybody in. What is that called: fail open or fail closed?",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17c422dfaa4915c9e33b07a9dc4699745732ef92594512f874725635b783b3d4",
+              "d1c7f24dfd6c51f19dc8b628ab707a2aaaf1e51928cd357e1e2da57d269f35d3"
+            ]
+          },
+          "hints": [
+            "The door didn't stay shut."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Risk Is a Product",
+      "gist": "How likely is it, and how bad would it be? Multiply the two numbers, and you see what to do first.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You can't fix everything at once. Four words help you to choose:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Asset**: something valuable, such as the patient files.",
+            "**Threat**: something or somebody that could harm it, such as a thief or a fire.",
+            "**Vulnerability**: a weakness that makes it possible, such as an unlocked window.",
+            "**Risk**: how likely it is, times how bad it would be."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "No threat, no risk, even if there is a weakness. An unlocked window on a space station is no problem for burglars."
+        },
+        {
+          "type": "p",
+          "text": "The clinic has rated its risks from 1 to 5:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat risks.csv",
+          "caption": "The list"
+        },
+        {
+          "type": "p",
+          "text": "Once you know the biggest risk, there are four answers: **reduce** it (train people, repair the weakness), **avoid** it (stop doing the thing), **transfer** it (insurance) or **accept** it, on purpose and in writing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate likelihood × impact for each line of `risks.csv`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk -F, 'NR > 1 { print $3 * $4, $1, $2 }' risks.csv | sort -n`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which risk has the highest value? Give its id.",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9340bd88230a0c88d835a490a538a3e44edf6c2cff56b0f61ac6876d9e7e9a46"
+            ]
+          },
+          "hints": [
+            "Multiply columns 3 and 4."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call a weakness that a threat can use?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e2abf9d6cace38dcea54a72236246f3de38037acc01508d622af77a531ddcc79",
+              "cad1f07bcb3e3057db1eadee44090f008c2cd7bd5e3ecbccdac22bb1f78468be"
+            ]
+          },
+          "hints": [
+            "It is the third word in the list."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Your First Report",
+      "gist": "Put your results together and hand them in. Every answer comes from one of the checks you have already done.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You have looked at the clinic from all sides. The boss wants to know the results, short and clear. `triage` asks for them."
+        },
+        {
+          "type": "p",
+          "text": "A good report says three things about each problem: what is wrong, why it matters, and what to do. For the changed file, that could be:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "What:   The dose of the painkiller for cats was changed from 0.1 to 1.0 mg per kg.\nWhy:    This is ten times too much and would harm animals.\nTo do:  Restore the file from the backup, find out who can write there, protect the checksums."
+        },
+        {
+          "type": "p",
+          "text": "Compare this with \"hash mismatch in medicine.txt\". Both are correct. Only one of them makes somebody act."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "So far you looked for problems in a finished system. The next room finds them on paper, before anything is built."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Answer the questions of `triage`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag does `triage` print?",
+          "kind": "flag",
+          "format": "THM{******_*******_***_******_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "aa79f1a999206c68feaa620cf494141dc573ed3f753279d7357f35cbaf4341fd"
+            ]
+          },
+          "hints": [
+            "All four answers come from the last three tasks."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "You can say what \"secure\" means, and what to repair first.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

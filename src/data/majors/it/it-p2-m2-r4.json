@@ -1,0 +1,596 @@
+{
+  "id": "it-p2-m2-r4",
+  "code": "IT 11",
+  "title": "Linux Logs & journald",
+  "subtitle": "The diary of a server",
+  "description": "Find your way through log files and the journal, and reconstruct a night in which somebody tried a hundred passwords, and one of them was right.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Linux",
+    "Logs",
+    "Investigation"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "srv-gate",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-gate, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-gate\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\nlea:x:1001:1001:Lea,,,:/home/lea:/bin/bash\nbackup:x:1002:1002::/home/backup:/bin/bash\nsvc-sync:x:0:0::/home/svc-sync:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "note.txt": "Morning check, 3 December, 08:30\nThe monitoring says: \"many failed logins at night\". Is that just the usual noise?\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {
+          "auth.log": "Dec  3 00:17:00 srv-gate CRON[2900]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 00:43:43 srv-gate sshd[3971]: Failed password for root from 198.51.100.23 port 49572 ssh2\nDec  3 00:47:08 srv-gate sshd[3158]: Failed password for invalid user admin from 198.51.100.23 port 57792 ssh2\nDec  3 00:47:30 srv-gate sshd[4036]: Failed password for invalid user admin from 198.51.100.23 port 42947 ssh2\nDec  3 00:48:47 srv-gate sshd[3060]: Failed password for root from 198.51.100.23 port 53271 ssh2\nDec  3 01:17:00 srv-gate CRON[3111]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 01:34:41 srv-gate sshd[3845]: Failed password for root from 198.51.100.23 port 47772 ssh2\nDec  3 02:11:04 srv-gate sshd[3620]: Failed password for root from 203.0.113.50 port 59552 ssh2\nDec  3 02:11:24 srv-gate sshd[3504]: Failed password for invalid user admin from 203.0.113.50 port 53666 ssh2\nDec  3 02:11:45 srv-gate sshd[3644]: Failed password for backup from 203.0.113.50 port 52220 ssh2\nDec  3 02:12:06 srv-gate sshd[3052]: Failed password for backup from 203.0.113.50 port 50625 ssh2\nDec  3 02:12:27 srv-gate sshd[3408]: Failed password for root from 203.0.113.50 port 45059 ssh2\nDec  3 02:12:48 srv-gate sshd[3401]: Failed password for invalid user git from 203.0.113.50 port 43625 ssh2\nDec  3 02:13:09 srv-gate sshd[3566]: Failed password for root from 203.0.113.50 port 47390 ssh2\nDec  3 02:13:30 srv-gate sshd[4078]: Failed password for invalid user admin from 203.0.113.50 port 41069 ssh2\nDec  3 02:13:51 srv-gate sshd[3047]: Failed password for invalid user git from 203.0.113.50 port 47015 ssh2\nDec  3 02:14:12 srv-gate sshd[4041]: Failed password for invalid user admin from 203.0.113.50 port 56372 ssh2\nDec  3 02:14:33 srv-gate sshd[3829]: Failed password for invalid user test from 203.0.113.50 port 41479 ssh2\nDec  3 02:14:53 srv-gate sshd[3212]: Failed password for backup from 203.0.113.50 port 55577 ssh2\nDec  3 02:15:14 srv-gate sshd[3585]: Failed password for invalid user ubuntu from 203.0.113.50 port 44476 ssh2\nDec  3 02:15:35 srv-gate sshd[3493]: Failed password for invalid user ubuntu from 203.0.113.50 port 41325 ssh2\nDec  3 02:15:56 srv-gate sshd[3534]: Failed password for invalid user test from 203.0.113.50 port 53084 ssh2\nDec  3 02:16:17 srv-gate sshd[3755]: Failed password for backup from 203.0.113.50 port 57257 ssh2\nDec  3 02:16:38 srv-gate sshd[3066]: Failed password for root from 203.0.113.50 port 44759 ssh2\nDec  3 02:16:59 srv-gate sshd[4001]: Failed password for root from 203.0.113.50 port 46357 ssh2\nDec  3 02:17:00 srv-gate CRON[3322]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 02:17:20 srv-gate sshd[3943]: Failed password for invalid user admin from 203.0.113.50 port 41478 ssh2\nDec  3 02:17:41 srv-gate sshd[3265]: Failed password for invalid user ubuntu from 203.0.113.50 port 59263 ssh2\nDec  3 02:18:02 srv-gate sshd[3735]: Failed password for root from 203.0.113.50 port 46369 ssh2\nDec  3 02:18:23 srv-gate sshd[3852]: Failed password for invalid user test from 203.0.113.50 port 49442 ssh2\nDec  3 02:18:43 srv-gate sshd[3646]: Failed password for invalid user test from 203.0.113.50 port 57138 ssh2\nDec  3 02:19:04 srv-gate sshd[3640]: Failed password for invalid user oracle from 203.0.113.50 port 53081 ssh2\nDec  3 02:19:25 srv-gate sshd[3741]: Failed password for invalid user test from 203.0.113.50 port 53756 ssh2\nDec  3 02:19:46 srv-gate sshd[3715]: Failed password for invalid user admin from 203.0.113.50 port 45513 ssh2\nDec  3 02:20:07 srv-gate sshd[3654]: Failed password for invalid user oracle from 203.0.113.50 port 42721 ssh2\nDec  3 02:20:28 srv-gate sshd[3172]: Failed password for invalid user test from 203.0.113.50 port 55195 ssh2\nDec  3 02:20:49 srv-gate sshd[3956]: Failed password for backup from 203.0.113.50 port 51877 ssh2\nDec  3 02:21:10 srv-gate sshd[3862]: Failed password for invalid user admin from 203.0.113.50 port 45554 ssh2\nDec  3 02:21:31 srv-gate sshd[3295]: Failed password for root from 203.0.113.50 port 56509 ssh2\nDec  3 02:21:52 srv-gate sshd[4074]: Failed password for invalid user ubuntu from 203.0.113.50 port 41814 ssh2\nDec  3 02:22:13 srv-gate sshd[3247]: Failed password for invalid user admin from 203.0.113.50 port 40825 ssh2\nDec  3 02:22:33 srv-gate sshd[3180]: Failed password for invalid user git from 203.0.113.50 port 41846 ssh2\nDec  3 02:22:54 srv-gate sshd[3438]: Failed password for invalid user admin from 203.0.113.50 port 57930 ssh2\nDec  3 02:23:15 srv-gate sshd[3302]: Failed password for invalid user git from 203.0.113.50 port 51461 ssh2\nDec  3 02:23:36 srv-gate sshd[3350]: Failed password for invalid user git from 203.0.113.50 port 40143 ssh2\nDec  3 02:23:57 srv-gate sshd[3471]: Failed password for invalid user oracle from 203.0.113.50 port 58335 ssh2\nDec  3 02:24:18 srv-gate sshd[3460]: Failed password for invalid user oracle from 203.0.113.50 port 43801 ssh2\nDec  3 02:24:39 srv-gate sshd[3298]: Failed password for root from 203.0.113.50 port 45750 ssh2\nDec  3 02:25:00 srv-gate sshd[3979]: Failed password for root from 203.0.113.50 port 52365 ssh2\nDec  3 02:25:21 srv-gate sshd[3625]: Failed password for invalid user test from 203.0.113.50 port 58976 ssh2\nDec  3 02:25:42 srv-gate sshd[3540]: Failed password for invalid user git from 203.0.113.50 port 55944 ssh2\nDec  3 02:26:03 srv-gate sshd[3170]: Failed password for invalid user oracle from 203.0.113.50 port 55006 ssh2\nDec  3 02:26:23 srv-gate sshd[3720]: Failed password for root from 203.0.113.50 port 51713 ssh2\nDec  3 02:26:44 srv-gate sshd[3751]: Failed password for root from 203.0.113.50 port 46786 ssh2\nDec  3 02:26:47 srv-gate sshd[3143]: Failed password for root from 198.51.100.23 port 41386 ssh2\nDec  3 02:27:05 srv-gate sshd[3904]: Failed password for invalid user admin from 203.0.113.50 port 45616 ssh2\nDec  3 02:27:26 srv-gate sshd[3715]: Failed password for backup from 203.0.113.50 port 53679 ssh2\nDec  3 02:27:47 srv-gate sshd[3695]: Failed password for invalid user oracle from 203.0.113.50 port 48123 ssh2\nDec  3 02:28:08 srv-gate sshd[3494]: Failed password for invalid user test from 203.0.113.50 port 43804 ssh2\nDec  3 02:28:29 srv-gate sshd[3648]: Failed password for invalid user ubuntu from 203.0.113.50 port 40828 ssh2\nDec  3 02:28:50 srv-gate sshd[3870]: Failed password for invalid user git from 203.0.113.50 port 51369 ssh2\nDec  3 02:29:11 srv-gate sshd[3601]: Failed password for invalid user git from 203.0.113.50 port 52673 ssh2\nDec  3 02:29:32 srv-gate sshd[3702]: Failed password for invalid user oracle from 203.0.113.50 port 51366 ssh2\nDec  3 02:29:52 srv-gate sshd[3535]: Failed password for invalid user test from 203.0.113.50 port 59672 ssh2\nDec  3 02:30:13 srv-gate sshd[3904]: Failed password for invalid user git from 203.0.113.50 port 56424 ssh2\nDec  3 02:30:34 srv-gate sshd[3894]: Failed password for invalid user oracle from 203.0.113.50 port 49197 ssh2\nDec  3 02:30:55 srv-gate sshd[3040]: Failed password for backup from 203.0.113.50 port 42154 ssh2\nDec  3 02:31:16 srv-gate sshd[4056]: Failed password for invalid user git from 203.0.113.50 port 41211 ssh2\nDec  3 02:31:37 srv-gate sshd[3305]: Failed password for invalid user ubuntu from 203.0.113.50 port 42808 ssh2\nDec  3 02:31:58 srv-gate sshd[3159]: Failed password for invalid user test from 203.0.113.50 port 56806 ssh2\nDec  3 02:32:19 srv-gate sshd[3001]: Failed password for invalid user git from 203.0.113.50 port 57057 ssh2\nDec  3 02:32:40 srv-gate sshd[3364]: Failed password for invalid user ubuntu from 203.0.113.50 port 42222 ssh2\nDec  3 02:33:01 srv-gate sshd[3205]: Failed password for invalid user test from 203.0.113.50 port 44168 ssh2\nDec  3 02:33:22 srv-gate sshd[3656]: Failed password for invalid user admin from 203.0.113.50 port 46317 ssh2\nDec  3 02:33:42 srv-gate sshd[3884]: Failed password for invalid user test from 203.0.113.50 port 47631 ssh2\nDec  3 02:34:03 srv-gate sshd[3370]: Failed password for invalid user oracle from 203.0.113.50 port 42436 ssh2\nDec  3 02:34:24 srv-gate sshd[3724]: Failed password for backup from 203.0.113.50 port 46014 ssh2\nDec  3 02:34:45 srv-gate sshd[3623]: Failed password for backup from 203.0.113.50 port 54141 ssh2\nDec  3 02:35:06 srv-gate sshd[3706]: Failed password for invalid user test from 203.0.113.50 port 48587 ssh2\nDec  3 02:35:27 srv-gate sshd[3958]: Failed password for invalid user test from 203.0.113.50 port 42767 ssh2\nDec  3 02:35:48 srv-gate sshd[3345]: Failed password for invalid user git from 203.0.113.50 port 59301 ssh2\nDec  3 02:36:09 srv-gate sshd[3397]: Failed password for backup from 203.0.113.50 port 50718 ssh2\nDec  3 02:36:30 srv-gate sshd[3124]: Failed password for invalid user test from 203.0.113.50 port 57479 ssh2\nDec  3 02:36:51 srv-gate sshd[3206]: Failed password for invalid user test from 203.0.113.50 port 44024 ssh2\nDec  3 02:37:12 srv-gate sshd[3977]: Failed password for invalid user ubuntu from 203.0.113.50 port 59671 ssh2\nDec  3 02:37:32 srv-gate sshd[3356]: Failed password for root from 203.0.113.50 port 56805 ssh2\nDec  3 02:37:53 srv-gate sshd[3932]: Failed password for invalid user test from 203.0.113.50 port 58099 ssh2\nDec  3 02:38:14 srv-gate sshd[3584]: Failed password for invalid user admin from 203.0.113.50 port 58673 ssh2\nDec  3 02:38:35 srv-gate sshd[4082]: Failed password for invalid user ubuntu from 203.0.113.50 port 47815 ssh2\nDec  3 02:38:56 srv-gate sshd[3146]: Failed password for invalid user ubuntu from 203.0.113.50 port 57352 ssh2\nDec  3 02:39:17 srv-gate sshd[3038]: Failed password for backup from 203.0.113.50 port 56534 ssh2\nDec  3 02:39:38 srv-gate sshd[3853]: Failed password for backup from 203.0.113.50 port 47582 ssh2\nDec  3 02:39:59 srv-gate sshd[3725]: Failed password for backup from 203.0.113.50 port 58883 ssh2\nDec  3 02:40:20 srv-gate sshd[3416]: Failed password for backup from 203.0.113.50 port 56226 ssh2\nDec  3 02:40:41 srv-gate sshd[3734]: Failed password for backup from 203.0.113.50 port 50632 ssh2\nDec  3 02:41:02 srv-gate sshd[3968]: Failed password for backup from 203.0.113.50 port 52625 ssh2\nDec  3 02:41:17 srv-gate sshd[4121]: Accepted password for backup from 203.0.113.50 port 51234 ssh2\nDec  3 02:41:18 srv-gate sshd[4121]: pam_unix(sshd:session): session opened for user backup(uid=1002) by (uid=0)\nDec  3 02:43:05 srv-gate sudo:   backup : TTY=pts/1 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/sbin/useradd -o -u 0 -g 0 -M -s /bin/bash svc-sync\nDec  3 02:43:05 srv-gate useradd[4188]: new user: name=svc-sync, UID=0, GID=0, home=/home/svc-sync, shell=/bin/bash, from=/dev/pts/1\nDec  3 02:43:28 srv-gate sudo:   backup : TTY=pts/1 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/passwd svc-sync\nDec  3 02:43:37 srv-gate passwd[4195]: pam_unix(passwd:chauthtok): password changed for svc-sync\nDec  3 02:46:12 srv-gate sshd[4121]: pam_unix(sshd:session): session closed for user backup\nDec  3 03:17:00 srv-gate CRON[3533]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 03:24:45 srv-gate sshd[3994]: Failed password for invalid user admin from 198.51.100.23 port 57616 ssh2\nDec  3 03:39:03 srv-gate sshd[3122]: Failed password for root from 198.51.100.23 port 53803 ssh2\nDec  3 04:05:52 srv-gate sshd[4018]: Failed password for root from 198.51.100.23 port 53788 ssh2\nDec  3 04:17:00 srv-gate CRON[3744]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 04:36:30 srv-gate sshd[4024]: Failed password for invalid user admin from 198.51.100.23 port 51348 ssh2\nDec  3 04:40:41 srv-gate sshd[3123]: Failed password for invalid user admin from 198.51.100.23 port 49541 ssh2\nDec  3 04:48:42 srv-gate sshd[3571]: Failed password for invalid user admin from 198.51.100.23 port 57847 ssh2\nDec  3 05:03:56 srv-gate sshd[3704]: Failed password for root from 198.51.100.23 port 40866 ssh2\nDec  3 05:17:00 srv-gate CRON[3955]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 05:37:44 srv-gate sshd[3960]: Failed password for root from 198.51.100.23 port 46485 ssh2\nDec  3 06:17:00 srv-gate CRON[4166]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 07:17:00 srv-gate CRON[4377]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\nDec  3 08:00:58 srv-gate sshd[3198]: Failed password for lea from 10.10.20.31 port 49745 ssh2\nDec  3 08:01:06 srv-gate sshd[3833]: Failed password for lea from 10.10.20.31 port 58827 ssh2\nDec  3 08:01:15 srv-gate sshd[5210]: Accepted password for lea from 10.10.20.31 port 50122 ssh2\nDec  3 08:17:00 srv-gate CRON[4588]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\n",
+          "nginx": {
+            "error.log": ""
+          }
+        }
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "systemctl": "TOOL = \"systemctl\"\nimport os, re, sys\nUNITS = {'ssh.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'OpenBSD Secure Shell server'}}\nJOURNAL = [('Dec 03 00:00:03', 'logrotate.service', '2801', 'info', 'Rotating logs finished.'), ('Dec 03 00:17:01', 'cron.service', '655', 'info', '(root) CMD (cd / && run-parts --report /etc/cron.hourly)'), ('Dec 03 01:12:44', 'kernel', '', 'warning', 'eth0: link is down'), ('Dec 03 01:12:47', 'kernel', '', 'info', 'eth0: link is up, 1000 Mbps'), ('Dec 03 02:41:17', 'ssh.service', '4121', 'info', 'Accepted password for backup from 203.0.113.50 port 51234 ssh2'), ('Dec 03 02:46:01', 'syncd', '4203', 'notice', 'started by backup with uid 0, id THM{the_log_remembers_everything}'), ('Dec 03 03:00:07', 'report.service', '5120', 'err', 'cannot write /var/reports/2026-12-02.csv: No space left on device'), ('Dec 03 03:00:07', 'report.service', '5120', 'err', \"report.service: Failed with result 'exit-code'.\"), ('Dec 03 06:00:01', 'nginx.service', '811', 'warning', 'certificate for www.cot.example expires in 9 days')]\nRULES = []\nHOST = 'srv-gate'\nNOW = \"Dec 01 10:15:0\"\nSTATE = \"/tmp/.systemd\"\ndef load():\n    out = {}\n    if os.path.exists(STATE):\n        for l in open(STATE).read().split(\"\\n\"):\n            if l:\n                k, _, v = l.partition(\"=\")\n                out[k] = v\n    return out\nnow = load()\ndef save():\n    with open(STATE, \"w\") as f:\n        f.write(\"\".join(k + \"=\" + now[k] + \"\\n\" for k in now))\ndef entries():\n    rows = [tuple(e) for e in JOURNAL]\n    if os.path.exists(\"/tmp/.journal\"):\n        rows += [tuple(l.split(\"\\t\")) for l in open(\"/tmp/.journal\").read().split(\"\\n\") if l]\n    return rows\ndef note(unit, prio, text):\n    with open(\"/tmp/.journal\", \"a\") as f:\n        f.write(\"\\t\".join([NOW + str(len(entries()) % 10), unit, \"\", prio, text]) + \"\\n\")\ndef file(u):\n    for d in (\"/etc/systemd/system/\", \"/lib/systemd/system/\"):\n        if os.path.exists(d + u):\n            return d + u\n    return \"\"\ndef field(u, name):\n    got = re.findall(r\"(?m)^\" + name + r\"=(.*)$\", open(file(u)).read()) if file(u) else []\n    return got[-1] if got else \"\"\ndef names():\n    out = list(UNITS)\n    d = \"/etc/systemd/system\"\n    if os.path.isdir(d):\n        out += [f for f in os.listdir(d) if (f.endswith(\".service\") or f.endswith(\".timer\")) and f not in out]\n    return out\ndef active(u):\n    return now.get(u + \".active\", UNITS.get(u, {}).get(\"active\", \"inactive\"))\ndef enabled(u):\n    return now.get(u + \".enabled\", UNITS.get(u, {}).get(\"enabled\", \"disabled\"))\ndef line(e, short=False):\n    return e[0] + \" \" + HOST + \" \" + e[1].replace(\".service\", \"\") + (\"[\" + e[2] + \"]\" if e[2] else \"\") + \": \" + e[4]\ndef why(u):\n    if not file(u):\n        return \"Unit \" + u + \" not found.\"\n    prog = field(u, \"ExecStart\").lstrip(\"-@+\").split(\" \")[0]\n    if prog and not os.path.exists(prog):\n        return \"Failed to locate executable \" + prog + \": No such file or directory\"\n    user = field(u, \"User\")\n    if user and not re.search(r\"(?m)^\" + re.escape(user) + \":\", open(\"/etc/passwd\").read()):\n        return \"Failed to determine user credentials: No such process (user \" + user + \")\"\n    for unit, path, want, text in RULES:\n        if unit == u and not (os.path.exists(path) and re.search(want, open(path).read())):\n            return text\n    return \"\"\ndef full(u):\n    return u if \".\" in u else u + \".service\"\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nopts = [a for a in sys.argv[1:] if a.startswith(\"-\")]\nif TOOL == \"systemctl\":\n    cmd = args[0] if args else \"list-units\"\n    todo = [full(a) for a in args[1:]]\n    root = True\n    if cmd in (\"start\", \"stop\", \"restart\", \"reload\", \"enable\", \"disable\", \"mask\", \"daemon-reload\") and os.environ.get(\"USER\") != \"root\" and root:\n        print(\"Failed to \" + cmd + (\" \" + todo[0] if todo else \"\") + \": Access denied (try it with sudo)\")\n        raise SystemExit(1)\n    if cmd == \"daemon-reload\":\n        raise SystemExit(0)\n    if cmd in (\"list-units\", \"list-unit-files\", \"list-timers\"):\n        kind = [o.split(\"=\")[1] for o in opts if o.startswith(\"--type=\")] or ([args[args.index(\"-t\") + 1]] if \"-t\" in opts and len(args) > 1 else [])\n        failed = \"--failed\" in opts or \"--state=failed\" in opts\n        rows = [u for u in names() if (not failed or active(u) == \"failed\") and (not kind or u.endswith(\".\" + kind[0])) and (cmd != \"list-timers\" or u.endswith(\".timer\"))]\n        if cmd == \"list-timers\":\n            print(\"NEXT\".ljust(26) + \"UNIT\".ljust(26) + \"ACTIVATES\")\n            for u in rows:\n                print((field(u, \"OnCalendar\") or UNITS.get(u, {}).get(\"next\", \"-\")).ljust(26) + u.ljust(26) + u.replace(\".timer\", \".service\"))\n        elif cmd == \"list-unit-files\":\n            print(\"UNIT FILE\".ljust(28) + \"STATE\")\n            for u in sorted(rows):\n                print(u.ljust(28) + enabled(u))\n        else:\n            print(\"  \" + \"UNIT\".ljust(26) + \"LOAD   ACTIVE   SUB      DESCRIPTION\")\n            for u in sorted(rows):\n                a = active(u)\n                if a == \"inactive\" and \"--all\" not in opts:\n                    continue\n                print((\"* \" if a == \"failed\" else \"  \") + u.ljust(26) + \"loaded \" + a.ljust(9) + (\"running\" if a == \"active\" else \"failed\" if a == \"failed\" else \"dead\").ljust(9) + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"\\n\" + str(len([u for u in rows if active(u) != \"inactive\"])) + \" loaded units listed.\")\n        raise SystemExit(0)\n    if not todo:\n        print(\"Too few arguments.\")\n        raise SystemExit(1)\n    for u in todo:\n        if u not in names():\n            print((\"Unit \" + u + \" could not be found.\") if cmd in (\"status\", \"cat\", \"is-active\", \"is-enabled\") else \"Failed to \" + cmd + \" \" + u + \": Unit \" + u + \" not found.\")\n            raise SystemExit(4)\n        if cmd in (\"start\", \"restart\", \"reload\"):\n            err = why(u) if file(u) else \"\"\n            now[u + \".active\"] = \"failed\" if err else \"active\"\n            save()\n            if err:\n                note(u, \"err\", err)\n                note(u, \"err\", u + \": Failed with result 'exit-code'.\")\n                print(\"Job for \" + u + \" failed because the control process exited with error code.\\nSee \\\"systemctl status \" + u + \"\\\" and \\\"journalctl -u \" + u.replace(\".service\", \"\") + \"\\\" for details.\")\n                raise SystemExit(1)\n            note(u, \"info\", \"Started \" + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")) + \".\")\n            for l in UNITS.get(u, {}).get(\"ok\", []):\n                note(u, \"info\", l)\n        elif cmd == \"stop\":\n            now[u + \".active\"] = \"inactive\"\n            save()\n            note(u, \"info\", \"Stopped \" + u + \".\")\n        elif cmd in (\"enable\", \"disable\", \"mask\"):\n            now[u + \".enabled\"] = cmd + (\"ed\" if cmd == \"mask\" else \"d\")\n            if \"--now\" in opts:\n                now[u + \".active\"] = \"active\" if cmd == \"enable\" else \"inactive\"\n            save()\n            print(\"Created symlink /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"enable\" else \"Removed /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"disable\" else \"Created symlink /etc/systemd/system/\" + u + \" -> /dev/null.\")\n        elif cmd == \"is-active\":\n            print(active(u))\n        elif cmd == \"is-enabled\":\n            print(enabled(u))\n        elif cmd == \"cat\":\n            if file(u):\n                print(\"# \" + file(u) + \"\\n\" + open(file(u)).read(), end=\"\")\n            else:\n                print(\"(simulator) The file of this unit isn't stored in the lab.\")\n        elif cmd == \"status\":\n            a = active(u)\n            print((\"x \" if a == \"failed\" else \"* \") + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"     Loaded: loaded (\" + (file(u) or \"/lib/systemd/system/\" + u) + \"; \" + enabled(u) + \")\")\n            print(\"     Active: \" + (\"active (running)\" if a == \"active\" else \"failed (Result: exit-code)\" if a == \"failed\" else \"inactive (dead)\"))\n            pid = UNITS.get(u, {}).get(\"pid\")\n            if pid and a == \"active\":\n                print(\"   Main PID: \" + str(pid))\n            print()\n            for e in [e for e in entries() if e[1] == u][-5:]:\n                print(line(e))\n        else:\n            print(\"Unknown command verb \" + cmd + \".\")\n            raise SystemExit(1)\nelse:\n    rows = entries()\n    a = sys.argv[1:]\n    LEVEL = [\"emerg\", \"alert\", \"crit\", \"err\", \"warning\", \"notice\", \"info\", \"debug\"]\n    i = 0\n    count = None\n    flip = plain = False\n    while i < len(a):\n        o, _, v = a[i].partition(\"=\")\n        def take():\n            global i\n            if v:\n                return v\n            i += 1\n            return a[i] if i < len(a) else \"\"\n        if o in (\"-u\", \"--unit\"):\n            u = take()\n            rows = [e for e in rows if e[1] == full(u) or e[1] == u]\n        elif o in (\"-t\", \"--identifier\"):\n            u = take()\n            rows = [e for e in rows if e[1].replace(\".service\", \"\") == u]\n        elif o in (\"-p\", \"--priority\"):\n            p = take()\n            top = int(p) if p.isdigit() else LEVEL.index(\"err\" if p == \"error\" else p) if p in LEVEL + [\"error\"] else 7\n            rows = [e for e in rows if LEVEL.index(e[3]) <= top]\n        elif o in (\"-g\", \"--grep\"):\n            g = take()\n            rows = [e for e in rows if re.search(g, e[4], 0 if re.search(\"[A-Z]\", g) else re.I)]\n        elif o in (\"-n\", \"--lines\"):\n            count = int(take())\n        elif re.fullmatch(r\"-n\\d+\", o):\n            count = int(o[2:])\n        elif o in (\"--since\", \"--until\", \"-S\", \"-U\"):\n            t = take()\n            m = re.search(r\"(\\d\\d:\\d\\d(:\\d\\d)?)\", t)\n            if m:\n                clock = m.group(1) + (\"\" if m.group(2) else \":00\")\n                rows = [e for e in rows if (e[0][-8:] >= clock if o in (\"--since\", \"-S\") else e[0][-8:] <= clock)]\n        elif o in (\"-k\", \"--dmesg\"):\n            rows = [e for e in rows if e[1] == \"kernel\"]\n        elif o in (\"-r\", \"--reverse\"):\n            flip = True\n        elif o in (\"-o\", \"--output\"):\n            plain = take() == \"cat\"\n        elif o in (\"-b\", \"--no-pager\", \"-e\", \"-x\", \"-xe\", \"-a\", \"--boot\"):\n            pass\n        elif o == \"--disk-usage\":\n            print(\"Archived and active journals take up 184.0M in the file system.\")\n            raise SystemExit(0)\n        elif o == \"-f\":\n            print(\"(simulator) Following isn't simulated. Showing the newest lines instead.\")\n            count = 10\n        else:\n            print(\"journalctl: unrecognized option '\" + a[i] + \"'\")\n            raise SystemExit(1)\n        i += 1\n    if count is not None:\n        rows = rows[-count:]\n    if flip:\n        rows = rows[::-1]\n    if not rows:\n        print(\"-- No entries --\")\n    for e in rows:\n        print(e[4] if plain else line(e))\n",
+      "journalctl": "TOOL = \"journalctl\"\nimport os, re, sys\nUNITS = {'ssh.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'OpenBSD Secure Shell server'}}\nJOURNAL = [('Dec 03 00:00:03', 'logrotate.service', '2801', 'info', 'Rotating logs finished.'), ('Dec 03 00:17:01', 'cron.service', '655', 'info', '(root) CMD (cd / && run-parts --report /etc/cron.hourly)'), ('Dec 03 01:12:44', 'kernel', '', 'warning', 'eth0: link is down'), ('Dec 03 01:12:47', 'kernel', '', 'info', 'eth0: link is up, 1000 Mbps'), ('Dec 03 02:41:17', 'ssh.service', '4121', 'info', 'Accepted password for backup from 203.0.113.50 port 51234 ssh2'), ('Dec 03 02:46:01', 'syncd', '4203', 'notice', 'started by backup with uid 0, id THM{the_log_remembers_everything}'), ('Dec 03 03:00:07', 'report.service', '5120', 'err', 'cannot write /var/reports/2026-12-02.csv: No space left on device'), ('Dec 03 03:00:07', 'report.service', '5120', 'err', \"report.service: Failed with result 'exit-code'.\"), ('Dec 03 06:00:01', 'nginx.service', '811', 'warning', 'certificate for www.cot.example expires in 9 days')]\nRULES = []\nHOST = 'srv-gate'\nNOW = \"Dec 01 10:15:0\"\nSTATE = \"/tmp/.systemd\"\ndef load():\n    out = {}\n    if os.path.exists(STATE):\n        for l in open(STATE).read().split(\"\\n\"):\n            if l:\n                k, _, v = l.partition(\"=\")\n                out[k] = v\n    return out\nnow = load()\ndef save():\n    with open(STATE, \"w\") as f:\n        f.write(\"\".join(k + \"=\" + now[k] + \"\\n\" for k in now))\ndef entries():\n    rows = [tuple(e) for e in JOURNAL]\n    if os.path.exists(\"/tmp/.journal\"):\n        rows += [tuple(l.split(\"\\t\")) for l in open(\"/tmp/.journal\").read().split(\"\\n\") if l]\n    return rows\ndef note(unit, prio, text):\n    with open(\"/tmp/.journal\", \"a\") as f:\n        f.write(\"\\t\".join([NOW + str(len(entries()) % 10), unit, \"\", prio, text]) + \"\\n\")\ndef file(u):\n    for d in (\"/etc/systemd/system/\", \"/lib/systemd/system/\"):\n        if os.path.exists(d + u):\n            return d + u\n    return \"\"\ndef field(u, name):\n    got = re.findall(r\"(?m)^\" + name + r\"=(.*)$\", open(file(u)).read()) if file(u) else []\n    return got[-1] if got else \"\"\ndef names():\n    out = list(UNITS)\n    d = \"/etc/systemd/system\"\n    if os.path.isdir(d):\n        out += [f for f in os.listdir(d) if (f.endswith(\".service\") or f.endswith(\".timer\")) and f not in out]\n    return out\ndef active(u):\n    return now.get(u + \".active\", UNITS.get(u, {}).get(\"active\", \"inactive\"))\ndef enabled(u):\n    return now.get(u + \".enabled\", UNITS.get(u, {}).get(\"enabled\", \"disabled\"))\ndef line(e, short=False):\n    return e[0] + \" \" + HOST + \" \" + e[1].replace(\".service\", \"\") + (\"[\" + e[2] + \"]\" if e[2] else \"\") + \": \" + e[4]\ndef why(u):\n    if not file(u):\n        return \"Unit \" + u + \" not found.\"\n    prog = field(u, \"ExecStart\").lstrip(\"-@+\").split(\" \")[0]\n    if prog and not os.path.exists(prog):\n        return \"Failed to locate executable \" + prog + \": No such file or directory\"\n    user = field(u, \"User\")\n    if user and not re.search(r\"(?m)^\" + re.escape(user) + \":\", open(\"/etc/passwd\").read()):\n        return \"Failed to determine user credentials: No such process (user \" + user + \")\"\n    for unit, path, want, text in RULES:\n        if unit == u and not (os.path.exists(path) and re.search(want, open(path).read())):\n            return text\n    return \"\"\ndef full(u):\n    return u if \".\" in u else u + \".service\"\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nopts = [a for a in sys.argv[1:] if a.startswith(\"-\")]\nif TOOL == \"systemctl\":\n    cmd = args[0] if args else \"list-units\"\n    todo = [full(a) for a in args[1:]]\n    root = True\n    if cmd in (\"start\", \"stop\", \"restart\", \"reload\", \"enable\", \"disable\", \"mask\", \"daemon-reload\") and os.environ.get(\"USER\") != \"root\" and root:\n        print(\"Failed to \" + cmd + (\" \" + todo[0] if todo else \"\") + \": Access denied (try it with sudo)\")\n        raise SystemExit(1)\n    if cmd == \"daemon-reload\":\n        raise SystemExit(0)\n    if cmd in (\"list-units\", \"list-unit-files\", \"list-timers\"):\n        kind = [o.split(\"=\")[1] for o in opts if o.startswith(\"--type=\")] or ([args[args.index(\"-t\") + 1]] if \"-t\" in opts and len(args) > 1 else [])\n        failed = \"--failed\" in opts or \"--state=failed\" in opts\n        rows = [u for u in names() if (not failed or active(u) == \"failed\") and (not kind or u.endswith(\".\" + kind[0])) and (cmd != \"list-timers\" or u.endswith(\".timer\"))]\n        if cmd == \"list-timers\":\n            print(\"NEXT\".ljust(26) + \"UNIT\".ljust(26) + \"ACTIVATES\")\n            for u in rows:\n                print((field(u, \"OnCalendar\") or UNITS.get(u, {}).get(\"next\", \"-\")).ljust(26) + u.ljust(26) + u.replace(\".timer\", \".service\"))\n        elif cmd == \"list-unit-files\":\n            print(\"UNIT FILE\".ljust(28) + \"STATE\")\n            for u in sorted(rows):\n                print(u.ljust(28) + enabled(u))\n        else:\n            print(\"  \" + \"UNIT\".ljust(26) + \"LOAD   ACTIVE   SUB      DESCRIPTION\")\n            for u in sorted(rows):\n                a = active(u)\n                if a == \"inactive\" and \"--all\" not in opts:\n                    continue\n                print((\"* \" if a == \"failed\" else \"  \") + u.ljust(26) + \"loaded \" + a.ljust(9) + (\"running\" if a == \"active\" else \"failed\" if a == \"failed\" else \"dead\").ljust(9) + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"\\n\" + str(len([u for u in rows if active(u) != \"inactive\"])) + \" loaded units listed.\")\n        raise SystemExit(0)\n    if not todo:\n        print(\"Too few arguments.\")\n        raise SystemExit(1)\n    for u in todo:\n        if u not in names():\n            print((\"Unit \" + u + \" could not be found.\") if cmd in (\"status\", \"cat\", \"is-active\", \"is-enabled\") else \"Failed to \" + cmd + \" \" + u + \": Unit \" + u + \" not found.\")\n            raise SystemExit(4)\n        if cmd in (\"start\", \"restart\", \"reload\"):\n            err = why(u) if file(u) else \"\"\n            now[u + \".active\"] = \"failed\" if err else \"active\"\n            save()\n            if err:\n                note(u, \"err\", err)\n                note(u, \"err\", u + \": Failed with result 'exit-code'.\")\n                print(\"Job for \" + u + \" failed because the control process exited with error code.\\nSee \\\"systemctl status \" + u + \"\\\" and \\\"journalctl -u \" + u.replace(\".service\", \"\") + \"\\\" for details.\")\n                raise SystemExit(1)\n            note(u, \"info\", \"Started \" + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")) + \".\")\n            for l in UNITS.get(u, {}).get(\"ok\", []):\n                note(u, \"info\", l)\n        elif cmd == \"stop\":\n            now[u + \".active\"] = \"inactive\"\n            save()\n            note(u, \"info\", \"Stopped \" + u + \".\")\n        elif cmd in (\"enable\", \"disable\", \"mask\"):\n            now[u + \".enabled\"] = cmd + (\"ed\" if cmd == \"mask\" else \"d\")\n            if \"--now\" in opts:\n                now[u + \".active\"] = \"active\" if cmd == \"enable\" else \"inactive\"\n            save()\n            print(\"Created symlink /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"enable\" else \"Removed /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"disable\" else \"Created symlink /etc/systemd/system/\" + u + \" -> /dev/null.\")\n        elif cmd == \"is-active\":\n            print(active(u))\n        elif cmd == \"is-enabled\":\n            print(enabled(u))\n        elif cmd == \"cat\":\n            if file(u):\n                print(\"# \" + file(u) + \"\\n\" + open(file(u)).read(), end=\"\")\n            else:\n                print(\"(simulator) The file of this unit isn't stored in the lab.\")\n        elif cmd == \"status\":\n            a = active(u)\n            print((\"x \" if a == \"failed\" else \"* \") + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"     Loaded: loaded (\" + (file(u) or \"/lib/systemd/system/\" + u) + \"; \" + enabled(u) + \")\")\n            print(\"     Active: \" + (\"active (running)\" if a == \"active\" else \"failed (Result: exit-code)\" if a == \"failed\" else \"inactive (dead)\"))\n            pid = UNITS.get(u, {}).get(\"pid\")\n            if pid and a == \"active\":\n                print(\"   Main PID: \" + str(pid))\n            print()\n            for e in [e for e in entries() if e[1] == u][-5:]:\n                print(line(e))\n        else:\n            print(\"Unknown command verb \" + cmd + \".\")\n            raise SystemExit(1)\nelse:\n    rows = entries()\n    a = sys.argv[1:]\n    LEVEL = [\"emerg\", \"alert\", \"crit\", \"err\", \"warning\", \"notice\", \"info\", \"debug\"]\n    i = 0\n    count = None\n    flip = plain = False\n    while i < len(a):\n        o, _, v = a[i].partition(\"=\")\n        def take():\n            global i\n            if v:\n                return v\n            i += 1\n            return a[i] if i < len(a) else \"\"\n        if o in (\"-u\", \"--unit\"):\n            u = take()\n            rows = [e for e in rows if e[1] == full(u) or e[1] == u]\n        elif o in (\"-t\", \"--identifier\"):\n            u = take()\n            rows = [e for e in rows if e[1].replace(\".service\", \"\") == u]\n        elif o in (\"-p\", \"--priority\"):\n            p = take()\n            top = int(p) if p.isdigit() else LEVEL.index(\"err\" if p == \"error\" else p) if p in LEVEL + [\"error\"] else 7\n            rows = [e for e in rows if LEVEL.index(e[3]) <= top]\n        elif o in (\"-g\", \"--grep\"):\n            g = take()\n            rows = [e for e in rows if re.search(g, e[4], 0 if re.search(\"[A-Z]\", g) else re.I)]\n        elif o in (\"-n\", \"--lines\"):\n            count = int(take())\n        elif re.fullmatch(r\"-n\\d+\", o):\n            count = int(o[2:])\n        elif o in (\"--since\", \"--until\", \"-S\", \"-U\"):\n            t = take()\n            m = re.search(r\"(\\d\\d:\\d\\d(:\\d\\d)?)\", t)\n            if m:\n                clock = m.group(1) + (\"\" if m.group(2) else \":00\")\n                rows = [e for e in rows if (e[0][-8:] >= clock if o in (\"--since\", \"-S\") else e[0][-8:] <= clock)]\n        elif o in (\"-k\", \"--dmesg\"):\n            rows = [e for e in rows if e[1] == \"kernel\"]\n        elif o in (\"-r\", \"--reverse\"):\n            flip = True\n        elif o in (\"-o\", \"--output\"):\n            plain = take() == \"cat\"\n        elif o in (\"-b\", \"--no-pager\", \"-e\", \"-x\", \"-xe\", \"-a\", \"--boot\"):\n            pass\n        elif o == \"--disk-usage\":\n            print(\"Archived and active journals take up 184.0M in the file system.\")\n            raise SystemExit(0)\n        elif o == \"-f\":\n            print(\"(simulator) Following isn't simulated. Showing the newest lines instead.\")\n            count = 10\n        else:\n            print(\"journalctl: unrecognized option '\" + a[i] + \"'\")\n            raise SystemExit(1)\n        i += 1\n    if count is not None:\n        rows = rows[-count:]\n    if flip:\n        rows = rows[::-1]\n    if not rows:\n        print(\"-- No entries --\")\n    for e in rows:\n        print(e[4] if plain else line(e))\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Where Logs Live",
+      "gist": "Services write down what they do, each message with a level that says how serious it is. Many land in files, all of them in the journal.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Find the right log for a question",
+            "Filter the journal by service, time and level",
+            "Reconstruct an attack from log lines",
+            "Say what makes logs trustworthy"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A server without logs is a room without windows. Every service writes down what it does, and the first question in any trouble is: **what does the log say?**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "File in `/var/log`",
+            "Holds"
+          ],
+          "rows": [
+            [
+              "`auth.log` (Debian), `secure` (Fedora)",
+              "logins, sudo, new accounts"
+            ],
+            [
+              "`syslog` or `messages`",
+              "general messages"
+            ],
+            [
+              "`nginx/`, `apache2/`",
+              "visits and errors of the web server"
+            ],
+            [
+              "`dpkg.log`, `dnf.log`",
+              "installed and removed packages"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every message carries a **level**. The smaller the number, the more serious:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "rows": [
+            [
+              "emerg",
+              "alert",
+              "crit",
+              "err",
+              "warning",
+              "notice",
+              "info",
+              "debug"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A line has a fixed pattern: time, machine, program with its process number, message."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-gate:~$ head -3 /var/log/auth.log\nstudent@srv-gate:~$ ls /var/log"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program with a level of \"debug\" fills the drive within a week. What went wrong?",
+          "answer": "Someone switched on debug messages to hunt a fault and forgot to switch them off again."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the name of level 0, the most serious one?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a5a7f43b7668caba29d424f5dc141e395f64b38c23e6a326aec398e9ea8abe55",
+              "2155bb6f0806588898ced47adffe6ac705d516548791733728df6b2936afbce2"
+            ]
+          },
+          "hints": [
+            "The first cell of the table. The system is unusable."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which file does Debian record logins?",
+          "kind": "answer",
+          "format": "****.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d6aa30e8c98d7bd7d4e5859dc33164c95bc119b7b53af5a0605446a10c69a07c",
+              "14e048bfd629a493184be061ce864d4df28b7772d150222f7f8aa136f0b0a597"
+            ]
+          },
+          "hints": [
+            "The first row of the first table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Ask the Journal",
+      "gist": "One command shows the messages of all services together. Options narrow them down by service, time or level.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "systemd collects the messages of all services in one place, the **journal**. You read it with `journalctl`:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Shows"
+          ],
+          "rows": [
+            [
+              "`journalctl -u ssh`",
+              "one service"
+            ],
+            [
+              "`journalctl -f`",
+              "new lines as they arrive"
+            ],
+            [
+              "`journalctl -p err`",
+              "level err and worse"
+            ],
+            [
+              "`journalctl --since \"02:00\" --until \"03:00\"`",
+              "one hour"
+            ],
+            [
+              "`journalctl -b`",
+              "since the last start"
+            ],
+            [
+              "`journalctl -k`",
+              "the kernel only"
+            ],
+            [
+              "`journalctl -g space`",
+              "lines with a certain word"
+            ],
+            [
+              "`journalctl -n 20 -o cat`",
+              "the last 20, only the text"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You can combine them. \"What went wrong between one and four o'clock?\" becomes:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-gate:~$ journalctl -p err --since \"01:00\" --until \"04:00\""
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Files or journal?",
+          "text": "The journal knows more about each message, for example which account sent it. Files are easier for tools like `grep` and `awk`. Most servers have both."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You want to watch what the web server says while you click on a page. Which command?",
+          "answer": "`journalctl -u nginx -f`. It keeps running and shows each new line."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which option keeps the journal open and shows new lines as they arrive?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7b338a294d76698c1daa5fbe57e8d42c9992617c8d37d990efb1610d5b72c29",
+              "5a65c6395e2d0129549049f61f9cdb06b4abd99372194746acfab99f1754dc0e"
+            ]
+          },
+          "hints": [
+            "It stands for \"follow\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which service couldn't write its file at 03:00? (without the ending)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0b9c41ecb63fab97a1ff3387578ab06b1b8d52aad8577135ee20d88f83e125d4",
+              "562d5369a275763c091a0bb1de644b3f6d31a8f0e91bc133c886aee8e36f882c"
+            ]
+          },
+          "hints": [
+            "`journalctl -p err`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Logs You Can Rely On",
+      "gist": "Old logs are packed and deleted on a schedule. Send a copy to another machine, keep all clocks in step, and decide how long to keep them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Logs grow. A small program renames the old file each night, compresses it, and deletes it after some weeks: `auth.log`, `auth.log.1`, `auth.log.2.gz` and so on. It is called **logrotate**. You read the packed ones with `zcat` or `zgrep`."
+        },
+        {
+          "type": "p",
+          "text": "Four things decide whether logs help you when it matters:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**A copy elsewhere.** Whoever takes over a server as root can delete its logs. A central log server keeps a copy they can't reach.",
+            "**The right time.** If the clocks of two servers differ by four minutes, no sequence makes sense any more. The protocol **NTP** keeps them in step.",
+            "**Long enough.** Break-ins are often noticed after weeks or months. Two weeks of logs are too few.",
+            "**No secrets.** Passwords and card numbers have no place in a log."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A gap is a message too. If a log that normally gets a line every minute is silent for half an hour, somebody may have tidied up."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do attackers type their password into the user name field of your log now and then?",
+          "answer": "They don't, but your own people do. A failed login for the user \"Summer2026!\" is somebody's password in plain text. That is one more reason to protect logs."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which program renames, packs and deletes old logs?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f68206b1cfef6d446a9494a44b14d0009e9ea9b07fe32ffe91b8c38f4f713660"
+            ]
+          },
+          "hints": [
+            "It rotates them."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which protocol keeps the clocks of all servers in step?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b74cfe94b700352ed47685b52ac80dab0f7901388ff7bdb80067c5b1f2374e41",
+              "29e8b28e7756cb83281f00376f361253f0c125b160737d8138b851bb76092ae6"
+            ]
+          },
+          "hints": [
+            "Network …"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: What Happened at Night?",
+      "gist": "Count the failed logins per address, then look for a successful login from the same address, and follow what that account did afterwards.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-gate:~$ cat note.txt\nstudent@srv-gate:~$ grep -c Failed /var/log/auth.log"
+        },
+        {
+          "type": "p",
+          "text": "Failed logins are normal on the internet. Programs try the same passwords everywhere, all day long. The interesting question is always: **did one of them succeed?**"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "grep Failed auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn",
+          "caption": "a recipe you will need often"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `note.txt`",
+          "Search `/var/log/auth.log`",
+          "Look at the time after the login with `journalctl`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Count the failed logins per address with the recipe.",
+          "Then `grep Accepted /var/log/auth.log`. One of the two logins comes from an address you know by now.",
+          "Read the ten lines after it: `grep -A 10 'Accepted password for backup' /var/log/auth.log`",
+          "A program was started at 02:46. The journal has it."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which address tried the most passwords?",
+          "kind": "answer",
+          "format": "***.*.***.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "33ade10fe0a74419e686ca04ef17b1a8d9ef53864e2073b29df1f55b36564ee8"
+            ]
+          },
+          "hints": [
+            "Use the recipe from the text."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How often did it fail?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a7d31bf7eed3640d97d6e5e2130a9b45aaa6dff1182d9a84c720f61ac986f7c7"
+            ]
+          },
+          "hints": [
+            "It is the number in front of the address."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which account did the attacker get into?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "78729e096d3cae9889b66e1773d8cbc1edd70dc4c33f1122a78a046dd1c98fd8"
+            ]
+          },
+          "hints": [
+            "`grep Accepted /var/log/auth.log`"
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "Which new account did they create? It has the user number 0.",
+          "kind": "answer",
+          "format": "***-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d7dfa3d380c8469b116bec5bccc1e31bcaddd0102541114075d424cd3bbac91b"
+            ]
+          },
+          "hints": [
+            "The name looks like a harmless service. `useradd` left a line."
+          ]
+        },
+        {
+          "id": "t4-q5",
+          "prompt": "At 02:46 a program reported to the journal. Which flag does it carry?",
+          "kind": "flag",
+          "format": "THM{***_***_*********_**********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "836563a0bc741a3574d5efb394f6e5093e7304889608a7d7ef2a31d3531d0e26"
+            ]
+          },
+          "hints": [
+            "`journalctl --since \"02:42\" --until \"03:00\"`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "From Lines to a Story",
+      "gist": "Put the events in order of time and write next to each what it means. Then decide what has to happen at once and what has to change.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Single lines convince nobody. A **timeline** does:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Time",
+            "Event",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "02:11",
+              "first failed login",
+              "someone is trying passwords"
+            ],
+            [
+              "02:41",
+              "login succeeds",
+              "a weak password, no second factor"
+            ],
+            [
+              "02:43",
+              "new account with number 0",
+              "a back door for later"
+            ],
+            [
+              "02:46",
+              "unknown program starts",
+              "still running?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "From this follows what you do **now**: take the server off the network but leave it on, block the account, save the logs, inform the security team. Don't clean up first. You would destroy the traces."
+        },
+        {
+          "type": "p",
+          "text": "And what you change **afterwards**: login with keys instead of passwords, a limit on failed attempts (for example with `fail2ban`), no direct login from the internet, and an alarm for new accounts with the number 0."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Stick to your own systems",
+          "text": "You know the attacker's address now. Don't \"attack back\". It is illegal, and the machine most likely belongs to another victim."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A colleague wants to delete the account svc-sync at once and move on. What do you say?",
+          "answer": "First save the evidence. And the attacker had root rights for hours: there may be more back doors. Such a server is set up again from scratch."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The other big world: administration of Windows."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "At what time exactly did the attacker get in? (HH:MM:SS)",
+          "kind": "answer",
+          "format": "**:**:**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "680272d5d1d21fe4eb858e86dbe0bf455cf2146328fa770383dd12fa72205c2e",
+              "c181175d3108fbfcfb633256dd6fb5b8a6e460c52fc25c25904cded44fb9cb7a"
+            ]
+          },
+          "hints": [
+            "It is in the line with \"Accepted\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many minutes lie between the first failed attempt at 02:11 and the login at 02:41?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f8ceed9722ede1d07308ae6c408e4188600a33f15b7d9d942d516f9cc3411690"
+            ]
+          },
+          "hints": [
+            "Subtract the two."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can tell normal noise from a real break-in.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,7 @@
-import { Bot, CircleCheck, Crown, Eye, EyeOff, KeyRound, LoaderCircle, TriangleExclamationPoint, User } from 'lucide-react'
+import { Bot, CircleCheck, Code, Eye, EyeOff, KeyRound, LoaderCircle, TriangleExclamationPoint, User } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
-import { Button, Modal } from '../components/ui'
-import { DAILY_MOVES, FREE_AI_MESSAGES_PER_DAY } from '../config/economy'
+import { Button, Modal, Rich } from '../components/ui'
 import { PACES } from '../data/curriculum'
 import { TRACK_ORDER, getTrack } from '../data/majors'
 import { PROVIDERS, chat, readProviderConfig, type ProviderId } from '../lib/ai/providers'
@@ -12,7 +11,8 @@ import { clearConversations } from '../room/conversations'
 import { clearLabSessions } from '../room/labSession'
 import type { Pace, TrackId } from '../types/content'
 
-const APP_VERSION = '0.1.0'
+const APP_VERSION = '1.0.0'
+const REPO_URL = 'https://github.com/Surgeeliolive/computer-of-things'
 
 const inputClass =
   'h-10 w-full rounded-md border border-line-strong bg-chrome px-3 text-sm text-ink outline-none placeholder:text-ink-mute focus:border-go disabled:opacity-60'
@@ -38,9 +38,6 @@ function Field({ label, hint, children }: { label: string; hint?: ReactNode; chi
     </label>
   )
 }
-
-/** '2027-12-21' in the learner's own date style. */
-const formatDay = (day: string) => new Date(`${day}T00:00`).toLocaleDateString(undefined, { dateStyle: 'long' })
 
 function Profile() {
   const app = useApp()
@@ -90,94 +87,6 @@ function Profile() {
           </select>
         </Field>
       </div>
-    </Section>
-  )
-}
-
-function Plan() {
-  const app = useApp()
-  const [key, setKey] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState(false)
-  return (
-    <Section id="license" icon={<Crown size={18} />} title="Plan and license">
-      {app.isPro ? (
-        <div className="flex items-center justify-between gap-6">
-          <div>
-            <p className="flex items-center gap-2 font-medium text-go">
-              <CircleCheck size={17} /> Pro Mentor
-            </p>
-            <p className="mt-1 text-sm text-ink-dim">
-              Licensed to {app.user.license_holder ?? 'you'}
-              {app.user.license_expires_at ? `, valid until ${formatDay(app.user.license_expires_at)}` : ', no expiry date'}.
-            </p>
-          </div>
-          <Button variant="danger" size="sm" onClick={() => setConfirm(true)}>
-            Remove license from this computer
-          </Button>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between gap-6">
-            <div>
-              <p className="font-medium">Free Teacher</p>
-              <p className="mt-1 text-sm text-ink-dim">Phase 0, every major's introductory rooms, the Major Matcher, automated hints and {DAILY_MOVES} moves a day.</p>
-            </div>
-            <Button variant="go" size="sm" onClick={() => app.openUpgrade()}>
-              <Crown size={14} /> See Pro Mentor
-            </Button>
-          </div>
-          <div className="mt-5 border-t border-line pt-5">
-            <Field label="License key" hint="Keys are verified on this computer; nothing is sent anywhere.">
-              <div className="flex gap-2">
-                <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="COT1.…" spellCheck={false} className={`${inputClass} font-mono`} />
-                <Button
-                  variant="tool"
-                  className="h-10"
-                  disabled={!key.trim() || busy}
-                  onClick={async () => {
-                    setBusy(true)
-                    setError(null)
-                    const res = await app.activateLicense(key)
-                    setBusy(false)
-                    if (!res.ok) setError(res.reason)
-                    else setKey('')
-                  }}
-                >
-                  {busy && <LoaderCircle size={15} className="animate-spin" />}
-                  Activate
-                </Button>
-              </div>
-            </Field>
-            {error && (
-              <p role="alert" className="mt-2 flex gap-2 text-sm text-[#fca5a5]">
-                <TriangleExclamationPoint size={15} className="mt-0.5 shrink-0" />
-                {error}
-              </p>
-            )}
-          </div>
-        </>
-      )}
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Remove the license?" labelledBy="remove-license">
-        <div className="px-6 pb-6 pt-3">
-          <p className="text-sm leading-relaxed text-ink-dim">This computer goes back to the Free plan. Your progress stays. You can activate the same key again later.</p>
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="quiet" onClick={() => setConfirm(false)} data-autofocus>
-              Keep Pro Mentor
-            </Button>
-            <Button
-              variant="danger"
-              onClick={async () => {
-                setConfirm(false)
-                await app.deactivateLicense()
-              }}
-            >
-              Remove license
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </Section>
   )
 }
@@ -237,7 +146,6 @@ function Tutor() {
       <p className="max-w-[70ch] text-sm leading-relaxed text-ink-dim">
         The tutor explains concepts, breaks down error messages and gives step-by-step hints. It never gives away answers or flags: rooms don't contain the answers in a
         readable form, and replies are checked before you see them.
-        {!app.isPro && ` On the Free plan you get ${FREE_AI_MESSAGES_PER_DAY} AI messages a day, then the offline hints take over.`}
       </p>
       <div className="mt-5 grid grid-cols-2 gap-3" role="radiogroup" aria-label="AI provider">
         {options.map((o) => (
@@ -348,7 +256,7 @@ function Data() {
       <div className="mt-5 flex items-center justify-between gap-6 rounded-md border border-danger/30 px-4 py-3">
         <div>
           <p className="text-sm font-medium">Reset my progress</p>
-          <p className="mt-0.5 text-xs text-ink-mute">Clears your XP, streaks, answers, major and Matcher results. Your name, license and AI settings stay.</p>
+          <p className="mt-0.5 text-xs text-ink-mute">Clears your XP, streaks, answers, major and Matcher results. Your name and AI settings stay.</p>
         </div>
         <Button variant="danger" size="sm" onClick={() => setConfirm(true)}>
           Reset progress
@@ -358,7 +266,6 @@ function Data() {
         <div className="px-6 pb-6 pt-3">
           <p className="text-sm leading-relaxed text-ink-dim">
             This permanently deletes your XP ({app.user.total_xp.toLocaleString()}), your {app.streakDays}-day streak, every answer and your Matcher results. It can't be undone.
-            {!app.isPro && ' Moves you used today still count.'}
           </p>
           <div className="mt-5">
             <Field label="Type RESET to confirm">
@@ -374,7 +281,7 @@ function Data() {
               disabled={typed !== 'RESET'}
               onClick={async () => {
                 close()
-                await repo.resetProgress(app.db, app.today)
+                await repo.resetProgress(app.db)
                 clearLabSessions()
                 clearConversations()
                 await app.refresh()
@@ -391,7 +298,23 @@ function Data() {
   )
 }
 
-export function Settings({ section }: { section?: 'tutor' | 'license' }) {
+function About() {
+  const file = (name: string) => `${REPO_URL}/blob/main/${name}`
+  return (
+    <Section id="about" icon={<Code size={18} />} title="Free and open source">
+      <p className="max-w-[70ch] text-sm leading-relaxed text-ink-dim">
+        <Rich
+          text={`Every room, walkthrough and lab is free, with no daily limits and no account. You can read, change and share the code: it's [on GitHub](${REPO_URL}), and that's also the place to [report a mistake](${REPO_URL}/issues) or suggest a room.`}
+        />
+      </p>
+      <p className="mt-3 text-sm text-ink-dim">
+        <Rich text={`[License](${file('LICENSE')}), [privacy policy](${file('PRIVACY.md')}), [terms of use](${file('TERMS.md')})`} />
+      </p>
+    </Section>
+  )
+}
+
+export function Settings({ section }: { section?: 'tutor' }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (section) ref.current?.querySelector(`#${section}`)?.scrollIntoView({ block: 'start' })
@@ -401,9 +324,9 @@ export function Settings({ section }: { section?: 'tutor' | 'license' }) {
       <div className="mx-auto max-w-4xl space-y-6 px-8 pb-20 pt-9">
         <h1 className="text-[31px] font-medium tracking-tight">Settings</h1>
         <Profile />
-        <Plan />
         <Tutor />
         <Data />
+        <About />
         <p className="text-xs text-ink-mute">
           Computer of Things {APP_VERSION}, {isTauri() ? 'desktop app' : 'browser preview'}. Labs are simulations that run on your computer.
         </p>

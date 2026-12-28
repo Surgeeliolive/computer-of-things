@@ -1,0 +1,362 @@
+{
+  "id": "cs-p4-m4-r3",
+  "code": "CS 55",
+  "title": "Same-Origin Policy & CORS",
+  "subtitle": "Why one site can't read another",
+  "description": "The rule that keeps the tab with your bank safe from the tab with a game is quiet and strict. Learn exactly where it draws the line, and find the server that opened a hole in it on purpose.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Web",
+    "Browser",
+    "CORS"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "cors-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to cors-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "cors-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The bank API is https://api.bank.example.\nSend a request as if from another site:\n  curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/me\nendpoints.txt   the addresses to test\norigins.txt     pairs of addresses; are they the same origin?\naudit           asks for your findings\n",
+          "endpoints.txt": "/rates\n/public\n/me\n/partner\n",
+          "origins.txt": "https://shop.example/cart   https://shop.example/pay\nhttps://shop.example   http://shop.example\nhttps://shop.example   https://shop.example:8443\nhttps://shop.example   https://api.shop.example\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/rates": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"public\":\"exchange rates\"}\n",
+      "curl -s -i -H 'Origin: https://evil.example' https://api.bank.example/rates": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"public\":\"exchange rates\"}\n",
+      "curl -s -i -H \"Origin: https://shop.example\" https://api.bank.example/rates": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"public\":\"exchange rates\"}\n",
+      "curl -s -i -H 'Origin: https://shop.example' https://api.bank.example/rates": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"public\":\"exchange rates\"}\n",
+      "curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/public": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: *\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://evil.example' https://api.bank.example/public": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: *\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H \"Origin: https://shop.example\" https://api.bank.example/public": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: *\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://shop.example' https://api.bank.example/public": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: *\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/me": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://evil.example\nAccess-Control-Allow-Credentials: true\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://evil.example' https://api.bank.example/me": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://evil.example\nAccess-Control-Allow-Credentials: true\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H \"Origin: https://shop.example\" https://api.bank.example/me": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nAccess-Control-Allow-Credentials: true\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://shop.example' https://api.bank.example/me": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nAccess-Control-Allow-Credentials: true\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/partner": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://evil.example' https://api.bank.example/partner": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H \"Origin: https://shop.example\" https://api.bank.example/partner": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nContent-Type: application/json\n\n{\"balance\":4210}\n",
+      "curl -s -i -H 'Origin: https://shop.example' https://api.bank.example/partner": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://shop.example\nContent-Type: application/json\n\n{\"balance\":4210}\n"
+    },
+    "tools": {
+      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'CORS audit of the bank API':\n    print('CORS audit of the bank API')\nfor ask, want in [('Which endpoint returns data for any site that asks? Give its path.', '/me'), ('Does /me also allow credentials? (yes/no)', 'yes'), ('How many of the four origin pairs are the same origin?', '1')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{star_and_credentials_never_mix}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "What Counts as the Same Place",
+      "gist": "The browser treats two pages as the same origin only when the scheme, the host and the port all match. Any difference makes them strangers.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Decide whether two addresses have the same origin",
+            "Explain what the same-origin policy forbids",
+            "Read the CORS headers that relax it",
+            "Find a server that relaxed them too far"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Open your bank in one tab and a game in another. The game runs code. Why can't it read your balance? Because of the **same-origin policy**, the oldest and most important rule of the web."
+        },
+        {
+          "type": "p",
+          "text": "An **origin** is three things together: the **scheme**, the **host** and the **port**."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "https :// shop.example : 443\nscheme       host       port"
+        },
+        {
+          "type": "p",
+          "text": "Two pages have the same origin only if **all three** match. Change any one, and the browser treats them as strangers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Page A",
+            "Page B",
+            "Same origin?"
+          ],
+          "rows": [
+            [
+              "https://shop.example",
+              "https://shop.example/cart",
+              "yes (path does not count)"
+            ],
+            [
+              "https://shop.example",
+              "http://shop.example",
+              "no (scheme differs)"
+            ],
+            [
+              "https://shop.example",
+              "https://shop.example:8443",
+              "no (port differs)"
+            ],
+            [
+              "https://shop.example",
+              "https://api.shop.example",
+              "no (host differs)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The policy lets a page **send** a request to another origin (that is how images and forms work), but it stops the page from **reading the answer**. So the game can poke your bank, but it cannot see what comes back."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decide for each line of `origins.txt` whether the two addresses share an origin"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Scheme, host and what else must match for two pages to share an origin?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "96c325f92b6fd38425eec779ebd9d5d55ee88ba396a42fe0f71298f211f72163",
+              "018e6f4ca7cdadfb95519162b02c36cd299f6969f8fa8477db2192dc2e796edd",
+              "10b648111040d139b6169eaf9a41d80df6df7b38dacb92343ac553ee389541b7"
+            ]
+          },
+          "hints": [
+            "It is the number after the host, often hidden."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Do https://shop.example and https://shop.example:8443 share an origin? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "416ce883d77a18d11fce4709dbeff292cdbbc1e1364893dfef990967fe0a6e60"
+            ]
+          },
+          "hints": [
+            "Look at the part that is often invisible."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Rule Has an Exception",
+      "gist": "A server can allow another origin to read its answers by sending a header that names that origin. The browser obeys the server's permission.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sometimes a site really does need to read another's data. Your shop's web page may need to call `api.shop.example`. The policy would forbid reading the answer, so there is an official way to open a door: **CORS**, cross-origin resource sharing."
+        },
+        {
+          "type": "p",
+          "text": "The idea: the **server** decides who may read its answers. When a page from another origin makes a request, the browser sends an `Origin` header. The server answers with **Access-Control-Allow-Origin**, naming who is allowed:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/rates",
+          "caption": "Ask the bank as if from another site"
+        },
+        {
+          "type": "p",
+          "text": "If the answer has no such header, the browser hides the body from the calling page. If the header names the calling origin (or `*` for everyone), the browser hands it over."
+        },
+        {
+          "type": "p",
+          "text": "Note what is really happening. CORS does not protect the server; the request arrives either way. CORS tells the **browser** whether to let the other page read the reply. curl ignores it, which is why you can see every answer here."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Send a request to each endpoint in `endpoints.txt` with an `Origin` header and read the headers"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which header does the server use to say who may read its answers?",
+          "kind": "answer",
+          "format": "******-*******-*****-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3f32aea83fbda2997ada626f0db17d4403a8893770b22d309da1029437369270"
+            ]
+          },
+          "hints": [
+            "Look at the response headers."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Does CORS stop the request from ever reaching the server? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f180bcdcf2f0d199b707369f17a083a317cd6719e81db562ce3438c8b1f86d02"
+            ]
+          },
+          "hints": [
+            "curl still sees every reply. The limit is only in the browser."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Door Left Wide Open",
+      "gist": "A server that both reflects the caller's origin and allows credentials lets a hostile page read a logged-in victim's private data. The two settings are safe apart and dangerous together.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the mistake. Two CORS settings are each fine on their own and a disaster together:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Access-Control-Allow-Origin: \\*** means any site may read the answer. That is fine for public data, such as exchange rates.",
+            "**Access-Control-Allow-Credentials: true** means the browser may send the victim's cookies with the cross-origin request, and the page may read the result."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A careful server that wants to allow credentials must name **one** exact origin. A lazy one **reflects** whatever origin asked, which is the same as allowing everyone, **with** the victim's cookies. Then a page on `evil.example`, open in a victim's browser, can read their private data from the bank."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s -i -H \"Origin: https://evil.example\" https://api.bank.example/me | grep -i access-control\n$ curl -s -i -H \"Origin: https://shop.example\" https://api.bank.example/me | grep -i access-control",
+          "caption": "Test the private endpoint from two different origins"
+        },
+        {
+          "type": "p",
+          "text": "If the allowed origin changes to match whatever you send, the server is reflecting it. Combined with `Allow-Credentials: true`, that is the hole."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have the ideas. The last room of this stage gives you the workflow that ties them together."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Test `/me` with two different `Origin` headers and compare the allowed origin",
+          "Report your findings to `audit`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which endpoint reflects whatever origin asks and also allows credentials? Give its path.",
+          "kind": "answer",
+          "format": "/**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6148e1b47713bee3dd1757ef191f678998633aa0fb5b912bd7c9851e48a20c99"
+            ]
+          },
+          "hints": [
+            "Send two different origins and see which endpoint echoes each one back."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does `audit` print?",
+          "kind": "flag",
+          "format": "THM{****_***_***********_*****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "76ce4930527daeca0169250c7376f44b59ec361c6371b7d5d5631259b6cabb34"
+            ]
+          },
+          "hints": [
+            "/me reflects the origin; it also allows credentials; one origin pair in task 1 matched."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "A server wants to allow credentials safely. Should it reflect the origin, or name one exact origin?",
+          "kind": "answer",
+          "format": "**** *** ***** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "09a3c6d3a4be95960c811ae32ea518733c077d74d253b4e144967bc18babe004",
+              "265722ebb3250574c44c003e53d99a9986cb279de005c2aa89bb307ca6662046",
+              "5ddb1a0ee120b109b966b5a30c35a99dd1c395227b973846b2d9b1835c847ee7",
+              "8eedb27f31024b1503a2e57c67040f094a1a9e7bbc5886ada9f7d565cb467d85",
+              "34dfc01d1e58289c94ba37f4d4b857f0523286fcc1cd1376368966a4c21193e5"
+            ]
+          },
+          "hints": [
+            "Reflecting is the same as allowing everyone."
+          ]
+        },
+        {
+          "id": "t3-q4",
+          "prompt": "You know exactly where the browser draws its line, and how a careless header erases it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

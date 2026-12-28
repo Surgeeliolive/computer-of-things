@@ -1,0 +1,530 @@
+{
+  "id": "cs-p3-m2-r4",
+  "code": "CS 27",
+  "title": "Dynamic Memory Allocation (malloc internals)",
+  "subtitle": "The bookkeeping behind malloc",
+  "description": "Every call to malloc starts a small search in a warehouse with strict bookkeeping. Look at its books, see what a wrong write destroys, and repair a program that loses memory.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "C",
+    "Memory safety",
+    "Debugging"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "heap-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to heap-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "heap-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "heap FILE [--map]    plays the calls in FILE and watches the heap\nverify server.heap   checks your repair\nmalloc.log           calls of a real program: action, address, size, place in the code\n",
+          "one.heap": "# three blocks, one is given back\na = malloc 24\nb = malloc 100\nc = malloc 40\nfree b\nd = malloc 90\nwrite d 90\nfree a\nfree c\nfree d\n",
+          "bugs.heap": "# what goes wrong here?\nname = malloc 16\ncard = malloc 16\nwrite name 30\nfree card\nfree name\n",
+          "uaf.heap": "session = malloc 48\nwrite session 48\nfree session\nnote = malloc 40\nwrite note 40\nread session 48\n",
+          "server.heap": "# one request of the chat server\nconn = malloc 64\nbuf = malloc 128\nwrite buf 128\nuser = malloc 32\nwrite user 40\nmsg = malloc 200\nwrite msg 180\nfree buf\nwrite buf 10\nfree user\nfree conn\nfree conn\n",
+          "malloc.log": "malloc 0x7f50 256 upload.c:57\nmalloc 0x7f90 256 login.c:41\nmalloc 0x7fd0 256 upload.c:57\nmalloc 0x8010 256 login.c:41\nmalloc 0x8050 128 upload.c:57\nmalloc 0x8090 32 login.c:41\nfree 0x7f50 - upload.c:57\nmalloc 0x80d0 64 upload.c:57\nmalloc 0x8110 32 chat.c:88\nfree 0x8050 - upload.c:57\nmalloc 0x8150 128 chat.c:88\nfree 0x7f90 - login.c:41\nfree 0x8110 - chat.c:88\nmalloc 0x8190 32 login.c:41\nfree 0x8090 - login.c:41\nmalloc 0x81d0 128 image.c:130\nfree 0x7fd0 - upload.c:57\nmalloc 0x8210 128 image.c:130\nfree 0x8010 - login.c:41\nfree 0x80d0 - upload.c:57\nmalloc 0x8250 32 upload.c:57\nfree 0x8190 - login.c:41\nmalloc 0x8290 64 image.c:130\nmalloc 0x82d0 256 login.c:41\nmalloc 0x8310 64 login.c:41\nfree 0x8210 - image.c:130\nfree 0x82d0 - login.c:41\nmalloc 0x8350 64 login.c:41\nfree 0x8150 - chat.c:88\nmalloc 0x8390 32 login.c:41\nfree 0x8310 - login.c:41\nfree 0x8350 - login.c:41\nmalloc 0x83d0 64 chat.c:88\nmalloc 0x8410 128 chat.c:88\nmalloc 0x8450 64 image.c:130\nfree 0x8250 - upload.c:57\nmalloc 0x8490 32 upload.c:57\nfree 0x83d0 - chat.c:88\nmalloc 0x84d0 256 image.c:130\nmalloc 0x8510 128 upload.c:57\nmalloc 0x8550 64 image.c:130\nfree 0x8450 - image.c:130\nmalloc 0x8590 128 upload.c:57\nfree 0x8390 - login.c:41\nmalloc 0x85d0 64 login.c:41\nfree 0x8490 - upload.c:57\nfree 0x8550 - image.c:130\nmalloc 0x8610 64 login.c:41\nfree 0x8410 - chat.c:88\nfree 0x8510 - upload.c:57\nmalloc 0x8650 128 login.c:41\nmalloc 0x8690 64 login.c:41\nfree 0x8610 - login.c:41\nmalloc 0x86d0 128 image.c:130\nmalloc 0x8710 256 login.c:41\nfree 0x8590 - upload.c:57\nfree 0x85d0 - login.c:41\nmalloc 0x8750 128 upload.c:57\nmalloc 0x8790 256 login.c:41\nfree 0x8690 - login.c:41\nfree 0x8750 - upload.c:57\nmalloc 0x87d0 64 chat.c:88\nmalloc 0x8810 128 chat.c:88\nmalloc 0x8850 128 upload.c:57\nfree 0x8650 - login.c:41\nmalloc 0x8890 256 image.c:130\nmalloc 0x88d0 32 chat.c:88\nfree 0x8710 - login.c:41\nfree 0x8850 - upload.c:57\nmalloc 0x8910 64 upload.c:57\nfree 0x8810 - chat.c:88\nmalloc 0x8950 128 login.c:41\nfree 0x8790 - login.c:41\nmalloc 0x8990 32 upload.c:57\nmalloc 0x89d0 256 image.c:130\nfree 0x87d0 - chat.c:88\nfree 0x88d0 - chat.c:88\nmalloc 0x8a10 256 chat.c:88\nfree 0x8990 - upload.c:57\nfree 0x89d0 - image.c:130\nmalloc 0x8a50 64 upload.c:57\nmalloc 0x8a90 128 image.c:130\nfree 0x8890 - image.c:130\nfree 0x8950 - login.c:41\nfree 0x8a10 - chat.c:88\nmalloc 0x8ad0 256 image.c:130\nmalloc 0x8b10 256 upload.c:57\nfree 0x8910 - upload.c:57\nfree 0x8a50 - upload.c:57\nmalloc 0x8b50 128 chat.c:88\nmalloc 0x8b90 256 login.c:41\nfree 0x8a90 - image.c:130\nfree 0x8b10 - upload.c:57\nmalloc 0x8bd0 256 upload.c:57\nmalloc 0x8c10 128 upload.c:57\nmalloc 0x8c50 64 chat.c:88\nfree 0x8b90 - login.c:41\nmalloc 0x8c90 32 chat.c:88\nfree 0x8c50 - chat.c:88\nmalloc 0x8cd0 128 image.c:130\nmalloc 0x8d10 256 login.c:41\nfree 0x8c90 - chat.c:88\nmalloc 0x8d50 128 image.c:130\nfree 0x8b50 - chat.c:88\nmalloc 0x8d90 32 login.c:41\nfree 0x8d50 - image.c:130\nmalloc 0x8dd0 256 chat.c:88\nfree 0x8bd0 - upload.c:57\nfree 0x8c10 - upload.c:57\nfree 0x8d90 - login.c:41\nmalloc 0x8e10 32 image.c:130\nmalloc 0x8e50 128 login.c:41\nmalloc 0x8e90 64 upload.c:57\nmalloc 0x8ed0 128 upload.c:57\nfree 0x8d10 - login.c:41\nfree 0x8dd0 - chat.c:88\nfree 0x8e10 - image.c:130\nmalloc 0x8f10 256 image.c:130\nfree 0x8ed0 - upload.c:57\nmalloc 0x8f50 64 upload.c:57\nmalloc 0x8f90 32 chat.c:88\nmalloc 0x8fd0 64 chat.c:88\nfree 0x8e50 - login.c:41\nmalloc 0x9010 32 upload.c:57\nmalloc 0x9050 128 login.c:41\nfree 0x8e90 - upload.c:57\nmalloc 0x9090 64 chat.c:88\nfree 0x8fd0 - chat.c:88\nmalloc 0x90d0 32 login.c:41\nmalloc 0x9110 128 image.c:130\nfree 0x8f50 - upload.c:57\nfree 0x9090 - chat.c:88\nmalloc 0x9150 128 upload.c:57\nfree 0x8f90 - chat.c:88\nmalloc 0x9190 128 image.c:130\nfree 0x9010 - upload.c:57\nfree 0x9050 - login.c:41\nmalloc 0x91d0 64 image.c:130\nfree 0x90d0 - login.c:41\nmalloc 0x9210 64 upload.c:57\nmalloc 0x9250 64 login.c:41\nfree 0x9150 - upload.c:57\nmalloc 0x9290 256 chat.c:88\nfree 0x9210 - upload.c:57\nmalloc 0x92d0 128 chat.c:88\nmalloc 0x9310 256 chat.c:88\nfree 0x91d0 - image.c:130\nfree 0x9290 - chat.c:88\nmalloc 0x9350 256 image.c:130\nmalloc 0x9390 128 upload.c:57\nmalloc 0x93d0 128 image.c:130\nfree 0x9250 - login.c:41\nfree 0x92d0 - chat.c:88\nmalloc 0x9410 64 login.c:41\nfree 0x9350 - image.c:130\nmalloc 0x9450 128 chat.c:88\nmalloc 0x9490 32 chat.c:88\nfree 0x9390 - upload.c:57\nmalloc 0x94d0 128 login.c:41\nmalloc 0x9510 128 chat.c:88\nfree 0x9310 - chat.c:88\nfree 0x93d0 - image.c:130\nfree 0x9410 - login.c:41\nmalloc 0x9550 32 image.c:130\nfree 0x9490 - chat.c:88\nfree 0x9510 - chat.c:88\nmalloc 0x9590 128 chat.c:88\nfree 0x9550 - image.c:130\nmalloc 0x95d0 32 upload.c:57\nmalloc 0x9610 128 image.c:130\nmalloc 0x9650 64 chat.c:88\nfree 0x9450 - chat.c:88\nmalloc 0x9690 256 chat.c:88\nfree 0x94d0 - login.c:41\nfree 0x9650 - chat.c:88\nmalloc 0x96d0 256 chat.c:88\nmalloc 0x9710 64 image.c:130\nfree 0x95d0 - upload.c:57\nmalloc 0x9750 64 chat.c:88\nfree 0x9710 - image.c:130\nmalloc 0x9790 32 chat.c:88\nfree 0x9590 - chat.c:88\nfree 0x9610 - image.c:130\nfree 0x9690 - chat.c:88\nmalloc 0x97d0 64 image.c:130\nmalloc 0x9810 64 login.c:41\nmalloc 0x9850 64 image.c:130\nfree 0x96d0 - chat.c:88\nfree 0x9750 - chat.c:88\nfree 0x9790 - chat.c:88\nfree 0x9810 - login.c:41\nmalloc 0x9890 128 upload.c:57\nmalloc 0x98d0 64 upload.c:57\nmalloc 0x9910 32 image.c:130\nmalloc 0x9950 64 image.c:130\nmalloc 0x9990 256 image.c:130\nmalloc 0x99d0 32 chat.c:88\nfree 0x9950 - image.c:130\nmalloc 0x9a10 256 upload.c:57\nfree 0x9890 - upload.c:57\nmalloc 0x9a50 128 image.c:130\nfree 0x9850 - image.c:130\nmalloc 0x9a90 64 login.c:41\nfree 0x98d0 - upload.c:57\nmalloc 0x9ad0 64 chat.c:88\nfree 0x9a10 - upload.c:57\nmalloc 0x9b10 128 image.c:130\nmalloc 0x9b50 32 login.c:41\nfree 0x9ad0 - chat.c:88\nmalloc 0x9b90 128 upload.c:57\nfree 0x9b10 - image.c:130\nmalloc 0x9bd0 128 login.c:41\nfree 0x99d0 - chat.c:88\nfree 0x9a90 - login.c:41\nmalloc 0x9c10 32 upload.c:57\nfree 0x9a50 - image.c:130\nmalloc 0x9c50 64 image.c:130\nmalloc 0x9c90 64 image.c:130\nfree 0x9b90 - upload.c:57\nmalloc 0x9cd0 64 login.c:41\nmalloc 0x9d10 32 login.c:41\nfree 0x9b50 - login.c:41\nfree 0x9bd0 - login.c:41\nmalloc 0x9d50 32 upload.c:57\nmalloc 0x9d90 64 image.c:130\nmalloc 0x9dd0 128 image.c:130\nfree 0x9cd0 - login.c:41\nmalloc 0x9e10 256 chat.c:88\nfree 0x9c10 - upload.c:57\nfree 0x9c90 - image.c:130\nmalloc 0x9e50 256 image.c:130\nfree 0x9d50 - upload.c:57\nfree 0x9e10 - chat.c:88\nmalloc 0x9e90 64 image.c:130\nmalloc 0x9ed0 128 chat.c:88\nmalloc 0x9f10 32 upload.c:57\nfree 0x9d10 - login.c:41\nmalloc 0x9f50 256 chat.c:88\nfree 0x9f10 - upload.c:57\nmalloc 0x9f90 64 image.c:130\nfree 0x9dd0 - image.c:130\nfree 0x9ed0 - chat.c:88\nmalloc 0x9fd0 32 login.c:41\nmalloc 0xa010 32 login.c:41\nfree 0x9e50 - image.c:130\nfree 0x9f90 - image.c:130\nfree 0x9fd0 - login.c:41\nmalloc 0xa050 64 chat.c:88\nfree 0xa010 - login.c:41\nmalloc 0xa090 64 chat.c:88\nmalloc 0xa0d0 64 login.c:41\nfree 0xa050 - chat.c:88\nmalloc 0xa110 32 login.c:41\nmalloc 0xa150 128 chat.c:88\nfree 0x9f50 - chat.c:88\nmalloc 0xa190 64 login.c:41\nfree 0xa110 - login.c:41\nmalloc 0xa1d0 256 image.c:130\nmalloc 0xa210 64 image.c:130\nmalloc 0xa250 64 upload.c:57\nfree 0xa0d0 - login.c:41\nmalloc 0xa290 64 login.c:41\nfree 0xa090 - chat.c:88\nmalloc 0xa2d0 64 image.c:130\nfree 0xa190 - login.c:41\nmalloc 0xa310 32 image.c:130\nfree 0xa150 - chat.c:88\nmalloc 0xa350 64 login.c:41\nfree 0xa250 - upload.c:57\nmalloc 0xa390 64 image.c:130\nfree 0xa290 - login.c:41\nmalloc 0xa3d0 256 chat.c:88\nmalloc 0xa410 128 login.c:41\nfree 0xa210 - image.c:130\nfree 0xa350 - login.c:41\nmalloc 0xa450 32 upload.c:57\nfree 0xa310 - image.c:130\nmalloc 0xa490 256 upload.c:57\nmalloc 0xa4d0 128 upload.c:57\nmalloc 0xa510 32 upload.c:57\nmalloc 0xa550 64 chat.c:88\nfree 0xa3d0 - chat.c:88\nfree 0xa450 - upload.c:57\nfree 0xa490 - upload.c:57\nmalloc 0xa590 64 upload.c:57\nfree 0xa410 - login.c:41\nfree 0xa4d0 - upload.c:57\nfree 0xa550 - chat.c:88\nmalloc 0xa5d0 128 login.c:41\nmalloc 0xa610 32 image.c:130\nfree 0xa590 - upload.c:57\nfree 0xa5d0 - login.c:41\nmalloc 0xa650 256 image.c:130\nfree 0xa510 - upload.c:57\nmalloc 0xa690 32 upload.c:57\nmalloc 0xa6d0 128 login.c:41\nmalloc 0xa710 128 upload.c:57\nfree 0xa610 - image.c:130\nfree 0xa6d0 - login.c:41\nfree 0xa690 - upload.c:57\nfree 0xa710 - upload.c:57\nfree 0xa650 - image.c:130\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "heap": "import re, sys\nQUIET = '--quiet' in sys.argv; MAP = '--map' in sys.argv; args = [a for a in sys.argv[1:] if a[:2] != '--']\nif not args: print('usage: heap FILE [--map] [--quiet]'); sys.exit(1)\ntry: lines = open(args[0]).read().split('\\n')\nexcept OSError: print('heap: cannot open ' + args[0]); sys.exit(1)\ntop = 0x5000; chunks = []; var = {}; bins = {}; problems = []; peak = used = 0\ndef say(s):\n    if not QUIET: print('  ' + s)\ndef bad(n, s): problems.append((n, s)); print(f'  line {n}: ERROR {s}')\ndef alloc(n, name, size):\n    global top, used, peak\n    c = max(32, (size + 8 + 15) // 16 * 16)\n    if bins.get(c): k = bins[c].pop(); how = 'reused'\n    else: k = {'at': top, 'size': c}; top += c; chunks.append(k); how = 'new'\n    k['ask'] = size; k['name'] = name; k['free'] = False; k['line'] = n; var[name] = k; used += c; peak = max(peak, used)\n    say(f'{n:>2}  {name} = malloc({size})   chunk of {c} bytes at {k[\"at\"]:#x}, {how}')\nfor n, l in enumerate(lines, 1):\n    t = l.split('#')[0].split()\n    if not t: continue\n    s = ' '.join(t)\n    m = re.fullmatch(r'(\\w+) = malloc (\\d+)', s)\n    if m: alloc(n, m.group(1), int(m.group(2))); continue\n    m = re.fullmatch(r'(free|write|read) (\\w+)(?: (\\d+))?', s)\n    if m and t[0] != 'free' and not m.group(3): m = None\n    if s and re.fullmatch(r'\\w+ = NULL', s): var[t[0]] = None; say(f'{n:>2}  {t[0]} = NULL'); continue\n    if not m: print(f'  line {n}: cannot read this: {s}'); sys.exit(1)\n    op = m.group(1); v = m.group(2)\n    if v not in var: bad(n, f'{v} was never set'); sys.exit(1)\n    k = var[v]\n    if k is None:\n        if op == 'free': say(f'{n:>2}  free(NULL) does nothing'); continue\n        bad(n, f'{op} through a NULL pointer: Segmentation fault'); break\n    if op == 'free':\n        if k['free']: bad(n, f'double free of {v}, first freed in line {k[\"freed\"]}'); break\n        if k.get('broken'): bad(n, f'free({v}): invalid size, the header was overwritten in line {k[\"broken\"]}'); break\n        k['free'] = True; k['freed'] = n; bins.setdefault(k['size'], []).append(k); used -= k['size']; say(f'{n:>2}  free({v})   chunk of {k[\"size\"]} bytes goes to the free list')\n    else:\n        c = int(m.group(3))\n        if k['free']: bad(n, f'use after free: {v} was freed in line {k[\"freed\"]}'); continue\n        room = k['size'] - 8\n        if c > k['ask']:\n            bad(n, f'heap overflow: {op} of {c} bytes, but {v} has only {k[\"ask\"]}')\n            i = chunks.index(k)\n            if op == 'write' and c > room and i + 1 < len(chunks): chunks[i + 1]['broken'] = n; say(f'    the header of the next chunk ({chunks[i + 1][\"name\"]}) is destroyed')\n        else: say(f'{n:>2}  {op} {c} bytes at {v}')\nlost = [k for k in chunks if not k['free']]\nif MAP:\n    for k in chunks: print(f'  {k[\"at\"]:#x}  {k[\"size\"]:>4} bytes  {\"free\" if k[\"free\"] else \"used by \" + k[\"name\"]}')\nprint(f'most bytes in use: {peak}')\nif lost: print(f'lost at the end: {sum(k[\"ask\"] for k in lost)} bytes in {len(lost)} blocks (' + ', '.join(f'line {k[\"line\"]}' for k in lost) + ')')\nprint(f'{len(problems)} errors, {len(lost)} leaks')\n",
+      "verify": "import re, sys\nQUIET = '--quiet' in sys.argv; MAP = '--map' in sys.argv; args = [a for a in sys.argv[1:] if a[:2] != '--']\nif not args: print('usage: heap FILE [--map] [--quiet]'); sys.exit(1)\ntry: lines = open(args[0]).read().split('\\n')\nexcept OSError: print('heap: cannot open ' + args[0]); sys.exit(1)\ntop = 0x5000; chunks = []; var = {}; bins = {}; problems = []; peak = used = 0\ndef say(s):\n    if not QUIET: print('  ' + s)\ndef bad(n, s): problems.append((n, s)); print(f'  line {n}: ERROR {s}')\ndef alloc(n, name, size):\n    global top, used, peak\n    c = max(32, (size + 8 + 15) // 16 * 16)\n    if bins.get(c): k = bins[c].pop(); how = 'reused'\n    else: k = {'at': top, 'size': c}; top += c; chunks.append(k); how = 'new'\n    k['ask'] = size; k['name'] = name; k['free'] = False; k['line'] = n; var[name] = k; used += c; peak = max(peak, used)\n    say(f'{n:>2}  {name} = malloc({size})   chunk of {c} bytes at {k[\"at\"]:#x}, {how}')\nfor n, l in enumerate(lines, 1):\n    t = l.split('#')[0].split()\n    if not t: continue\n    s = ' '.join(t)\n    m = re.fullmatch(r'(\\w+) = malloc (\\d+)', s)\n    if m: alloc(n, m.group(1), int(m.group(2))); continue\n    m = re.fullmatch(r'(free|write|read) (\\w+)(?: (\\d+))?', s)\n    if m and t[0] != 'free' and not m.group(3): m = None\n    if s and re.fullmatch(r'\\w+ = NULL', s): var[t[0]] = None; say(f'{n:>2}  {t[0]} = NULL'); continue\n    if not m: print(f'  line {n}: cannot read this: {s}'); sys.exit(1)\n    op = m.group(1); v = m.group(2)\n    if v not in var: bad(n, f'{v} was never set'); sys.exit(1)\n    k = var[v]\n    if k is None:\n        if op == 'free': say(f'{n:>2}  free(NULL) does nothing'); continue\n        bad(n, f'{op} through a NULL pointer: Segmentation fault'); break\n    if op == 'free':\n        if k['free']: bad(n, f'double free of {v}, first freed in line {k[\"freed\"]}'); break\n        if k.get('broken'): bad(n, f'free({v}): invalid size, the header was overwritten in line {k[\"broken\"]}'); break\n        k['free'] = True; k['freed'] = n; bins.setdefault(k['size'], []).append(k); used -= k['size']; say(f'{n:>2}  free({v})   chunk of {k[\"size\"]} bytes goes to the free list')\n    else:\n        c = int(m.group(3))\n        if k['free']: bad(n, f'use after free: {v} was freed in line {k[\"freed\"]}'); continue\n        room = k['size'] - 8\n        if c > k['ask']:\n            bad(n, f'heap overflow: {op} of {c} bytes, but {v} has only {k[\"ask\"]}')\n            i = chunks.index(k)\n            if op == 'write' and c > room and i + 1 < len(chunks): chunks[i + 1]['broken'] = n; say(f'    the header of the next chunk ({chunks[i + 1][\"name\"]}) is destroyed')\n        else: say(f'{n:>2}  {op} {c} bytes at {v}')\nlost = [k for k in chunks if not k['free']]\nif MAP:\n    for k in chunks: print(f'  {k[\"at\"]:#x}  {k[\"size\"]:>4} bytes  {\"free\" if k[\"free\"] else \"used by \" + k[\"name\"]}')\nprint(f'most bytes in use: {peak}')\nif lost: print(f'lost at the end: {sum(k[\"ask\"] for k in lost)} bytes in {len(lost)} blocks (' + ', '.join(f'line {k[\"line\"]}' for k in lost) + ')')\nprint(f'{len(problems)} errors, {len(lost)} leaks')\nneed = ['conn = malloc 64', 'buf = malloc 128', 'write buf 128', 'write user 40', 'msg = malloc 200', 'write msg 180']\nsrc = [' '.join(l.split('#')[0].split()) for l in lines]\nif not problems and not lost:\n    gone = [x for x in need if x not in src]\n    print('The program is clean, but this work is missing: ' + gone[0] if gone else 'THM{the_books_are_balanced}')\n",
+      "audit": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Memory audit':\n    print('Memory audit')\nfor ask, want in [('Which place in the code never frees its memory? (file:line)', 'image.c:130'), ('How many bytes are lost?', '2400')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{free_once_then_forget}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Stack or Heap?",
+      "gist": "The stack cleans up by itself when a function ends. The heap keeps a block until the program gives it back, and the program must remember its address.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what malloc and free really do",
+            "Read a map of the heap",
+            "Recognise the four classic memory errors",
+            "Find a leak in a log"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Local variables live on the **stack**. They appear when a function starts and disappear when it ends. That is fast and simple, but their size is limited, and they don't survive the function."
+        },
+        {
+          "type": "p",
+          "text": "Everything that must live longer, or whose size is only known at run time, comes from the **heap**:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "char *p = malloc(100);      // ask for 100 bytes\nif (p == NULL) return;      // no memory left?\nstrcpy(p, \"hello\");         // use them\nfree(p);                    // give them back\np = NULL;                   // forget the address",
+          "caption": "Ask, use, give back"
+        },
+        {
+          "type": "p",
+          "text": "malloc returns the **address** of a block. It doesn't clear it: old data may still be there. `calloc` fills the block with zeros."
+        },
+        {
+          "type": "p",
+          "text": "Python, Java and Go do this for you. A **garbage collector** finds blocks that nobody uses any more. In C it is your job. In Rust, the compiler works out where each free belongs."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A function stores a text in a local array and returns the address of that array. What is wrong?",
+          "answer": "The array dies with the function. The address points to memory that others will use."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which function gives a block of heap memory back?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "632bdc170d8565035eb27a443cc67fc1339ee8902a85d5001b0670a4a59bc54b"
+            ]
+          },
+          "hints": [
+            "Its name is short and friendly."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which variant of malloc fills the block with zeros?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2e60595d73c60e2b469395261906dece251d2f1c960d52ddc9b9cc5fd8880b65"
+            ]
+          },
+          "hints": [
+            "One letter more, at the front."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Books of the Allocator",
+      "gist": "Each block carries a small header with its size. Freed blocks go to a list and are handed out again when a request fits.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How does free know how big the block is? You only pass an address. The answer: malloc keeps books, right next to your data."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "        +-----------------+\n        | size and flags  |   8 bytes, the header\np  →    +-----------------+\n        | your data       |\n        |                 |\n        +-----------------+   the next chunk starts here",
+          "caption": "A chunk in glibc on a 64-bit system"
+        },
+        {
+          "type": "p",
+          "text": "Sizes are rounded up to a multiple of 16, with 32 as the smallest. A request for 24 bytes becomes a chunk of 32: 8 for the header, 24 for you. A request for 25 already needs 48."
+        },
+        {
+          "type": "p",
+          "text": "A freed chunk isn't returned to the system. It goes to a **free list** for its size, and the next request of that size gets it back. The last one freed is the first one reused."
+        },
+        {
+          "type": "p",
+          "text": "The simulator `heap` plays a list of calls:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ heap one.heap --map",
+          "caption": "Three blocks, one is reused"
+        },
+        {
+          "type": "p",
+          "text": "Look at line 6: d gets the place where b was."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Why this matters",
+          "text": "Reuse makes programs fast. It also means that an old pointer to b now points into the data of d."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `heap one.heap --map` and compare the addresses"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How big is the chunk for a request of 100 bytes?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e3302e6183f936443c75d61e3d00f9fd2744c8c04a4afc2ccd50e49bdc5ef79e"
+            ]
+          },
+          "hints": [
+            "100 + 8, rounded up to a multiple of 16."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "At which address does d land?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aaf13413ac3b1fe6f79589e0c034b09cccdbee6e6ac80771b323bc0b3ddba988"
+            ]
+          },
+          "hints": [
+            "It is the address that b had."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How big is the chunk for a request of 40 bytes?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bdc9246ef91c96b8d297170fb57d3760edcbd9e78482185a0eec84b44b04b71f"
+            ]
+          },
+          "hints": [
+            "40 + 8 is already a multiple of 16."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Four Ways to Break It",
+      "gist": "Writing past the end, using a block after giving it back, giving it back twice and never giving it back are the classic errors.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Error",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "**Heap overflow**",
+              "writing past the end destroys the header or the data of the next chunk"
+            ],
+            [
+              "**Use after free**",
+              "the block belongs to somebody else by now"
+            ],
+            [
+              "**Double free**",
+              "the same chunk is on the free list twice, so two owners get it"
+            ],
+            [
+              "**Leak**",
+              "nobody frees the block, and memory slowly fills up"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "None of them has to crash at once. The program may run for hours and fail in a completely different place. That makes them so hard to find."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ heap bugs.heap",
+          "caption": "An overflow"
+        },
+        {
+          "type": "p",
+          "text": "The write in line 4 damages the header of the next chunk. The program only notices in line 5, when it wants to free that chunk."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ heap uaf.heap",
+          "caption": "A use after free"
+        },
+        {
+          "type": "p",
+          "text": "Here the old name `session` reads what was written to `note`. If session said who is logged in, somebody else just became that person."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Microsoft and Google both reported that about **70 percent** of their serious security holes were memory errors of this kind. That is the main reason why new system software is more and more written in memory-safe languages such as Rust."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is \"p = NULL\" after free(p) a good habit?",
+          "answer": "free(NULL) does nothing, and a read through NULL crashes at once. A silent error becomes a loud one."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "In which line of bugs.heap does the overflow happen?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68bacab3958a6a2bc79f926d698a343a5549f089bf24eb906f86729c0d356525",
+              "6574464fd48b41c6f50db01f2c0c984fca3f8933c98432d02200db9a8bde29eb"
+            ]
+          },
+          "hints": [
+            "The tool names the line before the word ERROR."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the name of the error in uaf.heap?",
+          "kind": "answer",
+          "format": "*** ***** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d4fe79f8090a87e462fca274fad4b204e7659d6246b3f87c516ff0e3fab6294",
+              "643ecc20a485da8a4b9ba68a0661e28ffb7ea939790dfe3d305edfe694d0a70d"
+            ]
+          },
+          "hints": [
+            "session is read after it was given back."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Hunting a Leak",
+      "gist": "Compare every reservation in the log with the matching release. What is left over shows which place in the code forgets its blocks.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A leak doesn't hurt a program that runs for a second. A server that loses 1 KB per request is dead after a few days."
+        },
+        {
+          "type": "p",
+          "text": "Tools such as **Valgrind** and **AddressSanitizer** watch every call. A build with `gcc -fsanitize=address -g` finds most of the errors from the last task and prints the exact line."
+        },
+        {
+          "type": "p",
+          "text": "In production you often have only a log. `malloc.log` lists each call: the action, the address, the size and the place in the code."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -5 malloc.log",
+          "caption": "The first calls"
+        },
+        {
+          "type": "p",
+          "text": "Every malloc needs a free with the same address. awk can keep the open ones in a table:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "awk '$1 == \"malloc\" { size[$2] = $3; from[$2] = $4 }\n     $1 == \"free\"   { delete size[$2] }\n     END            { for (a in size) print from[a], size[a] }' malloc.log",
+          "caption": "The idea"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the place in the code whose blocks stay open in `malloc.log`, and add up their sizes",
+          "Give both answers to `audit`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Add `sum += size[a]` in the END block and print sum after the loop."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many bytes are lost in total?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d81b5b05814e3b35974d93590b2121bc646bf1272b9d4c4f56f46d19561fc9dc"
+            ]
+          },
+          "hints": [
+            "Add up the sizes of all blocks that are still in the table at the end."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which flag does `audit` print?",
+          "kind": "flag",
+          "format": "THM{****_****_****_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "7933c560ae290a377f38a14474a7aa8c18ebd899612dd007ce1384ae6ec064a9"
+            ]
+          },
+          "hints": [
+            "All open blocks come from one place."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Repair the Server",
+      "gist": "The chat server makes several of the classic mistakes in one request. Repair them without removing the work it has to do.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The file `server.heap` shows one request of a chat server as a list of calls. It contains all the errors you have met."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ heap server.heap --quiet",
+          "caption": "Read the damage report"
+        },
+        {
+          "type": "p",
+          "text": "Repair the file, but keep the work: the server must still write 40 bytes for the user, 128 bytes into buf and 180 bytes into msg."
+        },
+        {
+          "type": "list",
+          "items": [
+            "An overflow means the block is too small, or the write too long. Here the 40 bytes are needed.",
+            "After a free, nobody may touch the block. Move the free, or remove the late write.",
+            "Each block is freed once, exactly once."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`verify` checks the result."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "One error at a time",
+          "text": "Repair the first message, run it again, and go on. Later errors are often only a result of the first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You sort out all errors and the program is still slow, because it calls malloc a million times per second. What now?",
+          "answer": "Reserve one big block and divide it yourself, or reuse blocks. Such an allocator is called a pool or an arena."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have seen memory from the view of one program. The operating system sees all programs at once. That is the topic of the next module."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `server.heap` in nano until `verify server.heap` reports 0 errors and 0 leaks"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "user needs 40 bytes. Delete the write to buf after its free. Delete the second `free conn`. Add `free msg`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many errors does the original file have, without the leak?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eeefc7d4914ce3f555cfefa9564f428982b3f3917665255545010460a1766cfd",
+              "98a2a564f1450e7132262b85a4d0220fec27b74c78d6c40b3e25db0f647bd129"
+            ]
+          },
+          "hints": [
+            "The last line of the report counts them."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag does `verify` print for the repaired file?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "26ac88f9605eb2a80cf4ae7d602aa19c58e12624d96d849f8c06a0fe179617f6"
+            ]
+          },
+          "hints": [
+            "Four changes are enough."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You know the books of the heap, and the four ways to ruin them.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

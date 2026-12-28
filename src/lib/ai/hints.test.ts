@@ -2,17 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { ROOMS } from '../../data/majors'
 import { Shell } from '../terminal/shell'
 import { guardReply } from './guard'
-import { CANNED_REPLIES, offlineReply } from './hints'
+import { offlineReply } from './hints'
 
 const rooms = Object.values(ROOMS)
 
 describe('nothing the offline tutor says gives an answer away', () => {
-  it.each(rooms.map((r) => [r.id, r] as const))('canned replies are safe in %s', async (_id, room) => {
-    const questions = room.tasks.flatMap((t) => t.questions)
+  it.each(rooms.map((r) => [r.id, r] as const))('pasting a question of %s into the chat never brings its answer', async (_id, room) => {
     const leaks: string[] = []
-    for (const reply of CANNED_REPLIES) {
-      const { text, redactions } = await guardReply(reply, questions)
-      if (redactions) leaks.push(text)
+    for (const [i, task] of room.tasks.entries()) {
+      for (const q of task.questions.filter((x) => x.kind !== 'none')) {
+        for (const ask of [q.prompt, q.prompt.toLowerCase(), `explain ${q.prompt.slice(0, 40)}`]) {
+          const reply = offlineReply(ask, { room, task, taskNumber: i + 1, solved: new Set(), selection: null, terminalTail: '', majorName: null }, { hintIndex: {} })
+          // The question is repeated word for word, and "BFS or DFS?" names its own answer.
+          const { text, redactions } = await guardReply(reply.replace(/^Let's look at question \d+: \*[^]*?\*\n\n/, ''), [q])
+          if (redactions) leaks.push(`${q.id}: ${text}`)
+        }
+      }
     }
     expect(leaks).toEqual([])
   })

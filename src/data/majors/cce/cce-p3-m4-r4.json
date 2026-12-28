@@ -1,0 +1,529 @@
+{
+  "id": "cce-p3-m4-r4",
+  "code": "CCE 34",
+  "title": "Packet Analysis with Wireshark",
+  "subtitle": "Look over the network's shoulder",
+  "description": "Learn to filter thousands of packets down to the few that matter, follow a conversation, and find out what a new camera tells the world.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Wireshark",
+    "Packets",
+    "Analysis"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "capture-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to capture-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "capture-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "camera.pcap": "{\"pcap\": 1, \"macs\": {\"192.168.60.21\": \"02:00:5e:21:00:21\", \"192.168.60.10\": \"02:00:5e:21:00:10\", \"192.168.60.33\": \"02:00:5e:21:00:33\", \"*\": \"02:00:5e:21:00:01\"}}\n[0.05,\"ARP\",\"02:00:5e:21:00:21\",\"ff:ff:ff:ff:ff:ff\",null,null,null,null,\"Who has 192.168.60.1? Tell 192.168.60.21\",{\"arp.opcode\":1,\"arp.src.hw_mac\":\"02:00:5e:21:00:21\",\"arp.src.proto_ipv4\":\"192.168.60.21\",\"arp.dst.hw_mac\":\"00:00:00:00:00:00\",\"arp.dst.proto_ipv4\":\"192.168.60.1\",\"eth.src\":\"02:00:5e:21:00:21\",\"eth.dst\":\"ff:ff:ff:ff:ff:ff\"}]\n[0.0506,\"ARP\",\"02:00:5e:21:00:01\",\"02:00:5e:21:00:21\",null,null,null,null,\"192.168.60.1 is at 02:00:5e:21:00:01\",{\"arp.opcode\":2,\"arp.src.hw_mac\":\"02:00:5e:21:00:01\",\"arp.src.proto_ipv4\":\"192.168.60.1\",\"arp.dst.hw_mac\":\"02:00:5e:21:00:21\",\"arp.dst.proto_ipv4\":\"192.168.60.21\",\"eth.src\":\"02:00:5e:21:00:01\",\"eth.dst\":\"02:00:5e:21:00:21\"}]\n[0.1006,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49166,53,null,null,\"Standard query 0x403f A pool.ntp.example\",{\"dns.qry.name\":\"pool.ntp.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x403f\"}]\n[0.1186,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49166,null,null,\"Standard query response 0x403f A pool.ntp.example A 198.51.100.9\",{\"dns.qry.name\":\"pool.ntp.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0x403f\",\"dns.a\":[\"198.51.100.9\"]}]\n[0.1386,\"NTP\",\"192.168.60.21\",\"198.51.100.9\",123,123,null,48,\"NTP Version 4, client\"]\n[0.1686,\"NTP\",\"198.51.100.9\",\"192.168.60.21\",123,123,null,48,\"NTP Version 4, server\"]\n[0.2186,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"S\"]\n[0.2386,\"TCP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"SA\"]\n[0.2389,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"A\"]\n[0.2399,\"HTTP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"PA\",\"GET / HTTP/1.1\\nHost: 192.168.60.21\\nUser-Agent: Mozilla/5.0\\n\\n\",\"GET / HTTP/1.1\",{\"http.request\":1,\"http.request.method\":\"GET\",\"http.request.uri\":\"/\",\"http.host\":\"192.168.60.21\",\"http.user_agent\":\"Mozilla/5.0\"}]\n[0.2549,\"TCP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"A\"]\n[0.2699,\"HTTP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"PA\",\"HTTP/1.1 200 OK\\nContent-Type: text/html\\nContent-Length: 61\\n\\n<title>EyeCam 200</title><form action=\\\"/login\\\" method=\\\"post\\\">\",\"HTTP/1.1 200 OK  (text/html)\",{\"http.response\":1,\"http.response.code\":200,\"http.file_data\":\"<title>EyeCam 200</title><form action=\\\"/login\\\" method=\\\"post\\\">\"}]\n[0.2703,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"A\"]\n[0.2713,\"HTTP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"PA\",\"POST /login HTTP/1.1\\nHost: 192.168.60.21\\nUser-Agent: Mozilla/5.0\\nContent-Length: 30\\n\\nuser=admin&password=Ko4la-Keks\",\"POST /login HTTP/1.1  (application/x-www-form-urlencoded)\",{\"http.request\":1,\"http.request.method\":\"POST\",\"http.request.uri\":\"/login\",\"http.host\":\"192.168.60.21\",\"http.user_agent\":\"Mozilla/5.0\",\"http.file_data\":\"user=admin&password=Ko4la-Keks\"}]\n[0.2863,\"TCP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"A\"]\n[0.3013,\"HTTP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"PA\",\"HTTP/1.1 302 Found\\nLocation: /live\\nSet-Cookie: session=81c2f0\\nContent-Length: 0\\n\\n\",\"HTTP/1.1 302 Found  (text/plain)\",{\"http.response\":1,\"http.response.code\":302}]\n[0.3017,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"A\"]\n[0.3027,\"HTTP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"PA\",\"GET /live HTTP/1.1\\nHost: 192.168.60.21\\nUser-Agent: Mozilla/5.0\\nCookie: session=81c2f0\\n\\n\",\"GET /live HTTP/1.1\",{\"http.request\":1,\"http.request.method\":\"GET\",\"http.request.uri\":\"/live\",\"http.host\":\"192.168.60.21\",\"http.user_agent\":\"Mozilla/5.0\",\"http.cookie\":\"session=81c2f0\"}]\n[0.3177,\"TCP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"A\"]\n[0.3327,\"HTTP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"PA\",\"HTTP/1.1 200 OK\\nContent-Type: text/html\\nContent-Length: 27\\n\\n<h1>Live picture: yard</h1>\",\"HTTP/1.1 200 OK  (text/html)\",{\"http.response\":1,\"http.response.code\":200,\"http.file_data\":\"<h1>Live picture: yard</h1>\"}]\n[0.3331,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"A\"]\n[0.3431,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"FA\"]\n[0.3631,\"TCP\",\"192.168.60.21\",\"192.168.60.33\",80,52110,\"FA\"]\n[0.3634,\"TCP\",\"192.168.60.33\",\"192.168.60.21\",52110,80,\"A\"]\n[0.7634,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49320,53,null,null,\"Standard query 0xd8f9 A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xd8f9\"}]\n[0.7814,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49320,null,null,\"Standard query response 0xd8f9 No such name A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":3,\"dns.id\":\"0xd8f9\"}]\n[1.1814,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49334,53,null,null,\"Standard query 0x1567 A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x1567\"}]\n[1.1994,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49334,null,null,\"Standard query response 0x1567 No such name A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":3,\"dns.id\":\"0x1567\"}]\n[1.5994,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49348,53,null,null,\"Standard query 0x51d5 A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x51d5\"}]\n[1.6174,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49348,null,null,\"Standard query response 0x51d5 No such name A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":3,\"dns.id\":\"0x51d5\"}]\n[2.0174,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49362,53,null,null,\"Standard query 0x8e43 A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0x8e43\"}]\n[2.0354,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49362,null,null,\"Standard query response 0x8e43 No such name A time.eyecam.example\",{\"dns.qry.name\":\"time.eyecam.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":3,\"dns.id\":\"0x8e43\"}]\n[2.0854,\"DNS\",\"192.168.60.33\",\"192.168.60.1\",49376,53,null,null,\"Standard query 0xcab1 A mail.office.example\",{\"dns.qry.name\":\"mail.office.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xcab1\"}]\n[2.1034,\"DNS\",\"192.168.60.1\",\"192.168.60.33\",53,49376,null,null,\"Standard query response 0xcab1 A mail.office.example A 198.51.100.40\",{\"dns.qry.name\":\"mail.office.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xcab1\",\"dns.a\":[\"198.51.100.40\"]}]\n[2.1534,\"TCP\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"S\"]\n[2.1734,\"TCP\",\"198.51.100.40\",\"192.168.60.33\",443,52140,\"SA\"]\n[2.1737,\"TCP\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"A\"]\n[2.1937,\"TLSv1.3\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"PA\",517,\"Client Hello (SNI=mail.office.example)\",{\"tls.handshake.extensions_server_name\":\"mail.office.example\",\"tls.handshake.type\":1}]\n[2.2137,\"TLSv1.3\",\"198.51.100.40\",\"192.168.60.33\",443,52140,\"PA\",1200,\"Server Hello, Change Cipher Spec, Application Data\",{\"tls.handshake.type\":2}]\n[2.4137,\"TLSv1.3\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"PA\",1303,\"Application Data\"]\n[2.4337,\"TCP\",\"198.51.100.40\",\"192.168.60.33\",443,52140,\"A\"]\n[2.6337,\"TLSv1.3\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"PA\",992,\"Application Data\"]\n[2.6537,\"TCP\",\"198.51.100.40\",\"192.168.60.33\",443,52140,\"A\"]\n[2.8537,\"TLSv1.3\",\"192.168.60.33\",\"198.51.100.40\",52140,443,\"PA\",1078,\"Application Data\"]\n[2.8737,\"TCP\",\"198.51.100.40\",\"192.168.60.33\",443,52140,\"A\"]\n[2.9237,\"DNS\",\"192.168.60.21\",\"192.168.60.1\",49467,53,null,null,\"Standard query 0xd37c A ingest.eyecam-cloud.example\",{\"dns.qry.name\":\"ingest.eyecam-cloud.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":0,\"dns.id\":\"0xd37c\"}]\n[2.9417,\"DNS\",\"192.168.60.1\",\"192.168.60.21\",53,49467,null,null,\"Standard query response 0xd37c A ingest.eyecam-cloud.example A 203.0.113.84\",{\"dns.qry.name\":\"ingest.eyecam-cloud.example\",\"dns.qry.type\":\"A\",\"dns.flags.response\":1,\"dns.flags.rcode\":0,\"dns.id\":\"0xd37c\",\"dns.a\":[\"203.0.113.84\"]}]\n[2.9917,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"S\"]\n[3.0117,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"SA\"]\n[3.012,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"A\"]\n[3.022,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",\"HELLO model=EyeCam200 serial=EC2-00417\\nNOTE THM{plaintext_is_a_postcard}\\nWIFI ssid=Workshop key=*********\\n\"]\n[3.062,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"PA\",\"OK 60\\n\"]\n[4.062,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1215]\n[4.092,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[5.092,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1321]\n[5.122,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[6.122,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1123]\n[6.152,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[7.152,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1342]\n[7.182,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[8.182,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1295]\n[8.212,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[9.212,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1186]\n[9.242,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[10.242,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1303]\n[10.272,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[11.272,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1371]\n[11.302,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[12.302,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1296]\n[12.332,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[13.332,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1213]\n[13.362,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[14.362,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1257]\n[14.392,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[15.392,\"TCP\",\"192.168.60.21\",\"203.0.113.84\",41002,8090,\"PA\",1293]\n[15.422,\"TCP\",\"203.0.113.84\",\"192.168.60.21\",8090,41002,\"A\"]\n[16.422,\"ICMP\",\"192.168.60.10\",\"192.168.60.21\",null,null,null,null,\"Echo (ping) request  id=0x1a2b, seq=1, ttl=64\",{\"icmp.type\":8,\"icmp.seq\":1,\"ip.ttl\":64}]\n[16.434,\"ICMP\",\"192.168.60.21\",\"192.168.60.10\",null,null,null,null,\"Echo (ping) reply    id=0x1a2b, seq=1, ttl=64\",{\"icmp.type\":0,\"icmp.seq\":1,\"ip.ttl\":64}]\n[17.434,\"ICMP\",\"192.168.60.10\",\"192.168.60.21\",null,null,null,null,\"Echo (ping) request  id=0x1a2b, seq=2, ttl=64\",{\"icmp.type\":8,\"icmp.seq\":2,\"ip.ttl\":64}]\n[17.446,\"ICMP\",\"192.168.60.21\",\"192.168.60.10\",null,null,null,null,\"Echo (ping) reply    id=0x1a2b, seq=2, ttl=64\",{\"icmp.type\":0,\"icmp.seq\":2,\"ip.ttl\":64}]\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Seeing Packets",
+      "gist": "A capture tool copies every packet that passes your network card. A switch only sends you your own traffic, so you have to choose the place well.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Capture at the right place",
+            "Write display filters",
+            "Follow a conversation from start to end",
+            "Judge what a device sends out"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Wireshark** shows every packet that reaches your network card, field by field, with the meaning of each byte. It is free, and network engineers all over the world use it. Its window has three parts: the list of packets, the details of the selected one, and the raw bytes."
+        },
+        {
+          "type": "p",
+          "text": "Its little brother for the terminal is called **tshark**. It understands the same filters, and that is what you use here. What you learn works in both."
+        },
+        {
+          "type": "p",
+          "text": "Where do you capture? A switch sends you only frames that are meant for you, and broadcasts. To see the traffic of other devices you need"
+        },
+        {
+          "type": "list",
+          "items": [
+            "a **mirror port**: the switch copies the traffic of one port to yours,",
+            "a **tap**: a small box in the cable,",
+            "or the router itself."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap | head -12"
+        },
+        {
+          "type": "p",
+          "text": "The columns: number, time in seconds, source, destination, protocol, length, summary. Files with captures usually end in `.pcap` or `.pcapng`."
+        },
+        {
+          "type": "callout",
+          "variant": "ethics",
+          "title": "Your own network only",
+          "text": "A capture shows what people read, write and enter. Record only networks that you are responsible for, and only as much as you need."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You plug your laptop into a switch, start Wireshark, and see almost nothing. Is it broken?",
+          "answer": "No. The switch does its job and sends the traffic of others only to them."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call the switch port that gets a copy of the traffic of another port?",
+          "kind": "answer",
+          "format": "****** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4c63062b4d859ab89dc7fc76e425006bb7553a5370555a3ba0f06298cec74da8",
+              "1fdd537de41de1cd159076598bf0014bbacb6570ea458ad0810e776de1ba6de1",
+              "5c72c648e437d2adac09df16bb5d6903ba5915f6f8d0b46ad31357f349d12c0d",
+              "701add3d363247bc0749107d3ecf72bc3482061b03dd68f0293f724deaba4afa",
+              "165b8fa3726216a09580fef44821abce2b53bd7670f3cafea3192e09467c0aca",
+              "2a287ee047caadd27c1dd7fd8efb6e77aef986656705492c2ce766f92cffd59d"
+            ]
+          },
+          "hints": [
+            "Like in the bathroom."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many packets does the file `camera.pcap` contain?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c91571d5951b44245fe366ff9bc9f96f35a9a70d1a91f29e8e3d9a8c4966cdbd"
+            ]
+          },
+          "hints": [
+            "One line per packet."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Filter Language",
+      "gist": "A filter is a condition on named fields. Combine conditions with and, or and not, and start with the protocol or the address.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody reads thousands of packets. You write a **display filter**, a condition for the packets you want to see:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Filter",
+            "Shows"
+          ],
+          "rows": [
+            [
+              "`dns`",
+              "only this protocol"
+            ],
+            [
+              "`ip.addr == 192.168.60.21`",
+              "from **or** to this address"
+            ],
+            [
+              "`ip.src == 192.168.60.21`",
+              "only from it"
+            ],
+            [
+              "`tcp.port == 80`",
+              "source or destination port 80"
+            ],
+            [
+              "`http.request.method == \"POST\"`",
+              "forms that are being sent"
+            ],
+            [
+              "`dns.qry.name contains \"cloud\"`",
+              "part of a text"
+            ],
+            [
+              "`tcp.flags.syn == 1 && tcp.flags.ack == 0`",
+              "the start of each connection"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Combine with `&&`, `||` and `!`, and use brackets."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap -Y 'dns && ip.src == 192.168.60.21'"
+        },
+        {
+          "type": "p",
+          "text": "With `-T fields -e` you print only certain fields. That is ideal for `sort` and `uniq`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap -Y dns -T fields -e dns.qry.name | sort | uniq -c"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Two languages",
+          "text": "Filters **while capturing** use another, older language, for example `host 192.168.60.21 and port 80`. What you see here are display filters."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `ip.addr == A && tcp.port == 443 && !tls` find?",
+          "answer": "TCP packets of A on port 443 that carry no TLS, for example the handshake and pure confirmations."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Write the filter for all packets with the destination address 10.0.0.5.",
+          "kind": "answer",
+          "format": "**.*** == **.*.*.*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "35dd67f1928debb6f37f6460f40c1b51291be92ff9495d31309f6c9851a06abc",
+              "ec6baaff04c19cb775d01659d0861cbccc747d5296ff5146d3ff0ff52461d28e"
+            ]
+          },
+          "hints": [
+            "The opposite of `ip.src`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "One name was asked for four times in vain. Which one?",
+          "kind": "answer",
+          "format": "****.******.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17f179381b2188ddfb76908867087ded27c860177a865d421532b292d6f84ec8"
+            ]
+          },
+          "hints": [
+            "The answer says \"No such name\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Bigger Picture",
+      "gist": "Statistics show who talks to whom and how much. Then read the interesting conversation as one continuous text.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before you look at single packets, get an overview. In Wireshark these are in the menu \"Statistics\", in tshark behind `-z`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap -q -z io,phs\n$ tshark -r camera.pcap -q -z conv,ip"
+        },
+        {
+          "type": "p",
+          "text": "The first one shows the protocols as a tree, the second one who talked to whom."
+        },
+        {
+          "type": "p",
+          "text": "A single request is spread over many packets. **Follow stream** puts them together again. Each TCP connection has a number, `tcp.stream`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap -q -z follow,tcp,ascii,0 | head -20"
+        },
+        {
+          "type": "p",
+          "text": "The lines of the server are indented. In Wireshark both sides have different colours. Do it by a right click on a packet, \"Follow\", \"TCP Stream\"."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You see a connection with many packets marked \"Retransmission\". What does it mean?",
+          "answer": "Packets got lost and were sent again. Bad radio, a damaged cable, or an overloaded link."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "With which address did the camera (192.168.60.21) exchange the most bytes?",
+          "kind": "answer",
+          "format": "***.*.***.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cec469c70a3f877b71fd3e96c41ec9ba5316847404fe9b38ad68e898025fd27d"
+            ]
+          },
+          "hints": [
+            "The conversations are sorted by size."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does the menu entry do that joins the packets of one connection to a readable text? \"… stream\"",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "75991a27d3b4fb16fb157345c0e78a041c57cd65828f313f0e56c67c68299ad4",
+              "b48a50198f698c28213262b8d594177b55caea818dfe2c1e27a3fcb9809149fa",
+              "c0128d024e463abd7f431fa88e4caa8b5f791ac41e13af5782ee5da820d8a1fd"
+            ]
+          },
+          "hints": [
+            "You use it with a right click."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: What Does the Camera Tell?",
+      "gist": "Look at the login of the administrator, then at the connection to the unknown address, and read what goes over the line there.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A new camera hangs in the workshop. Before it may stay, you want to know what it does. The capture covers its first minutes, including the moment when a colleague logged in from their laptop."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Your report",
+          "text": "Login without encryption, pictures and Wi-Fi data in clear text to a foreign server. The camera needs its own network without internet access, or a better successor."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the login with `tshark`",
+          "Follow the connection of the camera to the internet with `tshark`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Forms are sent with the method POST. The field `http.file_data` holds their content.",
+          "Which connections does the camera itself start? `ip.src == 192.168.60.21 && tcp.flags.syn == 1 && tcp.flags.ack == 0`",
+          "`-T fields -e tcp.stream` tells you the number for \"follow\"."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "With which password did the colleague log in?",
+          "kind": "answer",
+          "format": "*****-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e3affc041f8e7b6bf464cf7849d75af013cd22763c870cb528e343b37554f18e"
+            ]
+          },
+          "hints": [
+            "Filter for `http.request.method == \"POST\"` and print `http.file_data`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "To which port on the internet does the camera connect?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3f2fbfc02a976ef00bb0af3a5765f2bc666666c27e8bca409fba29f8455b1e8c"
+            ]
+          },
+          "hints": [
+            "It isn't one of the usual ones."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does the camera send there?",
+          "kind": "flag",
+          "format": "THM{*********_**_*_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8cc0709d299bd6b2a0c8557790285c7ac4c721f6f8a8e81e9d68be0d135c5361"
+            ]
+          },
+          "hints": [
+            "Find the number of the stream and follow it."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What is the camera's serial number?",
+          "kind": "answer",
+          "format": "***-*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f7fb43c0df9d7733191e146945b0b18ffd4edbcba64ec9b555ba27184731d34c"
+            ]
+          },
+          "hints": [
+            "It is in the greeting of the same conversation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "When Everything Is Encrypted",
+      "gist": "Encryption hides the content but not the envelope: addresses, times, sizes and often the name of the server remain visible, and that alone says a lot.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Today most traffic is protected by TLS. Then you see \"Application Data\" and nothing else:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r camera.pcap -Y tls | head -4"
+        },
+        {
+          "type": "p",
+          "text": "What remains visible is the **metadata**: who, when, how much, how often. And in the first message, the **Client Hello**, there is usually the name of the server in clear text, the **SNI**."
+        },
+        {
+          "type": "p",
+          "text": "That is enough for a lot of answers. A printer that sends 2 GB abroad every night is suspicious, even if you can't read a single byte."
+        },
+        {
+          "type": "p",
+          "text": "Good questions for any capture:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Who talks to whom, and is that expected?",
+            "Which names are looked up?",
+            "Is there something readable that shouldn't be?",
+            "What happens regularly, for example every 60 seconds?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A computer asks for `x7f3k2.example`, `p0w9sd.example`, `m2nn1a.example` and so on, and none of them exists. What could that be?",
+          "answer": "Possibly malware that tries out calculated names to find its control server."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know chips, signals and networks. Now you program the small computers in between."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the name of the server that the laptop reached through TLS?",
+          "kind": "answer",
+          "format": "****.******.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fe409f78d9469e02b39a2543f2fdb38f57c630ee3df6bd215bcb44dc88339c2b"
+            ]
+          },
+          "hints": [
+            "The field is called `tls.handshake.extensions_server_name`."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call the information about a conversation without its content?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b86b39bea1f59ca4b729d969902e72eed213be16dccbe91fbe2f8c55f46814a5",
+              "fd185ec0a91033395ece30fcc74bf728d9f7312256bff5c930b999e81da6e9c0"
+            ]
+          },
+          "hints": [
+            "Data about data."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I read a conversation that nobody meant for me.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

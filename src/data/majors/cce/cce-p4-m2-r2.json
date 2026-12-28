@@ -1,0 +1,528 @@
+{
+  "id": "cce-p4-m2-r2",
+  "code": "CCE 40",
+  "title": "SPI & I2C Protocol Analysis",
+  "subtitle": "How chips whisper to each other",
+  "description": "Compare the two most common buses on a circuit board, decode an address bit by bit, and pull a secret out of the traffic between two chips.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "SPI",
+    "I2C",
+    "Logic analyser"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "hardware-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to hardware-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "hardware-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "i2c.txt": "Start\nAddress write: 48\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 48\nACK\nData read: 19\nACK\nData read: 80\nNACK\nStop\nStart\nAddress write: 3C\nNACK\nStop\nStart\nAddress write: 50\nACK\nData write: 00\nACK\nStart repeat\nAddress read: 50\nACK\nData read: 54\nACK\nData read: 48\nACK\nData read: 4D\nACK\nData read: 7B\nACK\nData read: 63\nACK\nData read: 68\nACK\nData read: 69\nACK\nData read: 70\nACK\nData read: 73\nACK\nData read: 5F\nACK\nData read: 68\nACK\nData read: 61\nACK\nData read: 76\nACK\nData read: 65\nACK\nData read: 5F\nACK\nData read: 6E\nACK\nData read: 6F\nACK\nData read: 5F\nACK\nData read: 73\nACK\nData read: 65\nACK\nData read: 63\nACK\nData read: 72\nACK\nData read: 65\nACK\nData read: 74\nACK\nData read: 73\nACK\nData read: 7D\nNACK\nStop\n",
+          "spi.txt": "# MOSI MISO, one byte per line\n# CS falls\n9F FF\nFF EF\nFF 40\nFF 18\n# CS rises\n# CS falls\n05 FF\nFF 00\n# CS rises\n# CS falls\n03 FF\n01 FF\nF0 FF\n00 FF\nFF 73\nFF 73\nFF 69\nFF 64\nFF 3D\nFF 57\nFF 65\nFF 72\nFF 6B\nFF 73\nFF 74\nFF 61\nFF 74\nFF 74\nFF 3B\nFF 6B\nFF 65\nFF 79\nFF 3D\nFF 42\nFF 69\nFF 72\nFF 6B\nFF 65\nFF 2D\nFF 34\nFF 31\nFF 2D\nFF 4E\nFF 6F\nFF 72\nFF 64\nFF 3B\n# CS rises\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Two Ways to Share",
+      "gist": "One bus uses two wires for everybody and calls each chip by its address. The other is much faster but needs an extra wire for every chip.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Choose the right bus for a task",
+            "Decode an I²C address from the signal",
+            "Recognise the most important flash commands",
+            "Extract data from a recording"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A UART connects exactly two devices. On a circuit board, one processor talks to many chips. Two buses do this job, both with a clock wire (they are **synchronous**):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "I²C",
+            "SPI"
+          ],
+          "rows": [
+            [
+              "Wires",
+              "2: SDA (data), SCL (clock)",
+              "4: MOSI, MISO, SCK (clock), CS"
+            ],
+            [
+              "Choosing a chip",
+              "by its **address**",
+              "by its own **CS** wire"
+            ],
+            [
+              "Speed",
+              "100 kHz to 1 MHz",
+              "10 to 100 MHz"
+            ],
+            [
+              "Both directions at once",
+              "no",
+              "yes"
+            ],
+            [
+              "Typical chips",
+              "sensors, clocks, small EEPROMs",
+              "flash memory, displays, SD cards"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The processor is the **controller**. It starts every conversation and produces the clock. The chips are its **targets**. (Older papers say master and slave.)"
+        },
+        {
+          "type": "p",
+          "text": "With SPI, three wires are shared, and each chip needs one more: chip select. Five chips mean 3 + 5 = 8 wires. With I²C it is always two."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You connect a display with 60 pictures per second. Which bus?",
+          "answer": "SPI. I²C is far too slow for pictures."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many wires does the I²C bus need, no matter how many chips there are (without power and ground)?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "179fb5dc22d14b1c314840a0b968e290e8bb2dabdada876107c43456bd2f420f",
+              "06617f1e0ed5638b74dce985779e333d6ef01f0a542d97e2e7a7cf4515e0d785"
+            ]
+          },
+          "hints": [
+            "SDA and SCL."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many signal wires do you need to connect three SPI chips to one processor?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "db036f6234dd239f1432580cf04bbc50697bb7fe6bbfc224e09f2d5658a674e7",
+              "a5869d6f700bd4600607b544ed6b1775f177ffcd66feba4088dccd5d58ada5e3"
+            ]
+          },
+          "hints": [
+            "Three shared ones and one CS per chip."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "I²C Bit by Bit",
+      "gist": "A start signal, seven address bits, one bit for the direction, and then the called chip answers by pulling the line down.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "On an I²C bus the lines rest high. Resistors pull them up, and chips can only pull them **down**. A transaction looks like this:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Start**: SDA falls while SCL is high.",
+            "**7 address bits**, the highest first, then one bit for the direction: **0 = write, 1 = read**.",
+            "**ACK**: in the ninth clock the called chip pulls SDA down. \"I'm here.\" If the line stays high, that is a **NACK**: nobody answers.",
+            "**Data bytes**, each followed by ACK or NACK.",
+            "**Stop**: SDA rises while SCL is high."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "In this example the bits are read whenever the clock is high:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "SDA   1 0 0 1 0 0 0  1  0\n      `-----------´  |  ACK\n        address     read"
+        },
+        {
+          "type": "p",
+          "text": "`1001000` is 0x48, a typical temperature sensor. To read a value, you first write the number of the register you want, then start again and read. This second start is called **repeated start**."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Two ways to write an address",
+          "text": "Some datasheets append the direction bit to the address and say 0x90/0x91 instead of 0x48. If a chip doesn't answer, try half of the number."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two identical sensors have the same address. What now?",
+          "answer": "Many chips have pins that change the lowest address bits. Otherwise you need a second bus or a switch chip."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "On the line you read `1 0 1 0 0 0 1 0` and then an ACK. What is the 7-bit address? (0x and two digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ccf29d9fda543cb52a4abdfc732b413e9a203bbdc4401bcfc4d032120b48505a",
+              "71b4da227b7a1ad55e042304bf94a90ba9e3a645bf78d8b7bbec5afd52fa9aea"
+            ]
+          },
+          "hints": [
+            "Take the first seven bits: 1010001."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "The controller wants to **read** from the chip with the address 0x50. Which byte does it send first? (0x and two digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "69435922f818d93a4528ab7825486683cc2a198e5101d4e8d115221124e9599d",
+              "a609eb4dfa4423005539cd9b47d3fb79088827afc6feecdb6d311dcecc617a61"
+            ]
+          },
+          "hints": [
+            "Move the seven address bits one place to the left and put the direction bit at the end."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "SPI and Flash Memory",
+      "gist": "While the select line is low, one bit goes out and one comes in with every clock. Flash chips understand a handful of commands that are the same nearly everywhere.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "SPI has no addresses and no confirmation. As soon as the controller pulls **CS** low, the chip listens. With every clock one bit goes to the chip on **MOSI**, and one comes back on **MISO** at the same time."
+        },
+        {
+          "type": "p",
+          "text": "The most important SPI chip is the **flash memory**. In it lies the firmware of routers, cameras and mainboards. The commands are the same for nearly all makers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`9F`",
+              "who are you? (JEDEC ID, 3 bytes answer)"
+            ],
+            [
+              "`03` + 3 address bytes",
+              "read from this address on"
+            ],
+            [
+              "`05`",
+              "read status"
+            ],
+            [
+              "`06`",
+              "allow writing"
+            ],
+            [
+              "`20` + address",
+              "erase 4 KB"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -8 spi.txt"
+        },
+        {
+          "type": "p",
+          "text": "The controller sends `9F`. During the next three bytes it sends only filler (`FF`), and the chip answers `EF 40 18`. EF is the maker Winbond, `18` stands for 2^24 bytes: 16 MB."
+        },
+        {
+          "type": "p",
+          "text": "There are four **modes** that differ in the clock: does it rest low or high, and at which edge are the bits read? Flash chips usually understand mode 0 and mode 3."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the controller have to send something in order to receive?",
+          "answer": "It produces the clock only while sending. Without a clock no bit comes back."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which command asks a flash chip for its identification? (two hexadecimal digits)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7e4a5e911512c97a2db3efb3a862f8f3b3cede83305a6d1294fff8c812e3c584",
+              "d2b606556c9940b2ba389cb66a02fb195867ed6200b7e8a8cb3041fbfd2e03ce"
+            ]
+          },
+          "hints": [
+            "First row of the table."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "The last byte of the identification is `17`. How many MB does this chip have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1cbc4a90fe4769c0cd0d0979723c3a0e1451b34d7e4c13a40328e33a6266ebbf",
+              "75305d7d6de9b37caf98921cefd6e5a4e3cd2a61f069160d7efc844d2319ee43"
+            ]
+          },
+          "hints": [
+            "0x17 is 23. 2 to the power of 23 bytes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Listening to the Board",
+      "gist": "Collect the bytes that one chip returned and turn them into text. In the second file, skip the command and its address, then read the answer column.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You attached a logic analyser to the board of a garage door opener and let it decode both buses. `i2c.txt` holds the I²C traffic, `spi.txt` the SPI traffic."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -20 i2c.txt"
+        },
+        {
+          "type": "p",
+          "text": "Three chips are being called. One isn't there."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Analyse the conversations in `i2c.txt`",
+          "Read the configuration in `spi.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep Address i2c.txt | sort | uniq -c` shows who was called.",
+          "The chip at 0x50 is an EEPROM. Take all \"Data read\" after its address, keep only the digits, and send them through `xxd -r -p`.",
+          "In `spi.txt`, the read command is `03 01 F0 00`. The second column after that is the content."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which address got no answer? (0x and two digits)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2ea86db7082c7bc6453f5238e4533913b508a725c0fbb2b977a40db0525c7a61",
+              "e00d49eb6b1a4fe9b6f10f16484e0fbaeb8961f162914278930f290f5e744339"
+            ]
+          },
+          "hints": [
+            "Look for a NACK right after an address."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does the EEPROM contain (a flag)?",
+          "kind": "flag",
+          "format": "THM{*****_****_**_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "a449c848fc089b5351e742e077cb227d5a609bbebc3eb216027a8ab56fe571ed"
+            ]
+          },
+          "hints": [
+            "`sed -n '/read: 50/,$p' i2c.txt` prints everything from that line on."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "From which address in the flash does the controller read? (0x and six digits)",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5de83e8c6f05659bc2946db99fcda9f8a79badf47f94d934f40b1d9b0ce9f0cd",
+              "f4efb48f4a83a966021f56a559151ec23a66e3c418fa33725d938689e0cc9d54",
+              "981e8a0863f5d2e0f3a8444071fc8996a40e5cbf0ccbca23f5a9abc2f35a9be9"
+            ]
+          },
+          "hints": [
+            "The three bytes after the command 03."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What is the Wi-Fi password in the flash?",
+          "kind": "answer",
+          "format": "*****-**-****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dae9ce4832cefec4802d5f7e2d8ce994282091b5f4f3fd9f09d438a7c3e220f6"
+            ]
+          },
+          "hints": [
+            "Second column of all lines after the address."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Secrets on the Board",
+      "gist": "Whatever travels between two chips can be read with cheap tools. Secrets belong inside a chip, and stored data should be encrypted with a key that never leaves it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You needed nothing but a clip and a cheap logic analyser. No password was cracked. The traffic between chips on a board is almost never encrypted."
+        },
+        {
+          "type": "p",
+          "text": "What helps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Keep secrets inside.** Many microcontrollers have a protected area for keys. A **secure element** is a small extra chip that calculates with a key but never gives it away.",
+            "**Encrypt the flash.** Then the bus only carries scrambled data. The key lies in the processor.",
+            "**A key per device.** If one is opened, the others stay safe."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The same access also works in the other direction. If a device loads its program from an external flash without checking it, somebody can exchange it. How a device can verify its own program is the topic of secure boot, later in this phase."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A maker pours the whole board into black resin. Good protection?",
+          "answer": "It costs the attacker time, no more. Resin can be removed. It is an additional hurdle, not a replacement for encryption."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The bus in your car."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the small chip called that calculates with a key and never reveals it? (two words)",
+          "kind": "answer",
+          "format": "****** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d19f47162bf483877fa05078ae43c2741f2d8e7caf9ac227830fe4348abf926",
+              "3c43f2553f9ae2f4711f0dcc2b931ce41592db7a2b136b5523fc1e7e45cfac85",
+              "357e2d2ca493659aee850ac00bfe7e29295f7f7ff4f4cd0b3c163fe7afb4b354"
+            ]
+          },
+          "hints": [
+            "It is in bold."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Is the traffic between two chips on a normal board encrypted? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "702be32d98aa9eab941455e9d795a63f01532909683b375311739159610a1d6c"
+            ]
+          },
+          "hints": [
+            "You just read it."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I overheard a conversation between two chips.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

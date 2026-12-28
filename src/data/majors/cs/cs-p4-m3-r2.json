@@ -1,0 +1,467 @@
+{
+  "id": "cs-p4-m3-r2",
+  "code": "CS 49",
+  "title": "The Secure SDLC",
+  "subtitle": "Security from the first day",
+  "description": "A hole that is found at the desk costs an hour. The same hole in a running system costs weeks. See the numbers for yourself, and turn a red pipeline green.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Software engineering",
+    "Security",
+    "Automation"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "sdlc-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to sdlc-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "sdlc-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "bugs.csv     27 bugs: where they were made, where they were found, hours to repair\nwhen         asks which check belongs to which phase\napp/         a small program\nci           runs all automatic checks on app/\n",
+          "bugs.csv": "bug,made_in,found_in,hours\nB01,design,operation,42\nB02,design,testing,10\nB03,design,operation,33\nB04,design,coding,4\nB05,design,design,1\nB06,design,design,1\nB07,coding,coding,4\nB08,design,design,1\nB09,design,coding,2\nB10,design,coding,3\nB11,coding,operation,57\nB12,design,testing,10\nB13,coding,coding,3\nB14,design,design,1\nB15,design,coding,3\nB16,coding,coding,3\nB17,coding,testing,11\nB18,coding,testing,8\nB19,coding,operation,50\nB20,design,coding,2\nB21,design,design,1\nB22,coding,operation,48\nB23,coding,testing,12\nB24,coding,testing,9\nB25,coding,testing,10\nB26,design,operation,40\nB27,design,coding,3\n",
+          "app": {
+            "config.py": "import os\n\nDEBUG = True\nDB_HOST = \"db.school.example\"\nDB_USER = \"library\"\nDB_PASSWORD = \"Winter2026!\"\n",
+            "requirements.txt": "webkit-mini==1.8.2\npicturekit==2.1.0\n",
+            "main.py": "import config\n\nprint(\"library on\", config.DB_HOST)\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "when": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'In which phase? requirements, design, coding, testing or operation':\n    print('In which phase? requirements, design, coding, testing or operation')\nfor ask, want in [('You think about attackers and draw trust boundaries.', 'design'), ('You write down that passwords must be stored as slow hashes.', 'requirements'), ('A program checks every change of the source code for dangerous functions.', 'coding'), ('Specialists attack the finished program before the opening.', 'testing'), ('You install updates and read the logs.', 'operation')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{the_right_check_at_the_right_time}')\n",
+      "ci": "import re, sys\ndef rd(n):\n    try: return open(n).read()\n    except OSError: print(f'ci: {n} is missing'); sys.exit(1)\nc = re.sub(r'(?m)#.*$', '', rd('app/config.py')); q = rd('app/requirements.txt'); bad = 0\ndef gate(name, ok, why):\n    global bad\n    print(f'{name:<14}' + ('passed' if ok else 'FAILED   ' + why))\n    if not ok: bad += 1\ngate('unit tests', True, '')\ngate('secrets', not re.search(r'(?i)(password|token|key)\\w*\\s*=\\s*[\"\\']', c) and re.search(r'DB_PASSWORD\\s*=\\s*os\\.(environ|getenv)', c) is not None, 'app/config.py: a password in the source code. Read it with os.environ[\"DB_PASSWORD\"]')\ngate('settings', re.search(r'(?m)^DEBUG\\s*=\\s*False', c) is not None, 'app/config.py: DEBUG shows internal details to every visitor')\nm = re.search(r'(?m)^picturekit==(\\d+)\\.(\\d+)\\.(\\d+)', q)\ngate('dependencies', m is not None and [int(m.group(i)) for i in (1, 2, 3)] >= [2, 1, 4], 'app/requirements.txt: picturekit has a known hole, repaired in version 2.1.4')\nprint()\nif bad: print(f'{bad} of 4 gates failed. Nothing is delivered.'); sys.exit(1)\nprint('All gates passed. The program is delivered.'); print('THM{green_before_it_goes_live}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Later Is More Expensive",
+      "gist": "The longer a mistake stays hidden, the more work is built on top of it. A look at real repair times shows how steep the difference is.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Show with numbers why early checks are worth it",
+            "Assign security work to the phases of a project",
+            "Read the result of an automatic pipeline",
+            "Repair what it complains about"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every program goes through phases: **requirements, design, coding, testing, operation**. Together they form the **software development life cycle**, SDLC for short."
+        },
+        {
+          "type": "p",
+          "text": "For a long time, security came at the very end. A week before the opening, somebody ran a test, found forty holes, and everybody was unhappy."
+        },
+        {
+          "type": "p",
+          "text": "Why is that so expensive? A mistake in the design that is noticed in the design costs an eraser. If it is noticed in operation, you must change the code, test everything again, deliver updates, and tell the customers why their data is gone."
+        },
+        {
+          "type": "p",
+          "text": "A team wrote down every bug of one year:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 bugs.csv",
+          "caption": "Bug, made in, found in, hours to repair"
+        },
+        {
+          "type": "p",
+          "text": "The answer is called **shift left**: move the checks towards the beginning. On a time line, that is to the left."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the average number of hours for each phase in `bugs.csv`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk -F, 'NR > 1 { s[$3] += $4; n[$3]++ } END { for (p in s) print p, s[p] / n[p] }' bugs.csv`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many hours did a bug take on average if it was found in operation?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a733e9c5f7adce75d916a113bc4fd61a94b574e64fe74b907cbe730fde17a60f"
+            ]
+          },
+          "hints": [
+            "Only the lines whose third column says operation."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "And if it was found while coding?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58e54549a93b72f67e150d50c001a7b787082ed92ec0eadb7d778ba6a795554e",
+              "d2e71ec72e81d643c0fd7a99dc13d8007ced37a43d11c4867e7d43a5d40dfa7d"
+            ]
+          },
+          "hints": [
+            "The same command with another word."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "What is the idea called of moving checks to the beginning?",
+          "kind": "answer",
+          "format": "***** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4c49fc11fbb78f9f0d25456a3df30f099da11f41992dd8691009190d9b5a02be",
+              "52e20accda185b8fa9731bc25a4b944889452325c93c2d0931af9e10b4226d9b"
+            ]
+          },
+          "hints": [
+            "Two words, one of them is a direction."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Right Work at the Right Time",
+      "gist": "Each phase has its own security work, from written rules through a plan and automatic checks to updates and logs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Security isn't one big test. It is a small task in every phase:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Phase",
+            "Security work"
+          ],
+          "rows": [
+            [
+              "Requirements",
+              "write down security rules, find out which laws apply"
+            ],
+            [
+              "Design",
+              "threat model, trust boundaries, least privilege"
+            ],
+            [
+              "Coding",
+              "safe functions, a second pair of eyes, automatic checks for each change"
+            ],
+            [
+              "Testing",
+              "tests with hostile input, penetration test"
+            ],
+            [
+              "Operation",
+              "updates, logs, a plan for emergencies"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A helpful trick for the first phase is the **abuse story**. Next to \"As a member, I want to reserve a book\", write: \"As a mean classmate, I want to reserve all books in somebody else's name.\" Suddenly you know what you have to prevent."
+        },
+        {
+          "type": "p",
+          "text": "Large companies give this whole process names, such as **SSDLC**, a secure software development life cycle. A free collection of good practice comes from **OWASP**, a community for web security. Its best-known document is the **OWASP Top 10**, the ten most important risks of web applications."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Assign five tasks to the phases with `when`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which flag does `when` print?",
+          "kind": "flag",
+          "format": "THM{***_*****_*****_**_***_*****_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f2e61a9b1979477070a4d9a9328d07e10f51ad4b966a3d7c37870dba7d5dad3a"
+            ]
+          },
+          "hints": [
+            "The table has the answers. Use the names of the phases."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What do you call a story told from the point of view of somebody who wants to misuse the system?",
+          "kind": "answer",
+          "format": "***** *****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "941ce98fbd7602a39af54fe79c8c1eee530f830c86f932e6eb0376782206e9db",
+              "1d23dfb094873d81e5bba197c926c80d6ad52343cdc3ca58e5c26832176e9d30",
+              "ff014bec9a740051c77e0d833d99d81a40d7743521e914e2329d98b640b70c94",
+              "50f426db898a60fa982960c6495056bbb32adebd4d53773bc6a30b22d7aa9c89"
+            ]
+          },
+          "hints": [
+            "It is the dark twin of the user story."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Four Eyes and a Robot",
+      "gist": "Another person reads every change, and a server runs all checks automatically. If one of them fails, nothing is delivered.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two habits prevent most problems during coding."
+        },
+        {
+          "type": "p",
+          "text": "**Code review**: nobody puts a change into the main version alone. Another person reads it first. They find mistakes, and both learn something. Good reviews are small (under 400 lines) and friendly. They talk about the code, not about the person."
+        },
+        {
+          "type": "p",
+          "text": "**Continuous integration**, CI: after each change, a server builds the program and runs all checks. It never gets tired and never says \"just this once\". The steps are called a **pipeline**, and each check is a **gate**. If one gate is closed, nothing gets through."
+        },
+        {
+          "type": "p",
+          "text": "Typical gates:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "unit tests",
+            "**secret scanning**: is there a password in the code?",
+            "**static analysis**: does the code use dangerous functions?",
+            "dependencies: do we use libraries with known holes?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If delivery is automatic as well, it is called **continuous delivery**, CD."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ci",
+          "caption": "The pipeline of the library program"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Keep the pipeline fast. If it takes an hour, people will find ways around it. Ten minutes are a good limit."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `ci` and read what it complains about"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many of the four gates fail at the start?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "816e1536311af26ee8ed168d9e25a3e842fcf895d0150e935de7fb8031545634"
+            ]
+          },
+          "hints": [
+            "The last line counts them."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does CI stand for?",
+          "kind": "answer",
+          "format": "********** ***********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "34836bb6e127fa3e26cc87d2e465ad9cd2579a493d06e6e62627aefdf2bc3ca6"
+            ]
+          },
+          "hints": [
+            "The first word means \"without a break\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Turn It Green",
+      "gist": "Move the secret out of the code, switch off the mode for developers, and update the old library. Then the pipeline lets the program through.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now repair the program in the folder `app`."
+        },
+        {
+          "type": "p",
+          "text": "**The password.** It is in the source code. So everybody with access to the code knows it, and it stays in the history of Git forever, even if you delete it. It belongs into the **environment** of the server:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "DB_PASSWORD = os.environ[\"DB_PASSWORD\"]",
+          "caption": "app/config.py reads it when the program starts"
+        },
+        {
+          "type": "p",
+          "text": "And one more step that people forget: the old password is burned. Change it on the server too."
+        },
+        {
+          "type": "p",
+          "text": "**The debug mode.** During development, long error messages with code and variables are practical. For visitors, they are an instruction manual for attacks."
+        },
+        {
+          "type": "p",
+          "text": "**The library.** Look for the version in which the hole was repaired."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat app/config.py",
+          "caption": "The file with the first two problems"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Robots search public code around the clock for passwords and keys. From the moment of publishing to the first misuse, it often takes only a few minutes."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The pipeline finds what can be found automatically. The next room shows which code you shouldn't write in the first place."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `app/config.py` and `app/requirements.txt` until `ci` is satisfied"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "From which version on is the hole in picturekit repaired?",
+          "kind": "answer",
+          "format": "*.*.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "34cff753629a3f94da7e9c89d090413f36c9635c9f221fe579462a40442ebc6c"
+            ]
+          },
+          "hints": [
+            "The pipeline tells you."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which flag does the green pipeline print?",
+          "kind": "flag",
+          "format": "THM{*****_******_**_****_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9d93f44208dc28904d3574e4411c7f44cfc5348eb5b38b9d79cdb3fb96b86a8c"
+            ]
+          },
+          "hints": [
+            "Three lines need a change."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "A password was in public code for one hour. You have deleted it. What else must you do with it?",
+          "kind": "answer",
+          "format": "****** **",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0d0ecc47d810a3a15585c0f7d8b2e0168aeb3690f9cbaed46a35b0bc7fb923e6",
+              "e2dacb57ffcd86a5ecc7071ca94d6b04944efb4e93afe83053931d3217ba0355",
+              "33306200ddaa559217a51b1c238c5372ac64366d9e00f524d371f1db1066e19a",
+              "5a0a1a22a57a8f934ef34d62bd88c41dd12a4bb09ceea6c315949c70b34a4957",
+              "36c35997917784376e95f06eeccb93eabb2627600adcc024da0da5ad1652f187",
+              "afa1f4c12a5db620fe97cf47e23675818eb5750f46604649d04d9fbd8281986c"
+            ]
+          },
+          "hints": [
+            "Somebody may have copied it."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "You know which check belongs where, and why the end is the worst place for all of them.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

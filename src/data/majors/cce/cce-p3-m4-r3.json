@@ -1,0 +1,554 @@
+{
+  "id": "cce-p3-m4-r3",
+  "code": "CCE 33",
+  "title": "Wireless Fundamentals: 802.11 & Bluetooth",
+  "subtitle": "Sharing the air",
+  "description": "Learn how Wi-Fi and Bluetooth share the same frequencies, choose the best channel for a network, and decode what a Bluetooth device shouts into the room.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Wireless",
+    "Wi-Fi",
+    "Bluetooth"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "air-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to air-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "air-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "adverts.txt": "# address            signal  payload\nf4:5c:89:aa:10:02  -61 dBm  02010603030d18080948656172742d37\nc8:0f:10:22:31:9e  -80 dBm  02010605094c616d70020a04\n5e:12:aa:07:c1:44  -93 dBm  020106190954484d7b626561636f6e5f696e5f7468655f61747469637d\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "sudo iw dev wlan0 scan": "BSS a4:11:62:00:10:01(on wlan0)\n\tfreq: 2412\n\tsignal: -48.00 dBm\n\tSSID: CafeAtlas\n\tDS Parameter set: channel 1\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS a4:11:62:00:10:02(on wlan0)\n\tfreq: 2412\n\tsignal: -49.00 dBm\n\tSSID: CafeAtlas-Guest\n\tDS Parameter set: channel 1\n\tcapability: ESS\nBSS 3c:84:6a:00:22:07(on wlan0)\n\tfreq: 2437\n\tsignal: -71.00 dBm\n\tSSID: Studio42\n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: SAE\nBSS e8:48:b8:00:0c:31(on wlan0)\n\tfreq: 2437\n\tsignal: -55.00 dBm\n\tSSID: Bakery\n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS 02:9a:51:00:77:e0(on wlan0)\n\tfreq: 2437\n\tsignal: -62.00 dBm\n\tSSID: Printer-Setup\n\tDS Parameter set: channel 6\n\tcapability: ESS\nBSS 74:da:88:00:41:9f(on wlan0)\n\tfreq: 2412\n\tsignal: -77.00 dBm\n\tSSID: Lena\n\tDS Parameter set: channel 1\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS b0:95:75:00:5d:12(on wlan0)\n\tfreq: 2437\n\tsignal: -66.00 dBm\n\tSSID: \n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS 00:1f:33:00:be:4a(on wlan0)\n\tfreq: 2462\n\tsignal: -84.00 dBm\n\tSSID: OldRouter\n\tDS Parameter set: channel 11\n\tcapability: ESS Privacy\n",
+      "iw dev wlan0 scan": "BSS a4:11:62:00:10:01(on wlan0)\n\tfreq: 2412\n\tsignal: -48.00 dBm\n\tSSID: CafeAtlas\n\tDS Parameter set: channel 1\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS a4:11:62:00:10:02(on wlan0)\n\tfreq: 2412\n\tsignal: -49.00 dBm\n\tSSID: CafeAtlas-Guest\n\tDS Parameter set: channel 1\n\tcapability: ESS\nBSS 3c:84:6a:00:22:07(on wlan0)\n\tfreq: 2437\n\tsignal: -71.00 dBm\n\tSSID: Studio42\n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: SAE\nBSS e8:48:b8:00:0c:31(on wlan0)\n\tfreq: 2437\n\tsignal: -55.00 dBm\n\tSSID: Bakery\n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS 02:9a:51:00:77:e0(on wlan0)\n\tfreq: 2437\n\tsignal: -62.00 dBm\n\tSSID: Printer-Setup\n\tDS Parameter set: channel 6\n\tcapability: ESS\nBSS 74:da:88:00:41:9f(on wlan0)\n\tfreq: 2412\n\tsignal: -77.00 dBm\n\tSSID: Lena\n\tDS Parameter set: channel 1\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS b0:95:75:00:5d:12(on wlan0)\n\tfreq: 2437\n\tsignal: -66.00 dBm\n\tSSID: \n\tDS Parameter set: channel 6\n\tRSN:\t * Version: 1\n\t\t * Pairwise ciphers: CCMP\n\t\t * Authentication suites: PSK\nBSS 00:1f:33:00:be:4a(on wlan0)\n\tfreq: 2462\n\tsignal: -84.00 dBm\n\tSSID: OldRouter\n\tDS Parameter set: channel 11\n\tcapability: ESS Privacy\n",
+      "iw dev wlan0 info": "Interface wlan0\n\taddr 48:51:c5:00:9b:3d\n\ttype managed\n\ttxpower 20.00 dBm\n"
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Everybody Talks at Once",
+      "gist": "The air is a shared room without walls. Stations take turns politely, and channels that don't overlap let neighbours work side by side.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Choose a Wi-Fi channel with good reasons",
+            "Name the steps of joining a Wi-Fi network",
+            "Explain advertising and connections in Bluetooth LE",
+            "Decode an advertising packet"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A cable belongs to two devices. The air belongs to everybody. If two stations send on the same frequency at the same time, nobody understands anything."
+        },
+        {
+          "type": "p",
+          "text": "A Wi-Fi radio can't listen while it sends, so it can't notice a collision. It has to avoid them: **CSMA/CA** (carrier sense multiple access with collision avoidance). Listen first. If the channel is free, wait a random moment, then send. The receiver confirms every frame. No confirmation means: try again."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Band",
+            "Good for",
+            "Drawback"
+          ],
+          "rows": [
+            [
+              "2.4 GHz",
+              "range, goes through walls",
+              "narrow, crowded: Bluetooth, microwaves, neighbours"
+            ],
+            [
+              "5 GHz",
+              "speed, many channels",
+              "shorter range"
+            ],
+            [
+              "6 GHz",
+              "the newest devices, lots of room",
+              "even shorter range"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the 2.4 GHz band the channel numbers are only 5 MHz apart, but a signal is 20 MHz wide. Neighbouring channels overlap. Only **1, 6 and 11** don't disturb each other."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your neighbour uses channel 3 to \"avoid\" channels 1 and 6. Good idea?",
+          "answer": "No. Channel 3 overlaps with both and disturbs both. On the same channel, stations at least hear each other and wait."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Besides 1 and 6, which channel can be used in the same room without overlapping?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e70ede5e8de296e6dbccb28b5f340d9668a05d1e80642a8c2407a39ab8f6f2c2",
+              "a915d0d0838d34664961fa6786691d5f0ef74f947b8798a0ae66753cfaf4aef4"
+            ]
+          },
+          "hints": [
+            "Five more."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does a Wi-Fi station do before it sends? (one word)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "43ecf08f3752aee0dd4e26d2bf2245e536d2bcdf79f23193f1135f69344dabe3",
+              "7959d2e50b64d02abd9fdebf8c4d615bc1c89ebb5c959561969952273b346566",
+              "eb452e8c8c299e68b64886a84632dae084599285b0f3cfc5ef011fb64c9d7328",
+              "b2a095d65541c6f6fc710470da1e5e7279722186135a012f637c7c3b72bc35c6",
+              "dc83fe333e3ab773827e8477baa43ecaae036e42299483270065acdbf871dd1f"
+            ]
+          },
+          "hints": [
+            "CS stands for \"carrier sense\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Joining a Network",
+      "gist": "The access point announces itself many times per second. A device answers, joins, and then both prove that they know the password without sending it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An access point sends a **beacon** about ten times per second: \"Here I am. My name is CafeAtlas, I can do this and that.\" The name is the **SSID**. The hardware address of the access point is the **BSSID**. One name can have many access points."
+        },
+        {
+          "type": "p",
+          "text": "Joining takes these steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Find**: listen to beacons, or ask actively (\"Is CafeAtlas here?\").",
+            "**Authenticate and associate**: the device registers with the access point.",
+            "**Four-way handshake**: both prove that they know the password, without ever sending it, and create fresh keys.",
+            "**Get an address** by DHCP."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Protection",
+            "Verdict"
+          ],
+          "rows": [
+            [
+              "none",
+              "everybody in range reads along"
+            ],
+            [
+              "WEP",
+              "broken for 20 years, cracked in minutes"
+            ],
+            [
+              "WPA2",
+              "fine with a long password"
+            ],
+            [
+              "WPA3",
+              "better: even a weak password can't be guessed from a recording"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Management frames, such as \"please disconnect\", weren't protected for a long time. Anybody could send them in the name of the access point. Protected Management Frames (802.11w) solve this. They are required in WPA3."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Does it help to hide the network name?",
+          "answer": "Hardly. The name is sent in clear text whenever a device joins. And your phone keeps asking for it everywhere, which tells others more than before."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is the name of the frame in which an access point announces itself?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fb248b1cd537b8f2f2472f268800aac56b8e173d200c1133e41345be5dbb243c",
+              "08a3dfe090ed739122e6383ac9b51a0bd296c76f47cd2565fbf846f10486e4c3",
+              "69c7980eab706c48cd4ecafcb7f75d1279b956ca1f7cab14a9c28f2d3230a902",
+              "c404ccd459521f499dfff0a1b0c7ff5f6b857aca84026a47117d7773551c2682"
+            ]
+          },
+          "hints": [
+            "Like a lighthouse."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the hardware address of an access point called?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "49e3d1aa2a585f437475299db620f8f0076e066fda9f19d053666cfe2fd58c83"
+            ]
+          },
+          "hints": [
+            "The name is the SSID. Two letters more in front."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Bluetooth Low Energy",
+      "gist": "Small devices shout a short message into the room now and then and sleep in between. Whoever is interested connects and reads values from a small table.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two different systems share the name Bluetooth. **Classic** is for headphones and streams of data. **Low Energy (BLE)** is for sensors, locks and trackers that must live on a coin cell for years."
+        },
+        {
+          "type": "p",
+          "text": "BLE divides the 2.4 GHz band into 40 channels. Three of them (37, 38, 39) are for **advertising**. There a device calls out a short packet, up to 31 bytes, and goes back to sleep."
+        },
+        {
+          "type": "p",
+          "text": "The packet is a chain of small blocks: **length, type, content**. The length counts the type and the content."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Content"
+          ],
+          "rows": [
+            [
+              "`01`",
+              "flags, for example \"I'm BLE only\""
+            ],
+            [
+              "`03`",
+              "list of services (16-bit numbers)"
+            ],
+            [
+              "`09`",
+              "the complete name"
+            ],
+            [
+              "`0a`",
+              "transmission power"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Example: `020106 0503 …`. The first block has the length 2: type `01`, content `06`."
+        },
+        {
+          "type": "p",
+          "text": "If a phone connects, it sees a small table, the **GATT**. It consists of **services** (heart rate, battery) with **characteristics**, the single values. They can be read, written or subscribed to."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A fitness band shows up under a different address every 15 minutes. Is it broken?",
+          "answer": "No. It changes its address on purpose so that nobody can follow it around."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many channels does BLE use for advertising?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d53281ecfd771eb76860087ac7179e208c97ed8651ee352ea7972c65815a49e6",
+              "816e1536311af26ee8ed168d9e25a3e842fcf895d0150e935de7fb8031545634"
+            ]
+          },
+          "hints": [
+            "37, 38 and 39."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A block starts with `05 09`. How many characters does the name have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727",
+              "b32e268e2fea72f38c1af642eb81b7e06c0c27ad780bfaf3e33059f975cfa167"
+            ]
+          },
+          "hints": [
+            "The length also counts the type byte."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Café Next Door",
+      "gist": "First count the networks per channel and look at their protection. Then split the payload of the weakest Bluetooth device into its blocks and turn the name into text.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You set up the Wi-Fi of a small office next to a café. First, listen to what is already there:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sudo iw dev wlan0 scan | head -9\n$ cat adverts.txt"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the Wi-Fi networks with `iw`",
+          "Decode the Bluetooth packets in `adverts.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Count the networks per channel: `sudo iw dev wlan0 scan | grep channel | sort | uniq -c`",
+          "Cut the last payload into blocks: `020106`, then a length, the type `09`, and the name.",
+          "`xxd -r -p` turns the digits of the name into text."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which of the channels 1, 6 and 11 has the fewest networks?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5d2dbe8e30775b112cf2c957eb79f869ae871c3dcaff5863567a1600f614fb94",
+              "ea3c00a48f933d2cb201eaeb6ca7dcf70ac6bef8a7e96f19656e5afdaddebb8a"
+            ]
+          },
+          "hints": [
+            "Count them."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "One network still uses a protection that has been broken for 20 years. What is its name (SSID)?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "07f9b1b28d93f5ba67c36d7b06274ea173511e682af3e321f6d75d89ecbc612d"
+            ]
+          },
+          "hints": [
+            "It shows \"Privacy\", but no RSN block."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "A network hides its name. What is its BSSID?",
+          "kind": "answer",
+          "format": "**:**:**:**:**:**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d46d10d359128323754734dae73ea76dc9521e75e6deb8b362d0c66ee47e9977"
+            ]
+          },
+          "hints": [
+            "Look for an empty SSID."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "What is the name of the Bluetooth device with the weakest signal (a flag)?",
+          "kind": "flag",
+          "format": "THM{******_**_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "e9fe0c86bfe0eadb9e48363039b2929f68aade10e7d460e82df0c730616150ee"
+            ]
+          },
+          "hints": [
+            "Skip the first block (3 bytes), then length and type (2 bytes). The rest is the name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Trust in the Air",
+      "gist": "Radio doesn't stop at the wall. How two devices agree on their first secret decides everything, and convenience often wins over safety there.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Whoever is in range can listen to a radio, without touching anything and without being noticed. Encryption is the only wall."
+        },
+        {
+          "type": "p",
+          "text": "The delicate moment is the **pairing**, when two Bluetooth devices meet for the first time:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Protection"
+          ],
+          "rows": [
+            [
+              "Just Works",
+              "none against somebody in the middle. Used by devices without a display"
+            ],
+            [
+              "Passkey",
+              "you type a number shown on the other device"
+            ],
+            [
+              "Numeric Comparison",
+              "both show a number, and you confirm that they are equal"
+            ],
+            [
+              "Out of Band",
+              "exchange by NFC or QR code"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Many cheap devices choose Just Works, or don't pair at all. Then everybody in range can read their values, and sometimes write them."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Before you listen to others",
+          "text": "Receiving beacons is normal, every phone does it. Recording or decrypting the traffic of other people is forbidden in many countries. Practise with your own devices."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A smart lock uses Just Works and trusts every connected phone. What could the maker do better?",
+          "answer": "Add a check in the application itself: a secret key that is set up once by QR code, and a fresh challenge at each opening."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The tool that shows you every single packet."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which pairing method offers no protection against somebody in the middle?",
+          "kind": "answer",
+          "format": "**** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a2eeee9ac7e1f75d4d968fb4436611b91d79959489d3227f8eb47a42a5d88899",
+              "f2a720692927a61c4382c345a1485f8afc85c4f506d1db80ddd49ac84785368f"
+            ]
+          },
+          "hints": [
+            "Two words that sound comfortable."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Your earbuds have no display and no keys. Which method could protect the pairing by holding them close to the phone? (three words)",
+          "kind": "answer",
+          "format": "*** ** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d5f531435b206b0461529db52a4d78803a7e83d5d4d9e43e76f9427e2c939078",
+              "8156f0704afa76f681f57bb95aadf46ac7cdfeb15973d0439ba90a2ae243662f"
+            ]
+          },
+          "hints": [
+            "Last row of the table."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I read what a device shouts into the room.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

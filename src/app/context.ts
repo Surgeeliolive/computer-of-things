@@ -2,11 +2,9 @@
 // Keep this file free of content and component imports: hot reload would otherwise re-create the
 // context after an edit, and half the app would be left holding the old one.
 import { createContext, useContext } from 'react'
-import type { MoveAction } from '../config/economy'
 import type { DbDriver } from '../lib/db'
 import type * as repo from '../lib/db/repo'
-import type { DiscountSummary, StreakState } from '../lib/gamification'
-import type { LicenseResult } from '../lib/license'
+import type { StreakState } from '../lib/gamification'
 import type { TrackId } from '../types/content'
 
 export type Route =
@@ -14,9 +12,7 @@ export type Route =
   | { name: 'roadmap'; track?: TrackId }
   | { name: 'matcher' }
   | { name: 'room'; roomId: string }
-  | { name: 'settings'; section?: 'tutor' | 'license' }
-
-export type ModalState = { kind: 'upgrade'; reason?: string } | { kind: 'out-of-moves'; action: MoveAction } | null
+  | { name: 'settings'; section?: 'tutor' }
 
 export interface Toast {
   id: number
@@ -29,7 +25,6 @@ export interface LoadedData {
   user: repo.UserRow
   settings: Record<string, string>
   today: string
-  movesUsed: number
   streak: StreakState
   rooms: repo.RoomProgressRow[]
   solvedByRoom: Record<string, number>
@@ -37,28 +32,16 @@ export interface LoadedData {
 }
 
 export interface AppContextValue extends LoadedData {
-  isPro: boolean
-  movesLeft: number
   streakDays: number
   completedRoomIds: Set<string>
-  discount: DiscountSummary
   route: Route
-  modal: ModalState
   toasts: Toast[]
   navigate(route: Route): void
   refresh(): Promise<void>
-  /** Spends a move for a Free learner. Returns false (and explains why) when none are left. */
-  spendMove(action: MoveAction, ref: string): Promise<boolean>
-  /** Opening a room's lab costs one move per room per day. */
-  chargeLabLaunch(roomId: string): Promise<boolean>
   awardXp(amount: number): Promise<void>
   markActive(): Promise<void>
   updateUser(patch: repo.UserPatch): Promise<void>
   setSetting(key: string, value: string): Promise<void>
-  activateLicense(key: string): Promise<LicenseResult>
-  deactivateLicense(): Promise<void>
-  openUpgrade(reason?: string): void
-  closeModal(): void
   toast(message: string, tone?: Toast['tone']): void
 }
 

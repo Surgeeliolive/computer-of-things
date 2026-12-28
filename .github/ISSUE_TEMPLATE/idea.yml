@@ -1,0 +1,9 @@
+name: Idea
+description: Suggest a room or a feature
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see, and who would it help?
+    validations:
+      required: true

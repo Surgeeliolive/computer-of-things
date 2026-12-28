@@ -1,0 +1,507 @@
+{
+  "id": "cs-p4-m3-r1",
+  "code": "CS 48",
+  "title": "Requirements, Design & Agile Delivery",
+  "subtitle": "Build the right thing, in the right order",
+  "description": "Most failed software projects didn't fail because of bad code. They built the wrong thing, or everything at once. Turn vague wishes into testable requirements and plan three sprints for a school library.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Software engineering",
+    "Agile",
+    "Planning"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "product-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to product-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "product-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "requirements.txt   what the school library wants\ntests.csv          which test belongs to which requirement\nvelocity.csv       points that the team finished in the last sprints\nbacklog.txt        stories: id, points, priority, needs, title\nplan.txt           your plan for three sprints\nsprint FILE        checks a plan\n",
+          "requirements.txt": "F01 Members can search for books by title or author.\nF02 Members can reserve a book that is lent out.\nF03 The system sends an email when a reserved book is back.\nF04 Librarians can add, change and remove books.\nF05 A member can borrow at most 5 books at the same time.\nF06 The start page looks modern and user-friendly.\nF07 Librarians can print a list of overdue books.\nF08 The system shows some useful statistics.\nN01 95 of 100 searches show a result within 1 second.\nN02 The system is fast.\nN03 The system is available during 99.5 % of the opening hours.\nN04 Passwords are stored with Argon2id.\nN05 Errors are repaired as soon as possible.\nN06 All pages can be used with a screen reader (WCAG 2.2, level AA).\n",
+          "tests.csv": "test,requirement\nT01,F01\nT02,F01\nT03,F02\nT04,F03\nT05,F04\nT06,F04\nT07,F04\nT08,F07\nT09,N01\nT10,N03\nT11,N04\nT12,N06\nT13,F02\n",
+          "velocity.csv": "sprint,points\n7,18\n8,23\n9,19\n10,21\n11,19\n",
+          "backlog.txt": "S1   3  must   -      Show the page of a book\nS2   5  must   S1     Search by title or author\nS3   8  must   -      Log in\nS4   5  must   S2 S3  Reserve a book\nS5   3  should S4     Email when a book is back\nS6   5  must   S3     Librarians manage books\nS7   3  should S6     List of overdue books\nS8   2  could  -      Dark colours\nS9   3  must   S3     Limit of 5 books\nS10  8  could  S6     Page with statistics\nS11  5  could  S1 S3  Stars for books\nS12  5  must   S3     Reset a password\n",
+          "plan.txt": "# number of the sprint, then the stories\n1: S1 S2\n2:\n3:\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "sprint": "import sys\nBL = [('S1', 'Show the page of a book', 3, 'must', '-'), ('S2', 'Search by title or author', 5, 'must', 'S1'), ('S3', 'Log in', 8, 'must', '-'), ('S4', 'Reserve a book', 5, 'must', 'S2 S3'), ('S5', 'Email when a book is back', 3, 'should', 'S4'), ('S6', 'Librarians manage books', 5, 'must', 'S3'), ('S7', 'List of overdue books', 3, 'should', 'S6'), ('S8', 'Dark colours', 2, 'could', '-'), ('S9', 'Limit of 5 books', 3, 'must', 'S3'), ('S10', 'Page with statistics', 8, 'could', 'S6'), ('S11', 'Stars for books', 5, 'could', 'S1 S3'), ('S12', 'Reset a password', 5, 'must', 'S3')]\nP = {b[0]: b for b in BL}\ntry: t = open(sys.argv[1] if len(sys.argv) > 1 else 'plan.txt').read()\nexcept OSError: print('sprint: cannot open the plan'); sys.exit(1)\nat = {}; bad = []\nfor l in t.split('\\n'):\n    l = l.split('#')[0].strip()\n    if not l: continue\n    if ':' not in l or l.split(':')[0].strip() not in ('1', '2', '3'): print(f'sprint: cannot read \"{l}\". Write for example  1: S1 S2'); sys.exit(1)\n    n, names = l.split(':', 1); n = int(n)\n    for s in names.replace(',', ' ').split():\n        if s not in P: print(f'sprint: there is no story {s}'); sys.exit(1)\n        if s in at: print(f'sprint: {s} is in the plan twice'); sys.exit(1)\n        at[s] = n\nfor n in (1, 2, 3):\n    mine = [s for s in at if at[s] == n]; pts = sum([P[s][2] for s in mine])\n    print(f'sprint {n}: {pts:>2} of 20 points   ' + ' '.join(mine))\n    if pts > 20: bad.append(f'Sprint {n} has more points than the team can do.')\nfor b in BL:\n    if b[0] not in at: bad.append(f'{b[0]} ({b[1]}) is not planned.'); continue\n    if b[3] == 'must' and at[b[0]] > 2: bad.append(f'{b[0]} is a must. The school opens after sprint 2.')\n    for d in b[4].split():\n        if d != '-' and d in at and at[d] > at[b[0]]: bad.append(f'{b[0]} needs {d}, but {d} comes later.')\nfor x in bad: print('- ' + x)\nif bad: sys.exit(1)\nprint('The plan works.'); print('THM{small_steps_in_the_right_order}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Who Wants What?",
+      "gist": "Ask everybody who is affected, write down what they need, and check whether each sentence could be tested. Vague wishes lead to arguments later.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Tell wishes and testable requirements apart",
+            "Trace every requirement to a test",
+            "Compare ways of organising a project",
+            "Plan sprints with dependencies and limits"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A school library wants new software. Who has something to say? The pupils, the librarians, the head teacher who pays, the data protection officer, the caretaker who switches off the power on Friday evening. Everybody who is affected is a **stakeholder**."
+        },
+        {
+          "type": "p",
+          "text": "Their wishes become **requirements**, in two groups:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Functional**: what the system does. \"Members can reserve a book.\"",
+            "**Non-functional**: how well it does it. Speed, security, availability, accessibility."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat requirements.txt",
+          "caption": "What came out of the interviews"
+        },
+        {
+          "type": "p",
+          "text": "A good requirement can be **tested**. \"The system is fast\" can't. Fast for whom, and measured how? Compare it with N01: there is a number, and in the end everybody agrees whether it is met."
+        },
+        {
+          "type": "p",
+          "text": "Search for words such as *modern*, *some*, *fast* or *as soon as possible*. Behind each of them sits an argument that you will have in six months."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"The system must be secure.\" What would you ask?",
+          "answer": "Secure against what? Turn it into several sentences that can be tested, such as N04."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look for sentences in `requirements.txt` that nobody can test"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many of the 14 requirements are too vague to be tested?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "be2476d814cee8749ce4ed74b54a8d0d293828d00358a500195276ae007279dc",
+              "b37bda2076a4020753859349b55326535325cdf2d57a26b7724a67acb4b14943"
+            ]
+          },
+          "hints": [
+            "Two begin with F and two with N. They contain no number and no clear yes or no."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Is \"Passwords are stored with Argon2id\" functional or non-functional?",
+          "kind": "answer",
+          "format": "***-**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "96fe8536e3db6540ff0bc4862ecd44bc7d41770811d6393183c2ec36a2e70896",
+              "a8c30a28768f267e8ed1385d49d8255a2e588f7f18e563d6b5f7290b6a2d88cc"
+            ]
+          },
+          "hints": [
+            "Does it describe what the user can do, or a quality of the system?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "From Wish to Test",
+      "gist": "Every requirement should lead to at least one test, and every test back to a requirement. A simple list shows the gaps.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How do you know at the end that everything was built? Each requirement gets at least one **test**. The list that connects them is called a **traceability matrix**. It sounds big, but it is a table with two columns:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 tests.csv",
+          "caption": "The first lines"
+        },
+        {
+          "type": "p",
+          "text": "It answers two questions. Which requirement has no test? And if a requirement changes: which tests are affected?"
+        },
+        {
+          "type": "p",
+          "text": "Tests exist on several levels, from small to large:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Level",
+            "Checks",
+            "Who?"
+          ],
+          "rows": [
+            [
+              "**Unit test**",
+              "a single function",
+              "the programmer, automatically"
+            ],
+            [
+              "**Integration test**",
+              "several parts together",
+              "the team, automatically"
+            ],
+            [
+              "**System test**",
+              "the whole program",
+              "testers"
+            ],
+            [
+              "**Acceptance test**",
+              "is it what the customer wanted?",
+              "the customer"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Many small tests, few large ones: this is the **test pyramid**. Unit tests take milliseconds and tell you exactly what is broken."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the IDs in `requirements.txt` with the second column of `tests.csv`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`while read id rest; do grep -q \",$id\" tests.csv || echo \"$id $rest\"; done < requirements.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "One requirement could be tested, but has no test. Which one?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "efc092dd6f5ff8d2f5c1196c3b29e1a716ecd8951ca7b1af6179682c35753615"
+            ]
+          },
+          "hints": [
+            "Vague requirements don't count. Look at the others."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "On which test level does the customer decide whether it is what they wanted?",
+          "kind": "answer",
+          "format": "********** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f1a1768332c1cfbece0b600ab84f0eb5ee406711c0f50f427d51fff53e67d7b6",
+              "4fa78939ee474eb968b41d5bd5be9915a6dd24543e8cc8244db0ee20b6020262",
+              "8549baf6feff08c431c2f53227e4050fe41ec06d5866164adf6a81817a3bef4b"
+            ]
+          },
+          "hints": [
+            "It is the last line of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "All at Once, or Step by Step?",
+      "gist": "Some teams plan everything first and build it in one go. Others work in short rounds, show the result every time and change the plan when they learn something.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are two basic ways to organise a project."
+        },
+        {
+          "type": "p",
+          "text": "The **waterfall**: first all requirements, then the whole design, then all the code, then the tests. Each step is finished before the next one begins. This works if everything is known in advance and changes are expensive, as with a bridge or the software of a satellite."
+        },
+        {
+          "type": "p",
+          "text": "**Agile** methods work in short rounds. After every round, there is something that runs and that people can try. \"Oh, now that I see it, I'd rather have it differently\" is no disaster then, but the plan."
+        },
+        {
+          "type": "p",
+          "text": "The best-known agile method is **Scrum**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **product owner** decides what matters most and keeps the **backlog**, the ordered list of wishes.",
+            "The team takes the top wishes into a **sprint** of one to four weeks.",
+            "Every day there is a short meeting: what is going on, what is in the way?",
+            "At the end comes the **review**: the team shows the result.",
+            "Then the **retrospective**: how did we work together, and what can we do better?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Wishes are written as **user stories**: \"As a member, I want to reserve a book, so that I don't have to come every day.\" The last part is the most important one. It explains why."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "Agile doesn't mean without a plan. The plan is just shorter, and it is made more often."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Who decides in Scrum which wish comes first?",
+          "kind": "answer",
+          "format": "******* *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "51cef801cacd7eeb5ff754374458c28741de5117150c81e9eb9a4d04fa19d68a",
+              "378dfdf61581402d68ee3c342e669ae7f6c007530949cdcc88e079c206091821"
+            ]
+          },
+          "hints": [
+            "Two words. This person keeps the list."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In which meeting does the team talk about how they work together?",
+          "kind": "answer",
+          "format": "*************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f49a084c8652017c001839c8b67d4a2199c38a4c3a055f6de4821ec965d357fc",
+              "266ff7ae23438b395522f996a6f359f775b706b24705fe1210f49dbfd4afa161",
+              "1fbb77077c4f4ffb67cfddc21a69461b3eb3be75f2fb838672a7db222718a375"
+            ]
+          },
+          "hints": [
+            "The word means \"looking back\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Parts That Don't Stick Together",
+      "gist": "Divide a program so that each part has one job and knows as little as possible about the others. Then a change stays in one place.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Design** is the step between \"what\" and \"how\": which parts does the program have, and how do they talk to each other?"
+        },
+        {
+          "type": "p",
+          "text": "Two old words describe a good design:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Cohesion**: things inside one part belong together. High cohesion is good.",
+            "**Coupling**: parts depend on each other. Low coupling is good."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The test is a change. The library wants to send text messages instead of emails. In a good design, you change **one** part, the one for notifications. In a bad one, you find the word \"email\" in thirty files."
+        },
+        {
+          "type": "p",
+          "text": "The means for this is the **interface**: a small, fixed list of what a part can do. Everybody uses the interface, and nobody looks behind it. You know this from the Java rooms."
+        },
+        {
+          "type": "p",
+          "text": "Draw the parts before you write code. Boxes and arrows on paper are enough. If you need arrows from everywhere to everywhere, something is wrong."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Low coupling also stops attackers. If the part that reads uploaded pictures runs separately and has no access to the passwords, a hole in it stays a small problem."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which of the two should be low: cohesion or coupling?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dc01d23a3a9bad4a596715806ae51ec8d6cdaa5ad2d099e5872492b9b23fd43e"
+            ]
+          },
+          "hints": [
+            "Think of railway carriages. Parts shouldn't hang on each other."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Three Sprints",
+      "gist": "Fill the sprints with the most important stories first, respect what depends on what, and never plan more than the team can really do.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The library opens in six weeks. That is two sprints. A third one follows after the opening."
+        },
+        {
+          "type": "p",
+          "text": "Each story has **points**. They estimate how much work it is, compared with the others. How many points can the team do in one sprint? Don't guess, look at the past. The average is called the **velocity**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat velocity.csv",
+          "caption": "The last five sprints"
+        },
+        {
+          "type": "p",
+          "text": "And here are the wishes, with id, points, priority, what they need, and the title:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat backlog.txt",
+          "caption": "The backlog"
+        },
+        {
+          "type": "p",
+          "text": "The rules for your plan:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No sprint has more than 20 points.",
+            "A story comes in the same sprint as the stories it needs, or later.",
+            "Everything marked **must** is finished after sprint 2.",
+            "In the end, all twelve stories are planned."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "There are several solutions. Begin with the stories that others wait for."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know how software is planned. The next room builds security into every one of these steps."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Calculate the velocity from `velocity.csv`",
+          "Write your plan into `plan.txt` and check it with `sprint plan.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Sprint 1: S3 (8), S1 (3), S2 (5) and S9 (3) make 19 points. The other musts and two small stories fit into sprint 2."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the average velocity of the team?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3339fa958e55eb756d63dc608bef669f3890ffcd26af27b5b496dd0df580e840",
+              "08c785d65bddc489a72387ae42549d191f4eb9598711238dbe8243e878eb2afb"
+            ]
+          },
+          "hints": [
+            "Add the five numbers and divide by five."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which flag do you get for a plan that works?",
+          "kind": "flag",
+          "format": "THM{*****_*****_**_***_*****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "7985554f04d18a11f1e48acfe7bc107feaaffa1cefca1397f72e690518064f2b"
+            ]
+          },
+          "hints": [
+            "Logging in is needed by almost everything. Put it into the first sprint."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You turned wishes into a plan that a team can really keep.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -44,13 +44,36 @@ export function isIPv4(s: string): boolean {
 /** Resolves a hostname or IP against the lab network. `null` means the name does not resolve. */
 export function resolveTarget(net: NetworkSpec, selfHostname: string, target: string): Resolved | null {
   const t = target.toLowerCase()
-  if (t === 'localhost' || t === '127.0.0.1') return { ip: '127.0.0.1', hostname: 'localhost', self: true }
-  if (t === selfHostname.toLowerCase() || t === net.localIp) return { ip: net.localIp, hostname: selfHostname, self: true }
+  if (t === 'localhost' || t === '127.0.0.1') return { ip: '127.0.0.1', hostname: 'localhost', self: true, host: net.self }
+  if (t === selfHostname.toLowerCase() || t === net.localIp) return { ip: net.localIp, hostname: selfHostname, self: true, host: net.self }
   if (t === net.gateway || t === '_gateway') return { ip: net.gateway, hostname: '_gateway', gateway: true }
   const host = net.hosts.find((h) => h.ip === t || h.hostname.toLowerCase() === t)
   if (host) return { ip: host.ip, hostname: host.hostname, host }
   if (isIPv4(t)) return { ip: t }
+  let name = t.replace(/\.$/, '')
+  for (let hop = 0; hop < 8; hop++) {
+    const zone = net.dns?.[name]
+    if (zone?.A?.length) return { ip: zone.A[0], hostname: t, host: net.hosts.find((h) => h.ip === zone.A[0]) }
+    if (!zone?.CNAME?.length) return null
+    name = zone.CNAME[0].replace(/\.$/, '').toLowerCase()
+  }
   return null
+}
+
+/** Everything DNS knows about a name: the lab's records, plus an address for each lab machine. */
+export function dnsRecords(net: NetworkSpec, selfHostname: string, name: string): Record<string, string[]> {
+  const n = name.toLowerCase().replace(/\.$/, '')
+  const own = net.dns?.[n]
+  if (own) return own
+  const reverse = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\.in-addr\.arpa$/.exec(n)
+  if (reverse) {
+    const ip = reverse.slice(1).reverse().join('.')
+    const named = Object.entries(net.dns ?? {}).find(([, z]) => z.A?.includes(ip))?.[0] ?? net.hosts.find((h) => h.ip === ip)?.hostname ?? (ip === net.localIp ? selfHostname : ip === net.gateway ? '_gateway' : undefined)
+    return named ? { PTR: [`${named}.`] } : {}
+  }
+  const host = net.hosts.find((h) => h.hostname.toLowerCase() === n)
+  const ip = host?.ip ?? (n === selfHostname.toLowerCase() ? net.localIp : undefined)
+  return ip ? { A: [ip] } : {}
 }
 
 export function isUp(r: Resolved): boolean {
@@ -75,6 +98,7 @@ function serverHeader(host: HostSpec, port: number): string {
 const STATUS_TEXT: Record<number, string> = {
   200: 'OK',
   201: 'Created',
+  202: 'Accepted',
   204: 'No Content',
   301: 'Moved Permanently',
   302: 'Found',
@@ -84,6 +108,19 @@ const STATUS_TEXT: Record<number, string> = {
   403: 'Forbidden',
   404: 'Not Found',
   405: 'Method Not Allowed',
+  303: 'See Other',
+  307: 'Temporary Redirect',
+  308: 'Permanent Redirect',
+  206: 'Partial Content',
+  409: 'Conflict',
+  410: 'Gone',
+  413: 'Payload Too Large',
+  415: 'Unsupported Media Type',
+  418: "I'm a teapot",
+  422: 'Unprocessable Content',
+  429: 'Too Many Requests',
+  502: 'Bad Gateway',
+  503: 'Service Unavailable',
   500: 'Internal Server Error',
 }
 
@@ -107,7 +144,8 @@ export function httpRequest(r: Resolved, port: number, rawPath: string, method =
   }
   const path = rawPath.split('?')[0].split('#')[0] || '/'
   const server = serverHeader(host, port)
-  const spec: HttpResponseSpec | undefined = site[path]
+  // A page may exist for one exact query string, such as /books?page=2.
+  const spec: HttpResponseSpec | undefined = site[rawPath.split('#')[0]] ?? site[path]
   const headers: [string, string][] = [
     ['Date', httpDate()],
     ['Server', server],

@@ -1,0 +1,540 @@
+{
+  "id": "cs-p4-m1-r2",
+  "code": "CS 41",
+  "title": "Threat Modeling with STRIDE",
+  "subtitle": "Break it on paper first",
+  "description": "The cheapest moment to find a security problem is before the first line of code. Draw a system, ask six questions about every part, and repair the design of a ticket shop.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Security",
+    "Design",
+    "STRIDE"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "design-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to design-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "design-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "shop.model    the plan of the ticket shop\ntm FILE       lists the open threats of a plan\nstride        asks which kind of threat it is\n",
+          "shop.model": "# Tickets for the school theatre\nexternal visitor\nexternal payment\nprocess  shop      auth=none   log=no   runs=root\nprocess  scanner   auth=token  log=yes  runs=scan\nstore    tickets   encrypted=no\nstore    invoices  encrypted=yes\n\nflow visitor -> shop      over http   limit=no\nflow shop -> payment      over https\nflow shop -> tickets      over local\nflow shop -> invoices     over local\nflow scanner -> tickets   over tls\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "tm": "import sys\ndef load(text):\n    el = {}; flows = []\n    for n, l in enumerate(text.split('\\n'), 1):\n        s = l.split('#')[0].split()\n        if not s: continue\n        opt = {}\n        for x in s:\n            if '=' in x: k, v = x.split('=', 1); opt[k] = v\n        if s[0] in ('external', 'process', 'store') and len(s) > 1: el[s[1]] = (s[0], opt)\n        elif s[0] == 'flow' and len(s) > 5 and s[2] == '->' and s[4] == 'over': flows.append((s[1], s[3], s[5], opt))\n        else: print(f'tm: line {n}: cannot read: {l.strip()}'); sys.exit(1)\n    return el, flows\ndef threats(el, flows):\n    out = []; ext = [n for n in el if el[n][0] == 'external']\n    for n in el:\n        kind, o = el[n]\n        if kind == 'process':\n            if any(f[1] == n and f[0] in ext for f in flows) and o.get('auth') not in ('password', 'token', 'passkey'): out.append(f'a stranger can order in the name of a customer      ({n}: auth={o.get(\"auth\")})')\n            if o.get('log') != 'yes': out.append(f'a customer says \"that was not me\", nobody can tell  ({n}: log={o.get(\"log\")})')\n            if o.get('runs', 'root') == 'root': out.append(f'one mistake gives away the whole computer           ({n}: runs=root)')\n        if kind == 'store' and o.get('encrypted') != 'yes': out.append(f'a stolen disk shows all names                      ({n}: encrypted={o.get(\"encrypted\")})')\n    for a, b, how, o in flows:\n        if a in ext or b in ext:\n            if how not in ('https', 'tls'): out.append(f'somebody on the way changes the seat number         ({a} -> {b}: {how})'); out.append(f'somebody on the way reads the names                 ({a} -> {b}: {how})')\n            if a in ext and o.get('limit') != 'yes': out.append(f'one sender keeps the shop so busy that it stops     ({a} -> {b}: limit={o.get(\"limit\")})')\n    return out\n\nif len(sys.argv) != 2: print('usage: tm MODEL'); sys.exit(1)\ntry: text = open(sys.argv[1]).read()\nexcept OSError: print('tm: cannot open ' + sys.argv[1]); sys.exit(1)\nel, flows = load(text); t = threats(el, flows)\nfor i, x in enumerate(t, 1): print(f'{i}  {x}')\nprint(f'{len(t)} open threats')\nif not t:\n    same = sorted((k, el[k][0]) for k in el) == [('invoices', 'store'), ('payment', 'external'), ('scanner', 'process'), ('shop', 'process'), ('tickets', 'store'), ('visitor', 'external')] and sorted((f[0], f[1]) for f in flows) == [('scanner', 'tickets'), ('shop', 'invoices'), ('shop', 'payment'), ('shop', 'tickets'), ('visitor', 'shop')]\n    print('THM{fixed_before_it_was_built}' if same else 'But this is a different system. Keep all parts and flows, and change only their settings.')\n",
+      "stride": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which STRIDE category is it? Write the full name.':\n    print('Which STRIDE category is it? Write the full name.')\nfor ask, want in [('Threat 1, the stranger who orders for somebody else?', 'spoofing'), ('Threat 5, the changed seat number?', 'tampering'), ('Threat 2, \"that was not me\"?', 'repudiation'), ('Threat 7, the busy shop?', 'denial of service'), ('Threat 3, the whole computer?', 'elevation of privilege')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{six_letters_find_them_all}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Four Questions",
+      "gist": "Describe the system, look for possible trouble, decide on an answer, and check your work. Do this while it is still only a plan.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Draw a system as a data-flow diagram",
+            "Find the places where trust changes",
+            "Use STRIDE to find threats",
+            "Choose an answer for each threat"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A wall in the wrong place is easy to move on a drawing and expensive in a finished house. It is the same with software. **Threat modelling** means looking for security problems in the plan."
+        },
+        {
+          "type": "p",
+          "text": "You don't need special tools. A few people, a whiteboard and four questions are enough:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "What are we building?",
+            "What can go wrong?",
+            "What are we going to do about it?",
+            "Did we do a good job?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The best time is before you write code. The second best time is now: whenever a system changes, a short new look is worthwhile."
+        },
+        {
+          "type": "p",
+          "text": "Invite different people. The developer knows how it should work, the person from support knows what really happens, and somebody from outside asks the \"stupid\" questions that nobody else asks."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why isn't a list of known attacks enough?",
+          "answer": "It only contains what happened to others. Your system has its own parts and its own weaknesses."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the second of the four questions?",
+          "kind": "answer",
+          "format": "**** *** ** *****?",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "461c977cbc9981b97e698697a4fec78b3443c35cb670b08202e98a5722e9f878"
+            ]
+          },
+          "hints": [
+            "First comes the drawing, then the pessimism."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Draw It",
+      "gist": "Four symbols are enough for a drawing of a system: people outside, programs, data stores and arrows. Mark the lines where data comes from somebody you don't control.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The usual picture is a **data-flow diagram** with only four kinds of parts:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Symbol",
+            "Example"
+          ],
+          "rows": [
+            [
+              "External entity",
+              "box",
+              "a visitor, another company"
+            ],
+            [
+              "Process",
+              "circle",
+              "your web shop"
+            ],
+            [
+              "Data store",
+              "two lines",
+              "a database, a file"
+            ],
+            [
+              "Data flow",
+              "arrow",
+              "a request, an answer"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "           internet            │        our server\n                               │\n [ visitor ] ───── order ──────┼──→ ( shop ) ───→ ═ tickets ═ ←─── ( scanner )\n                               │        │   └───→ ═ invoices ═\n [ payment ] ←──── money ──────┼────────┘\n                               │\n                        trust boundary",
+          "caption": "The ticket shop of a school theatre"
+        },
+        {
+          "type": "p",
+          "text": "The dotted line matters most. A **trust boundary** is a place where data crosses from an area with less trust to one with more. Everything that crosses it must be checked."
+        },
+        {
+          "type": "p",
+          "text": "In this lab, the drawing is a text file:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat shop.model",
+          "caption": "The same system as text"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the drawing with `shop.model`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call the line where data comes from an area you trust less?",
+          "kind": "answer",
+          "format": "***** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5e2374f110d1ec69351c137166dc3bbb7fe1fdbcc2b5da30acf3fd4df6713444",
+              "da02cfe0d9f3675a911e1d45e20a87239d55e1d33a8234ed5d1b104bc52e4f14",
+              "73f3d28dc2c70cc073e11c30a1e75871aeae8b7f7b2b1c4078669cbce92b3cc8"
+            ]
+          },
+          "hints": [
+            "It stands under the drawing."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many data flows does the model have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bdf94cba9e56f2633a6a5fe32f12b202d735270b10b1737fede33f5e21d9119",
+              "f397b607bc22a22e0c861a8cbcf7a344f8d3dbdf2b8698fee6ac57e781ad5a2f"
+            ]
+          },
+          "hints": [
+            "Count the arrows in the file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Six Letters",
+      "gist": "Six letters stand for six kinds of trouble. Go from part to part and ask about each letter, so that you don't forget anything.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"What can go wrong?\" is a big question. **STRIDE** cuts it into six smaller ones:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letter",
+            "Threat",
+            "What it breaks",
+            "Example"
+          ],
+          "rows": [
+            [
+              "S",
+              "**Spoofing**",
+              "proof of identity",
+              "logging in as somebody else"
+            ],
+            [
+              "T",
+              "**Tampering**",
+              "correctness",
+              "changing a price on the way"
+            ],
+            [
+              "R",
+              "**Repudiation**",
+              "proof of actions",
+              "\"I never ordered that\""
+            ],
+            [
+              "I",
+              "**Information disclosure**",
+              "secrecy",
+              "reading other people's invoices"
+            ],
+            [
+              "D",
+              "**Denial of service**",
+              "access when needed",
+              "flooding a server"
+            ],
+            [
+              "E",
+              "**Elevation of privilege**",
+              "limits of rights",
+              "a guest becomes administrator"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Go through the drawing, part by part, and ask all six questions. Not every letter fits every part. A data store can't pretend to be somebody. But it can be read or changed."
+        },
+        {
+          "type": "p",
+          "text": "The tool `tm` does this for the model of the shop:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tm shop.model",
+          "caption": "What can go wrong here?"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the list of `tm shop.model` and find the category of each threat",
+          "Tell five of them to `stride`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many open threats does the plan have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95f3c37531feec9cb5496dbe5715a8130d2e44f40c7ac029c4f8de97aa04fc2f"
+            ]
+          },
+          "hints": [
+            "`tm` counts them."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does `stride` print?",
+          "kind": "flag",
+          "format": "THM{***_*******_****_****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "8eadd41951cdce03d8d921d682392414b04bb7e56262a51433ef862bcfae8f29"
+            ]
+          },
+          "hints": [
+            "Use the full names from the table."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Somebody reads other people's invoices. Which category is that?",
+          "kind": "answer",
+          "format": "*********** **********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "17f4a3da047ad816b8527f1c5b9af64481e67e3e7c4a2ba63e53e83bf0a9d648"
+            ]
+          },
+          "hints": [
+            "The letter I."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Four Answers",
+      "gist": "You can repair a problem, remove the risky part, hand the risk to somebody else, or live with it. The decision must be made on purpose and written down.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A list of threats alone protects nobody. Each one needs an answer:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Mitigate**: make it harder, for example with encryption.",
+            "**Eliminate**: remove the part. Data that you don't collect can't be stolen.",
+            "**Transfer**: somebody else carries the risk, for example a payment company that handles the card numbers.",
+            "**Accept**: the risk is small, and the solution would cost more. Write down who decided this."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For most categories there is a standard tool:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Threat",
+            "Typical answer"
+          ],
+          "rows": [
+            [
+              "S",
+              "log in with a second factor, certificates"
+            ],
+            [
+              "T",
+              "HTTPS, signatures, checksums"
+            ],
+            [
+              "R",
+              "logs that nobody can change"
+            ],
+            [
+              "I",
+              "encryption, strict permissions"
+            ],
+            [
+              "D",
+              "limits per sender, enough reserves"
+            ],
+            [
+              "E",
+              "least privilege, checks on every request"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The answer \"nobody will ever try that\" isn't in the list. Attackers have time, and programs that try everything."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The shop could store birthdays \"maybe for later\". Which answer is the best?",
+          "answer": "Eliminate. Don't collect them. Nothing is more secure than data that doesn't exist."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "The school lets a payment company handle all card data. Which of the four answers is that?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cc03f02c69be61a559ecc31c87c6721a0d7523a370bd8ab1b18ccbdc6eb81b88",
+              "53c7ca756343b0ac8cb9c635e060d107169c610ac8eeb465d436844c6ad4fa20"
+            ]
+          },
+          "hints": [
+            "Somebody else carries the risk now."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Repair the Plan",
+      "gist": "Change the settings of the parts until no threat is left. The tool shows after each change what is still open.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now question 3 for the ticket shop. Each threat in the list names the setting it comes from. Change the plan so that no threat is left:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`auth` can be password, token or passkey",
+            "`over` can be http, https or tls",
+            "`runs` is the user account of the program. Any name is better than root.",
+            "`log`, `limit` and `encrypted` can be yes or no"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Use `nano shop.model`, or `sed -i 's/old/new/' shop.model` for single words. Run `tm shop.model` after each change and watch the list get shorter."
+        },
+        {
+          "type": "p",
+          "text": "All parts of the system must stay. The theatre needs its shop."
+        },
+        {
+          "type": "p",
+          "text": "Notice that one small change removes two threats at once. Such changes should come first."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Two of the six letters are about people who shouldn't be there. The next room deals with the question \"who are you, and what may you do?\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Change `shop.model` until `tm shop.model` finds no open threat"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In the line of the shop: `auth=passkey log=yes runs=shop`. Tickets: `encrypted=yes`. The flow from the visitor: `over https limit=yes`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag does `tm` print for the repaired plan?",
+          "kind": "flag",
+          "format": "THM{*****_******_**_***_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ef1cd27c6d66a6cdfb60159b6efe2a03f4621287a08bea5319a9ff60a95bb0cf"
+            ]
+          },
+          "hints": [
+            "Work through the list from top to bottom."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which single setting removes two threats when you change it?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6753ef4525915140edb4680eb501f5daa7b5b1cf353bc38276a9a83af5952ef2",
+              "0b2bc69e3595a7522711fd73f3476204a2a81fae25cd912498f2a765bfebd371",
+              "b1395fab6dea2644068ffd3bcac06082f3e43187510017ded9a8b2d20dc30d38",
+              "bd946c33936b21ee8f8495f185891898948e499856d1a84fb1439af1672f7adf",
+              "e48cd298e463def1cbcf367a2685f5b30b49a17f3ce9749e43171c052b949925",
+              "7e17e93231c508da22864447bbc3f0ec23a2e3554904f720fbedb29beeddf79e"
+            ]
+          },
+          "hints": [
+            "One threat is about reading, one about changing, and both happen on the way."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You found seven problems in a system that doesn't exist yet. It will never be cheaper.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

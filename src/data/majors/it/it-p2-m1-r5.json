@@ -1,0 +1,328 @@
+{
+  "id": "it-p2-m1-r5",
+  "code": "IT 7",
+  "title": "Challenge: The Help-Desk Queue",
+  "subtitle": "Challenge: a full morning",
+  "description": "Six tickets, six different causes and no instructions. Read the evidence, decide what comes first, and close the queue.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Challenge",
+    "Help desk",
+    "Troubleshooting"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "helpdesk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to helpdesk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "helpdesk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "queue": {
+            "1041": {
+              "ticket.txt": "Reported 08:02 by Sofia, accounting\n\"The internet is broken. No page opens. The video call with a colleague in the office next door works.\"\n",
+              "ipconfig.txt": "IPv4 Address. . . . . . . : 10.10.20.114\nSubnet Mask . . . . . . . : 255.255.255.0\nDefault Gateway . . . . . : 10.10.20.1\nDHCP Enabled. . . . . . . : No\nDNS Servers . . . . . . . : 10.10.20.35\n",
+              "neighbour-ipconfig.txt": "IPv4 Address. . . . . . . : 10.10.20.131\nSubnet Mask . . . . . . . : 255.255.255.0\nDefault Gateway . . . . . : 10.10.20.1\nDHCP Enabled. . . . . . . : Yes\nDNS Servers . . . . . . . : 10.10.20.53\n",
+              "tests.txt": "> ping 1.1.1.1\nReply from 1.1.1.1: bytes=32 time=9ms TTL=57\n\n> ping www.cot.example\nPing request could not find host www.cot.example.\n"
+            },
+            "1042": {
+              "ticket.txt": "Reported 08:05 by Jonas, warehouse\n\"The label program says it can't save. Yesterday it was fine. Word can't save either.\"\n",
+              "disk.txt": "DeviceID  Size(GB)  FreeSpace(GB)\nC:             237            0.1\n",
+              "largest.txt": "  GB  path\n   9  C:\\\\pagefile.sys\n  21  C:\\\\Windows\n 183  C:\\\\ProgramData\\\\LabelPrint\\\\debug.log\n   6  C:\\\\Users\\\\jonas\\\\Videos\n   4  C:\\\\Program Files\n",
+              "smart.txt": "Reallocated_Sector_Ct 0\nCurrent_Pending_Sector 0\n"
+            },
+            "1043": {
+              "ticket.txt": "Reported 08:11 by Lena, sales\n\"Nothing I print comes out. My colleague prints on the same printer without any trouble. I have already restarted the printer three times.\"\n",
+              "services.txt": "Status   Name               DisplayName\nRunning  Dhcp               DHCP Client\nRunning  Dnscache           DNS Client\nRunning  LanmanWorkstation  Workstation\nStopped  Spooler            Print Spooler\nRunning  WinDefend          Microsoft Defender Antivirus Service\n",
+              "queue.txt": "14 jobs waiting, the oldest from 07:52\n"
+            },
+            "1044": {
+              "ticket.txt": "Reported 08:15 by Tom, sales\n\"My account is locked again. That is the fourth time since I changed my password on Monday. I am sure that I type it correctly.\"\n",
+              "events.txt": "Dec 02 08:01:12  4771  Kerberos pre-authentication failed   user=tom  from=OLD-TABLET\nDec 02 08:01:42  4771  Kerberos pre-authentication failed   user=tom  from=OLD-TABLET\nDec 02 08:02:12  4771  Kerberos pre-authentication failed   user=tom  from=OLD-TABLET\nDec 02 08:02:12  4740  A user account was locked out       user=tom  caller=OLD-TABLET\nDec 02 08:14:55  4771  Kerberos pre-authentication failed   user=tom  from=WS-SALES-04\n",
+              "note.txt": "The tablet lies in Tom's drawer and still fetches his mail every 30 seconds.\n"
+            },
+            "1045": {
+              "ticket.txt": "Reported 08:21 by Ines, design\n\"Blue screen every time I open the drawing program. It started yesterday afternoon.\"\n",
+              "minidump.txt": "BugCheck 0x116  VIDEO_TDR_FAILURE\nProbably caused by : gfxkm.sys\nProcess            : draw.exe\n",
+              "updates.txt": "2026-11-10  Windows  cumulative update\n2026-12-01  Graphics  display adapter 32.0.31.7010 (previous 32.0.31.6094)\n",
+              "memtest.txt": "4 passes, 0 errors\n",
+              "temps.txt": "cpu 61 C, gpu 58 C at the time of the crash\n"
+            },
+            "1046": {
+              "ticket.txt": "Reported 08:26 by Emil, purchasing\n\"No hurry. I opened the invoice from the mail and signed in, but then the page was empty. Can you have a look when you have time?\"\n",
+              "mail.txt": "From: \"Accounts\" <billing@cot-payments.example>\nTo: emil@cot.example\nSubject: Overdue invoice 88213, account will be closed today\nReply-To: office@mailbox.example\nLink: http://login.cot.example.pay-check.example/signin\n",
+              "signins.txt": "08:19  emil  success  from 10.10.20.140   (office)\n08:24  emil  success  from 203.0.113.61   (abroad)\n08:25  emil  new rule: forward all mail to office@mailbox.example\n"
+            }
+          },
+          "codes.txt": "CABLE\nDHCP_NONE\nDISK_DYING\nDISK_FULL\nDNS_WRONG\nDRIVER\nFIREWALL\nLICENCE\nOLD_PASSWORD\nOVERHEATING\nPAPER\nPASSWORD_EXPIRED\nPHISHING\nRAM_BAD\nSPAM\nSPOOLER\n",
+          "README.txt": "Six tickets, one folder each in queue/. Give every ticket one code from codes.txt.\nHand in the whole morning at once:  resolve FIRST 1041=CODE 1042=CODE ...\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "resolve": "import sys\nwant = {'1041': 'DNS_WRONG', '1042': 'DISK_FULL', '1043': 'SPOOLER', '1044': 'OLD_PASSWORD', '1045': 'DRIVER', '1046': 'PHISHING'}\ncodes = ['CABLE', 'DHCP_NONE', 'DISK_DYING', 'DISK_FULL', 'DNS_WRONG', 'DRIVER', 'FIREWALL', 'LICENCE', 'OLD_PASSWORD', 'OVERHEATING', 'PAPER', 'PASSWORD_EXPIRED', 'PHISHING', 'RAM_BAD', 'SPAM', 'SPOOLER']\nargs = sys.argv[1:]\nif len(args) != 7 or \"=\" in args[0]:\n    print(\"usage: resolve FIRST 1041=CODE 1042=CODE 1043=CODE 1044=CODE 1045=CODE 1046=CODE\")\n    print(\"FIRST is the number of the ticket you handle before all others.\")\n    raise SystemExit(1)\ngiven = dict(a.split(\"=\", 1) for a in args[1:] if \"=\" in a)\nwrong = [c for c in given.values() if c not in codes]\nif wrong:\n    print(\"unknown code: \" + \", \".join(wrong) + \"   (see codes.txt)\")\n    raise SystemExit(1)\ngood = [t for t in want if given.get(t) == want[t]]\nprint(str(len(good)) + \" of 6 causes are right.\")\nif args[0] != \"1046\":\n    print(\"The ticket you want to do first can wait. Another one gets worse with every minute.\")\nelif len(good) == 6:\n    print(\"THM{queue_empty_time_for_coffee}\")\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Queue",
+      "gist": "Read all tickets before you start on one. The order depends on the damage that grows while you wait, not on the time of the report or on how loud somebody is.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "It is half past eight. Your colleague is ill, and six tickets are waiting."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@helpdesk:~$ cat README.txt\nstudent@helpdesk:~$ head queue/*/ticket.txt"
+        },
+        {
+          "type": "p",
+          "text": "Before you repair anything, decide what comes **first**. Ask yourself with each ticket: what happens if I do this one at noon?"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Impact",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Grows every minute",
+              "somebody else is using an account right now"
+            ],
+            [
+              "Stops several people",
+              "the only printer of a department"
+            ],
+            [
+              "Stops one person",
+              "one PC doesn't start"
+            ],
+            [
+              "Annoys",
+              "the wallpaper is gone"
+            ]
+          ]
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read all six tickets in `queue`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which ticket do you handle first? (number)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4808d2092ba25fd16f63ae424f8276ff63a3478c3b3c86231b0729cd728476b"
+            ]
+          },
+          "hints": [
+            "Its author says \"no hurry\". Look at the evidence in the folder.",
+            "`cat queue/1046/signins.txt`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Evidence",
+      "gist": "Each folder holds the complaint and a few measurements. Some files are there to rule a cause out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No walkthrough this time. Everything you need was in the last four rooms. Compare a sick PC with a healthy one where you can, and use the files that show what it is **not**."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the difference between `queue/1041/ipconfig.txt` and `queue/1041/neighbour-ipconfig.txt`",
+          "Look at `queue/1042/largest.txt`",
+          "Look at `queue/1044/events.txt`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Ticket 1041: which address should the DNS server have?",
+          "kind": "answer",
+          "format": "**.**.**.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0aa80c8310bc0cc170a2b90b6db29d55c07884df5d0571877d90d9da77984bd5"
+            ]
+          },
+          "hints": [
+            "The neighbour's PC works."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Ticket 1042: how many GB does the file take that fills the drive?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "932c1f6c2085f3233cd8d0ef1b439120124184accfe01e1a4ebcaf17243f042a",
+              "5befc4db8791be86474049593b25e61618d3aaf821a0698c78cf38126ca458c6"
+            ]
+          },
+          "hints": [
+            "Sort the list by its first column."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Ticket 1044: which device keeps locking the account?",
+          "kind": "answer",
+          "format": "***-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "69e6f7bbee51239317c342ba4956271b2b7bd480346732f04077241bcf32a033",
+              "56b6b6cb2144ec73bc25e72a62bfbd71c03fbc332406d58c28eecde00a80296c"
+            ]
+          },
+          "hints": [
+            "Event 4740 names the caller."
+          ]
+        },
+        {
+          "id": "t2-q4",
+          "prompt": "Ticket 1045: which file caused the crash?",
+          "kind": "answer",
+          "format": "*****.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bd5036f4192e9d797f088e8be96431bcc727caf7eec6058fad26e1f49d75274c"
+            ]
+          },
+          "hints": [
+            "It is a part of the graphics driver."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Close the Queue",
+      "gist": "Give every ticket the code of its cause, put the urgent one in front, and hand in all of them together.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`codes.txt` holds the possible causes. Some of them look tempting and are wrong."
+        },
+        {
+          "type": "p",
+          "text": "A last thought about the urgent one: the password alone isn't enough. Change it, end all open sessions, delete the forwarding rule, and tell the security team who else got the same mail."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers love quiet help desks. \"No hurry\" and a real password on a wrong page is the start of most big incidents. Thank the person for reporting it. People who are scolded don't report twice."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You leave the desktop and move to the server room: Linux administration."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the possible causes in `codes.txt`",
+          "Hand in all six with `resolve`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Close all six tickets. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_*****_****_***_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f9f726e69ade510915e6137db039ee580ddb157fb59298a56c37d359f66cbab8"
+            ]
+          },
+          "hints": [
+            "The program tells you how many of your causes are right.",
+            "1043: the printer works for others, so look at the PC. 1044: something still uses the previous password."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In ticket 1046, to which address does the attacker forward all mail?",
+          "kind": "answer",
+          "format": "******@*******.*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95018080b088dd9fbc42c83a0ca4525c15f354f5500829cdfbfb5b765c49f5bf"
+            ]
+          },
+          "hints": [
+            "`cat queue/1046/signins.txt`"
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "I would have handled the right ticket first.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+  "id": "cs-p3-m3-r4",
+  "code": "CS 31",
+  "title": "Challenge: Race Condition Hunt",
+  "subtitle": "A thousandth of a second too early",
+  "description": "A wallet service pays out more money than its customers have, but only sometimes. Prove how it happens, repair it, and don't build a deadlock while you are at it.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Challenge",
+    "Concurrency",
+    "Debugging"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "race-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to race-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "race-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "wallet.log       what the wallet service did this morning\nwithdraw.race    a model of the function that pays out\ntransfer.race    a model of the function that moves money\nexplore FILE     tries every order in which the threads can run\ncleanup.sh       a script that root runs every night\n\nStatements: x = balance, if x < 80 stop, lock NAME, unlock NAME.\n\"stop\" ends a thread and releases its locks.\n",
+          "wallet.log": "10:00:08.762 r1001 jan reads balance 160\n10:00:08.766 r1001 jan pays 10, writes balance 150\n10:00:11.836 r1002 leo reads balance 211\n10:00:11.838 r1002 leo pays 10, writes balance 201\n10:00:12.593 r1003 jan reads balance 150\n10:00:12.595 r1003 jan pays 30, writes balance 120\n10:00:19.977 r1004 mia reads balance 398\n10:00:19.980 r1004 mia pays 20, writes balance 378\n10:00:27.588 r1005 jan reads balance 120\n10:00:27.592 r1005 jan pays 30, writes balance 90\n10:00:32.985 r1006 mia reads balance 378\n10:00:32.987 r1006 mia pays 10, writes balance 368\n10:00:34.187 r1007 tom reads balance 374\n10:00:34.189 r1007 tom pays 10, writes balance 364\n10:00:35.064 r1008 tom reads balance 364\n10:00:35.066 r1008 tom pays 20, writes balance 344\n10:00:41.254 r1009 tom reads balance 344\n10:00:41.258 r1009 tom pays 20, writes balance 324\n10:00:44.863 r1010 tom reads balance 324\n10:00:44.865 r1010 tom pays 20, writes balance 304\n10:00:46.639 r1011 mia reads balance 368\n10:00:46.643 r1011 mia pays 30, writes balance 338\n10:00:53.774 r1012 mia reads balance 338\n10:00:53.778 r1012 mia pays 10, writes balance 328\n10:00:55.480 r1013 tom reads balance 304\n10:00:55.484 r1013 tom pays 20, writes balance 284\n10:01:02.305 r1014 eva reads balance 100\n10:01:02.306 r1015 eva reads balance 100\n10:01:02.308 r1014 eva pays 80, writes balance 20\n10:01:02.309 r1015 eva pays 80, writes balance 20\n10:01:03.473 r1016 tom reads balance 284\n10:01:03.477 r1016 tom pays 30, writes balance 254\n10:01:06.091 r1017 tom reads balance 254\n10:01:06.093 r1017 tom pays 20, writes balance 234\n10:01:14.685 r1018 tom reads balance 234\n10:01:14.687 r1018 tom pays 20, writes balance 214\n10:01:16.788 r1019 leo reads balance 201\n10:01:16.792 r1019 leo pays 30, writes balance 171\n10:01:22.233 r1020 mia reads balance 328\n10:01:22.237 r1020 mia pays 10, writes balance 318\n10:01:28.203 r1021 leo reads balance 171\n10:01:28.205 r1021 leo pays 20, writes balance 151\n10:01:34.162 r1022 jan reads balance 90\n10:01:34.166 r1022 jan pays 10, writes balance 80\n10:01:36.193 r1023 mia reads balance 318\n10:01:36.197 r1023 mia pays 30, writes balance 288\n",
+          "withdraw.race": "shared balance = 100\nshared paid = 0\n\nthread A\n  x = balance\n  if x < 80 stop\n  balance = x - 80\n  paid = paid + 80\n\nthread B\n  x = balance\n  if x < 80 stop\n  balance = x - 80\n  paid = paid + 80\n\ncheck paid <= 100\n",
+          "transfer.race": "shared mia = 100\nshared tom = 100\n\nthread A\n  lock mia_lock\n  x = mia\n  lock tom_lock\n  mia = x - 30\n  y = tom\n  tom = y + 30\n  unlock tom_lock\n  unlock mia_lock\n\nthread B\n  lock tom_lock\n  x = tom\n  lock mia_lock\n  tom = x - 50\n  y = mia\n  mia = y + 50\n  unlock mia_lock\n  unlock tom_lock\n\ncheck mia + tom == 200\n",
+          "cleanup.sh": "#!/bin/bash\n# runs every night as root\nREPORT=/tmp/report.txt\nif [ ! -e \"$REPORT\" ]; then\n    df -h > \"$REPORT\"\n    chmod 644 \"$REPORT\"\nfi\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "explore": "import re, sys\ndef ev(s, env):\n    m = re.fullmatch(r'(.+?)\\s*(<=|>=|==|!=|<|>)\\s*(.+)', s)\n    if m:\n        a = ev(m.group(1), env); b = ev(m.group(3), env)\n        return {'<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b, '==': a == b, '!=': a != b}[m.group(2)]\n    total = 0; sign = 1\n    for t in re.findall(r'\\w+|[-+]', s):\n        if t == '+': sign = 1\n        elif t == '-': sign = -1\n        elif t.isdigit(): total += sign * int(t)\n        elif t in env: total += sign * env[t]\n        else: print(f'explore: {t} has no value here'); sys.exit(1)\n    return total\ndef load(text):\n    shared = {}; threads = []; check = None\n    for n, l in enumerate(text.split('\\n'), 1):\n        s = l.split('#')[0].strip()\n        if not s: continue\n        m = re.fullmatch(r'shared (\\w+) = (-?\\d+)', s)\n        if m: shared[m.group(1)] = int(m.group(2)); continue\n        if s[:7] == 'thread ': threads.append([s[7:].strip(' :'), []]); continue\n        if s[:6] == 'check ': check = s[6:]; continue\n        ops = threads[-1][1] if threads else None\n        m = re.fullmatch(r'(lock|unlock) (\\w+)', s)\n        if m and threads: ops.append((m.group(1), m.group(2), '', s)); continue\n        m = re.fullmatch(r'if (.+) stop', s)\n        if m and threads: ops.append(('stop', '', m.group(1), s)); continue\n        m = re.fullmatch(r'(\\w+) = ([^=].*)', s)\n        if not m or not threads: print(f'explore: line {n}: cannot read: {s}'); sys.exit(1)\n        v = m.group(1); e = m.group(2)\n        if v in shared and any(w in shared for w in re.findall(r'[A-Za-z_]\\w*', e)): ops.append(('set', '_t', e, s + '   (read)')); ops.append(('set', v, '_t', s + '   (write)'))\n        else: ops.append(('set', v, e, s))\n    return shared, threads, check\ndef explore(text):\n    shared, threads, check = load(text); memo = {}\n    def go(pc, loc, glob, own):\n        key = f'{pc}{[sorted(d.items()) for d in loc]}{sorted(glob.items())}{sorted(own.items())}'\n        if key in memo: return memo[key]\n        good = bad = dead = 0; way = None; ran = False\n        for i in range(len(threads)):\n            ops = threads[i][1]\n            if pc[i] >= len(ops): continue\n            kind, name, expr, shown = ops[pc[i]]\n            if kind == 'lock' and own.get(name) is not None: continue\n            ran = True; p = pc[:]; l2 = [dict(d) for d in loc]; g = dict(glob); o = dict(own); p[i] += 1; env = dict(g); env.update(l2[i])\n            if kind == 'lock': o[name] = i\n            elif kind == 'unlock':\n                if o.get(name) != i: print(f'explore: thread {threads[i][0]} unlocks {name}, but does not hold it'); sys.exit(1)\n                o[name] = None\n            elif kind == 'stop':\n                if ev(expr, env):\n                    p[i] = len(ops)\n                    for k in o:\n                        if o[k] == i: o[k] = None\n            elif name in g: g[name] = ev(expr, env)\n            else: l2[i][name] = ev(expr, env)\n            r = go(p, l2, g, o); good += r[0]; bad += r[1]; dead += r[2]\n            if r[3] is not None and way is None: way = [(threads[i][0], shown)] + r[3]\n        if not ran:\n            if any(pc[i] < len(threads[i][1]) for i in range(len(threads))): dead = 1; way = [('', 'nobody can go on: DEADLOCK')]\n            elif ev(check, glob): good = 1\n            else: bad = 1; way = [('', 'end: ' + ', '.join(f'{k} = {v}' for k, v in glob.items()))]\n        memo[key] = (good, bad, dead, way); return memo[key]\n    return go([0] * len(threads), [{} for t in threads], shared, {}) + (check,)\n\nORIG = {'withdraw.race': (['shared balance = 100', 'shared paid = 0', 'thread A', 'x = balance', 'if x < 80 stop', 'balance = x - 80', 'paid = paid + 80', 'thread B', 'x = balance', 'if x < 80 stop', 'balance = x - 80', 'paid = paid + 80', 'check paid <= 100'], 'THM{check_and_act_together}'), 'transfer.race': (['shared mia = 100', 'shared tom = 100', 'thread A', 'x = mia', 'mia = x - 30', 'y = tom', 'tom = y + 30', 'thread B', 'x = tom', 'tom = x - 50', 'y = mia', 'mia = y + 50', 'check mia + tom == 200'], 'THM{always_the_same_order}')}\nif len(sys.argv) != 2: print('usage: explore FILE     (tries every order in which the threads can run)'); sys.exit(1)\ntry: text = open(sys.argv[1]).read()\nexcept OSError: print('explore: cannot open ' + sys.argv[1]); sys.exit(1)\ngood, bad, dead, way, check = explore(text)\nprint(f'{good + bad + dead} possible orders'); print(f'{good} fine'); print(f'{bad} break the rule: {check}'); print(f'{dead} end in a deadlock')\nif way:\n    print('One of them:')\n    for t, s in way: print(f'  {t:<2} {s}')\n    sys.exit(1)\nname = sys.argv[1].split('/')[-1]\nnow = [l.split('#')[0].strip() for l in text.split('\\n') if l.split('#')[0].strip() and l.split()[0] not in ('lock', 'unlock')]\nif name in ORIG: print(ORIG[name][1] if now == ORIG[name][0] else 'No problem left, but the program was changed. Only add, move or remove lock and unlock lines.')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Case",
+      "gist": "The log shows a payment that should never have been possible. Compare the times of the requests that belong to one customer.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Prove a race condition with a log",
+            "Show which order of steps causes it",
+            "Repair it with a lock",
+            "Avoid the deadlock that careless locks create"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Challenge rooms give you less help. You know everything you need from the last three rooms."
+        },
+        {
+          "type": "p",
+          "text": "A small company runs a **wallet service**. Customers can pay as long as they have money. This morning the accounts don't add up: one customer paid out more than they had."
+        },
+        {
+          "type": "p",
+          "text": "The programmers say: \"Impossible. We check the balance before every payment.\" They tested it a hundred times."
+        },
+        {
+          "type": "p",
+          "text": "Each request has a number, such as r1007. Several requests run at the same time, in different threads."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -6 wallet.log",
+          "caption": "Time, request, action"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "What is a race condition? The result depends on which thread happens to be faster. In a test, one request at a time, everything looks right."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the two requests in `wallet.log` that read the same balance"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which customer was paid too much?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "95e97da566cff1cd91963ba60812bef13dceeee3502d9c2d45736cfbe4c4354c"
+            ]
+          },
+          "hints": [
+            "Two requests of this customer read the same balance within a millisecond."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How much money left the account in total, by these two requests?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2d065c64ea1b0a161b3285a17cf895b53f9a52a2cf61220e1579f40ee2e573af"
+            ]
+          },
+          "hints": [
+            "Both of them paid."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Prove It",
+      "gist": "A tool that plays through all possible orders finds the rare bad one in a moment. The example it prints shows where the other thread slips in.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Waiting for bad luck is no way to test. The tool `explore` tries **every** order in which the steps of two threads can follow each other."
+        },
+        {
+          "type": "p",
+          "text": "`withdraw.race` is a small model of the function that pays out:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat withdraw.race",
+          "caption": "Two threads, one account"
+        },
+        {
+          "type": "p",
+          "text": "Each line is one step. A line such as `paid = paid + 80` reads and writes a shared value, so it counts as two steps."
+        },
+        {
+          "type": "p",
+          "text": "The weakness is the pattern **check, then act**. Between the check and the write, another thread can do the same check, and it still sees the old balance."
+        },
+        {
+          "type": "p",
+          "text": "In operating systems, this pattern has a name of its own: **TOCTOU**, \"time of check to time of use\"."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `explore withdraw.race` and read the example from top to bottom"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many possible orders are there?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c2b88c797310f56ac64b49072404eabc96c13c65ac1397a98a00d83a446af745"
+            ]
+          },
+          "hints": [
+            "First line of the output."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many of them break the rule?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "75fb95bee6c1c3c62af236ea2619a810c56c8c2c3a62298bc64b28bfa4aa7d25"
+            ]
+          },
+          "hints": [
+            "Third line of the output."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Repair It",
+      "gist": "The check and the change must form one unit that no other thread can interrupt. Too small a protected area leaves the gap open.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **lock** (or mutex) can be held by only one thread at a time. Others wait until it is released. The part between lock and unlock is the **critical section**."
+        },
+        {
+          "type": "p",
+          "text": "Add lock and unlock lines to both threads in `withdraw.race`. Don't change anything else."
+        },
+        {
+          "type": "p",
+          "text": "Two questions decide where they belong:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "What must not be interrupted?",
+            "Do **both** threads use the same lock?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A lock only around the write doesn't help. The other thread has already read the old balance by then."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "In real code",
+          "text": "A database does this in one step: `UPDATE accounts SET balance = balance - 80 WHERE id = 7 AND balance >= 80`. Then check whether a row was changed."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Edit `withdraw.race` with nano until `explore withdraw.race` finds no bad order"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`lock m` before `x = balance`, `unlock m` after `paid = paid + 80`, in both threads."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which flag does `explore` print for the repaired file?",
+          "kind": "flag",
+          "format": "THM{*****_***_***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "baa8062001a05d6c413e8f3743497da32ee988cfb880e3332d0c986cfd2cad16"
+            ]
+          },
+          "hints": [
+            "The lock must be taken before the balance is read."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the part of a program called that only one thread may enter at a time?",
+          "kind": "answer",
+          "format": "******** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac785f86f57e81d85f44cb25224b81a9607e69aa15e00bae63860f76e5fd8565",
+              "b3be21ec4168d59ad67b4377fb43daea28d8053ed605de8f80a87b300a10af8a",
+              "764351636fdc68a1f45a3efec0f0a09dbe5fdf8d9939f7ef665ac771ca16b8c4"
+            ]
+          },
+          "hints": [
+            "Two words. The first one also means \"very important\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Two Locks, No Way Out",
+      "gist": "The transfer function holds one lock while waiting for another. If the other thread does the same in the opposite order, neither can go on.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A second function moves money between two customers. The programmers learned their lesson and gave each account its own lock."
+        },
+        {
+          "type": "p",
+          "text": "Since then, the service freezes about once a week. No error, no load, nothing."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat transfer.race",
+          "caption": "The model"
+        },
+        {
+          "type": "p",
+          "text": "Thread A holds the lock for mia and waits for tom. Thread B holds the lock for tom and waits for mia. Both wait forever. That is a **deadlock**."
+        },
+        {
+          "type": "p",
+          "text": "It needs four conditions at once: exclusive locks, holding one while waiting for another, no way to take a lock away, and a **circle** of waiting threads. Break one of them, and it can't happen."
+        },
+        {
+          "type": "p",
+          "text": "The easiest one to break is the circle."
+        },
+        {
+          "type": "p",
+          "text": "The last question looks at a script that root runs at night, `cleanup.sh`. It has the same disease as the wallet: it checks whether a file in /tmp exists, and then writes to it. Everybody may create files in /tmp."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A local attacker can place a link with that name between the check and the write. Then root writes into a file of the attacker's choice. Many old holes in system tools were races of this kind."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You leave the single computer. The next module connects programs over the network."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Repair `transfer.race` so that `explore transfer.race` finds neither errors nor deadlocks",
+          "Read `cleanup.sh` and find the gap between check and use"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "All threads must take the locks in the same order. Exchange the two lock lines of thread B: first mia_lock, then tom_lock. The rest stays as it is."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many of the orders end in a deadlock in the original file?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c9eea7c3f6aca59f0fda23cb484de0987511bc688c6568fcdd037bf1d40185c"
+            ]
+          },
+          "hints": [
+            "Fourth line of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which flag do you get for the repaired file?",
+          "kind": "flag",
+          "format": "THM{******_***_****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "35837e003b145b7c8f3f6ead854e12245b85aadd4bb5778dacb0c4d1ea18e287"
+            ]
+          },
+          "hints": [
+            "Both threads must take the locks in the same order."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which command creates a temporary file with an unpredictable name in one safe step?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2d98efaf79d4abd5369c46320bfb809e246211d75b6681c44c7e3088b8572961"
+            ]
+          },
+          "hints": [
+            "\"Make\" and \"temporary\", shortened."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "You proved a bug that nobody could reproduce, and you repaired it for good.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

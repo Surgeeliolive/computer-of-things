@@ -1,7 +1,9 @@
 {
   "name": "computer-of-things",
   "private": true,
-  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "repository": "github:Surgeeliolive/computer-of-things",
+  "version": "1.0.0",
   "description": "Computer of Things: an offline-first cybersecurity learning desktop app (CCE, CS and IT tracks).",
   "type": "module",
   "scripts": {
@@ -14,8 +16,7 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "icons": "tauri icon app-icon.svg",
-    "hash-answer": "node scripts/hash-answer.mjs",
-    "license": "node scripts/license.mjs"
+    "hash-answer": "node scripts/hash-answer.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",

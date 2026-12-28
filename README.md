@@ -1,6 +1,10 @@
 # Computer of Things
 
-A Windows desktop app that teaches cybersecurity from "what is a computer?" up to expert level, for Computer & Communications Engineering (CCE), Computer Science (CS) and Information Technology (IT) students. The terminal, the network and the Python sandbox are simulated inside the app, so learners need no virtual machine.
+A free, open source Windows app that teaches cybersecurity from "what is a computer?" up to expert level, for Computer & Communications Engineering (CCE), Computer Science (CS) and Information Technology (IT) students. The terminal, the network and the Python sandbox are simulated inside the app, so you need no virtual machine.
+
+- **Everything is free.** Every room, lab and walkthrough, with no account, no ads and no daily limits.
+- **Private.** Your progress stays on your computer. See the [privacy policy](PRIVACY.md).
+- **Yours to change.** The license is [GPL-3.0](LICENSE).
 
 Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 
@@ -8,16 +12,12 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 
 | Part | State |
 | --- | --- |
-| Phase 0, "What is a Computer?" | Playable and free: Room 01, with 7 tasks, 22 questions, 6 videos, a terminal lab and a code sandbox |
-| Stage 1 rooms | Three playable rooms for each major: two free introductions and one Pro room |
-| Roadmaps | A full syllabus for each major: Phase 0 and 7 phases in 3 stages, over 1 to 3 years. Rooms without content yet are listed and marked "In development" |
-| Free and Pro | Phase 0, the Major Matcher and the introductory phase of each major are free. Everything after that needs Pro Mentor |
-| Choice of majors | A build can hold one, two or all three majors. See [BUILD.md](BUILD.md) |
-| Major Matcher | Working: 30 questions, plus 6 about how you like to work |
-| Moves, streaks, discounts, license keys | Working |
+| Phase 0, "What is a Computer?" | Room 01, shared by every major: 7 tasks, 22 questions, 6 videos, a terminal lab and a code sandbox |
+| Rooms | 133 of 290 are written: 51 of 95 for CCE, 56 of 103 for CS and 26 of 92 for IT. The others are listed in the app as "In development" and are being added |
+| Roadmaps | A full syllabus for each major: 7 phases in 3 stages, over 1 to 3 years |
+| Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
-| Windows installers | Set up but not built yet (December 2026) |
-| Online shop | Not connected, and the prices are placeholders |
+| Windows installer | Version 1.0.0 on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases) is older than this code. It still has the paid plan and daily limits that were removed, and far fewer rooms. Until the next release, run the app from the source code |
 
 ## Run it in a browser
 
@@ -65,7 +65,11 @@ npm run desktop:build
 
 [BUILD.md](BUILD.md) shows how to include only one or two.
 
-They land in `src-tauri/target/release/bundle/`, the `.exe` in `nsis` and the `.msi` in `msi`. The first build downloads the Rust packages and takes much longer than later ones.
+They land in `src-tauri/target/release/bundle/`, the `.exe` in `nsis` and the `.msi` in `msi`. The first build downloads the Rust packages and takes much longer than later ones. It also downloads the packaging tools: NSIS (2 MB) for the `.exe` and WiX (39 MB) for the `.msi`. To make only the `.exe`:
+
+```powershell
+npm run desktop:build -- --bundles nsis
+```
 
 - **The `.msi` step fails with `failed to run light.exe`:** turn on VBSCRIPT in Settings > Apps > Optional features > More Windows features.
 - **Signing:** the installers are not signed. Windows warns people who download them, and Smart App Control blocks them. Read [Tauri's signing guide](https://v2.tauri.app/distribute/sign/windows/) before you publish.
@@ -88,9 +92,9 @@ npm run typecheck
 | `src/data/majors/` | One file per major with its roadmap (`cce.ts`, `cs.ts`, `it.ts`), a folder with its rooms, and the shared `phase0.ts` |
 | `src/data/majors/index.ts` | The registry: which majors are in this build |
 | `src/data/majors/sources.ts` | The open courses, books and frameworks each module is modelled on |
-| `src/data/majors/*.test.ts` | The checks every room and roadmap must pass, including the line between Free and Pro |
+| `src/data/majors/*.test.ts` | The checks every room and roadmap must pass, including that no answer leaks |
 | `src/data/matcher.json` | The Major Matcher's questions |
-| `src/config/economy.ts` | Moves, prices, discounts, XP and ranks |
+| `src/config/economy.ts` | XP, ranks and the format of flags |
 | `src/pages/` | Welcome page, Dashboard, Roadmap, Major Matcher, Settings |
 | `src/room/` | The room page: tasks, terminal, code sandbox, AI tutor |
 | `src/lib/terminal/`, `src/lib/python/` | The simulated shell and network, and the Python interpreter |
@@ -105,7 +109,7 @@ The desktop app keeps a learner's data in `%APPDATA%\com.computerofthings.deskto
 
 1. Choose a room from a roadmap, such as `it-p2-m2-r2` in `src/data/majors/it.ts`.
 2. Copy a room from the same major's folder, such as `src/data/majors/it/it-p2-m2-r1.json`, to a new file and give it that `id` and title. `src/types/content.ts` describes every field.
-3. Import the file at the top of `it.ts`, and add it to `rooms` at the bottom. The roadmap then shows the room as playable. Whether it is Free or Pro depends on its phase, never on the room.
+3. Import the file at the top of `it.ts`, and add it to `rooms` at the bottom. The roadmap then shows the room as playable.
 4. Hash each answer and paste the result into the question. Rooms never contain readable answers.
 
    ```powershell
@@ -116,33 +120,14 @@ The desktop app keeps a learner's data in `%APPDATA%\com.computerofthings.deskto
 5. For answers that come out of the lab, write the commands that find them into `playthrough.json` in the same folder. The tests follow them; the app never includes them.
 6. Run `npm test`. It plays the lab, tries the example commands, checks that hints and tutor replies give nothing away, and that no `id` is used twice.
 
-Write everything in your own words. OpenLearn, MIT OpenCourseWare and Nand2Tetris may only be copied for non-commercial use, and Pro Mentor is a paid product.
+Write everything in your own words. Rooms only follow the topics of the open courses. Their texts have licenses of their own that don't fit this project's.
 
 Four fields do more than they seem to:
 
 - `gist`: a few plain sentences about the task. The offline tutor uses them to explain it.
-- `format`: the shape of the answer, such as `****-**`. A wrong answer that can't fit it costs no move.
+- `format`: the shape of the answer, such as `****-**`. A wrong answer that can't fit it doesn't count as an attempt.
 - `objectives`: write each one as a sentence with the command and path in backticks, such as "Read `flag1.txt` with `cat`". The app ticks it when the learner does it.
 - `starter` in `lab`: the program that waits in the Code Sandbox.
-
-## Change moves, prices and discounts
-
-They are all in `src/config/economy.ts`. `src/lib/gamification.test.ts` spells out the current numbers, so update both together.
-
-`STORE_URL` is empty, so "Get Pro Mentor" says that checkout isn't connected. Once you set it, the button opens that page with the learner's discount added, such as `?discount=20`. Anyone can edit a link, so have the shop decide which discounts it accepts.
-
-## License keys
-
-A signed key unlocks Pro Mentor. The app checks it on the learner's computer, again at every start, without a server.
-
-```powershell
-npm run license -- issue --holder "Ada Lovelace" --days 365 --out .secrets/ada.txt
-```
-
-- `.secrets/license-private.pk8.b64` signs the keys. Anyone who has it can make their own, so back it up and never share or publish the `.secrets` folder. Git already ignores it.
-- `.secrets/demo-pro-license.txt` is a key for trying Pro Mentor yourself.
-- One key works on any number of computers and can't be cancelled before it expires. Changing that needs a license server.
-- `npm run license -- keygen --force` replaces the signing key, which cancels every key you have issued.
 
 ## AI tutor
 
@@ -158,9 +143,22 @@ API keys are saved unencrypted in the learner's local database.
 
 The `unsafe-headers` feature in `src-tauri/Cargo.toml` lets the app remove the `Origin` header that Tauri adds. Ollama refuses requests that carry it.
 
-## Before you publish
+## If you publish your own version
 
 - **Choose your own brand.** The look and the `THM{...}` flags follow TryHackMe, whose name and style belong to them. `FLAG_PREFIX` in `src/config/economy.ts` changes the format, but you also need to search the project for `THM`, update the room text and hash the flags again.
-- **Check YouTube's terms** before you put embedded videos in paid rooms.
 - **Protect API keys**, for example with Windows Credential Manager.
-- **Don't rely on moves and streaks as protection.** They use the computer's clock and a local file, so a determined learner can get around them.
+- **Follow the license.** Share your source code under GPL-3.0 as well, and give your version its own name so nobody mistakes it for this one.
+
+## Help out
+
+Reports of mistakes, new rooms and code are all welcome: [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and the [code of conduct](CODE_OF_CONDUCT.md) applies. Security problems go through [SECURITY.md](SECURITY.md), not a public issue.
+
+## License and legal
+
+Computer of Things is free software under the [GNU General Public License, version 3](LICENSE). That covers the code and the rooms. The [terms of use](TERMS.md) and the [privacy policy](PRIVACY.md) apply to the app.
+
+It uses open source libraries under the MIT, Apache 2.0, BSD, ISC and MPL 2.0 licenses, plus the fonts Ubuntu (Ubuntu Font Licence) and JetBrains Mono (SIL Open Font License). `package.json` and `src-tauri/Cargo.toml` name them.
+
+This is an independent project. It isn't affiliated with or endorsed by TryHackMe, Hack The Box or any other organisation named in it.
+
+**Only test systems that belong to you or that you have written permission to test.**

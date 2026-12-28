@@ -1,10 +1,10 @@
-// The rules the curriculum has to keep: what is free, what is Pro, and that every combination of majors works.
+// The rules the curriculum has to keep, and that every combination of majors works.
 import { describe, expect, it } from 'vitest'
 import type { Major, TrackId } from '../../types/content'
-import { buildRoomSeed, roomTier, trackRooms } from '../curriculum'
+import { buildRoomSeed, trackRooms } from '../curriculum'
 import { cce } from './cce'
 import { cs } from './cs'
-import { ROOMS, TRACK_LIST, buildCatalog } from './index'
+import { TRACK_LIST, buildCatalog } from './index'
 import { it as itMajor } from './it'
 import { ALL_MAJORS, parseMajors } from './select'
 import { SOURCES } from './sources'
@@ -39,7 +39,7 @@ describe.each(combinations.map((ids) => [ids.join('+'), ids] as const))('a build
   it('holds rooms of its own majors only', () => {
     const allowed = new RegExp(`^(room-|${ids.map((id) => `${id}-`).join('|')})`)
     expect(Object.keys(catalog.rooms).filter((id) => !allowed.test(id))).toEqual([])
-    expect(Object.keys(catalog.rooms)).toHaveLength(1 + 3 * ids.length)
+    expect(Object.keys(catalog.rooms)).toHaveLength(ids.reduce((n, id) => n + majors[id].rooms.length, 1))
   })
 })
 
@@ -52,26 +52,19 @@ describe.each(every.map((m) => [m.name, m] as const))('%s', (_name, major) => {
     expect(stages).toEqual([...stages].sort())
     expect(new Set(stages)).toEqual(new Set([1, 2, 3]))
   })
-  it('keeps free content to its introduction, and all of that can be played', () => {
-    const free = major.phases.filter((p) => p.tier === 'free')
-    expect(free.map((p) => p.id)).toEqual([`${major.id}-p1`])
+  it('has a playable introduction from start to end', () => {
     const playable = new Set(major.rooms.map((r) => r.id))
-    expect(rooms.filter((r) => r.phase.tier === 'free' && !playable.has(r.room.id)).map((r) => r.room.id)).toEqual([])
-  })
-  it('has at least two playable Stage 1 rooms, one of them free', () => {
-    const stage1 = major.rooms.filter((r) => byId.get(r.id)?.phase.stage === 1)
-    expect(stage1.length).toBeGreaterThanOrEqual(2)
-    expect(stage1.filter((r) => byId.get(r.id)?.phase.tier === 'free').length).toBeGreaterThanOrEqual(1)
+    expect(rooms.filter((r) => r.phase.id === `${major.id}-p1` && !playable.has(r.room.id)).map((r) => r.room.id)).toEqual([])
   })
   it('lists each playable room under the same title', () => {
     for (const room of major.rooms) expect(byId.get(room.id)?.room.title, room.id).toBe(room.title)
   })
-  it('models free phases on OpenLearn and Pro phases on degree modules, never mixed', () => {
+  it('models the introduction on OpenLearn and later phases on degree modules', () => {
     for (const phase of major.phases) {
       for (const mod of phase.modules) {
         expect(mod.sources.length, mod.id).toBeGreaterThan(0)
         for (const id of mod.sources) expect(SOURCES[id], `${mod.id}: ${id}`).toBeDefined()
-        const wrong = mod.sources.filter((id) => id.startsWith(phase.tier === 'free' ? 'ou-' : 'ol-'))
+        const wrong = mod.sources.filter((id) => id.startsWith(phase.id === `${major.id}-p1` ? 'ou-' : 'ol-'))
         expect(wrong, mod.id).toEqual([])
       }
     }
@@ -90,9 +83,7 @@ describe('the majors in this build', () => {
     expect(new Set(seed.map((r) => r.id)).size).toBe(seed.length)
     expect(new Set(seed.map((r) => r.track))).toEqual(new Set(['common', ...TRACK_LIST.map((t) => t.id)]))
   })
-  it('takes the tier of a room from its phase, and treats unknown rooms as Pro', () => {
-    for (const id of Object.keys(ROOMS)) expect(roomTier(id), id).toBe(id === 'room-01' || /-p1-/.test(id) ? 'free' : 'pro')
-    expect(roomTier('nope')).toBe('pro')
-    expect(trackRooms(TRACK_LIST[0].id)[0]).toMatchObject({ id: 'room-01', playable: true, tier: 'free' })
+  it('starts every major with the shared first room', () => {
+    for (const { id } of TRACK_LIST) expect(trackRooms(id)[0]).toMatchObject({ id: 'room-01', playable: true })
   })
 })

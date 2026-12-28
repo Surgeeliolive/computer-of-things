@@ -1,0 +1,503 @@
+{
+  "id": "cs-p2-m4-r1",
+  "code": "CS 16",
+  "title": "Git Like a Professional",
+  "subtitle": "A time machine for code",
+  "description": "Commit in small steps, work on branches, solve a merge conflict and dig through history. One of the old commits holds something that should never have been there.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Git",
+    "Version control",
+    "Secrets"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "git-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to git-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "git-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "shop": {
+            ".git": {
+              "HEAD": "ref: refs/heads/main\n",
+              "config": "[core]\n\trepositoryformatversion = 0\n[user]\n\tname = Student\n",
+              "store": "{\"commits\": {\"c7241488f3580d29c901e2c33f613de76e972442\": {\"parents\": [], \"author\": \"Mara Lind\", \"date\": \"Mon Nov 2 09:12:44 2026\", \"msg\": \"Start the price calculator\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return gross + SHIPPING\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\"}, \"n\": 1}, \"866a8171f74f16ee187af1f94636505604b91f85\": {\"parents\": [\"c7241488f3580d29c901e2c33f613de76e972442\"], \"author\": \"Jon Beck\", \"date\": \"Tue Nov 3 16:40:02 2026\", \"msg\": \"Connect the payment service\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return gross + SHIPPING\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = THM{history_never_forgets}\\n\"}, \"n\": 2}, \"762f86a2ffadce149f8dfa7371c99af35e06061b\": {\"parents\": [\"866a8171f74f16ee187af1f94636505604b91f85\"], \"author\": \"Jon Beck\", \"date\": \"Tue Nov 3 16:58:31 2026\", \"msg\": \"Oops, remove key\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return gross + SHIPPING\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"n\": 3}, \"ba09427744bfd714695150841f8d4822141bff7f\": {\"parents\": [\"762f86a2ffadce149f8dfa7371c99af35e06061b\"], \"author\": \"Mara Lind\", \"date\": \"Wed Nov 4 10:05:19 2026\", \"msg\": \"Describe the setup\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return gross + SHIPPING\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\\nSet PAYMENT_KEY before you start.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"n\": 4}, \"10924fe6fec93cf9c702f2d9892e5ad460535a7c\": {\"parents\": [\"ba09427744bfd714695150841f8d4822141bff7f\"], \"author\": \"Aylin Kaya\", \"date\": \"Thu Nov 5 11:20:00 2026\", \"msg\": \"Round to cents\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return round(gross + SHIPPING, 2)\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\\nSet PAYMENT_KEY before you start.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"n\": 5}, \"567e7bd09b0df5298df7a13c78f6a1367f167a4c\": {\"parents\": [\"ba09427744bfd714695150841f8d4822141bff7f\"], \"author\": \"Jon Beck\", \"date\": \"Thu Nov 5 11:45:10 2026\", \"msg\": \"Free shipping from 50\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 5\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return gross if net >= 50 else gross + SHIPPING\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\\nSet PAYMENT_KEY before you start.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"n\": 6}, \"e44e12564532a44a41f8f2160d1473ffaff7939e\": {\"parents\": [\"10924fe6fec93cf9c702f2d9892e5ad460535a7c\"], \"author\": \"Mara Lind\", \"date\": \"Fri Nov 6 08:30:00 2026\", \"msg\": \"Update shipping cost\", \"files\": {\"price.py\": \"VAT = 19\\nSHIPPING = 6\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return round(gross + SHIPPING, 2)\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\\nSet PAYMENT_KEY before you start.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"n\": 7}}, \"refs\": {\"main\": \"e44e12564532a44a41f8f2160d1473ffaff7939e\", \"free-shipping\": \"567e7bd09b0df5298df7a13c78f6a1367f167a4c\", \"origin/main\": \"e44e12564532a44a41f8f2160d1473ffaff7939e\"}, \"head\": \"main\", \"index\": {\"price.py\": \"VAT = 19\\nSHIPPING = 6\\n\\ndef total(net):\\n    gross = net + net * VAT / 100\\n    return round(gross + SHIPPING, 2)\\n\\n\\nprint(\\\"Total for 100:\\\", total(100))\\n\", \"README.md\": \"# Shop\\n\\nCalculates prices.\\n\\nSet PAYMENT_KEY before you start.\\n\", \"payment.ini\": \"[payment]\\nurl = https://pay.cot.example\\napi_key = from the environment\\n\"}, \"tags\": {}, \"log\": [\"e44e125 clone: from git.cot.example\"]}"
+            },
+            "price.py": "VAT = 19\nSHIPPING = 6\n\ndef total(net):\n    gross = net + net * VAT / 100\n    return round(gross + SHIPPING, 2)\n\n\nprint(\"Total for 100:\", total(100))\n",
+            "README.md": "# Shop\n\nCalculates prices.\n\nSet PAYMENT_KEY before you start.\n",
+            "payment.ini": "[payment]\nurl = https://pay.cot.example\napi_key = from the environment\n"
+          },
+          "README.txt": "shop/    the project of a small team, with its complete history\nreview   checks your merge (run it inside shop)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "git": "import hashlib, json, os, sys\nA = sys.argv[1:]\ndef die(text, code=128):\n    print(text)\n    raise SystemExit(code)\ndef oid(text):\n    return hashlib.sha1(text.encode()).hexdigest()\ndef save():\n    with open(\".git/store\", \"w\") as f:\n        f.write(json.dumps(S))\n    with open(\".git/HEAD\", \"w\") as f:\n        f.write((\"ref: refs/heads/\" + S[\"head\"] if S[\"head\"] in R else S[\"head\"]) + \"\\n\")\nif A[:1] == [\"init\"]:\n    if not os.path.exists(\".git/store\"):\n        os.makedirs(\".git\")\n        S = {\"commits\": {}, \"refs\": {}, \"head\": \"main\", \"index\": {}, \"log\": []}\n        R = S[\"refs\"]\n        save()\n    die(\"Initialized empty Git repository in \" + os.getcwd() + \"/.git/\", 0)\nif not A or A[0] in (\"help\", \"--help\"):\n    die(\"usage: git <command>\\n\\n  status  add  commit  log  show  diff  branch  switch  merge  restore  blame  revert  reset  tag  remote  push  pull  reflog  grep\", 0)\nif A[0] == \"--version\":\n    die(\"git version 2.47.1\", 0)\nif not os.path.exists(\".git/store\"):\n    die(\"fatal: not a git repository (or any of the parent directories): .git\")\nS = json.loads(open(\".git/store\").read())\nC, R = S[\"commits\"], S[\"refs\"]\ndef walk(d=\".\"):\n    out = {}\n    for n in os.listdir(d):\n        p = n if d == \".\" else d + \"/\" + n\n        if n == \".git\":\n            continue\n        if os.path.isdir(p):\n            out.update(walk(p))\n        else:\n            out[p] = open(p).read()\n    return out\ndef cur():\n    return R.get(S[\"head\"]) or (S[\"head\"] if S[\"head\"] in C else None)\ndef files(rev):\n    return dict(C[rev][\"files\"]) if rev else {}\ndef find(name):\n    back = 0\n    base = name\n    while base and base[-1] in \"~^0123456789\" and base not in R and (\"~\" in base or \"^\" in base):\n        if base[-1] == \"^\":\n            back += 1\n            base = base[:-1]\n        elif \"~\" in base:\n            base, _, n = base.rpartition(\"~\")\n            back += int(n or 1)\n        else:\n            break\n    got = cur() if base in (\"HEAD\", \"@\") else R.get(base) or S.get(\"tags\", {}).get(base)\n    if not got and len(base) >= 4:\n        hits = [c for c in C if c.startswith(base)]\n        got = hits[0] if len(hits) == 1 else None\n    if not got:\n        die(\"fatal: ambiguous argument '\" + name + \"': unknown revision or path not in the working tree.\")\n    for _ in range(back):\n        if not C[got][\"parents\"]:\n            die(\"fatal: ambiguous argument '\" + name + \"': unknown revision or path not in the working tree.\")\n        got = C[got][\"parents\"][0]\n    return got\ndef history(start):\n    seen, todo = [], [start] if start else []\n    while todo:\n        todo.sort(key=lambda c: C[c][\"n\"])\n        c = todo.pop()\n        if c not in seen:\n            seen.append(c)\n            todo += [p for p in C[c][\"parents\"] if p not in seen]\n    return seen\ndef lines(text):\n    parts = text.split(\"\\n\")\n    return parts[:-1] if parts[-1] == \"\" else parts\ndef changes(a, b):\n    lo = 0\n    while lo < len(a) and lo < len(b) and a[lo] == b[lo]:\n        lo += 1\n    ea, eb = len(a), len(b)\n    while ea > lo and eb > lo and a[ea - 1] == b[eb - 1]:\n        ea -= 1\n        eb -= 1\n    x, y = a[lo:ea], b[lo:eb]\n    n, m = len(x), len(y)\n    t = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            t[i][j] = t[i + 1][j + 1] + 1 if x[i] == y[j] else max(t[i + 1][j], t[i][j + 1])\n    out, i, j = [], 0, 0\n    while i < n or j < m:\n        if i < n and j < m and x[i] == y[j]:\n            i += 1\n            j += 1\n            continue\n        si, sj = i, j\n        while (i < n or j < m) and not (i < n and j < m and x[i] == y[j]):\n            if j >= m or (i < n and t[i + 1][j] >= t[i][j + 1]):\n                i += 1\n            else:\n                j += 1\n        out.append((lo + si, lo + i, lo + sj, lo + j))\n    return out\ndef patch(path, old, new):\n    print(\"diff --git a/\" + path + \" b/\" + path)\n    if old is None:\n        print(\"new file mode 100644\")\n    if new is None:\n        print(\"deleted file mode 100644\")\n    print(\"--- \" + (\"/dev/null\" if old is None else \"a/\" + path))\n    print(\"+++ \" + (\"/dev/null\" if new is None else \"b/\" + path))\n    a, b = lines(old or \"\"), lines(new or \"\")\n    groups = []\n    for c in changes(a, b):\n        if groups and c[0] - groups[-1][-1][1] <= 6:\n            groups[-1].append(c)\n        else:\n            groups.append([c])\n    for g in groups:\n        s, e = max(0, g[0][0] - 3), min(len(a), g[-1][1] + 3)\n        sb = g[0][2] - (g[0][0] - s)\n        eb = g[-1][3] + (e - g[-1][1])\n        print(\"@@ -\" + str(s + 1 if e > s else s) + \",\" + str(e - s) + \" +\" + str(sb + 1 if eb > sb else sb) + \",\" + str(eb - sb) + \" @@\")\n        at = s\n        for i1, i2, j1, j2 in g:\n            for l in a[at:i1]:\n                print(\" \" + l)\n            for l in a[i1:i2]:\n                print(\"-\" + l)\n            for l in b[j1:j2]:\n                print(\"+\" + l)\n            at = i2\n        for l in a[at:e]:\n            print(\" \" + l)\ndef compare(old, new, only=()):\n    for p in sorted(set(old) | set(new)):\n        if old.get(p) != new.get(p) and (not only or p in only or any(p.startswith(o.rstrip(\"/\") + \"/\") for o in only)):\n            patch(p, old.get(p), new.get(p))\ndef head(c):\n    names = [n for n in R if R[n] == c]\n    names = [\"HEAD -> \" + n if n == S[\"head\"] else n for n in names] + [\"tag: \" + n for n in S.get(\"tags\", {}) if S[\"tags\"][n] == c]\n    return \" (\" + \", \".join(sorted(names, key=lambda n: not n.startswith(\"HEAD\"))) + \")\" if names else \"\"\ndef full(c):\n    k = C[c]\n    print(\"commit \" + c + head(c))\n    if len(k[\"parents\"]) > 1:\n        print(\"Merge: \" + \" \".join(p[:7] for p in k[\"parents\"]))\n    print(\"Author: \" + k[\"author\"] + \" <\" + k[\"author\"].split()[0].lower() + \"@cot.example>\")\n    print(\"Date:   \" + k[\"date\"] + \"\\n\")\n    for l in k[\"msg\"].split(\"\\n\"):\n        print(\"    \" + l)\n    print()\ndef put(new):\n    old = files(cur())\n    for p in list(old) + list(S[\"index\"]):\n        if p not in new and os.path.exists(p):\n            os.remove(p)\n    for p in new:\n        if \"/\" in p:\n            os.makedirs(os.path.dirname(p))\n        with open(p, \"w\") as f:\n            f.write(new[p])\ndef dirty():\n    w, i = walk(), S[\"index\"]\n    return [p for p in i if w.get(p) != i[p]], [p for p in sorted(set(i) | set(files(cur()))) if i.get(p) != files(cur()).get(p)], [p for p in sorted(w) if p not in i]\ndef commit(msg, parents, author=\"Student\"):\n    n = 1 + max([C[c][\"n\"] for c in C] + [0])\n    c = oid(msg + str(n) + json.dumps(S[\"index\"]))\n    C[c] = {\"parents\": parents, \"author\": author, \"date\": \"Mon Dec 1 10:\" + str(n % 60).zfill(2) + \":00 2026\", \"msg\": msg, \"files\": dict(S[\"index\"]), \"n\": n}\n    if S[\"head\"] in C:\n        S[\"head\"] = c\n    else:\n        R[S[\"head\"]] = c\n    S[\"log\"].insert(0, c[:7] + \" commit: \" + msg.split(\"\\n\")[0])\n    return c\ndef ignored(p):\n    rules = lines(open(\".gitignore\").read()) if os.path.exists(\".gitignore\") else []\n    for r in rules:\n        r = r.strip()\n        if r and not r.startswith(\"#\") and (p == r or p.split(\"/\")[-1] == r or p.startswith(r.rstrip(\"/\") + \"/\") or (r.startswith(\"*\") and p.endswith(r[1:]))):\n            return True\n    return False\ncmd, args = A[0], A[1:]\nopts, rest = [a for a in args if a.startswith(\"-\") and a != \"--\"], [a for a in args if not a.startswith(\"-\")]\nif cmd == \"status\":\n    mod, staged, new = dirty()\n    new = [p for p in new if not ignored(p)]\n    print(\"On branch \" + S[\"head\"] if S[\"head\"] in R or not C else \"HEAD detached at \" + S[\"head\"][:7])\n    if S.get(\"merging\"):\n        print(\"You have unmerged paths.\\n  (fix conflicts, then use \\\"git add\\\" and \\\"git commit\\\")\")\n    h, w = files(cur()), walk()\n    if staged:\n        print(\"\\nChanges to be committed:\")\n        for p in staged:\n            print(\"\\t\" + (\"new file:   \" if p not in h else \"deleted:    \" if p not in S[\"index\"] else \"modified:   \") + p)\n    if mod:\n        print(\"\\nChanges not staged for commit:\\n  (use \\\"git add <file>...\\\" to update what will be committed)\")\n        for p in mod:\n            print(\"\\t\" + (\"modified:   \" if p in w else \"deleted:    \") + p)\n    if new:\n        print(\"\\nUntracked files:\\n  (use \\\"git add <file>...\\\" to include in what will be committed)\")\n        for p in new:\n            print(\"\\t\" + p)\n    if not (mod or staged or new):\n        print(\"nothing to commit, working tree clean\")\nelif cmd == \"add\":\n    w = walk()\n    if not args:\n        die(\"Nothing specified, nothing added.\", 0)\n    for a in args:\n        a = a.rstrip(\"/\")\n        hits = [p for p in w if a in (\".\", \"-A\", \"--all\") or p == a or p.startswith(a + \"/\")]\n        gone = [p for p in S[\"index\"] if p not in w and (a in (\".\", \"-A\", \"--all\") or p == a)]\n        if not hits and not gone:\n            die(\"fatal: pathspec '\" + a + \"' did not match any files\")\n        for p in hits:\n            if p in S[\"index\"] or not ignored(p):\n                S[\"index\"][p] = w[p]\n            elif p == a:\n                die(\"The following paths are ignored by one of your .gitignore files:\\n\" + p, 1)\n        for p in gone:\n            S[\"index\"].pop(p)\n    save()\nelif cmd == \"commit\":\n    msg = \"\"\n    for i, a in enumerate(args):\n        if a in (\"-m\", \"-am\", \"--message\") and i + 1 < len(args):\n            msg = args[i + 1]\n    if \"-am\" in args or \"-a\" in args:\n        w = walk()\n        for p in list(S[\"index\"]):\n            if p in w:\n                S[\"index\"][p] = w[p]\n            else:\n                S[\"index\"].pop(p)\n    if S.get(\"merging\") and any(\"<<<<<<<\" in t for t in S[\"index\"].values()):\n        die(\"error: Committing is not possible because you have unmerged files.\")\n    if S.get(\"merging\") and not msg:\n        msg = \"Merge branch '\" + S[\"merging\"][1] + \"'\"\n    if not msg:\n        die(\"Aborting commit due to empty commit message. Use:  git commit -m \\\"what and why\\\"\", 1)\n    if S[\"index\"] == files(cur()) and not S.get(\"merging\"):\n        die(\"On branch \" + S[\"head\"] + \"\\nnothing to commit\" + (\", but changes are not staged (use \\\"git add\\\")\" if dirty()[0] else \", working tree clean\"), 1)\n    before = files(cur())\n    c = commit(msg, ([cur()] if cur() else []) + ([S[\"merging\"][0]] if S.get(\"merging\") else []))\n    S[\"merging\"] = None\n    save()\n    n = len([p for p in set(before) | set(S[\"index\"]) if before.get(p) != S[\"index\"].get(p)])\n    print(\"[\" + S[\"head\"] + \" \" + c[:7] + \"] \" + msg.split(\"\\n\")[0] + \"\\n \" + str(n) + \" file\" + (\"\" if n == 1 else \"s\") + \" changed\")\nelif cmd == \"log\":\n    starts = list(R.values()) if \"--all\" in opts else [find(a) for a in rest if a in R or a[:7] in [c[:7] for c in C]] or [cur()]\n    got = []\n    for s in starts:\n        got += [c for c in history(s) if c not in got]\n    got.sort(key=lambda c: -C[c][\"n\"])\n    paths = [a for a in rest if any(a in C[c][\"files\"] for c in C)]\n    limit = 10 ** 6\n    for i, a in enumerate(args):\n        if a == \"-n\":\n            limit = int(args[i + 1])\n        elif a[1:].isdigit() and a[0] == \"-\":\n            limit = int(a[1:])\n        elif a.startswith(\"-n\"):\n            limit = int(a[2:])\n    pick = \"\"\n    for i, a in enumerate(args):\n        if a.startswith(\"-S\"):\n            pick = a[2:] or args[i + 1]\n        if a.startswith(\"--author=\"):\n            got = [c for c in got if a[9:].lower() in C[c][\"author\"].lower()]\n        if a.startswith(\"--grep=\"):\n            got = [c for c in got if a[7:].lower() in C[c][\"msg\"].lower()]\n    def touched(c):\n        p = C[c][\"parents\"]\n        old, new = files(p[0] if p else None), files(c)\n        return old, new, [f for f in sorted(set(old) | set(new)) if old.get(f) != new.get(f)]\n    if paths:\n        got = [c for c in got if any(f in paths for f in touched(c)[2])]\n    if pick:\n        got = [c for c in got if any((touched(c)[0].get(f) or \"\").count(pick) != (touched(c)[1].get(f) or \"\").count(pick) for f in touched(c)[2])]\n    if not got:\n        die(\"\" if C else \"fatal: your current branch 'main' does not have any commits yet\", 0)\n    for c in got[:limit]:\n        if \"--oneline\" in opts:\n            print((\"*   \" if \"--graph\" in opts and len(C[c][\"parents\"]) > 1 else \"* \" if \"--graph\" in opts else \"\") + c[:7] + head(c) + \" \" + C[c][\"msg\"].split(\"\\n\")[0])\n        else:\n            full(c)\n        if \"-p\" in opts or \"--patch\" in opts:\n            compare(touched(c)[0], touched(c)[1], paths)\n            print()\n        if \"--stat\" in opts or \"--name-only\" in opts:\n            for f in touched(c)[2]:\n                print(\" \" + f if \"--stat\" in opts else f)\nelif cmd == \"show\":\n    what = rest[0] if rest else \"HEAD\"\n    rev, _, path = what.partition(\":\")\n    c = find(rev)\n    if path:\n        if path not in C[c][\"files\"]:\n            die(\"fatal: path '\" + path + \"' does not exist in '\" + rev + \"'\")\n        print(C[c][\"files\"][path], end=\"\")\n    else:\n        full(c)\n        p = C[c][\"parents\"]\n        if len(p) < 2:\n            compare(files(p[0] if p else None), files(c))\nelif cmd == \"diff\":\n    revs = []\n    paths = []\n    for a in rest:\n        for part in a.replace(\"...\", \"..\").split(\"..\"):\n            if part in R or part[:4] == \"HEAD\" or any(c.startswith(part) and len(part) > 3 for c in C):\n                revs.append(find(part))\n            else:\n                paths.append(part)\n    if len(revs) == 2:\n        compare(files(revs[0]), files(revs[1]), paths)\n    elif \"--staged\" in opts or \"--cached\" in opts:\n        compare(files(cur()), S[\"index\"], paths)\n    else:\n        w = walk()\n        old = files(revs[0]) if revs else S[\"index\"]\n        compare(old, {p: w[p] for p in w if p in old}, paths)\nelif cmd == \"branch\":\n    if (\"-d\" in opts or \"-D\" in opts) and rest:\n        if rest[0] == S[\"head\"]:\n            die(\"error: cannot delete branch '\" + rest[0] + \"' used by worktree\", 1)\n        if rest[0] not in R:\n            die(\"error: branch '\" + rest[0] + \"' not found\", 1)\n        if \"-d\" in opts and R[rest[0]] not in history(cur()):\n            die(\"error: the branch '\" + rest[0] + \"' is not fully merged\\nhint: If you are sure you want to delete it, run 'git branch -D \" + rest[0] + \"'\", 1)\n        print(\"Deleted branch \" + rest[0] + \" (was \" + R.pop(rest[0])[:7] + \").\")\n        save()\n    elif rest:\n        R[rest[0]] = cur()\n        save()\n    else:\n        for n in sorted(R):\n            if not n.startswith(\"origin/\") or \"-a\" in opts or \"-r\" in opts:\n                print((\"* \" if n == S[\"head\"] else \"  \") + (\"remotes/\" if n.startswith(\"origin/\") else \"\") + n)\nelif cmd in (\"switch\", \"checkout\"):\n    if \"--\" in args or (cmd == \"checkout\" and rest and rest[0] not in R and rest[0] in S[\"index\"]):\n        for p in args[args.index(\"--\") + 1:] if \"--\" in args else rest:\n            if p not in S[\"index\"]:\n                die(\"error: pathspec '\" + p + \"' did not match any file(s) known to git\", 1)\n            with open(p, \"w\") as f:\n                f.write(S[\"index\"][p])\n        die(\"Updated \" + str(len(rest)) + \" path from the index\", 0)\n    if not rest:\n        die(\"fatal: missing branch or commit argument\")\n    name = rest[0]\n    if \"-c\" in opts or \"-b\" in opts:\n        if name in R:\n            die(\"fatal: a branch named '\" + name + \"' already exists\")\n        R[name] = cur()\n        S[\"head\"] = name\n        save()\n        die(\"Switched to a new branch '\" + name + \"'\", 0)\n    if name not in R and \"origin/\" + name in R:\n        R[name] = R[\"origin/\" + name]\n    to = find(name)\n    mod, staged, _ = dirty()\n    if any(files(to).get(p) != files(cur()).get(p) for p in mod + staged):\n        die(\"error: Your local changes to the following files would be overwritten by checkout:\\n\\t\" + \"\\n\\t\".join(mod + staged) + \"\\nPlease commit your changes before you switch branches.\\nAborting\", 1)\n    keep = {p: walk().get(p, \"\") for p in mod + staged}\n    put(files(to))\n    for p in keep:\n        with open(p, \"w\") as f:\n            f.write(keep[p])\n    S[\"index\"] = files(to)\n    S[\"head\"] = name if name in R else to\n    S[\"log\"].insert(0, to[:7] + \" checkout: moving to \" + name)\n    save()\n    print(\"Switched to branch '\" + name + \"'\" if name in R else \"Note: switching to '\" + name + \"'.\\n\\nYou are in 'detached HEAD' state.\\nHEAD is now at \" + to[:7] + \" \" + C[to][\"msg\"].split(\"\\n\")[0])\nelif cmd == \"restore\":\n    for p in rest:\n        src = files(cur()) if \"--staged\" in opts else S[\"index\"]\n        if p == \".\":\n            put(S[\"index\"])\n        elif \"--staged\" in opts:\n            if p in src:\n                S[\"index\"][p] = src[p]\n            else:\n                S[\"index\"].pop(p, None)\n        elif p not in src:\n            die(\"error: pathspec '\" + p + \"' did not match any file(s) known to git\", 1)\n        else:\n            with open(p, \"w\") as f:\n                f.write(src[p])\n    save()\nelif cmd == \"merge\":\n    if \"--abort\" in opts:\n        S[\"merging\"] = None\n        S[\"index\"] = files(cur())\n        put(S[\"index\"])\n        save()\n        die(\"\", 0)\n    if not rest:\n        die(\"fatal: No remote for the current branch.\")\n    their = find(rest[0])\n    mine = cur()\n    if their in history(mine):\n        die(\"Already up to date.\", 0)\n    if dirty()[0] or dirty()[1]:\n        die(\"error: Your local changes would be overwritten by merge. Commit them first.\\nAborting\", 1)\n    if mine in history(their) and \"--no-ff\" not in opts:\n        put(files(their))\n        R[S[\"head\"]] = their\n        S[\"index\"] = files(their)\n        S[\"log\"].insert(0, their[:7] + \" merge \" + rest[0] + \": Fast-forward\")\n        save()\n        die(\"Updating \" + mine[:7] + \"..\" + their[:7] + \"\\nFast-forward\", 0)\n    base = [c for c in history(mine) if c in history(their)]\n    base = files(base[0] if base else None)\n    o, t, new, bad = files(mine), files(their), {}, []\n    for p in sorted(set(o) | set(t)):\n        if t.get(p) == base.get(p) or t.get(p) == o.get(p):\n            got = o.get(p)\n        elif o.get(p) == base.get(p):\n            got = t.get(p)\n        else:\n            print(\"Auto-merging \" + p)\n            b, x, y = lines(base.get(p) or \"\"), lines(o.get(p) or \"\"), lines(t.get(p) or \"\")\n            ch = sorted([(c, 0) for c in changes(b, x)] + [(c, 1) for c in changes(b, y)])\n            out, at, i = [], 0, 0\n            while i < len(ch):\n                group = [ch[i]]\n                lo, hi = ch[i][0][0], ch[i][0][1]\n                i += 1\n                while i < len(ch) and ch[i][0][0] <= hi:\n                    group.append(ch[i])\n                    hi = max(hi, ch[i][0][1])\n                    i += 1\n                out += b[at:lo]\n                sides = []\n                for side, text in ((0, x), (1, y)):\n                    part, k = [], lo\n                    for c, who in group:\n                        if who == side:\n                            part += b[k:c[0]] + text[c[2]:c[3]]\n                            k = c[1]\n                    sides.append((part + b[k:hi], any(w == side for _, w in group)))\n                if sides[0][1] and sides[1][1] and sides[0][0] != sides[1][0]:\n                    out += [\"<<<<<<< HEAD\"] + sides[0][0] + [\"=======\"] + sides[1][0] + [\">>>>>>> \" + rest[0]]\n                    if p not in bad:\n                        bad.append(p)\n                else:\n                    out += sides[0][0] if sides[0][1] else sides[1][0]\n                at = hi\n            got = \"\\n\".join(out + b[at:]) + \"\\n\"\n        if got is not None:\n            new[p] = got\n    put(new)\n    S[\"index\"] = new\n    if bad:\n        S[\"merging\"] = [their, rest[0]]\n        save()\n        for p in bad:\n            print(\"CONFLICT (content): Merge conflict in \" + p)\n        die(\"Automatic merge failed; fix conflicts and then commit the result.\", 1)\n    commit(\"Merge branch '\" + rest[0] + \"'\", [mine, their])\n    save()\n    print(\"Merge made by the 'ort' strategy.\")\nelif cmd == \"blame\":\n    if not rest or rest[-1] not in files(cur()):\n        die(\"fatal: no such path '\" + (rest[-1] if rest else \"\") + \"' in HEAD\")\n    p = rest[-1]\n    text, who = [], []\n    line = [c for c in reversed(history(cur())) if len(C[c][\"parents\"]) < 2 and p in C[c][\"files\"]]\n    for c in line:\n        new = lines(C[c][\"files\"][p])\n        nw, at = [], 0\n        for i1, i2, j1, j2 in changes(text, new):\n            nw += who[at:i1] + [c] * (j2 - j1)\n            at = i2\n        who = nw + who[at:]\n        text = new\n    for i, l in enumerate(text):\n        print(who[i][:7] + \" (\" + C[who[i]][\"author\"].ljust(12) + \" \" + str(i + 1).rjust(3) + \") \" + l)\nelif cmd == \"revert\":\n    c = find(rest[0] if rest else \"HEAD\")\n    p = C[c][\"parents\"]\n    old, new, now = files(p[0] if p else None), files(c), files(cur())\n    for f in set(old) | set(new):\n        if old.get(f) != new.get(f):\n            if now.get(f) != new.get(f):\n                die(\"error: could not revert \" + c[:7] + \"... \" + C[c][\"msg\"].split(\"\\n\")[0] + \"\\nhint: \" + f + \" was changed again later. Undo it by hand.\", 1)\n            if f in old:\n                now[f] = old[f]\n            else:\n                now.pop(f)\n    put(now)\n    S[\"index\"] = now\n    n = commit(\"Revert \\\"\" + C[c][\"msg\"].split(\"\\n\")[0] + \"\\\"\", [cur()])\n    save()\n    print(\"[\" + S[\"head\"] + \" \" + n[:7] + \"] Revert \\\"\" + C[c][\"msg\"].split(\"\\n\")[0] + \"\\\"\")\nelif cmd == \"reset\":\n    c = find(rest[0]) if rest else cur()\n    if \"--hard\" in opts:\n        put(files(c))\n    if \"--soft\" not in opts:\n        S[\"index\"] = files(c)\n    if S[\"head\"] in R:\n        R[S[\"head\"]] = c\n    S[\"log\"].insert(0, c[:7] + \" reset: moving to \" + (rest[0] if rest else \"HEAD\"))\n    save()\n    print(\"HEAD is now at \" + c[:7] + \" \" + C[c][\"msg\"].split(\"\\n\")[0])\nelif cmd == \"reflog\":\n    for i, l in enumerate(S[\"log\"]):\n        h, _, t = l.partition(\" \")\n        print(h + \" HEAD@{\" + str(i) + \"}: \" + t)\nelif cmd == \"tag\":\n    if rest:\n        S.setdefault(\"tags\", {})[rest[0]] = find(rest[1]) if len(rest) > 1 else cur()\n        save()\n    else:\n        for t in sorted(S.get(\"tags\", {})):\n            print(t)\nelif cmd == \"remote\":\n    print(\"origin\\tgit@git.cot.example:\" + os.path.basename(os.getcwd()) + \".git (fetch)\\norigin\\tgit@git.cot.example:\" + os.path.basename(os.getcwd()) + \".git (push)\" if \"-v\" in opts else \"origin\")\nelif cmd == \"push\":\n    was = R.get(\"origin/\" + S[\"head\"])\n    if was == cur():\n        die(\"Everything up-to-date\", 0)\n    R[\"origin/\" + S[\"head\"]] = cur()\n    save()\n    print(\"To git.cot.example:\" + os.path.basename(os.getcwd()) + \".git\\n \" + (\"* [new branch]      \" if not was else \"  \" + was[:7] + \"..\" + cur()[:7] + \"  \") + S[\"head\"] + \" -> \" + S[\"head\"])\nelif cmd in (\"pull\", \"fetch\"):\n    print(\"Already up to date.\")\nelif cmd == \"grep\":\n    w = walk()\n    for p in sorted(S[\"index\"]):\n        for l in lines(w.get(p, \"\")):\n            if rest and rest[0] in l:\n                print(p + \":\" + l)\nelif cmd == \"config\":\n    print({\"user.name\": \"Student\", \"user.email\": \"student@cot.example\"}.get(rest[0] if rest else \"\", \"\"))\nelse:\n    die(\"git: '\" + cmd + \"' is not a git command. See 'git --help'.\", 1)\n",
+      "review": "import json, os\nif not os.path.exists(\".git/store\"):\n    print(\"Run this inside the shop folder.\")\n    raise SystemExit(1)\nS = json.loads(open(\".git/store\").read())\nC, R = S[\"commits\"], S[\"refs\"]\ntop = C[R[\"main\"]]\ncode = top[\"files\"].get(\"price.py\", \"\")\ndef no(t):\n    print(\"Review:\", t)\n    raise SystemExit(1)\nif len([c for c in C.values() if len(c[\"parents\"]) == 2]) == 0:\n    no(\"the branch free-shipping is not merged into main yet.\")\nif \"<<<<\" in code or \">>>>\" in code or \"====\" in code:\n    no(\"there are still conflict markers in price.py.\")\nif \"round(\" not in code:\n    no(\"the rounding from main got lost.\")\nif \"50\" not in code:\n    no(\"free shipping from 50 got lost.\")\nprint(\"Review: both changes survived. Approved.\", 'THM{conflict_resolved}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Snapshots, Not Copies",
+      "gist": "A commit is a snapshot of the whole project with an author, a date and a reason. Before it, you choose which changes go in.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Save your work in small, clear commits",
+            "Read the history of a project",
+            "Merge a branch and solve a conflict",
+            "Find a secret in old commits"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`report_final_v2_REALLY_final.doc` is what version control looks like without a tool. **Git** stores snapshots instead, called **commits**. Each has a number, an author, a date, and a message that says why."
+        },
+        {
+          "type": "p",
+          "text": "A change passes three stations:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "working folder  ── git add ──>  staging area  ── git commit ──>  history"
+        },
+        {
+          "type": "p",
+          "text": "The **staging area** lets you choose. You changed five files, but only two belong together? Add those two and commit them."
+        },
+        {
+          "type": "p",
+          "text": "Go into the project and look around:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@git-lab:~$ cd shop\nstudent@git-lab:~/shop$ git status\nstudent@git-lab:~/shop$ git log --oneline"
+        },
+        {
+          "type": "p",
+          "text": "Now make a change of your own: add a line to the README, look at the difference, and commit it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@git-lab:~$ cd shop\nstudent@git-lab:~/shop$ echo \"Run it with python3 price.py\" >> README.md\nstudent@git-lab:~/shop$ git diff\nstudent@git-lab:~/shop$ git add README.md\nstudent@git-lab:~/shop$ git commit -m \"Explain how to run it\""
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "A good message says why",
+          "text": "\"Fix bug\" helps nobody. \"Round totals to cents, invoices showed 3 decimals\" still helps in two years."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You ran `git add` and then changed the file again. What does `git commit` save?",
+          "answer": "The version from the moment of `git add`. The later change is still only in your working folder."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Go into `shop` with `cd`",
+          "Look at the state with `git`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which command puts a file into the staging area? (two words)",
+          "kind": "answer",
+          "format": "*** ***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d4d052171747258be2ce9fe1f1c7e4d8d5cdb861fa9b563fd55b4837cd53b8c3"
+            ]
+          },
+          "hints": [
+            "It is the step before the commit."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many commits does the branch main have at the start?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "db036f6234dd239f1432580cf04bbc50697bb7fe6bbfc224e09f2d5658a674e7",
+              "a5869d6f700bd4600607b544ed6b1775f177ffcd66feba4088dccd5d58ada5e3"
+            ]
+          },
+          "hints": [
+            "`git log --oneline` shows one line for each."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Reading History",
+      "gist": "log lists the commits, show opens one of them, diff compares, and blame tells you for each line who changed it last.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Answers"
+          ],
+          "rows": [
+            [
+              "`git log --oneline`",
+              "What happened, in short?"
+            ],
+            [
+              "`git show 3f2a1c9`",
+              "What did this commit change?"
+            ],
+            [
+              "`git diff`",
+              "What have I changed since?"
+            ],
+            [
+              "`git blame price.py`",
+              "Who changed each line last, and in which commit?"
+            ],
+            [
+              "`git log -p price.py`",
+              "How did this file develop?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`HEAD` is the commit you are on. `HEAD~1` is the one before it, `HEAD~2` two before."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@git-lab:~$ cd shop\nstudent@git-lab:~/shop$ git blame price.py\nstudent@git-lab:~/shop$ git show HEAD"
+        },
+        {
+          "type": "p",
+          "text": "In a diff, a line with `-` was removed and one with `+` was added. A changed line appears as both."
+        },
+        {
+          "type": "p",
+          "text": "Despite its name, `blame` isn't about guilt. The commit it names tells you **why** a line is the way it is."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A line looks useless, and you want to delete it. What do you do first?",
+          "answer": "`git blame` shows the commit that added it, and `git show` the reason. Often it fixes a problem that you would bring back."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Who changed the line with the rounding last? (first name)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ab99ae976d818df2a86e4f1c1e74a822d6c4aff6cbdeba534cb5ad5542e631ac",
+              "d56958888d32dd08d387cdcf672b1c8ebe402233bc6dbd1d822c4ea9d79ce477"
+            ]
+          },
+          "hints": [
+            "`git blame price.py` and look for `round`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What was the shipping cost before the last commit?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bdf94cba9e56f2633a6a5fe32f12b202d735270b10b1737fede33f5e21d9119",
+              "f397b607bc22a22e0c861a8cbcf7a344f8d3dbdf2b8698fee6ac57e781ad5a2f"
+            ]
+          },
+          "hints": [
+            "`git show HEAD` shows the old line with a minus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Branches and Conflicts",
+      "gist": "A branch is a separate line of work. When two branches changed the same line, Git asks you to decide: edit the marked place, add the file and commit.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **branch** is a second line of development. You try something out while `main` stays intact. When it is good, you **merge** it."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "        ┌── f  free-shipping\na─b─c─d─┤\n        └── e─g  main"
+        },
+        {
+          "type": "p",
+          "text": "Git merges on its own when the changes are in different places. If both sides changed **the same line**, it can't know who is right. It stops and marks the place:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "<<<<<<< HEAD\n    return round(gross + SHIPPING, 2)\n=======\n    return gross if net >= 50 else gross + SHIPPING\n>>>>>>> free-shipping"
+        },
+        {
+          "type": "p",
+          "text": "Above the line is your version, below it theirs. Often neither is right: you need **both** ideas in one line. Then delete the markers, `git add` the file and commit."
+        },
+        {
+          "type": "p",
+          "text": "Merge the branch and solve the conflict. The total must be rounded, **and** shipping must be free from 50 on. For example:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "    return round(gross if net >= 50 else gross + SHIPPING, 2)"
+        },
+        {
+          "type": "p",
+          "text": "Instead of an editor you can use `sed`: delete the marker lines and the lines you don't want, and change the one that stays."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Small steps",
+          "text": "A branch that lives for a day has small conflicts. One that lives for a month has a bad week ahead."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Merge the branch with `git`",
+          "Check your result with `review`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`cd shop`, then `git merge free-shipping`. It reports a conflict in price.py.",
+          "Remove the markers and their old line: `sed -i '/^<<<<<<<\\|^=======\\|^>>>>>>>\\|round(gross + SHIPPING/d' price.py`",
+          "Add the rounding to the line that is left: `sed -i 's/return gross if net >= 50 else gross + SHIPPING/return round(gross if net >= 50 else gross + SHIPPING, 2)/' price.py`",
+          "`git add price.py`, `git commit -m \"Merge free shipping\"`, then `review`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "In which file is the conflict?",
+          "kind": "answer",
+          "format": "*****.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "40085147bf8d23ac8a249f484516e37fd034bfb0421762663166bc7c5bfe7373"
+            ]
+          },
+          "hints": [
+            "Git names it after CONFLICT."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Merge both ideas and run `review`. What is the flag?",
+          "kind": "flag",
+          "format": "THM{********_********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "0adbfae1a0e11548b4268cd84fdf90e41a5c633f7a3b7d44d0ecc6498462c38c"
+            ]
+          },
+          "hints": [
+            "No markers may be left, and the line needs `round(` as well as `50`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Secret in the Past",
+      "gist": "A deleted line is still in the old commits. Search the history for the key, and remember that the only real repair is to replace the key.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Somebody once committed a key and removed it 18 minutes later. In the current files you find nothing:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@git-lab:~$ cd shop\nstudent@git-lab:~/shop$ cat payment.ini"
+        },
+        {
+          "type": "p",
+          "text": "But Git keeps every snapshot. `git log -S text` finds the commits in which the number of times a text appears changed. `git log -p payment.ini` shows how one file developed."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "This happens every day",
+          "text": "Programs scan public repositories for keys around the clock. A key that was public for a minute is burned. Deleting the line doesn't help, and neither does deleting the commit. **Replace the key**, and only then clean up."
+        },
+        {
+          "type": "p",
+          "text": "How to avoid it: keep secrets out of the project (environment variables, a password vault), list files such as `.env` in `.gitignore`, and let a scanner check each commit before it is made."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `shop/payment.ini`",
+          "Search the history with `git`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`git log --oneline payment.ini` shows the two commits that touched the file.",
+          "`git show` with the number of the older one prints the key."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the key that was committed? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{*******_*****_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "57cb5739580054ce5958c59ee463dac19ac37097d2e8b279da4d1b7c82514d92"
+            ]
+          },
+          "hints": [
+            "`git log -p payment.ini` shows all versions of the file.",
+            "Look for the line `api_key` with a minus in front."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Who committed it? (first name)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5e8eede94e0089db1755827a3953b6d609885d2a7b5bc1dd37a0294ca69091de",
+              "2567fea07796d92b0f17d0852a39cb1fb552d7c21b7016d8fe05e0ac9bef5b4b"
+            ]
+          },
+          "hints": [
+            "It is the author of the older commit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Working in a Team",
+      "gist": "Nobody pushes straight to main. A request shows the change, a second person reads it, and automatic tests run before it is merged.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Make a branch: `git switch -c fix-rounding`.",
+            "Commit in small steps, and push.",
+            "Open a **pull request**: it shows the difference and invites comments.",
+            "A colleague reads it. Automatic tests run.",
+            "Merge, and delete the branch."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The second pair of eyes finds mistakes, and it spreads knowledge. It is also a safeguard: no single stolen account can change `main` unnoticed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What do you look for when you review someone's change?",
+          "answer": "Does it do what it says? Is there a test? What happens with strange input? Is there a password or a key in it?"
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Let the shell do the repetitive work: scripts."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call the request to have your branch reviewed and merged? (two words)",
+          "kind": "answer",
+          "format": "**** *******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b0f719248e3e62254c7336bb908681e35001e062f4d9d71e9acb616ccb04121f",
+              "1ccb245c1d2b965e47f5af7387886247e1d2e6749246601949408e9d2572a773",
+              "9eb8645053d7eae5c16a9ad242c51ffea440b7f750894e69d80825817008ffc4"
+            ]
+          },
+          "hints": [
+            "You ask the others to pull your changes."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I know why deleting a secret from the latest version isn't enough.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

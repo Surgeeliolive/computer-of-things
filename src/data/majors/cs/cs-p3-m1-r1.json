@@ -1,0 +1,597 @@
+{
+  "id": "cs-p3-m1-r1",
+  "code": "CS 20",
+  "title": "Big-O & Algorithm Analysis",
+  "subtitle": "Count steps, not seconds",
+  "description": "Two programs give the same answer. One needs a blink, the other a week. Learn to see the difference before you run them, and how attackers find the one input that takes forever.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Algorithms",
+    "Performance",
+    "Big-O"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "speed-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to speed-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "speed-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "steps NAME N    runs alpha, beta or gamma on n inputs and counts the steps\nclassify        asks which program is which\nrxtest N        tests a slow search pattern\nnames.txt       400 user names, one of them twice\nforms.log       address, length of the text, time in milliseconds\n",
+          "names.txt": "cudolu\ntusaca\ndofume\nkecuka\nbolisa\nfaguno\ncukupa\nrinemu\nbimasa\nrobila\nbokana\nmabosa\ndofiku\npiliru\ndibicu\npulaba\nlanine\ncofipo\nmenoge\ntikoca\ncoguce\ncanusa\ndepeta\ndulogu\nlosenu\npepusi\npifafe\nsedufa\ngotifi\nticale\nkecubo\nmatafo\ncupupu\nrinuce\ndonepi\ngatisu\nbasipa\nnotace\nsanali\nrinoni\nlogumu\ndadoke\nmosode\ngotoge\nkudube\ngerusa\nfimefa\npupaso\npemola\nfogoco\ncenuto\nlufufa\nmenoca\nfofoku\ndofita\nfeneme\nrobotu\nsusube\nposeki\nmarugo\ncunaco\nrenigi\ngudunu\nfenadu\nbucugu\nkagopi\npufugo\ntotobu\nracipu\ndugise\ncufesu\nsorego\npatoda\nbiloku\ncefati\nkineru\nbefafa\npikene\npipubo\nkumifo\nsoname\nkulopa\nlasaku\nlaneno\nmubomo\ndipine\ndegapo\ntamafa\nnekego\nfagako\npigafa\nleroti\nlapapa\nracama\nrogede\nlokola\nbarice\ngudago\ntilira\nbikaro\nsegamu\nkugule\ndonuta\nnirena\ndetase\nmagemo\nfecuru\nkaceto\nnasebi\npetoco\nlodelo\nposilu\ngufapo\nmetonu\nserapo\nnerage\nfaboni\nnilome\ngudire\nkolosa\nfebara\nnimapo\ntokubo\ncenupo\nnotomo\npekefu\nfumome\nfemocu\nlufobe\nlogace\ndigodo\ndobepa\nsinile\ndunaga\nlafico\nnunulo\nnutuka\nkelugi\nbisinu\npecure\ntegeci\nlumobe\ntecuka\ngaripe\nlorote\nkalaga\nmopoli\nbisici\npudeti\npiluga\ngenama\nbifetu\nlufege\ncukimu\nruturu\ndideru\npidobe\nrabasi\nlidabu\ngotimi\nlinegu\ncugosa\nratisu\nguloda\npetofe\ndirupe\nretura\npapago\nlanofi\ntokala\nnerafe\nmumibi\nkubuna\npubesa\nbenede\nnacuro\nmakice\nninibi\nmobadu\nlufute\nbecapu\nfuleti\ntufulo\nragora\nkabibi\ntufifo\ngefiru\nmugumu\nmafapi\nkanani\ngibeni\nfubeti\npolici\nkocibe\ndagame\nkasube\nkegeci\nfatapu\ntecako\nnukubo\nbeteba\nkodure\nmitibo\nsututo\npupepo\nrenago\ncarero\ntosama\nkilape\npusune\ntisuro\ngugoge\ntanufi\nfididi\nnapudi\ncagifu\npemafe\nfefula\ndocabu\ngogepo\ntimara\nnobapu\nmakaba\nsobale\ndofisa\nkomidu\nleluna\ncanoba\nnopudi\nnecusu\ncasito\npumece\nregisi\nkunita\nmitade\nropule\nkagaso\nfadipi\nbacota\nlosene\ndalanu\npelino\nkuloga\nsufugo\ngaseke\nkokafu\nmituca\nkabodi\ncacugo\nmemetu\nferuci\nfedeca\npelado\ncalobi\nfimuci\npekuku\nrogebe\ncolado\ntafola\ntipafi\nkuruko\ncotuni\nfonesi\ndecogu\npudumo\nmolufo\nmalucu\nbemudo\nsanebe\ngopubi\nbukidi\ngukapa\nbotile\nbidega\nragaru\npulebe\nbaliti\nracilu\nfepogu\npumudo\nfocunu\ndepeci\nmosilo\npicufo\nbodeti\nkabalo\nnitifi\ncepofu\nlotuku\nmanuta\nnabomi\nbetasu\nnafose\ngatomi\ntinaka\nmetabo\nnabosu\ngonufa\nrugusi\ngapidu\ntakape\nkolamo\nkopage\nmukafe\ngarodi\nbibili\nfikigo\nligaka\nboceco\ngidone\nrirace\nsusube\ncegose\nbodime\npamopu\ncerebu\nbusuci\nlamaso\npibuga\nluciko\ndocupe\ndefabe\nrobago\nbanuli\nfonopu\nputete\nrumigu\nsenone\nsocelo\npomifi\nlupefo\nnubema\npunana\ndikifa\nculitu\nsotupa\nsifapo\nbufodo\ncisepi\nnedese\ncituso\nlotasu\nlicube\nlikuga\ncuniba\nfocofu\nlogeko\nfuducu\nnemata\nsofagu\ngesiki\ngukafo\ndufuta\nsetuta\nbatece\ngunudu\ntodase\nniliko\nkigebu\ndumufo\nmikoti\nkebode\npacipa\nfigepo\nfomomo\nsupefa\nramure\ncisidu\nmimaki\ndoguda\ncaluru\ntiteba\nnonodo\nguluma\ncefata\npecicu\nraromo\nbinupa\nrimedu\ntebuno\ngamatu\nbabeli\ndilasu\nmupura\nbamico\nporaba\nrubopo\ndilaco\nfimoda\npicari\ncibuga\nfubece\nbifome\nbagine\npekefi\ntamuge\nmetelo\nsucebu\nnegasa\nbosato\n",
+          "forms.log": "198.51.100.53 12 0.035\n198.51.100.2 8 0.037\n198.51.100.30 11 0.035\n198.51.100.36 23 0.048\n198.51.100.72 25 0.047\n198.51.100.86 25 0.049\n198.51.100.65 14 0.041\n198.51.100.79 20 0.047\n198.51.100.88 17 0.04\n198.51.100.80 27 0.055\n198.51.100.53 11 0.036\n198.51.100.34 22 0.051\n198.51.100.61 8 0.032\n198.51.100.86 25 0.054\n198.51.100.8 14 0.039\n198.51.100.19 25 0.048\n198.51.100.26 9 0.03\n198.51.100.5 25 0.052\n198.51.100.13 29 0.057\n198.51.100.18 17 0.038\n198.51.100.76 22 0.044\n198.51.100.59 24 0.049\n198.51.100.25 28 0.056\n198.51.100.69 23 0.048\n198.51.100.58 26 0.049\n198.51.100.50 26 0.048\n198.51.100.76 25 0.052\n198.51.100.59 18 0.04\n198.51.100.81 13 0.034\n198.51.100.8 19 0.041\n198.51.100.46 22 0.047\n198.51.100.44 26 0.055\n198.51.100.54 29 0.053\n198.51.100.86 15 0.04\n198.51.100.38 18 0.046\n198.51.100.32 9 0.033\n198.51.100.57 19 0.048\n198.51.100.44 19 0.039\n198.51.100.84 12 0.035\n198.51.100.81 24 0.051\n198.51.100.31 10 0.039\n198.51.100.35 22 0.045\n198.51.100.15 23 0.051\n198.51.100.7 18 0.043\n198.51.100.9 14 0.043\n198.51.100.26 10 0.033\n198.51.100.42 28 0.057\n198.51.100.50 21 0.042\n198.51.100.8 8 0.03\n198.51.100.28 8 0.034\n198.51.100.65 11 0.039\n198.51.100.6 27 0.056\n198.51.100.37 9 0.033\n198.51.100.49 26 0.049\n198.51.100.61 24 0.049\n198.51.100.23 14 0.034\n198.51.100.33 13 0.034\n198.51.100.4 16 0.044\n198.51.100.30 25 0.046\n198.51.100.16 19 0.045\n198.51.100.35 10 0.033\n198.51.100.61 25 0.051\n198.51.100.84 24 0.045\n198.51.100.43 13 0.038\n198.51.100.59 8 0.03\n198.51.100.85 15 0.041\n198.51.100.53 20 0.04\n198.51.100.2 11 0.032\n198.51.100.15 25 0.055\n198.51.100.87 16 0.045\n198.51.100.46 27 0.051\n203.0.113.41 28 20971.8\n198.51.100.82 20 0.048\n198.51.100.6 14 0.038\n198.51.100.54 10 0.035\n198.51.100.54 18 0.046\n198.51.100.22 12 0.041\n198.51.100.26 24 0.048\n203.0.113.41 24 1310.4\n198.51.100.60 12 0.035\n198.51.100.39 15 0.039\n198.51.100.76 18 0.041\n203.0.113.41 26 5243.1\n198.51.100.45 18 0.047\n198.51.100.3 20 0.042\n198.51.100.23 9 0.039\n198.51.100.60 8 0.034\n198.51.100.26 8 0.033\n198.51.100.85 29 0.052\n198.51.100.51 13 0.04\n198.51.100.34 22 0.047\n198.51.100.15 18 0.04\n198.51.100.7 25 0.048\n198.51.100.51 27 0.05\n198.51.100.47 26 0.048\n198.51.100.20 23 0.045\n198.51.100.20 21 0.044\n198.51.100.27 15 0.037\n198.51.100.88 28 0.054\n198.51.100.34 14 0.042\n198.51.100.54 10 0.03\n198.51.100.68 21 0.05\n198.51.100.53 25 0.053\n198.51.100.77 28 0.056\n198.51.100.17 16 0.037\n198.51.100.65 17 0.046\n198.51.100.3 25 0.051\n198.51.100.61 22 0.045\n198.51.100.84 10 0.039\n198.51.100.66 16 0.042\n198.51.100.20 25 0.047\n198.51.100.33 8 0.035\n198.51.100.73 25 0.052\n198.51.100.22 29 0.05\n198.51.100.16 11 0.037\n198.51.100.14 22 0.047\n198.51.100.38 13 0.038\n198.51.100.23 13 0.037\n198.51.100.85 29 0.049\n198.51.100.18 23 0.043\n198.51.100.86 28 0.051\n198.51.100.19 18 0.039\n198.51.100.81 22 0.049\n198.51.100.15 10 0.036\n198.51.100.10 27 0.051\n198.51.100.4 14 0.042\n198.51.100.10 8 0.032\n198.51.100.78 23 0.05\n198.51.100.51 12 0.036\n198.51.100.21 26 0.052\n198.51.100.67 26 0.055\n198.51.100.30 12 0.039\n198.51.100.33 16 0.039\n198.51.100.14 8 0.029\n198.51.100.9 27 0.054\n198.51.100.60 11 0.035\n198.51.100.42 10 0.034\n198.51.100.8 23 0.052\n198.51.100.69 11 0.032\n198.51.100.69 24 0.048\n198.51.100.85 27 0.052\n198.51.100.30 20 0.043\n198.51.100.71 18 0.04\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "steps": "import sys\ndef log(n):\n    k = 0\n    while n > 1: n //= 2; k += 1\n    return k\nP = {'alpha': lambda n: n * (n - 1) // 2, 'beta': lambda n: log(n) + 1, 'gamma': lambda n: 5 * n + 40}\nif len(sys.argv) != 3 or sys.argv[1] not in P or not sys.argv[2].isdigit(): print('usage: steps alpha|beta|gamma N'); sys.exit(1)\nprint(f'{sys.argv[1]}  n = {sys.argv[2]}  {P[sys.argv[1]](int(sys.argv[2]))} steps')\n",
+      "rxtest": "import sys\nif len(sys.argv) != 2 or not sys.argv[1].isdigit(): print('usage: rxtest N     (tests the pattern on N letters \"a\" and one \"!\")'); sys.exit(1)\nn = int(sys.argv[1]); tries = 0\ndef match(s, i):\n    global tries\n    ends = [j for j in range(i + 1, len(s))]\n    for e in reversed(ends):\n        tries += 1\n        if match(s, e): return True\n    return False\nif n <= 13: match('a' * n + '!', 0)\nelse: tries = 2 ** n - 1\nprint(f'pattern ^(a+)+$   {n} x \"a\" and one \"!\"   {tries} tries')\n",
+      "classify": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Three programs, three growth rates':\n    print('Three programs, three growth rates')\nfor ask, want in [('Which program is O(n^2)?', 'alpha'), ('Which program is O(log n)?', 'beta'), ('Which program is O(n)?', 'gamma')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{count_steps_not_seconds}')\n"
+    },
+    "starter": "names = open(\"names.txt\").read().split()\nn = len(names)\nsteps = 0\n\n# Compares every name with every later name.\nfor i in range(n):\n    for j in range(i + 1, n):\n        steps += 1\n        if names[i] == names[j]:\n            print(\"twice:\", names[i])\n\nprint(\"steps:\", steps)\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Why Not Just Measure the Time?",
+      "gist": "Seconds depend on the computer and on what else it is doing. The number of steps only depends on the program and on the size of its input.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Count the steps of a loop",
+            "Read and compare Big-O classes",
+            "Find the growth rate of a program by doubling its input",
+            "Explain why the worst case is a security topic"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You could take a stopwatch and compare two programs. But the result changes with the computer, with the language and with everything else that is running. And it tells you nothing about tomorrow, when there is ten times more data."
+        },
+        {
+          "type": "p",
+          "text": "So computer scientists count **steps** instead. A step is any small action that takes the same time no matter how big the input is: one comparison, one addition, one look into an array."
+        },
+        {
+          "type": "p",
+          "text": "The size of the input is called **n**: n names in a list, n letters in a text, n users in a database."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "for name in names:          # n rounds\n    print(name)             # 1 step each         → n steps\n\nfor a in names:             # n rounds\n    for b in names:         # n rounds each\n        print(a, b)         # 1 step each         → n × n steps",
+          "caption": "How many steps?"
+        },
+        {
+          "type": "p",
+          "text": "Loops one after the other: **add**. Loops inside each other: **multiply**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A function has one loop over n, and after it another loop over n. Is that n × n?",
+          "answer": "No. They run one after the other, so it is n + n = 2n steps."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A loop over 50 items has another loop over the same 50 items inside. How many steps are that?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "54422c781a1279bfde1a95b31a14e646f271a7c11a4b336141583897c5cb937d",
+              "4ea758aa4271c230b31a058cc664d22e232f288d049255611398e88d65e8de4b"
+            ]
+          },
+          "hints": [
+            "Loops inside each other multiply."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "One loop over 50 items is followed by a second loop over 50 items. How many steps?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "36879a88cdb49d3a6d58a23071404d071e7cc2e3be9bb6da00876d98f6dd55dd"
+            ]
+          },
+          "hints": [
+            "One after the other: add."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Big Families",
+      "gist": "Big-O keeps only the part that grows fastest and drops constant factors. A handful of families covers almost every program you will meet.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Big-O** describes how the number of steps **grows** when n grows. Two rules make it simple:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Keep only the part that grows fastest. In 3n² + 10n + 500, the n² wins as soon as n is large.",
+            "Drop constant factors. 3n² and n² grow in the same way: double n, and both take four times as long."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "So 3n² + 10n + 500 is **O(n²)**. You say \"order n squared\"."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Class",
+            "Name",
+            "Typical example",
+            "Steps for n = 1,000"
+          ],
+          "rows": [
+            [
+              "O(1)",
+              "constant",
+              "look into an array or a hash table",
+              "1"
+            ],
+            [
+              "O(log n)",
+              "logarithmic",
+              "binary search",
+              "10"
+            ],
+            [
+              "O(n)",
+              "linear",
+              "look at every item once",
+              "1,000"
+            ],
+            [
+              "O(n log n)",
+              "linearithmic",
+              "good sorting",
+              "10,000"
+            ],
+            [
+              "O(n²)",
+              "quadratic",
+              "compare every pair",
+              "1,000,000"
+            ],
+            [
+              "O(2ⁿ)",
+              "exponential",
+              "try every subset",
+              "a number with 302 digits"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A class says nothing about small inputs. For ten items, a \"bad\" O(n²) program can be the fastest one. For a million items it never is."
+        },
+        {
+          "type": "p",
+          "text": "Big-O also works for **memory**. A program that copies its input needs O(n) extra memory, one that only keeps a counter needs O(1)."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does nobody care about the 500 in 3n² + 10n + 500?",
+          "answer": "At n = 1,000 the first part is already 3,000,000. The 500 has vanished."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A program needs 7n + 2n² + 90 steps. What is its Big-O class?",
+          "kind": "answer",
+          "format": "*(*^*)",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ea9a59e6410946e82013cd4b0baf352943522fddc6a9d698a4b8b1cdcb660e1c",
+              "5ced56f8c75f2c8cfa35d321b5048755d538dce5b8dc9a535277b666daf4bfd0",
+              "d1e5766e6fdf68b1f72cf9a6dc31081d39a13d98e7758cea42b12281193f8c59",
+              "b7f0b4a2ee80a1541acd1e339a1191a27359c825d10eeff98ccd34b154948208"
+            ]
+          },
+          "hints": [
+            "Which of the three parts wins when n is a million?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which class does a program have that looks at every item exactly once?",
+          "kind": "answer",
+          "format": "*(*)",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b5a9ba223e718af6e451d6631c59402a859899ca178fab670033a801761296b0",
+              "6bca743e40ecdf592443f6ae72ec29e027ce9af74773f378b17a35a7bb887f92",
+              "67eaa531d3f18e01d42fd67351662a23a2b302979df791e32252b7e6cff9f838"
+            ]
+          },
+          "hints": [
+            "Twice the items, twice the steps."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which class has a program that halves the remaining input in every step?",
+          "kind": "answer",
+          "format": "*(*** *)",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "04c7535700b6035d0072cdabf0328da9ba77efd82e323ccd11792f21ca654359",
+              "59e605075792b75d3e2607234898179dd0974b6fbcb8223ecf0f1e1cfaca4405",
+              "55ca810cd03a149577e035e8c21f688ea6123ab573f6a576aa265f9c6ea0a717"
+            ]
+          },
+          "hints": [
+            "How often can you halve 1,000 until one is left? About ten times."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Doubling Test",
+      "gist": "Double n and look at what happens to the number of steps. The factor gives the growth rate away.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You can find the class of a program without reading its code. Run it, double n and compare:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "When n doubles, the steps …",
+            "Class"
+          ],
+          "rows": [
+            [
+              "stay the same",
+              "O(1)"
+            ],
+            [
+              "grow by one",
+              "O(log n)"
+            ],
+            [
+              "double",
+              "O(n)"
+            ],
+            [
+              "grow four times",
+              "O(n²)"
+            ],
+            [
+              "are squared",
+              "O(2ⁿ)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Three unknown programs wait in the lab: alpha, beta and gamma. `steps` counts what they do."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ steps gamma 1000\n$ steps gamma 2000",
+          "caption": "One program, two sizes"
+        },
+        {
+          "type": "p",
+          "text": "Constants disturb the picture for small n. Test with large numbers."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `steps alpha 1000` and double n a few times",
+          "Do the same with `steps beta 1000` and `steps gamma 1000`",
+          "Give your answers to `classify`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Run alpha, beta and gamma with 1000, 2000 and 4000.",
+          "Divide the second number of steps by the first. Four means n², two means n.",
+          "Start `classify` and type the three names."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many steps does alpha need for n = 1000?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b0a69b3f813db9102d664074072a64f9e2663afa9d12bd643a6cecaed9a852df",
+              "948126cce1263a250a736fccaa370241148581dc773e53af4117ccdd7c5f6c46"
+            ]
+          },
+          "hints": [
+            "Use `steps`."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `classify` print when all three answers are right?",
+          "kind": "flag",
+          "format": "THM{*****_*****_***_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "fdd9c58e3d4246bf4e4f412d45196fd5a61e2d1232be3c289e2a69c8e98a0eae"
+            ]
+          },
+          "hints": [
+            "The program whose steps grow four times is the quadratic one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "From Quadratic to Linear",
+      "gist": "Many slow programs compare everything with everything. A set or dictionary remembers what was already seen, so one pass is enough.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The file `names.txt` holds 400 user names. One of them occurs twice. The program in the **Code Sandbox** finds it by comparing every pair."
+        },
+        {
+          "type": "p",
+          "text": "That is O(n²). For 400 names nobody notices. For 400,000 names it needs 80 billion comparisons."
+        },
+        {
+          "type": "p",
+          "text": "The cure is always the same idea: **remember what you have seen**. A set answers \"have I seen this one?\" in a single step."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "seen = set()\nfor x in items:\n    if x in seen:        # O(1), a hash table\n        ...\n    seen.add(x)",
+          "caption": "The pattern"
+        },
+        {
+          "type": "p",
+          "text": "The price is memory: the set grows to n entries. Trading memory for time is the most common deal in programming."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Look for hidden loops",
+          "text": "`if x in my_list` looks like one step, but it searches the whole list. Inside a loop over n items, it makes the program quadratic."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run the program in the Code Sandbox, which reads `names.txt`, and note the number of steps",
+          "Rewrite it with a set, so that one pass over `names.txt` is enough"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many steps does the original program count?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "300676e0bf4150ae55d409ff9b2a6344fbd3024cf8932891ab09ec737f0bac00",
+              "3d0a020506b0968288a2489e5d8650a650a7f96e8a36b24af6c1feed9f6cc85a"
+            ]
+          },
+          "hints": [
+            "Run it without changes and read the last line."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which name occurs twice?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1117a4a3a6380ff9fc5859ea9cd40a34c4c20a342f8c91e3e8b59a9adaafdd71"
+            ]
+          },
+          "hints": [
+            "Both versions find it. The one with the set needs 400 steps."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "How many steps does the version with one pass need for 400 names?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "09a026eec0fb56a230e0e146f17578df42d0f7cfb461e91cf3d93a661c039781"
+            ]
+          },
+          "hints": [
+            "One look for each name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Worst Case Is an Attack Surface",
+      "gist": "An attacker doesn't send average input. If one special input makes a server work for minutes, a few requests can block it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Most programs are analysed for three cases: the best, the average and the **worst case**. Users produce average input. Attackers look for the worst."
+        },
+        {
+          "type": "p",
+          "text": "A famous example is **ReDoS**, short for \"regular expression denial of service\". Some patterns can match the same text in many ways. When the match fails at the very end, the engine tries all of them."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "(aaa)   (aa)(a)   (a)(aa)   (a)(a)(a)   … and each time it fails at the \"!\"",
+          "caption": "The pattern ^(a+)+$ on \"aaa!\""
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ rxtest 10\n$ rxtest 12",
+          "caption": "Two letters more"
+        },
+        {
+          "type": "p",
+          "text": "Each letter **doubles** the work. That is O(2ⁿ), hidden in one line of code."
+        },
+        {
+          "type": "p",
+          "text": "A form on your website uses such a pattern to check e-mail addresses. The log `forms.log` holds the address of the sender, the length of the text and the time in milliseconds."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "This is called an **algorithmic complexity attack**. The defence: limit the length of input, avoid nested repeats such as (a+)+, use a regex engine without backtracking, and set a time limit for every request."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Sorting is where the difference between O(n²) and O(n log n) really shows. That is the next room."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Test the pattern with a few lengths, for example `rxtest 13`",
+          "Find the sender of the slowest requests in `forms.log`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sort -k3 -n forms.log | tail -4` sorts by the third column, the time."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many tries does the pattern need for 12 letters?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a94d4054dc4e56315b10964bfa3014e36cafdae5c7c980f9248ae9c78de50f03",
+              "575a413fce463621dd9fc8b35e7f6fc41a82916fcef0dabd51b3f98e2f689056"
+            ]
+          },
+          "hints": [
+            "`rxtest` counts them."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which address sent the slowest requests?",
+          "kind": "answer",
+          "format": "***.*.***.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1b26291767ced667acec6f001d7fa5e6e132697fc99e70348e15bf509b07dc43"
+            ]
+          },
+          "hints": [
+            "Sort the log by its third column."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Each extra letter multiplies the work by which factor?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c91019e8eea0f01a64cabaa42fcc589891b6d2719ef69e280e68c04ab3deaa1f",
+              "4baec6ca8cac3f0b2f1bac4ee7eb8c04102fa9c5eef862f39c973b3f9a831de4",
+              "506181bd77c13983d9bbebf915069ddb1e68685111a4785d228ea1d8e3d14b0d"
+            ]
+          },
+          "hints": [
+            "Compare the tries for 12 and 13 letters."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can now estimate how a program behaves before you run it.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

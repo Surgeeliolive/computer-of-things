@@ -1,0 +1,591 @@
+{
+  "id": "it-p2-m1-r3",
+  "code": "IT 5",
+  "title": "Installing & Configuring Windows",
+  "subtitle": "From empty drive to safe workplace",
+  "description": "Install Windows with a plan, set it up so that it is safe from day one, and check a freshly installed PC for the mistakes that happen in a hurry.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Windows",
+    "Installation",
+    "Hardening"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "WS-FRONT-02",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to WS-FRONT-02, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "WS-FRONT-02\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "handover.txt": "New PC for the front desk. User: mara.\nInstalled on Friday at 17:50, \"just before the weekend\".\nPlease check it before it goes to the desk. Results go into:  checklist\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "windows": true,
+    "commands": {
+      "systeminfo": "Host Name:                     WS-FRONT-02\nOS Name:                       Microsoft Windows 11 Pro\nOS Version:                    10.0.26200 N/A Build 26200\nOS Configuration:              Standalone Workstation\nSystem Type:                   x64-based PC\nBIOS Mode:                     UEFI\nTotal Physical Memory:         16,232 MB\nDomain:                        WORKGROUP\n",
+      "Get-Tpm": "\nTpmPresent          : True\nTpmReady            : True\nTpmEnabled          : True\nTpmActivated        : True\nManufacturerVersion : 7.2.3.1\n",
+      "Confirm-SecureBootUEFI": "True\n",
+      "Get-Partition": "\nPartitionNumber DriveLetter Size     Type\n--------------- ----------- ----     ----\n              1             100 MB   System\n              2             16 MB    Reserved\n              3 C           475.9 GB Basic\n              4             783 MB   Recovery\n",
+      "Get-LocalUser": "\nName               Enabled Description\n----               ------- -----------\nAdministrator      False   Built-in account for administering the computer\nDefaultAccount     False   A user account managed by the system.\nGuest              False   Built-in account for guest access\nmara               True    Front desk\nsetup              True    installation only, password on the sticker\nWDAGUtilityAccount False   Managed by Windows Defender Application Guard\n",
+      "Get-LocalGroupMember Administrators": "\nObjectClass Name                      PrincipalSource\n----------- ----                      ---------------\nUser        WS-FRONT-02\\Administrator Local\nUser        WS-FRONT-02\\mara          Local\nUser        WS-FRONT-02\\setup         Local\n",
+      "Get-LocalGroupMember -Group Administrators": "\nObjectClass Name                      PrincipalSource\n----------- ----                      ---------------\nUser        WS-FRONT-02\\Administrator Local\nUser        WS-FRONT-02\\mara          Local\nUser        WS-FRONT-02\\setup         Local\n",
+      "Get-NetFirewallProfile": "\nName    Enabled\n----    -------\nDomain  True\nPrivate True\nPublic  False\n",
+      "Get-NetFirewallProfile | Select-Object Name, Enabled": "\nName    Enabled\n----    -------\nDomain  True\nPrivate True\nPublic  False\n",
+      "Get-MpComputerStatus": "\nAMServiceEnabled          : True\nAntispywareEnabled        : True\nAntivirusEnabled          : True\nAntivirusSignatureAge     : 41\nIsTamperProtected         : True\nRealTimeProtectionEnabled : True\n",
+      "(Get-MpComputerStatus).AntivirusSignatureAge": "41\n",
+      "Get-BitLockerVolume": "\nVolumeType      MountPoint CapacityGB VolumeStatus   EncryptionPercentage ProtectionStatus\n----------      ---------- ---------- ------------   -------------------- ----------------\nOperatingSystem C:         475.92     FullyDecrypted                    0 Off\n",
+      "Get-Content handover.txt": "New PC for the front desk. User: mara.\nInstalled on Friday at 17:50, \"just before the weekend\".\nPlease check it before it goes to the desk. Results go into:  checklist\n"
+    },
+    "tools": {
+      "checklist": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Check of WS-FRONT-02':\n    print('Check of WS-FRONT-02')\nfor ask, want in [('How many days old are the virus signatures?', '41'), ('Which firewall profile is switched off?', 'public'), ('Is drive C: encrypted, yes or no?', 'no'), ('Which leftover account has to go?', 'setup'), ('Who works here every day and is an administrator?', 'mara')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{safe_from_the_first_day}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Before You Install",
+      "gist": "Check the requirements, choose the right edition and copy the user's data first. An old system without security updates has no place on a network.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Check whether a PC can run Windows 11",
+            "Describe what the installer puts on the drive",
+            "Set up a new PC safely",
+            "Find setup mistakes with a few commands"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Windows 11 wants more than its predecessors did:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Needed",
+            "At least"
+          ],
+          "rows": [
+            [
+              "Processor",
+              "64 bit, 2 cores, on the list of supported models"
+            ],
+            [
+              "RAM",
+              "4 GB (in practice 16)"
+            ],
+            [
+              "Drive",
+              "64 GB"
+            ],
+            [
+              "Firmware",
+              "UEFI with Secure Boot"
+            ],
+            [
+              "Security chip",
+              "TPM 2.0"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The security chip and Secure Boot are not there to annoy people. They protect the start of the system and the keys for disk encryption."
+        },
+        {
+          "type": "p",
+          "text": "Windows 10 has had no regular security updates since **14 October 2025**. A PC that can't run its successor needs another plan: new hardware, or a different system."
+        },
+        {
+          "type": "p",
+          "text": "Three editions matter:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Home**: for private use. It can't join a company domain.",
+            "**Pro**: domain, group policies, BitLocker, remote desktop.",
+            "**Enterprise**: the same plus extra control for large companies."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Save first, install second",
+          "text": "A clean installation deletes the drive. Copy the user's files, and check that you can open the copy."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a company not simply buy Home licences and save money?",
+          "answer": "Without domain and group policies each PC has to be managed by hand. That costs far more than the licence."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many GB of RAM does Windows 11 need at least?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "be2476d814cee8749ce4ed74b54a8d0d293828d00358a500195276ae007279dc",
+              "adbb30412d477a2a84f4ce1a3973b86698430f54a64a836da703cdc2633873c3"
+            ]
+          },
+          "hints": [
+            "The table says it. In practice you want more."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which edition can't join a company domain?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6d1c7c22d83f99f8704239d2d027b044aadb17d92c216c92836d5f764961da0e",
+              "0c1114be4bfec84ab526374812008bdb93605cda246fd6b477cb061eb4151ebf",
+              "e80adf17cd8ec7678773caeb9bd22f3bd83b5fa41f348146d4aa0dc69eb5934a",
+              "019f5fe41e54985aa4a5a7f3932aeb35f80d0b795bf1412923b13ee4142b2e05"
+            ]
+          },
+          "hints": [
+            "It is made for private use."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What Setup Does",
+      "gist": "Setup divides the drive into a small start area, a hidden reserve, the large Windows area and a rescue system, and then asks for an account.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Download the installation files only from Microsoft, and write them to a USB stick with the Media Creation Tool. Files from anywhere else may bring uninvited guests."
+        },
+        {
+          "type": "p",
+          "text": "Then start from the stick and choose the empty drive. Setup creates four **partitions**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Partition",
+            "Size",
+            "What for"
+          ],
+          "rows": [
+            [
+              "EFI system",
+              "about 100 MB",
+              "the start program, in the format FAT32"
+            ],
+            [
+              "Reserved (MSR)",
+              "16 MB",
+              "kept free for Windows"
+            ],
+            [
+              "Windows (C:)",
+              "nearly everything",
+              "system, programs, files"
+            ],
+            [
+              "Recovery",
+              "about 800 MB",
+              "rescue system if Windows doesn't start"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The list of partitions itself is stored in a table at the beginning of the drive. The old format was called MBR and knew only four main partitions and 2 TB. UEFI uses **GPT**."
+        },
+        {
+          "type": "p",
+          "text": "At the end Setup asks for the first account. It becomes an **administrator**. Remember this, it will matter in a minute."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Two disks in the PC?",
+          "text": "Unplug the one with the data while you install. Many people have deleted the wrong drive at this point."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Setup says that it can't find a drive. The SSD is new and visible in the firmware. What is missing?",
+          "answer": "A driver for the storage controller. Download it on another PC and load it from the USB stick with \"Load driver\"."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which kind of partition table does UEFI use?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "13e129f24130404d36dead172c5d708c37605f09a7bacafc26be5a86598f5898",
+              "7cfd67720b29419c4994700311ee39514028edb07f0105d18228300c1cbe4099"
+            ]
+          },
+          "hints": [
+            "It replaced MBR."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the name of the small partition with the start program?",
+          "kind": "answer",
+          "format": "*** ****** *********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f18e7170a87aa94534d06608340cb07fb301c44e6515ecba240180e64e36a6db",
+              "1c999a9fa4592be87f27e41ffeb9b1ed93526389d43a7266a7ce6dddec50b69d",
+              "386a5abd27a9efd71cc6ba1973f4f5467a22f66f2399ac101946a40de5621509",
+              "22de393a129f8427e9a1e9fb8255746c0e8d219e812b5108e247fcd8dabd67c8"
+            ]
+          },
+          "hints": [
+            "Its format is FAT32. Look at the first row."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Safe From Day One",
+      "gist": "Update first, work without admin rights, and switch on firewall, virus protection and disk encryption. Everything that was only needed for setting up has to go.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Between \"Windows is running\" and \"the PC is ready\" there are eight steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Install **all updates**, restart, and look again until nothing more comes.",
+            "Install missing **drivers**.",
+            "Give the PC a name that follows your company's scheme.",
+            "Create a **standard account** for daily work. The administrator account is only for changes.",
+            "Check that the **firewall** is on for all three network types: domain, private and public.",
+            "Check that the **virus protection** runs and has fresh signatures.",
+            "Switch on **BitLocker** and store the recovery key where the company can find it, not on the PC itself.",
+            "Remove programs and accounts that nobody needs."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Whoever works as an administrator hands every program these rights, including the malicious attachment. With a standard account, an attack usually stops at the files of one user."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "BitLocker is on, and the recovery key lies in a text file on the desktop of the same PC. What is wrong?",
+          "answer": "When you need the key, the drive is locked, and the file with it. And if a thief gets in, the key is right there."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which kind of account should a person use for daily work?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c406c11bd9bcb18f0191a5479a30363302a82f8345ad0284b0037742f0456b70",
+              "971df635344356369da2c928efabf598b6422761a968944a9283d7e5d81b7a05",
+              "43fc04412d8cef51b0a58075ded6b165a0b67153e1d168db14eaaefba4cdd53f",
+              "0d9d141c72146aec254890ff47889eefe3022c6324aaf4a2872ce37b7c8eb1ae",
+              "2b95ad14692bda8e93ccb1d59904711f63513c6ed4cd3f57ab3786311ad4933f"
+            ]
+          },
+          "hints": [
+            "Not the one with all the rights."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which Windows feature encrypts the whole drive?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "98244510319ef383d1c2f2fa4ba8be59d0b33af30c72afbcdfb640b922968a39"
+            ]
+          },
+          "hints": [
+            "Its name joins two words and starts with a small unit of data."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Friday PC",
+      "gist": "Ask the PC about its accounts, firewall, virus protection and encryption. Several of the answers don't belong on a safe PC.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "This PC was installed on a Friday evening. In PowerShell you ask questions with commands that read like small sentences: **Get** something, and here it is."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "PS C:\\Users\\student> Get-Content handover.txt\nPS C:\\Users\\student> systeminfo"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Shows"
+          ],
+          "rows": [
+            [
+              "`Get-Tpm`",
+              "the security chip"
+            ],
+            [
+              "`Confirm-SecureBootUEFI`",
+              "True if Secure Boot is on"
+            ],
+            [
+              "`Get-Partition`",
+              "how the drive is divided"
+            ],
+            [
+              "`Get-LocalUser`",
+              "the accounts of this PC"
+            ],
+            [
+              "`Get-LocalGroupMember Administrators`",
+              "who has admin rights"
+            ],
+            [
+              "`Get-NetFirewallProfile`",
+              "firewall per network type"
+            ],
+            [
+              "`Get-MpComputerStatus`",
+              "virus protection"
+            ],
+            [
+              "`Get-BitLockerVolume`",
+              "encryption"
+            ]
+          ]
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the accounts with `Get-LocalUser`",
+          "Check the firewall with `Get-NetFirewallProfile`",
+          "Write your results into the `checklist`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Accounts: which enabled one was only meant for the installation?",
+          "Firewall: two profiles say True, one says False.",
+          "Encryption: the last column of `Get-BitLockerVolume` tells you whether the drive is protected."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many days old are the virus signatures?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b195dedd369617054eff41e4aa6b1e48640ce52a3f2a5ded5342de5afcdef37d"
+            ]
+          },
+          "hints": [
+            "`Get-MpComputerStatus`, the row with \"Age\"."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "For which type of network is the firewall switched off?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "239e6a6fd8ebcb5dfa276825ed579bc954ab5d4c18708cbd236a2ac1e3a0dc51"
+            ]
+          },
+          "hints": [
+            "`Get-NetFirewallProfile`"
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which build of Windows is installed? (five digits)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "161bcbd6600acfaf4f4f3431f46d467c7276eaf820eb951fa0d7d2fac58f256b"
+            ]
+          },
+          "hints": [
+            "`systeminfo` shows it in the row \"OS Version\"."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "Fill in the checklist. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_****_***_*****_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "3023fd0ae23446a0d528294fe62e30537078574c3a533f594a444e4e4539d43b"
+            ]
+          },
+          "hints": [
+            "Run `checklist` and answer its five questions.",
+            "Compare `Get-LocalUser` with `Get-LocalGroupMember Administrators`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Doing It a Hundred Times",
+      "gist": "By hand, every PC turns out a little different. Companies write down what a finished PC must look like and let a service set it up over the network.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "One PC takes an afternoon. A hundred PCs would take a month, and no two would be the same. So the work is written down once and then repeated by machines:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A **reference image** is a finished installation that is copied to many PCs. Fast, but outdated after a few weeks.",
+            "An **answer file** answers all questions of Setup by itself.",
+            "**Autopilot** goes one step further: the PC comes from the shop, the user signs in with the company account, and all settings and programs arrive over the internet."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "What \"finished\" means stands in the **baseline**: the list of settings each PC must have. Microsoft and the Center for Internet Security publish good ones you can start from."
+        },
+        {
+          "type": "p",
+          "text": "A checking program compares each PC with that list every day. What drifts away gets noticed."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "An image contains the password of the local administrator, the same on all 300 PCs. Why is that dangerous?",
+          "answer": "Whoever finds it on one PC is administrator on all of them. Windows LAPS solves this: it gives each PC its own password and changes it regularly."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Keeping it that way: drivers, updates and backups."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call the agreed list of settings that every PC must have?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "51ee505e0081f70136f83fd42bd21d4f31f69758c4909282fed07a603114cffc",
+              "414a478b42c0aae8d6807d2e505e019c2e2457a02904e83d37d37144dd8cc3b1",
+              "f1a48f8e10147986cdcbc3a518d9a56fbd4aba21158cb81fc13d1729dc3db9b8"
+            ]
+          },
+          "hints": [
+            "Everything is measured from this line."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which Microsoft service sets up a new PC over the internet at the first sign-in?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "51ab22c143f848b38c2c10f1a74757289b1d79340ba98f13555b64ed69503e6b",
+              "61050c09c2cccab3e14048257504aea8997efb55cf4132150f05ecba9f2e5e03"
+            ]
+          },
+          "hints": [
+            "A plane has one too."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can check a new Windows PC for typical setup mistakes.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,10 @@ export class PyTuple {
 
 export class PyDict {
   map = new Map<string, [PyValue, PyValue]>()
+  /** Counter and defaultdict: what a missing key gives. */
+  missing?: (key: PyValue) => PyValue
+  /** Shown around the braces, such as "Counter". */
+  label?: string
   get(key: PyValue): PyValue | undefined {
     return this.map.get(hashKey(key))?.[1]
   }
@@ -145,7 +149,87 @@ export class PyIterator {
   }
 }
 
+/** What a class needs from the interpreter to run its own methods. */
+interface ClassRuntime {
+  call(fn: PyValue, args: PyValue[], kwargs?: Map<string, PyValue>): PyValue
+}
+
+/** A class the learner wrote. */
+export class PyClass {
+  name: string
+  bases: PyClass[]
+  attrs = new Map<string, PyValue>()
+  rt: ClassRuntime
+  constructor(name: string, bases: PyClass[], rt: ClassRuntime) {
+    this.name = name
+    this.bases = bases
+    this.rt = rt
+  }
+  /** This class and its parents, in the order Python searches them. */
+  mro(): PyClass[] {
+    const all = [this as PyClass, ...this.bases.flatMap((b) => b.mro())]
+    return all.filter((c, i) => all.lastIndexOf(c) === i)
+  }
+  find(name: string, after?: PyClass): PyValue | undefined {
+    const order = this.mro()
+    for (const c of after ? order.slice(order.indexOf(after) + 1) : order) {
+      const v = c.attrs.get(name)
+      if (v !== undefined) return v
+    }
+    return undefined
+  }
+}
+
+export class PyInstance {
+  cls: PyClass
+  attrs = new Map<string, PyValue>()
+  constructor(cls: PyClass) {
+    this.cls = cls
+  }
+}
+
+/** A method together with the object it belongs to. */
+export class PyMethod {
+  self: PyValue
+  fn: PyValue
+  constructor(self: PyValue, fn: PyValue) {
+    this.self = self
+    this.fn = fn
+  }
+}
+
+/** super(): looks a method up in the parents of the class it was written in. */
+export class PySuper {
+  self: PyInstance | (PyExc & { cls: PyClass })
+  owner: PyClass
+  constructor(self: PyInstance | (PyExc & { cls: PyClass }), owner: PyClass) {
+    this.self = self
+    this.owner = owner
+  }
+}
+
+/** What `obj.name` gives for something found on the class. */
+export function bindAttr(v: PyValue, obj: PyInstance | PyClass | PyExc): PyValue {
+  const cls = obj instanceof PyClass ? obj : (obj.cls as PyClass)
+  if (v instanceof PyObject) {
+    if (v.className === 'staticmethod') return v.attrs.get('fn') as PyValue
+    if (v.className === 'classmethod') return new PyMethod(cls, v.attrs.get('fn') as PyValue)
+    if (v.className === 'property' && obj !== cls) return cls.rt.call(v.attrs.get('fget') as PyValue, [obj])
+  }
+  return v instanceof PyFunction && obj !== cls ? new PyMethod(obj, v) : v
+}
+
+/** Calls a special method such as __eq__. Gives undefined when the class doesn't have it. */
+export function dunder(v: PyValue, name: string, ...args: PyValue[]): PyValue | undefined {
+  const cls = v instanceof PyInstance || v instanceof PyExc ? v.cls : undefined
+  const f = cls?.find(name)
+  return !cls || f === undefined ? undefined : cls.rt.call(bindAttr(f, v as PyInstance | PyExc), args)
+}
+
 export class PyFunction {
+  /** The class this function was written in, for super(). */
+  owner?: PyClass
+  gen?: boolean
   name: string
   params: Param[]
   /** Default values, evaluated when the function was defined (undefined = required). */
@@ -168,6 +252,8 @@ export class PyBuiltin {
   fn: NativeFn
   /** Set for type objects (int, str, ValueError...) so isinstance()/type() work. */
   typeName?: string
+  /** The learner's own class behind an exception type. */
+  cls?: PyClass
   constructor(name: string, fn: NativeFn, typeName?: string) {
     this.name = name
     this.fn = fn
@@ -198,6 +284,9 @@ export class PyObject {
 export class PyExc {
   type: string
   args: PyValue[]
+  /** Set for exceptions made from a class in the learner's own program. */
+  cls?: PyClass
+  attrs = new Map<string, PyValue>()
   constructor(type: string, args: PyValue[]) {
     this.type = type
     this.args = args
@@ -223,9 +312,15 @@ export type PyValue =
   | PyModule
   | PyObject
   | PyExc
+  | PyClass
+  | PyInstance
+  | PyMethod
+  | PySuper
 
 export class Scope {
   vars = new Map<string, PyValue>()
+  /** The body of a class: its functions can't see these names directly. */
+  isClass = false
   parent: Scope | null
   globalNames = new Set<string>()
   constructor(parent: Scope | null = null) {
@@ -332,7 +427,7 @@ export function typeName(v: PyValue): string {
   if (typeof v === 'string') return 'str'
   if (v instanceof PyList) return 'list'
   if (v instanceof PyTuple) return 'tuple'
-  if (v instanceof PyDict) return 'dict'
+  if (v instanceof PyDict) return v.label ?? 'dict'
   if (v instanceof PyDictView) return v.kind
   if (v instanceof PySet) return 'set'
   if (v instanceof PyBytes) return 'bytes'
@@ -342,6 +437,10 @@ export function typeName(v: PyValue): string {
   if (v instanceof PyBuiltin) return v.typeName ? 'type' : 'builtin_function_or_method'
   if (v instanceof PyModule) return 'module'
   if (v instanceof PyExc) return v.type
+  if (v instanceof PyInstance) return v.cls.name
+  if (v instanceof PyClass) return 'type'
+  if (v instanceof PyMethod) return 'method'
+  if (v instanceof PySuper) return 'super'
   return v.className
 }
 
@@ -357,6 +456,10 @@ export function truthy(v: PyValue): boolean {
   if (v instanceof PySet) return v.map.size > 0
   if (v instanceof PyBytes) return v.data.length > 0
   if (v instanceof PyRange) return v.length > 0
+  if (v instanceof PyInstance) {
+    const r = dunder(v, '__bool__') ?? dunder(v, '__len__')
+    return r === undefined ? true : truthy(r)
+  }
   return true
 }
 
@@ -378,6 +481,11 @@ export function toNum(v: bigint | number | boolean): number {
 
 export function pyEquals(a: PyValue, b: PyValue): boolean {
   if (a === b) return typeof a !== 'number' || !Number.isNaN(a)
+  if (a instanceof PyInstance || b instanceof PyInstance) {
+    let r = dunder(a, '__eq__', b)
+    if (r === undefined) r = dunder(b, '__eq__', a)
+    return r === undefined ? false : truthy(r)
+  }
   if (isNumeric(a) && isNumeric(b)) {
     if (typeof a === 'number' || typeof b === 'number') return toNum(a) === toNum(b)
     return toBig(a) === toBig(b)
@@ -423,6 +531,9 @@ export function hashKey(v: PyValue): string {
   if (v === null) return 'None'
   if (v instanceof PyTuple) return `t:(${v.items.map(hashKey).join(',')})`
   if (v instanceof PyBytes) return `b:${Array.from(v.data).join(',')}`
+  const own = dunder(v, '__hash__')
+  if (own !== undefined) return hashKey(own)
+  if (v instanceof PyInstance && v.cls.find('__eq__') !== undefined) throw new PyException('TypeError', `unhashable type: '${typeName(v)}'`)
   return `o:${objectId(v)}`
 }
 
@@ -513,6 +624,7 @@ export function reprOf(v: PyValue, seen: Set<object> = new Set()): string {
         return v.items.length === 1 ? `(${reprOf(v.items[0], seen)},)` : `(${v.items.map((x) => reprOf(x, seen)).join(', ')})`
       }
       if (v instanceof PyDict) {
+        if (v.label) return `${v.label}({${v.entries().map(([k, val]) => `${reprOf(k, seen)}: ${reprOf(val, seen)}`).join(', ')}})`
         return `{${v.entries().map(([k, val]) => `${reprOf(k, seen)}: ${reprOf(val, seen)}`).join(', ')}}`
       }
       return v.map.size ? `{${v.items().map((x) => reprOf(x, seen)).join(', ')}}` : 'set()'
@@ -528,6 +640,13 @@ export function reprOf(v: PyValue, seen: Set<object> = new Set()): string {
   if (v instanceof PyBuiltin) return v.typeName ? `<class '${v.typeName}'>` : `<built-in function ${v.name}>`
   if (v instanceof PyModule) return `<module '${v.name}'>`
   if (v instanceof PyExc) return `${v.type}(${v.args.map((a) => reprOf(a, seen)).join(', ')})`
+  if (v instanceof PyInstance) {
+    const own = dunder(v, '__repr__')
+    return typeof own === 'string' ? own : `<__main__.${v.cls.name} object at ${address(v)}>`
+  }
+  if (v instanceof PyClass) return `<class '__main__.${v.name}'>`
+  if (v instanceof PyMethod) return `<bound method ${v.fn instanceof PyFunction ? v.fn.name : 'method'} of ${reprOf(v.self, seen)}>`
+  if (v instanceof PySuper) return `<super object at ${address(v)}>`
   const customRepr = v.attrs.get('__repr__')
   if (typeof customRepr === 'string') return customRepr
   return `<${v.className} object at ${address(v)}>`
@@ -535,6 +654,8 @@ export function reprOf(v: PyValue, seen: Set<object> = new Set()): string {
 
 export function strOf(v: PyValue): string {
   if (typeof v === 'string') return v
+  const own = dunder(v, '__str__')
+  if (typeof own === 'string') return own
   if (v instanceof PyExc) {
     if (v.args.length === 0) return ''
     if (v.args.length === 1) return v.type === 'KeyError' ? reprOf(v.args[0]) : strOf(v.args[0])

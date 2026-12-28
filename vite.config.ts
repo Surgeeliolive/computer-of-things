@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       host: host || false,
       hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
       watch: { ignored: ['**/src-tauri/**'] },
-      // Vite's own defaults, plus the folder with the license signing key.
+      // Vite's own defaults, plus a folder for private files.
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.secrets/**'] },
     },
     envPrefix: ['VITE_', 'TAURI_ENV_*'],

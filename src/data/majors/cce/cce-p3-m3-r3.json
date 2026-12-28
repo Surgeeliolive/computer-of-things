@@ -1,0 +1,500 @@
+{
+  "id": "cce-p3-m3-r3",
+  "code": "CCE 29",
+  "title": "Modulation: AM, FM, PSK & QAM",
+  "subtitle": "How bits learn to fly",
+  "description": "See the three ways to put information on a wave, read a constellation diagram, and turn the raw output of a radio receiver back into text.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Radio",
+    "Modulation",
+    "QPSK"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "radio-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to radio-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "radio-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "message.iq": "0.93 -0.47\n0.77 -0.79\n0.96 -0.80\n0.61 0.71\n0.93 -0.59\n0.84 0.96\n-0.91 0.72\n0.42 0.95\n0.92 -0.98\n0.73 0.99\n-0.42 -0.54\n0.52 -0.89\n0.99 -0.85\n-0.56 -0.56\n-0.73 0.84\n-0.88 -0.55\n0.90 -0.81\n-0.52 -0.41\n0.64 0.71\n0.93 0.57\n0.61 -0.86\n-0.88 0.51\n-0.56 0.68\n0.97 0.54\n0.86 -0.48\n-0.85 0.95\n0.75 0.80\n0.76 -0.67\n0.95 -0.71\n-0.95 -0.74\n0.98 0.53\n-0.50 -0.64\n0.42 -0.55\n-0.64 0.60\n0.67 -0.70\n0.49 -0.93\n0.97 -0.48\n0.43 -0.53\n-0.77 -0.79\n-0.77 -0.70\n0.88 -0.85\n-0.50 0.43\n0.93 0.57\n-0.50 -0.73\n0.70 -0.75\n-0.52 0.82\n0.89 0.64\n0.62 -0.65\n0.72 -0.45\n-0.69 -0.52\n0.88 0.76\n-0.71 0.57\n0.84 -0.58\n-0.51 -0.43\n0.65 0.64\n-0.56 0.44\n0.93 -0.90\n-0.49 0.79\n-0.60 0.83\n0.57 -0.47\n0.60 -0.58\n-0.86 0.57\n0.70 -0.91\n0.45 -0.87\n0.61 -0.43\n-0.99 -0.66\n0.77 0.47\n-0.95 -0.67\n0.90 -0.91\n0.54 -0.86\n-0.63 -0.85\n-0.44 -0.92\n0.67 -0.89\n-0.58 -0.48\n0.51 -0.50\n0.50 0.90\n0.71 -0.42\n-0.79 -0.40\n0.41 -0.69\n-0.49 -0.71\n0.73 -0.66\n-0.54 0.70\n-0.56 -0.86\n-0.64 -0.78\n0.45 -0.52\n0.63 -0.60\n-0.57 -0.84\n-0.43 -0.44\n1.00 -0.52\n-0.53 0.52\n0.98 0.96\n-0.88 0.78\n0.70 -0.89\n-0.81 0.50\n-0.70 0.48\n0.48 -0.48\n0.47 -0.85\n-0.93 -0.41\n0.77 -0.64\n0.41 0.43\n0.41 -0.90\n-0.63 -0.70\n0.77 0.55\n-0.64 -0.54\n0.99 -0.40\n-0.74 -0.88\n-0.83 -0.74\n0.64 -0.42\n",
+          "other.iq": "0.41 0.92\n-0.99 0.97\n0.31 0.38\n0.28 -0.99\n0.41 1.02\n0.35 -1.05\n1.06 0.96\n-0.39 1.06\n-0.25 -0.97\n-1.01 0.98\n-0.96 -1.03\n0.95 -0.40\n1.00 -1.09\n0.39 0.27\n-0.36 1.06\n-1.08 -0.39\n0.26 -1.04\n-1.05 -0.37\n-1.03 -0.95\n0.33 0.33\n-0.92 1.05\n-0.29 0.33\n-1.07 -1.05\n-0.94 0.97\n-0.41 0.92\n-0.94 -0.37\n1.08 0.32\n-0.94 0.41\n0.96 -1.02\n-0.92 0.31\n-0.92 0.42\n0.25 0.26\n-1.02 -0.39\n-0.32 -0.25\n0.92 -0.26\n1.03 -0.26\n0.26 -1.04\n-0.95 -1.07\n-0.91 -0.97\n1.03 -0.31\n-0.34 0.95\n0.37 -0.92\n-1.06 1.06\n0.38 -0.40\n-0.31 -0.96\n-1.07 -0.27\n1.02 -1.05\n-0.29 0.98\n-1.03 0.31\n-0.34 -0.37\n0.99 -0.96\n0.32 0.38\n-0.27 -0.26\n0.37 -0.91\n0.93 -0.99\n0.94 -0.33\n-0.96 -0.36\n1.08 0.97\n1.06 0.42\n1.01 0.31\n0.41 -1.04\n1.08 1.04\n0.37 0.35\n0.29 -0.96\n-1.02 -1.00\n-0.31 -0.34\n-1.08 0.39\n0.30 0.96\n-0.40 0.27\n-1.07 0.41\n-0.28 -0.95\n0.41 0.37\n0.36 -0.38\n0.92 -0.26\n0.27 -0.42\n0.31 1.08\n0.93 0.31\n0.32 -0.30\n-0.94 -0.27\n-1.03 0.96\n-0.25 -0.42\n-0.95 0.40\n0.34 -0.33\n0.30 1.05\n1.00 1.05\n0.98 -0.33\n-0.40 1.09\n-0.39 0.27\n0.24 -0.41\n0.39 0.92\n-1.05 0.94\n0.29 1.03\n-0.32 1.05\n0.25 -0.30\n-0.94 -0.98\n-0.32 1.01\n-1.04 0.33\n-0.26 -1.05\n0.97 -0.33\n-0.27 0.37\n0.29 0.37\n-0.99 1.03\n0.34 0.35\n0.27 0.26\n0.94 1.07\n0.35 0.36\n1.04 -0.29\n-1.00 -0.98\n-0.38 -1.08\n0.42 0.92\n0.30 1.03\n0.36 0.39\n0.36 -0.93\n-0.94 1.02\n0.25 0.42\n-0.32 -0.24\n-0.39 0.31\n1.01 0.25\n-0.28 -0.98\n-0.97 0.97\n0.40 -0.93\n1.08 1.06\n1.05 -1.04\n1.03 1.05\n-0.32 0.40\n1.03 -0.28\n-1.00 -0.33\n0.98 0.36\n-0.38 -0.93\n-1.03 0.94\n-1.01 0.35\n0.98 -0.37\n-1.00 -1.01\n0.96 0.33\n1.08 -0.36\n0.25 -1.06\n-0.26 -0.35\n0.94 -0.26\n-0.34 -0.96\n0.99 -0.34\n0.32 1.01\n0.98 -0.40\n-0.37 0.40\n-1.05 -0.29\n-0.39 0.27\n-1.09 -0.36\n0.38 -0.38\n0.95 0.42\n0.25 -0.33\n1.08 1.02\n-0.33 1.02\n0.35 1.04\n0.95 -0.35\n0.42 -0.38\n-0.39 -0.97\n1.00 0.29\n-0.42 1.01\n-0.25 -0.99\n1.04 0.94\n0.93 0.27\n",
+          "NOTES.txt": "message.iq   I and Q of each symbol, one symbol per line\nFirst bit:   0 if I is positive, 1 if I is negative\nSecond bit:  0 if Q is positive, 1 if Q is negative\n8 bits make one character (ASCII)\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "constellation": "import sys\nif len(sys.argv) < 2: print('usage: constellation FILE   (each line: I Q)'); sys.exit(1)\ntry: P = [tuple(float(x) for x in l.split()) for l in open(sys.argv[1]) if l.strip()]\nexcept OSError: print(f'constellation: {sys.argv[1]}: No such file or directory'); sys.exit(1)\nexcept ValueError: print('constellation: this file does not hold pairs of numbers'); sys.exit(1)\nW, H, R = 45, 21, 1.25; g = [[' '] * W for _ in range(H)]\nfor y in range(H): g[y][W // 2] = '|'\nfor x in range(W): g[H // 2][x] = '-'\ng[H // 2][W // 2] = '+'; n = {}\nfor i, q in P:\n    x, y = round((i / R + 1) / 2 * (W - 1)), round((1 - q / R) / 2 * (H - 1))\n    if 0 <= x < W and 0 <= y < H: n[(y, x)] = n.get((y, x), 0) + 1\nfor (y, x), k in n.items(): g[y][x] = '.' if k == 1 else 'o' if k < 4 else '#'\nprint(' ' * (W // 2) + 'Q'); print('\\n'.join(''.join(r).rstrip() + (' I' if j == H // 2 else '') for j, r in enumerate(g))); print(f'{len(P)} symbols')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Carrier",
+      "gist": "Low frequencies would need enormous antennas, so information travels on a fast wave. You can change its strength, its speed or its timing.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the three properties of a wave you can change",
+            "Tell ASK, FSK, PSK and QAM apart",
+            "Calculate a data rate from symbols and bits",
+            "Demodulate a QPSK signal by hand"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Your voice swings at a few hundred hertz. An antenna should be about a quarter of a wavelength long. At 300 Hz that would be 250 kilometres. So radio uses a fast wave, the **carrier**, and the information travels on it like a letter in a truck. Changing the carrier according to the information is called **modulation**. Getting it back is **demodulation**."
+        },
+        {
+          "type": "p",
+          "text": "A wave has exactly three properties you can change:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Analog",
+            "Digital"
+          ],
+          "rows": [
+            [
+              "strength (amplitude)",
+              "AM",
+              "ASK, OOK"
+            ],
+            [
+              "frequency",
+              "FM",
+              "FSK"
+            ],
+            [
+              "timing (phase)",
+              "PM",
+              "PSK"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AM radio changes the strength. That is simple, but every lightning flash adds a crackle, because it changes the strength too. FM changes the frequency and doesn't care about strength. That is why FM sounds cleaner."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do antennas for higher frequencies get smaller?",
+          "answer": "The wavelength is the speed of light divided by the frequency. At 2.4 GHz it is 12.5 cm, so a quarter is only 3 cm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which property of the carrier does FM change?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "27279268313a69ca49ec41e9b6e57de0682d06ef0f11951a7915e05268d42993",
+              "ed25b390193c1d7983d89c9796a8c37466572ae4a3da48829e1c969334ceea29"
+            ]
+          },
+          "hints": [
+            "It is in the name."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call getting the information back out of the carrier?",
+          "kind": "answer",
+          "format": "************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "01a3d7f6aa967774142d58b7220764287f64321ba2ad187dfab4c605f9167f89",
+              "21580dd2ba8ccde5f932cd785fd3d56a58592987efedad0a9ca561f441870559"
+            ]
+          },
+          "hints": [
+            "The opposite of modulation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Bits on a Wave",
+      "gist": "For bits a few agreed states are enough. Simple remotes only switch the wave on and off, others hop between two frequencies or flip the wave over.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Digital signals need only a few agreed states:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**OOK** (on-off keying): wave on = 1, wave off = 0. Cheap garage remotes and car keys use it.",
+            "**FSK**: two frequencies, one for 0 and one for 1. Bluetooth uses a smooth version (GFSK), so do many sensors.",
+            "**PSK**: the wave jumps in its phase. With two states (**BPSK**) it is simply flipped over for a 1."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "One state that is held for a moment is a **symbol**. The number of symbols per second is the **symbol rate**, or baud rate."
+        },
+        {
+          "type": "p",
+          "text": "If there are four different states instead of two, each symbol carries **two bits**. This is **QPSK**: four phases, a quarter turn apart. In general, n bits need 2ⁿ different states."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "OOK can be seen with the naked eye in a recording. Many old remotes send the same code each time, so whoever records it once can replay it. Modern ones use a new code for each press. You'll get to know both in the radio stage."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Which one still works best when the signal gets weaker and stronger all the time: OOK or FSK?",
+          "answer": "FSK. The information isn't in the strength."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many bits does one symbol carry if there are 8 different phases (8-PSK)?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "42efc68785b17f444a84799d4c711298b796c3133e72cbf02ac10cb979b9d095",
+              "0941976289f4ce274268a81293ad6ad3edb77e7be347354b555855a614e99499"
+            ]
+          },
+          "hints": [
+            "2³ = 8"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the simplest kind of digital modulation: wave on, wave off? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a7504e8f286ae33272aa1a0dacc26f09e10dbf15b0fa161ff8ef5fc500de113d",
+              "5398c959b0fa3d7b5be7e1c11b4b34fd6e5be42207be1ae3275d90a35573be3d"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Map of States",
+      "gist": "Every state of the wave is a point on a map, given by two numbers. More points mean more bits per symbol, but they lie closer together and get mixed up more easily.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Amplitude and phase together are a point in a plane: the distance from the centre is the strength, the angle is the phase. Engineers use the two coordinates instead: **I** (in-phase, to the right) and **Q** (quadrature, upwards). A digital radio receiver delivers exactly this: a stream of pairs of I and Q."
+        },
+        {
+          "type": "p",
+          "text": "Draw all received symbols, and you see the **constellation diagram**:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ constellation other.iq"
+        },
+        {
+          "type": "p",
+          "text": "This signal uses strength **and** phase: 16 points in a square. It is called **QAM** (quadrature amplitude modulation), here 16-QAM."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Modulation",
+            "Points",
+            "Bits per symbol"
+          ],
+          "rows": [
+            [
+              "BPSK",
+              "2",
+              "1"
+            ],
+            [
+              "QPSK",
+              "4",
+              "2"
+            ],
+            [
+              "16-QAM",
+              "16",
+              "4"
+            ],
+            [
+              "64-QAM",
+              "64",
+              "6"
+            ],
+            [
+              "1024-QAM (Wi-Fi 6)",
+              "1024",
+              "10"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Noise turns each point into a small cloud. As long as the clouds don't touch, the receiver guesses right."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does your Wi-Fi get slower when you walk away from the router?",
+          "answer": "The signal gets weaker, the clouds grow. The devices switch to fewer points with more space between them, so each symbol carries fewer bits."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many bits does a symbol of 256-QAM carry?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246",
+              "19ba64a921bc6b0872fd9048a66621a46acecb74a73ca5644ec58f1cb629a01b"
+            ]
+          },
+          "hints": [
+            "2 to the power of what is 256?"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A radio link sends 5 million symbols per second with 64-QAM. How many megabits per second is that?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a01f7203a866dc73d012c85163dea1811c543ee84d2fcc3dc505891158add12",
+              "8aa3fc60e60e0a199b46a6edc2f1e6d469b3ae5f14cec533627e6122a9b036a8",
+              "a5362d682b529a39d09b1d4e3984dd04845942fb8d65fbc07a8d54f122e66200"
+            ]
+          },
+          "hints": [
+            "5 million × 6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Read a Radio Message",
+      "gist": "Look at the map first to recognise the kind of modulation. Then the signs of the two numbers give two bits per line, and eight bits make a character.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A receiver has already found the carrier and written down one line per symbol. The notes say how the bits are assigned."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat NOTES.txt\n$ constellation message.iq"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look at the signal with `constellation`",
+          "Turn the symbols in `message.iq` into bits, and the bits into text"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`awk '{printf \"%d%d\", $1 < 0, $2 < 0}' message.iq > bits.txt` writes the bits into a file.",
+          "Then take them in groups of eight. In Python, `int(\"01010100\", 2)` gives 84, and `chr(84)` is a `T`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What kind of modulation is it? (short form)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e567a45b9700442239d01538aa5a810024499a67b6487d992eb66daa97e13fcf",
+              "59c0f76555551584c2e626e795399c3dbac5bb7dd7837c51acdf5782c22e038f",
+              "4465f3e3e222bbe87dcc4e729b20e8aa87abb232ccbc06c032fd61a87ba826dc",
+              "0ee47af884b75a7b97208404c79978c9b7b3e8b35f63dd730ad39c724bde7fe7",
+              "9cbb693ea9bc3fe87aba698ac0f5803ead26555ba968cc2e9c073dfe43965f8c"
+            ]
+          },
+          "hints": [
+            "Count the clouds."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many symbols does the message have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a16e6ca725d6d6f26aa3c39adbb36c58be100cc03218d206ec6037835fd2c1af"
+            ]
+          },
+          "hints": [
+            "One per line."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What does the message say (a flag)?",
+          "kind": "flag",
+          "format": "THM{*****_*******_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "43db7775b7e5161974e44e16b904ded1735502796920aef2f89d6ebc1f1f0c16"
+            ]
+          },
+          "hints": [
+            "`python3 -c \"b = open('bits.txt').read(); print(b[:8])\"` shows the first eight bits.",
+            "Walk through b in steps of 8: `for i in range(0, len(b), 8)`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What Real Radio Adds",
+      "gist": "Real links spread the data over many narrow carriers, add known test symbols and extra bits for repair, and scramble everything so that it looks random.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Between your clean lab file and a real radio signal lie a few more steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Synchronisation**: every message begins with a known pattern, the **preamble**. From it the receiver learns the exact timing and frequency.",
+            "**Error correction**: extra bits let the receiver repair a few wrong ones.",
+            "**OFDM**: instead of one fast carrier, hundreds of slow ones side by side. An echo from a wall then disturbs much less. Wi-Fi, LTE, 5G and digital TV all work this way.",
+            "**Gray code**: neighbouring points differ in only one bit. If the receiver slips to a neighbour, only one bit is wrong."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Look back",
+          "text": "The notes in your lab used Gray code. Moving from one quadrant to the next changes exactly one bit."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You record a signal and see no text in the bits. Is it encrypted?",
+          "answer": "Maybe, but not necessarily. It could be scrambled, sent in reverse bit order or protected by error correction. Look for the preamble first."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How much fits through the air at all?"
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the known pattern at the beginning of a radio message called?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e81b9a58b511263aba8616db5fb6a656af9f2db386bfb89ae1f354b092e06b7a",
+              "66f4ad10d43d816e37ffd290787e40707b85da7bdd70c4f51ff3e7ce26fd14eb",
+              "df846d19a3f7ad04045a5fbd368e42771916cc20bb86fc8defce191de10448d0"
+            ]
+          },
+          "hints": [
+            "From Latin: \"walking ahead\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which technique spreads the data over many narrow carriers at once? (short form)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "86dd4c7052d17b1853f4c95faf0773a6759624e95e3266bbbe3353276879497d",
+              "ab8817089d9456e8d18702aad64fff194ad7e374871cec95f35c9bb8450d8588"
+            ]
+          },
+          "hints": [
+            "Four letters. Wi-Fi uses it."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I turned points on a map into a message.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

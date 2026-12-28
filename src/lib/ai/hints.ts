@@ -10,7 +10,7 @@ export interface OfflineState {
 const ERRORS: [RegExp, string][] = [
   [
     /authentication failed|permission denied, please try again|permission denied \(publickey/i,
-    'The SSH server rejected the password. Passwords are case-sensitive, and nothing appears on screen while you type, so type slowly. Where in this room have you seen a username and password written down?',
+    'The SSH server rejected the password. Passwords are case-sensitive, and nothing appears on screen while you type, so type slowly. Where in this room did you come across a username and a password?',
   ],
   [
     /command not found/i,
@@ -47,28 +47,32 @@ const ERRORS: [RegExp, string][] = [
     /traceback|syntaxerror|valueerror|zerodivisionerror|keyerror|indexerror/i,
     "Read Python errors **from the bottom up**: the last line says what went wrong, the lines above say where. A `SyntaxError` points at a line Python couldn't understand, often a missing `:`, quote or bracket. What does the last line of your error say?",
   ],
-  [/sudoers|\bsudo\b/i, "`sudo` runs a command as the administrator (root). Your lab user isn't allowed to, and nothing in this room needs it. What are you trying to do? There's a way without root."],
+  [/sudoers|\bsudo\b/i, "`sudo` runs a command as the administrator (root). `sudo -l` lists what your user may run that way. If the room doesn't mention `sudo`, you don't need it. What are you trying to do?"],
 ]
 
 const TOPICS: [RegExp, string][] = [
   [/\bls\b|list files|hidden file|dot ?file/i, '`ls` lists what is in a folder, and options after it change what you see: `ls -l` adds permissions and sizes. Entries whose names start with a dot stay hidden unless you ask for all of them. Run `ls --help`. Which option sounds right?'],
   [/\bcd\b|change director|folder|directory/i, '`cd folder` moves you into a folder, `cd ..` goes up one level and `cd` on its own takes you home. `pwd` prints where you are. Where do you need to be for this task?'],
-  [/\bgrep\b|search/i, '`grep word file` prints only the lines of a file that contain *word*. It is case-sensitive unless you add `-i`. What text does every flag in this room start with?'],
+  [/\bgrep\b|search/i, '`grep word file` prints only the lines of a file that contain *word*. It is case-sensitive unless you add `-i`. Which word would the line you are looking for contain?'],
   [/\bcat\b|read (a |the )?file|open (a |the )?file/i, '`cat file` prints a file. If the file is in another folder, give its path, like `cat notes/todo.txt`. Which file does the question point to?'],
   [/\bpwd\b|where am i/i, '`pwd` (print working directory) shows the full path of the folder you are in. Run it as soon as the terminal opens. Where does it say you are?'],
   [/\bnmap\b|scan|\bports?\b/i, '`nmap <ip>` knocks on the most common ports of a machine and reports which ones answer. Each open port is a service you can talk to. Which services did it find?'],
-  [/\bcurl\b|website|\bweb\b|http|robots/i, "`curl <url>` fetches a web page as raw text, before a browser would draw it. Many sites keep a `robots.txt` that tells search engines what *not* to index, which can point at interesting places. What does this one ask them to avoid?"],
-  [/\bssh\b|log ?in/i, "`ssh user@ip` opens a shell on another machine. The first time, SSH asks you to trust the server's fingerprint: type `yes`. Your password stays invisible while you type. Where on the web server might credentials be hiding?"],
+  [/\bcurl\b|website|\bweb\b|http|robots/i, "`curl <url>` fetches a web page as raw text, before a browser would draw it. Many sites keep a `robots.txt` that tells search engines what *not* to index, which can point at interesting places. What do you want to see from this server?"],
+  [/\bssh\b|log ?in/i, "`ssh user@ip` opens a shell on another machine. The first time, SSH asks you to trust the server's fingerprint: type `yes`. Your password stays invisible while you type. Which user and which machine does the task name?"],
+]
+
+/** Explanations written for the first room. Everywhere else the task's own summary and hints fit better. */
+const FIRST_ROOM: [RegExp, string][] = [
   [/\bhex|ascii|0x/i, 'Hex is base 16: digits 0–9, then A–F, so two hex digits make one byte. ASCII maps each byte value to a character; for example 0x61 is a lowercase a. Can you look up the value from the question in an ASCII table?'],
   [/binary|\bbits?\b|decimal|\bbytes?\b/i, 'In binary, each position is worth double the one to its right: 1, 2, 4, 8, 16 and so on. Add up the place values wherever there is a 1. The bit switches in Room 01 do this live. What is 0101?'],
   [/\bcpu\b|\balu\b|processor|fetch|decode|execute|instruction/i, 'The CPU repeats a three-step loop for every instruction: get the next one, work out what it means, then carry it out. Inside it, one unit does all the arithmetic and logic. Step through the CPU diagram in Room 01 and name each stage as it lights up.'],
   [/\bram\b|memory|storage|volatile|\bssd\b|disk/i, 'RAM is fast working memory the CPU uses while programs run; an SSD or hard disk keeps your files for the long term. Think it through: what happens to what is in RAM when the power goes out?'],
   [/kernel|operating system|\bos\b/i, 'The operating system sits between programs and hardware. Its core part talks to the hardware directly and decides which program runs and who may open which file. The layers diagram in Room 01 shows where it sits. What is that core layer called?'],
-  [/python|script|code tab/i, 'The **Code Sandbox** tab runs Python right inside the lab, and `python3 file.py` runs a script from the terminal. Programs can read lab files with `open("file.txt").read()`. What should your program print?'],
 ]
 
-/** Every canned reply, so a test can check that none of them gives an answer away. */
-export const CANNED_REPLIES = [...ERRORS, ...TOPICS].map(([, reply]) => reply)
+const CODE: [RegExp, string][] = [
+  [/python|code tab|sandbox/i, 'The **Code Sandbox** tab runs Python right inside the lab, and `python3 file.py` runs a script from the terminal. Programs can read lab files with `open("file.txt").read()`. What should your program print?'],
+]
 
 const ASKING_FOR_ANSWER = /\b(answers?|solution|solve (it|this)|just tell me|(give|tell|show) me (it|the flag|what it is)|what(['’]?s| is) the flag)\b/i
 
@@ -92,6 +96,8 @@ function nextHint(ctx: TutorContext, state: OfflineState): string | null {
   return `You've seen every hint for question ${n}. Re-read the task text slowly: the answer is always reachable from what the task shows you or from the lab. What have you tried so far?`
 }
 
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
 export function offlineReply(input: string, ctx: TutorContext, state: OfflineState): string {
   const text = `${input}\n${ctx.selection ?? ''}`
   for (const [re, reply] of ERRORS) if (re.test(text)) return reply
@@ -100,7 +106,15 @@ export function offlineReply(input: string, ctx: TutorContext, state: OfflineSta
     const hint = nextHint(ctx, state)
     return `I won't give you the answer or the flag: finding it yourself is what makes it stick. ${hint ? `Here's a nudge instead.\n\n${hint}` : 'Every question in this task is already solved, so open the next task.'}`
   }
-  for (const [re, reply] of TOPICS) if (re.test(input)) return reply
+  const task = ctx.task
+  // The question itself, pasted into the chat (or the start of it): its own hints beat any general explanation.
+  const asked = letters(input)
+  const pasted = task?.questions.find((q) => q.prompt.length > 12 && asked.includes(letters(q.prompt).slice(0, 30)))
+  if (pasted && !ctx.solved.has(pasted.id)) {
+    const hint = nextHint({ ...ctx, task: { ...task!, questions: task!.questions.map((q) => (q === pasted ? q : { ...q, kind: 'none' })) } }, state)
+    if (hint) return hint
+  }
+  for (const [re, reply] of [...TOPICS, ...(ctx.room.id === 'room-01' ? FIRST_ROOM : []), ...CODE]) if (re.test(input)) return reply
   if (/stuck|hint|help|lost|confused|don'?t (get|understand)/i.test(input)) {
     return nextHint(ctx, state) ?? 'Everything in this task is solved. Open the next task, or ask me about anything you saw in the terminal.'
   }

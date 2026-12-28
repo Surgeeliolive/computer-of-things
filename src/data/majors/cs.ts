@@ -1,9 +1,8 @@
 // Computer Science: the roadmap after Phase 0, and the rooms that can be played.
 // Self-contained on purpose: leaving this major out of a build (see BUILD.md) drops this file and its folder.
 import type { Major, RoomContent } from '../../types/content'
-import p1m1r1 from './cs/cs-p1-m1-r1.json'
-import p1m2r1 from './cs/cs-p1-m2-r1.json'
-import p2m3r1 from './cs/cs-p2-m3-r1.json'
+
+const ROOM_FILES = import.meta.glob<RoomContent>('./cs/cs-*.json', { eager: true, import: 'default' })
 
 export const cs: Major = {
   id: 'cs',
@@ -30,7 +29,6 @@ export const cs: Major = {
       subtitle: 'Your first programs, and what happens behind a web page',
       level: 'Foundation',
       weeks: 2,
-      tier: 'free',
       outcomes: [
         'Write small Python programs with sequence, selection and iteration',
         'Read an error message and fix the line it points to',
@@ -71,7 +69,6 @@ export const cs: Major = {
       subtitle: 'Code, mathematics and the structures that hold data',
       level: 'Beginner',
       weeks: 18,
-      tier: 'pro',
       outcomes: [
         'Write idiomatic Python and safe C, including pointers and recursion',
         'Use logic, proofs, combinatorics, graphs and modular arithmetic',
@@ -154,7 +151,6 @@ export const cs: Major = {
       subtitle: 'Efficiency, the machine model and operating system internals',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Design and analyse algorithms with Big-O, graphs and dynamic programming',
         'Read x86-64 assembly and explain linking, loading and caching',
@@ -250,7 +246,6 @@ export const cs: Major = {
       subtitle: 'Principles, cryptography and secure engineering',
       level: 'Intermediate',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Threat-model software with STRIDE and design least-privilege systems',
         'Use and break cryptography correctly: AES modes, RSA, ECC, MACs and PKI',
@@ -341,7 +336,6 @@ export const cs: Major = {
       subtitle: 'Break the applications the world runs on',
       level: 'Advanced',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Exploit and remediate the OWASP Top 10 by hand',
         'Chain SSRF, SSTI, deserialization and auth bypasses',
@@ -437,7 +431,6 @@ export const cs: Major = {
       subtitle: 'Read compiled code, then make it obey you',
       level: 'Expert',
       weeks: 17,
-      tier: 'pro',
       outcomes: [
         'Reverse-engineer stripped binaries statically and dynamically',
         'Exploit stack overflows, format strings and heap corruption',
@@ -513,7 +506,6 @@ export const cs: Major = {
       subtitle: 'Kernels, browsers, automation and unguided Insane boxes',
       level: 'Extreme',
       weeks: 15,
-      tier: 'pro',
       outcomes: [
         'Exploit Linux kernel vulnerabilities and understand browser exploitation',
         'Reverse advanced malware, obfuscators and C2 protocols',
@@ -578,5 +570,5 @@ export const cs: Major = {
       ],
     },
   ],
-  rooms: [p1m1r1, p1m2r1, p2m3r1] as unknown as RoomContent[],
+  rooms: Object.values(ROOM_FILES),
 }

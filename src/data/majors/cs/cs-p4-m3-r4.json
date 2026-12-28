@@ -1,0 +1,555 @@
+{
+  "id": "cs-p4-m3-r4",
+  "code": "CS 51",
+  "title": "Static & Dynamic Analysis Tools",
+  "subtitle": "Let the machines search",
+  "description": "One tool reads your code without running it, another one runs it with a hundred thousand strange inputs. Write your own rule, sort out false alarms, and shake a parser until it crashes.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Security testing",
+    "Tools",
+    "Fuzzing"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "analysis-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to analysis-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "analysis-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "src/          six small programs\nrules.txt     the rules of the scanner\nscan          searches src/ with these rules, without running anything\nfindings      asks for your results\nseeds.txt     two normal inputs for a parser\ntarget FILE   runs the parser with every line of a file\n",
+          "src": {
+            "calc.py": "import sys\n\ndef calculate(text):\n    # users type things like 3 * (4 + 5)\n    return eval(text)\n\nprint(calculate(input(\"? \")))\n",
+            "backup.py": "import subprocess\n\ndef backup(folder):\n    subprocess.run(\"tar -cf backup.tar \" + folder, shell=True)\n",
+            "accounts.py": "import hashlib\n\ndef store(name, password):\n    return name + \":\" + hashlib.md5(password.encode()).hexdigest()\n",
+            "cache.py": "import hashlib\n\ndef cache_name(url):\n    \"\"\"A short file name for a downloaded picture. Not a secret.\"\"\"\n    return \"cache/\" + hashlib.md5(url.encode()).hexdigest() + \".png\"\n",
+            "session.py": "import base64\nimport pickle\n\ndef load(cookie):\n    \"\"\"Turns the cookie of a visitor back into an object.\"\"\"\n    data = base64.b64decode(cookie)\n    return pickle.loads(data)\n",
+            "help.py": "HELP = \"\"\"\nNever call eval() with text from users.\n\"\"\"\n"
+          },
+          "rules.txt": "# id | severity | pattern | message\nPY01 | high   | \\beval\\(          | eval runs any text as a program\nPY02 | high   | shell=True        | a shell can be tricked with ; and &\nPY03 | medium | hashlib\\.md5\\(    | MD5 is too fast for passwords\n",
+          "seeds.txt": "5:hello\n3:abc\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "scan": "import os, re, sys\nrules = []\ntry: t = open('rules.txt').read()\nexcept OSError: print('scan: rules.txt is missing'); sys.exit(1)\nfor n, l in enumerate(t.split('\\n'), 1):\n    if not l.strip() or l.strip()[0] == '#': continue\n    p = [x.strip() for x in l.split(' | ')]\n    if len(p) != 4: print(f'scan: rules.txt line {n}: four parts are needed, separated by \" | \"'); sys.exit(1)\n    try: re.compile(p[2])\n    except Exception: print(f'scan: rules.txt line {n}: the pattern is not valid'); sys.exit(1)\n    rules.append(p)\nfound = 0\nfor f in sorted(os.listdir('src')):\n    for n, l in enumerate(open('src/' + f).read().split('\\n'), 1):\n        if 'noscan' in l: continue\n        for p in rules:\n            if re.search(p[2], l): found += 1; print(f'src/{f}:{n}   {p[0]}  {p[1]:<6}  {p[3]}')\nprint(f'{found} findings')\n",
+      "target": "import re, sys\na = [x for x in sys.argv[1:]]\nif len(a) != 1: print('usage: target FILE     (one input per line, for example  5:hello)'); sys.exit(1)\ntry: rows = open(a[0]).read().split('\\n')\nexcept OSError: print('target: cannot open ' + a[0]); sys.exit(1)\nif rows and rows[-1] == '': rows.pop()\nseen = set()\nfor i, r in enumerate(rows, 1):\n    m = re.match(r'(\\d+):(.*)$', r)\n    if not m: seen.add('no number'); continue\n    n = int(m.group(1)); t = m.group(2)\n    if n > 999: seen.add('too large'); continue\n    if n == len(t): seen.add('fits'); continue\n    if n < len(t): seen.add('cut off'); continue\n    seen.add('too short')\n    if n > len(t) + 8:\n        print(f'input {i}: {r}')\n        print('=================================================================')\n        print('==4711==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000018')\n        print(f'READ of size {n} at 0x602000000018 thread T0')\n        print('    #0 read_field parser.c:31')\n        print('    #1 main parser.c:58')\n        print('bytes behind the buffer: ' + 'session=8841;note=THM{strange_input_strange_memory}'[:n - len(t)])\n        print(f'parts of the program reached: {len(seen)} of 5'); sys.exit(1)\nprint(f'{len(rows)} inputs, no crash'); print(f'parts of the program reached: {len(seen)} of 5')\n",
+      "findings": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Triage. Give the file names without src/':\n    print('Triage. Give the file names without src/')\nfor ask, want in [('Which file reports something harmless, although MD5 is used?', 'cache.py'), ('Which file only talks about a dangerous function?', 'help.py'), ('In which file is the hole that the old rules missed?', 'session.py')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{a_good_rule_finds_it_first}')\n"
+    },
+    "starter": "import random\n\nseeds = [\"5:hello\", \"3:abc\"]\nlines = []\nfor i in range(2000):\n    text = random.choice(seeds)\n    # TODO: change the text a little: exchange, insert or delete a random character.\n    lines.append(text)\n\nopen(\"inputs.txt\", \"w\").write(\"\\n\".join(lines) + \"\\n\")\nprint(lines[:5])\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Reading or Running",
+      "gist": "One kind of tool looks at the source code, another kind watches the running program. Each finds things that the other one misses.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what static and dynamic tools can see",
+            "Write a rule for a scanner",
+            "Sort real findings from false alarms",
+            "Find a crash with random input"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A program with a million lines would take one person two years to read. So we let tools search. There are two families:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Static analysis (**SAST**)",
+            "Dynamic analysis (**DAST**)"
+          ],
+          "rows": [
+            [
+              "Looks at",
+              "the source code",
+              "the running program"
+            ],
+            [
+              "When?",
+              "with every change",
+              "when something runs already"
+            ],
+            [
+              "Strength",
+              "sees every line, even rare ones",
+              "every finding is real"
+            ],
+            [
+              "Weakness",
+              "many false alarms",
+              "sees only what it reaches"
+            ],
+            [
+              "Compare it to",
+              "reading a recipe",
+              "tasting the soup"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You know a static tool already: the compiler with `-Wall`."
+        },
+        {
+          "type": "p",
+          "text": "Two words for mistakes of the tools:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A **false positive** is an alarm without a problem. Too many of them, and nobody listens any more.",
+            "A **false negative** is a problem without an alarm. It is worse, because you feel safe."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A tool reports nothing at all. Is the program secure?",
+          "answer": "No. It only means that the tool has no rule for the problems that exist."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A tool sounds the alarm, but the code is harmless. What is that called?",
+          "kind": "answer",
+          "format": "***** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "25f1f9768fc482154e144d35d8a10c8842a7e3eac9295ab13193ca97b86b6730",
+              "fef146efbcfb0ae1c3c0be04e7d2c05158521dab7eaef701dca3bf3c936b5ec8"
+            ]
+          },
+          "hints": [
+            "The alarm says yes, but that is wrong."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which family needs a running program: static or dynamic analysis?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "82eaae3d70834f5a4cce44b8c110ad9d0d9df65d54a964775998642a26188d65",
+              "60fbd6ea36c7eb62ade2093903d7f6314168143971620ed00648a6c024735a24",
+              "7f3af9cabb3a6480b123777d7ff90463c3919ac6a98024bcbc38b7a7c368697d"
+            ]
+          },
+          "hints": [
+            "The other one only reads."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Rules for Suspicious Lines",
+      "gist": "A simple scanner searches the text with patterns. It is fast, but it doesn't understand what the code is for, so somebody has to judge.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`scan` is a small static scanner. Its rules are lines with four parts: an id, the severity, a **regular expression** and a message."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat rules.txt",
+          "caption": "The rules"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ scan",
+          "caption": "The result"
+        },
+        {
+          "type": "p",
+          "text": "Now the real work begins, the **triage**. Look at every finding and ask: can a stranger control what arrives here? What could happen?"
+        },
+        {
+          "type": "p",
+          "text": "Two of the findings are harmless. One file uses MD5, but not for passwords. Another one only mentions a function in a help text."
+        },
+        {
+          "type": "p",
+          "text": "What do you do with false alarms? Don't switch off the rule. Mark the single line, with a reason. Many tools read a comment for this. Here it is `noscan`:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "return \"cache/\" + hashlib.md5(url.encode()).hexdigest()   # noscan: not a secret"
+        },
+        {
+          "type": "p",
+          "text": "Real tools such as **Semgrep**, **CodeQL** or **Bandit** understand the structure of the code. They know the difference between a text and a function call, and can follow a value from the input to the dangerous place."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Run `scan` and look at every file it names"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many findings are there with the original rules?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1d1cf0ba371807f6c513e5ded7b9ac460e260691ea36eba51bfd0b2a70a6296f",
+              "5914513b656095290a8630977601211136c79c3511e488cce1dd8d59f3c29b35"
+            ]
+          },
+          "hints": [
+            "The last line counts them."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which file uses MD5 for a harmless purpose?",
+          "kind": "answer",
+          "format": "*****.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c5213731ab7efd76fe35e8eb373c61350f2c6b1a4699185642e53bf59a1badd",
+              "376d4d48260393bfef7620f658b2d762866723a36d9efaf14d0de92022f4e459"
+            ]
+          },
+          "hints": [
+            "Read the comments in both files that use it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Write Your Own Rule",
+      "gist": "When you learn about a new kind of hole, write a rule for it. Then it can't come back unnoticed, in any of your programs.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A colleague tells you about a hole in another project: the function `pickle.loads` in Python. It turns bytes back into objects. While doing this, it can run any function that the bytes ask for. So it must **never** read data from strangers."
+        },
+        {
+          "type": "p",
+          "text": "Do you have this problem too? Write a rule. A line for `rules.txt` needs four parts, with ` | ` between them. In a regular expression, a dot means \"any character\". Write `\\.` for a real dot and `\\(` for a bracket."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "PY04 | high   | pickle\\.loads\\(  | pickle can run code while it reads"
+        },
+        {
+          "type": "p",
+          "text": "That is how teams learn: every incident becomes a rule. The same mistake can never slip through twice."
+        },
+        {
+          "type": "p",
+          "text": "Afterwards, `findings` asks for the result of your triage."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Many languages have this problem. It is called **insecure deserialization**. For data from outside, use a format that contains only data, such as JSON."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Add a rule for `pickle.loads` to `rules.txt` and run `scan`",
+          "Answer the questions of `findings`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "In which file does your new rule find something?",
+          "kind": "answer",
+          "format": "*******.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1fd8772f941c4c7399726ea17f5e1c719bbe3db3d7c7566c6af4a71f83a4dc85",
+              "fa926ad545c3301589d393e3dd4963f09649c6db95da13083d135db7e3bb6129"
+            ]
+          },
+          "hints": [
+            "Run the scanner again and look for PY04."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag does `findings` print?",
+          "kind": "flag",
+          "format": "THM{*_****_****_*****_**_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b3a55700c07d62a892bd4cc4285724b7cbec68ac80a599c1d48169dbf01a53f3"
+            ]
+          },
+          "hints": [
+            "Two false alarms and one real hole."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which format is a safe choice for data from strangers?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "670bb87d241729fc9faa56eed079e8ab5333bba8b3e4d690a7e7337b9e3933a9"
+            ]
+          },
+          "hints": [
+            "It knows only texts, numbers, lists and objects."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Shake It Until It Breaks",
+      "gist": "Feed a program with thousands of slightly broken inputs and watch it. A special build reports every access to memory that isn't allowed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now the other family. `target` is a parser written in C. It reads a length, a colon and a text, such as `5:hello`. You don't have the source code. You can only try it."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ target seeds.txt",
+          "caption": "Two normal inputs"
+        },
+        {
+          "type": "p",
+          "text": "**Fuzzing** means: take normal inputs (the **seeds**), change them a little at random, and run the program with each of them. Thousands of times. Most inputs are nonsense, but some of them reach places nobody ever tested."
+        },
+        {
+          "type": "p",
+          "text": "The program was built with a **sanitizer**. It watches every access to memory and stops at once if one of them is wrong. Without it, many mistakes would stay invisible."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "i = random.randrange(len(text))\ntext = text[:i] + random.choice(\"0123456789:ax\") + text[i:]",
+          "caption": "One way to change a text"
+        },
+        {
+          "type": "p",
+          "text": "Good fuzzers such as **AFL++** and **libFuzzer** also measure which parts of the program an input reaches. This is **coverage**. Inputs that reach something new become seeds for the next round."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Complete the fuzzer in the Code Sandbox, so that it writes strange lines into `inputs.txt`",
+          "Run `target inputs.txt` and read the report"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Put the two lines above in place of the TODO. The terminal and the Code Sandbox share their files."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many of the 5 parts do the two seeds reach?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8047d648f313fa50dbab8f87969c1f2f8eeaaf46f927a9bf5a0b75cce5e24b4f",
+              "bb0e8892f17ed612524487fd8984433f89a737fb272c7c9f1eeb17da16254e98",
+              "2fb8afcbdbdf1ad00e7a1e215642b19fe2a889fad60fdca692eb20a73d5cdafe"
+            ]
+          },
+          "hints": [
+            "Read the last line of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which kind of error does the sanitizer report?",
+          "kind": "answer",
+          "format": "****-******-********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a9cdfce5af1ab57baa2c90ada998ae0f609a188db985e9e4fd98ffb55d3f892d"
+            ]
+          },
+          "hints": [
+            "It stands after the word AddressSanitizer."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which flag stands in the memory behind the buffer?",
+          "kind": "flag",
+          "format": "THM{*******_*****_*******_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "01a10daa8e82731770ee45112c0d1b112e8c102357ca0f44a8b88c8a650b16bf"
+            ]
+          },
+          "hints": [
+            "The larger the number at the beginning, the more bytes you see. Make your own input."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Choose Your Tools",
+      "gist": "Combine several methods, start with the cheap ones, and repair the causes. A crash becomes a test that stays in the project forever.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No tool finds everything. Together they cover a lot:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**While typing**: the editor marks dangerous functions.",
+            "**With every change**: warnings of the compiler, a scanner, unit tests. Takes minutes.",
+            "**Every night**: fuzzing, for hours, on many processors.",
+            "**Before a release**: people. Penetration testers find mistakes in the logic that no tool understands."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "What should happen when the fuzzer finds a crash?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Make the input as **small** as possible. `90:hi` says more than 4,000 random characters.",
+            "Repair the **cause**. Here, the program must compare the length with the bytes that are really there.",
+            "Keep the input as a **regression test**. If the mistake ever comes back, you will know within minutes."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Google has been fuzzing important open-source projects around the clock since 2016. The project **OSS-Fuzz** has found tens of thousands of bugs, thousands of them security holes."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Begin with one tool and few rules, and repair everything it finds. Then add the next rule. Ten thousand findings on the first day only lead to one thing: somebody switches the tool off."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Your own code is clean now. But most of the code in your program was written by somebody else."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "A shop lets you order minus three books and pays you money. Which finds this more easily: a scanner or a person?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8752a0a8ac8353b004bf4797af3c7eaf4fc59227c7546ce7a15873296eefbace",
+              "0b45f21a746562f854165c31d25c685eec414270144f7c5996b245b93c4fccd4",
+              "6388a03318aae4024c929f1128d2e0be4917edd1d1ea12574de9198f8d7fd06c",
+              "9c622405b0d3d72abd2f348bb0bec152b8fd77d83a8876c98141533cb619b7e8",
+              "360a68a8ee989110e35464b0cca9961bd81bee4fb191a28a969a059eb8f20ee0"
+            ]
+          },
+          "hints": [
+            "The code is fine for the computer. The idea behind it is wrong."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call a test that makes sure that an old bug doesn't come back?",
+          "kind": "answer",
+          "format": "********** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ebbdc86711490a18ad5cfee2b84109ad2b47ae67ab2acb7e5e910c7ada96da59",
+              "8041990163715762be62aac9110c090184b2be4c80271ec0fd20167692d703c0",
+              "6f64153ebb90f886656b992cea6c408946655121d6d6f8ce26184dd19dbebd80"
+            ]
+          },
+          "hints": [
+            "It stands in the list of what to do after a crash."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You taught a tool a new rule, and you broke a parser with nothing but strange lines.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "id": "cs-p4-m4-r4",
+  "code": "CS 56",
+  "title": "Burp Suite Essentials",
+  "subtitle": "Intercept, change, repeat",
+  "description": "Real web testing is a loop: catch a request, change one thing, send it again, watch the answer. You will do that loop with the tools you already have, and let the length of a reply give away a secret.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Web",
+    "Tools",
+    "Methodology"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "proxy-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to proxy-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "proxy-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The shop is http://shop.lab.\ncodes.txt      twelve coupon codes to try\ncookie.txt     a cookie from the shop (base64)\nclaim          enter the valid coupon code here\n\nAsk about one coupon and see the size of the answer:\n  curl -s http://shop.lab/api/coupon?code=HELLO123 | wc -c\n",
+          "codes.txt": "SPRING05\nWELCOME1\nFREESHIP\nSAVE1000\nHELLO123\nAUTUMN20\nWINTER10\nBONUS500\nGIFT2026\nLUCKY777\nSTAR2026\nMEGADEAL\n",
+          "cookie.txt": "dXNlcj1taWE7cm9sZT1ndWVzdDt0aGVtZT1kYXJr\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.0.5.20",
+          "hostname": "shop.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>Shop</h1>\n"
+              },
+              "/api/coupon?code=SPRING05": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=WELCOME1": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=FREESHIP": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=SAVE1000": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=HELLO123": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=AUTUMN20": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=WINTER10": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=BONUS500": {
+                "contentType": "application/json",
+                "body": "{\"ok\":true,\"code\":\"BONUS500\",\"discount\":5000,\"message\":\"500 off, applied to your cart\"}"
+              },
+              "/api/coupon?code=GIFT2026": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=LUCKY777": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=STAR2026": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon?code=MEGADEAL": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/api/coupon": {
+                "status": 404,
+                "contentType": "application/json",
+                "body": "{\"ok\":false,\"error\":\"unknown code\"}"
+              },
+              "/cart": {
+                "headers": {
+                  "Set-Cookie": "pref=dXNlcj1taWE7cm9sZT1ndWVzdDt0aGVtZT1kYXJr; Path=/"
+                },
+                "body": "<h1>Cart</h1>\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tools": {
+      "claim": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Coupon check':\n    print('Coupon check')\nfor ask, want in [('Which coupon code is valid?', 'BONUS500')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{sort_by_length_find_the_odd_one}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Loop at the Heart of Web Testing",
+      "gist": "A proxy sits between the browser and the server and lets you pause, read and change every request before it goes on. Every web attack is a turn of that loop.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Describe what an intercepting proxy does",
+            "Match the four core tools to their jobs",
+            "Replay a request with one thing changed",
+            "Read a secret from the length of the answers"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The tool most web testers live in is **Burp Suite** (the free OWASP tool **ZAP** works the same way). At its heart is an **intercepting proxy**: it sits between your browser and the server, and every request stops there so you can read it, change it, and let it continue."
+        },
+        {
+          "type": "p",
+          "text": "Why does that matter? Because the browser only lets you do what the page allows. The proxy lets you send **anything**: a changed price, another user's id, a method the page never offers. You already did this with `curl`. Burp just makes the loop fast."
+        },
+        {
+          "type": "p",
+          "text": "Four tools do most of the work:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tool",
+            "What it does",
+            "Your shell version"
+          ],
+          "rows": [
+            [
+              "**Proxy**",
+              "pause and change live requests",
+              "editing a `curl` command"
+            ],
+            [
+              "**Repeater**",
+              "send one request again and again, changed",
+              "running `curl` in a loop"
+            ],
+            [
+              "**Intruder**",
+              "send many requests with a list of values",
+              "a `for` loop over a file"
+            ],
+            [
+              "**Decoder**",
+              "decode base64, URL-encoding, hex",
+              "`base64 -d`, and so on"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There is also **Comparer**, which highlights the difference between two answers."
+        },
+        {
+          "type": "p",
+          "text": "The method never changes: **intercept, change one thing, repeat, watch the answer.** Change the price and watch. Change the id and watch. Everything in this module is a turn of that loop."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why can a proxy send a request the website's own page would never allow?",
+          "answer": "The page runs in the browser. The proxy sits behind it and sends the raw request, with no page to stop it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which of the four tools sends the same request many times with a list of values?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a8f09a54e0f47e3d1a4d8698dd7ca91ec52106401b39c783793fc1c6c2fee1de",
+              "3c35adab303503a2a646517a0be81356cf53e4d1f5c092385bda78723c41ab8b"
+            ]
+          },
+          "hints": [
+            "Think of storming in with a whole list."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Where does an intercepting proxy sit?",
+          "kind": "answer",
+          "format": "******* *** ******* *** *** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "53d47d20137800bc33824a6b5826860563a22717a4b8ff04811d34067cefa828",
+              "529ea19c658b275c2c75069d8d28d29edd72608c603644adeb8555c08007e3ab",
+              "bf74a49892d608ff8c27f9ada515ccbb67f47ae189c7bc3b41dea2fd0711ff20",
+              "e0df5ede166c30c131f6665ee0ca9430bb1db8dcccac6b28d62b3c30cbc8bdee",
+              "52e834ad2187e73dfdf759e7057a5b3a5a8dc0a224767b9bbb9a38755d56af09"
+            ]
+          },
+          "hints": [
+            "It catches each request on its way out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Repeater: One Thing at a Time",
+      "gist": "Send a request, change a single value, send it again. The answer tells you whether that value mattered.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Start with **Repeater**: one request, sent again with a small change. The shop checks coupon codes at an address like `/api/coupon?code=HELLO123`. Try one:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://shop.lab/api/coupon?code=HELLO123",
+          "caption": "Ask about one code"
+        },
+        {
+          "type": "p",
+          "text": "It answers with JSON. A wrong code gives `{\"ok\":false,...}` and a **404**. Now change the one value, the code, and send it again. That is the whole Repeater loop."
+        },
+        {
+          "type": "p",
+          "text": "You will keep an eye on the **size** of each answer in bytes. `wc -c` counts bytes, so pipe the reply into it:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://shop.lab/api/coupon?code=HELLO123 | wc -c",
+          "caption": "The size of one answer"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Ask about two or three codes from `codes.txt` and watch the sizes"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What does a wrong coupon code return: ok true or ok false?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f5993e2fc7b1fa4fb45cc26df2e866e3294c8eb615584fff4cebb06db18e3197",
+              "8225564471cde683cdc3a7142b98cf0fe74518d200f08e7d50b504fdf95daed6",
+              "b7d00d160665db5eff39b349208e74deed2044181001d88bf638c12d5c01fe98"
+            ]
+          },
+          "hints": [
+            "Read the JSON for a code you invent."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What status code does the shop return for a code that does not exist?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "33c4c2b2bf623236382a143baba7c1cf2b9a655b1a39a6d0976fa211ed8928f6"
+            ]
+          },
+          "hints": [
+            "Ask for a made-up code and read only the status."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Intruder: Try Them All",
+      "gist": "Loop over a list of candidates and record the size of each answer. The one that differs is the one that worked.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A valid coupon answers differently from a wrong one, so its answer has a **different length**. You do not need to read twelve replies. You loop over the list, print each size next to its code, and sort. The odd one out is your hit. In Burp this is Intruder with \"sort by length\"; here it is a `for` loop:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ while read c; do echo \"$(curl -s \"http://shop.lab/api/coupon?code=$c\" | wc -c) $c\"; done < codes.txt | sort -n",
+          "caption": "Every code, with the size of each answer"
+        },
+        {
+          "type": "p",
+          "text": "Most lines show the same small number. One is larger, because its answer carries the discount. That is the valid code."
+        },
+        {
+          "type": "p",
+          "text": "This \"sort by length\" trick is one of the most useful in web testing. It finds the valid username among thousands, the id that exists, the password that got further than the rest, all without reading a single body."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Loop over `codes.txt`, print the size next to each code, and sort",
+          "Give the winning code to `claim`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which coupon code is valid?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2c5b09afd75f99ce96bbc6a3983c6ea34b90ff11756b8da5cfdcdd31fce6254f"
+            ]
+          },
+          "hints": [
+            "Sort the sizes. The largest answer is the valid code."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the discount of the valid code, in the \"discount\" field?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a175afdc8d6101648603ccc01972e950fca182e57f9c4b0d632aa1bbd3064314"
+            ]
+          },
+          "hints": [
+            "Ask the shop directly once you know the code."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which flag does `claim` print for the valid code?",
+          "kind": "flag",
+          "format": "THM{****_**_******_****_***_***_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b390739d45d7bd3bc04bd0fa1e07ffce9b310ea26693e4dcc6444ef075302ca2"
+            ]
+          },
+          "hints": [
+            "Give the code you found to `claim`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Decoder: Make It Readable",
+      "gist": "Values in cookies and URLs are often only encoded, not encrypted. Decoding them shows what the site is really storing about you.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The last tool is **Decoder**. Data on the web is wrapped in reversible encodings all the time: base64 in cookies and tokens, percent-encoding in URLs (`%20` for a space), hex in some parameters. None of these is secret. They just travel more safely as plain text."
+        },
+        {
+          "type": "p",
+          "text": "The shop stored a preference cookie. It looks like noise:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat cookie.txt",
+          "caption": "The cookie"
+        },
+        {
+          "type": "p",
+          "text": "That is base64. Decode it, and you see what the site really keeps about you:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ base64 -d cookie.txt",
+          "caption": "Decode it"
+        },
+        {
+          "type": "p",
+          "text": "When you find an encoded value, your first move is always to decode it. Half the time it reveals something the site did not mean for you to read or change, a username, a role, a user id. (Changing it and having the server believe you is the subject of later rooms; here you only learn to see it.)"
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have finished the Computer Science foundation. From here the path leads into the exploitation stages, where every room is a turn of this loop."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Decode `cookie.txt` with `base64 -d`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the role stored in the cookie?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b51181b33c20e34dcab2c002c025b1958b0773e9beef3cb3d4b404868d4829a3"
+            ]
+          },
+          "hints": [
+            "Decode the cookie and read the field role."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "base64 and percent-encoding keep a value safe to transport. Do they keep it secret? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c4e25e33f40398b4273b59ee547e8ce4dd2cbab3870e5996a5a7e7584f90ee8d"
+            ]
+          },
+          "hints": [
+            "You just reversed one with a single command."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "You ran the whole loop: catch, change, repeat, decode. That is web testing, stripped to its core.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "id": "cce-p3-m3-r1",
+  "code": "CCE 27",
+  "title": "Sampling, Aliasing & Nyquist",
+  "subtitle": "Cutting time into slices",
+  "description": "See how a smooth wave becomes a list of numbers, why a fast wave can pretend to be a slow one, and how to catch it anyway.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Signals",
+    "Sampling",
+    "ADC"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "signal-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to signal-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "signal-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "readings.txt": "Pump 4, vibration, three independent sensors\nsensor A: 80 samples per second, sees a vibration of 36 Hz\nsensor B: 110 samples per second, sees a vibration of 46 Hz\nsensor C: 130 samples per second, sees a vibration of 24 Hz\nThe pump can vibrate between 1 and 500 Hz.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "scope": "import sys, math\na = sys.argv[1:]\ntry: f = float(a[0]); rate = float(a[a.index('--rate') + 1]) if '--rate' in a else 1000.0\nexcept (IndexError, ValueError): print('usage: scope FREQUENCY --rate SAMPLES_PER_SECOND'); sys.exit(1)\nif f <= 0 or rate <= 0: print('scope: both numbers must be larger than 0'); sys.exit(1)\nW, H, S = 61, 9, 5\ng = [[' '] * W for _ in range(H)]\ny = lambda t: round((1 - math.sin(2 * math.pi * f * t + 0.3)) / 2 * (H - 1))\nfor x in range(W): g[y(x / S / rate)][x] = '.'\nfor x in range(0, W, S): g[y(x / S / rate)][x] = 'O'\nfor row in g: print('|' + ''.join(row).rstrip())\nprint('+' + '-' * W); r = f % rate; seen = min(r, rate - r)\nprint(f'.  the real wave: {f:g} Hz')\nprint(f'O  the samples, {rate:g} per second. They look like {seen:g} Hz')\n",
+      "pump": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('True frequency of the vibration (Hz)?', '284')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('The mechanic listens to the pump and shakes their head.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{three_clocks_never_lie}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From Wave to Numbers",
+      "gist": "A converter looks at the signal at regular moments and writes down each value. How often it looks and how finely it measures decide how good the copy is.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Choose a sampling rate that is high enough",
+            "Calculate which wrong frequency an undersampled signal shows",
+            "Name the filter that prevents this",
+            "Calculate the step size of a converter"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The world is smooth, and a computer stores numbers. In between sits an **ADC** (analog-to-digital converter). At regular moments it measures the voltage and writes down a value. This is **sampling**."
+        },
+        {
+          "type": "p",
+          "text": "Two settings matter:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "the **sampling rate**: how many measurements per second, in hertz,",
+            "the **resolution**: how fine each measurement is, in bits."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ scope 40 --rate 400"
+        },
+        {
+          "type": "p",
+          "text": "The dots are the real wave, the `O` marks are what the computer knows. At 10 samples per wave you still recognise it easily."
+        },
+        {
+          "type": "p",
+          "text": "A CD stores 44,100 values per second and channel. A telephone uses 8,000. A temperature sensor in a greenhouse may be fine with one per minute."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not always sample as fast as possible?",
+          "answer": "Each value costs energy, memory and transmission time. A battery-powered sensor should measure only as often as needed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A telephone samples 8,000 times per second. How many microseconds lie between two samples?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "08540f811c3e72140cd44c19d8770a329070d019d2dc87f0a98b9a1c96bfe05c",
+              "68a457a18c498e9f6c429664834c172ed0ba12b494d7c39e2c60f43ad541f5fb",
+              "a444e54ad4152f2f71a7d05877960026816ddb9dc9858b7b98920f7e311d9c9c"
+            ]
+          },
+          "hints": [
+            "One second is 1,000,000 microseconds."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What is the short name of the part that turns a voltage into a number?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de9d32e94873540e56f0ca3696d05798bddad2e7a6a5f1bccd0da57f5c629e9d",
+              "bcb5e6bc2e25edd618ecf0bc70be36ced45784ed874b71cf96deaa9f463841ee",
+              "df08fa4f39ef3e9ce5431d8c7e52338bb980e7406538f2a938cb74bcb8d7d7d3"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Twice as Fast",
+      "gist": "To capture a wave you need more than two looks per period. Half of the sampling rate is the limit, and everything above it comes out wrong.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How often must you look? Think of a wave going up and down once. You have to catch at least one point from the upper half and one from the lower half. That means **more than two samples per period**."
+        },
+        {
+          "type": "p",
+          "text": "This is the **sampling theorem** by Nyquist and Shannon: if a signal contains nothing above the frequency f, more than 2 · f samples per second are enough to rebuild it **exactly**. Not roughly, exactly."
+        },
+        {
+          "type": "p",
+          "text": "Half of the sampling rate is called the **Nyquist frequency**. It is the limit of what you can capture."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Signal",
+            "Highest frequency",
+            "Needed"
+          ],
+          "rows": [
+            [
+              "voice on the phone",
+              "3.4 kHz",
+              "more than 6.8 kHz, in practice 8 kHz"
+            ],
+            [
+              "music",
+              "20 kHz",
+              "more than 40 kHz, in practice 44.1 or 48 kHz"
+            ],
+            [
+              "heart (ECG)",
+              "150 Hz",
+              "more than 300 Hz, in practice 500 Hz"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ scope 40 --rate 90"
+        },
+        {
+          "type": "p",
+          "text": "It no longer looks like a wave to you, but all the information is still there."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why 44.1 kHz for music and not just 40?",
+          "answer": "Filters aren't perfect. The extra room lets them fade out slowly between 20 and 22 kHz."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A sensor should capture vibrations of up to 250 Hz. Above which sampling rate (in Hz) are you safe?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9c94925d319a124777896906905fb46dcc282ee5119d988b58d55ddd7db0bfad",
+              "8a890d9a540a479c86c1c0a43f0e4a660c85dacdb4981a5f4192e88ed7e366e3"
+            ]
+          },
+          "hints": [
+            "Twice the highest frequency."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "You sample at 48 kHz. What is the Nyquist frequency in kHz?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e130e716c05f2b0e0d55d912395cf2200736f13c85a58e48e61134db3d3c0840",
+              "ee8127dcf81026ca219615c6af271107d49d3ca5cfc8597fcbf4d0be4d840a9b"
+            ]
+          },
+          "hints": [
+            "Half of it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Impostor",
+      "gist": "A wave above the limit doesn't vanish. It shows up as a slower one, and afterwards nobody can tell the difference. So it has to be removed before the converter.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "What if the signal is faster than allowed?"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ scope 70 --rate 100"
+        },
+        {
+          "type": "p",
+          "text": "Follow only the `O` marks. They form a perfectly normal, slow wave. This is **aliasing**: the fast wave appears under a false name."
+        },
+        {
+          "type": "p",
+          "text": "You know it from films: the wheels of a car seem to turn slowly backwards."
+        },
+        {
+          "type": "p",
+          "text": "The false frequency is the distance to the nearest multiple of the sampling rate. 70 Hz at 100 samples per second: the nearest multiple is 100, the distance is 30. So you see 30 Hz."
+        },
+        {
+          "type": "p",
+          "text": "The nasty thing is that **afterwards it is too late**. In the numbers there is no difference between a real 30 Hz wave and a disguised 70 Hz one. That is why a **low-pass filter** sits in front of every good converter and removes everything above the limit. It is called the **anti-aliasing filter**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Sensors believe what they sample. Researchers have made motion sensors report movements that never happened, simply by playing a tone at the right pitch: the vibration was folded down into the range the sensor listens to. If a machine makes decisions based on sensors, their input is an attack surface."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You sample at 1000 Hz and see 0 Hz, a constant value. Is the signal constant?",
+          "answer": "Not necessarily. It could be exactly 1000 Hz, always caught at the same point of the wave."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A tone of 950 Hz is sampled at 1000 Hz. Which frequency do you see?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "60f2065b79fa27dab99e1264b7952df71fc6b3c9657b8620f496454e822d0112",
+              "efbfecb6040c8560c9ab0ef9f1aa624f4f269cda234cf18b85727579c5e43ae4"
+            ]
+          },
+          "hints": [
+            "The distance to the nearest multiple of 1000."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "And one of 1300 Hz at the same rate?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8c13afb6074ce7bbba3a86fee20ae456b6113781e6e27be65775a2b0a5b9ff08",
+              "0e1c16a62b2fe4fb1a11b89a6284bdedace487131d7c7e7e613b4eced3c18963"
+            ]
+          },
+          "hints": [
+            "The nearest multiple is still 1000."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Trembling Pump",
+      "gist": "Each sensor shows a false frequency, but each in its own way. Only one true value fits all three, and a small loop finds it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A pump in a factory vibrates, and the mechanic needs to know how fast. The three sensors were bought cheaply. All are too slow, and none has a filter."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat readings.txt"
+        },
+        {
+          "type": "p",
+          "text": "Each sensor alone allows many answers. Together they allow only one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read the three observations in `readings.txt`",
+          "Write a small search with `python3`",
+          "Enter the result in `pump`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "For a frequency f and a rate r, the visible one is `min(f % r, r - f % r)`.",
+          "Try every f from 1 to 500 and print those that fit all three sensors.",
+          "In Python, on one line: `python3 -c \"print([f for f in range(1, 501) if min(f % 80, 80 - f % 80) == … and …])\"`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does sensor A see, in Hz?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c47fa2af820ed9f6a5a754852fbb2d673be45694563e0852ec5e24e512fe64bb"
+            ]
+          },
+          "hints": [
+            "It stands in the file."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "At which frequency does the pump really vibrate?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4dbc517729ff3669a1d74f0eae984a981368a44574a3d09c00fac28b11569ec3"
+            ]
+          },
+          "hints": [
+            "All three conditions must be true at the same time: connect them with `and`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does the program `pump` print?",
+          "kind": "flag",
+          "format": "THM{*****_******_*****_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "b1cb3151cecb1b9a89b5042bce61556023dff1028cec65d257dfb75d3b99c45f"
+            ]
+          },
+          "hints": [
+            "Enter the frequency that fits all three sensors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "How Fine Is Fine Enough?",
+      "gist": "The number of bits decides how many steps the voltage range is divided into. Every further bit halves the error.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An ADC with n bits knows 2ⁿ values. The whole voltage range is divided into that many steps. With 12 bits and 3.3 volts one step is 3.3 V / 4096 = 0.8 millivolts. Anything in between is rounded. This error is the **quantisation error**."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bits",
+            "Values",
+            "Step at 3.3 V"
+          ],
+          "rows": [
+            [
+              "8",
+              "256",
+              "12.9 mV"
+            ],
+            [
+              "10",
+              "1,024",
+              "3.2 mV"
+            ],
+            [
+              "12",
+              "4,096",
+              "0.8 mV"
+            ],
+            [
+              "16",
+              "65,536",
+              "0.05 mV"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every further bit halves the error. In the language of sound engineers that is 6 decibels less noise per bit."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "More bits don't always help",
+          "text": "If the signal itself trembles by 10 mV, the last bits of a 16-bit converter only measure this trembling. Often it is better to take the average of many samples."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A temperature sensor gives 10 mV per degree. Is 8 bits at 3.3 V enough to see half a degree?",
+          "answer": "No. Half a degree is 5 mV, a step is 12.9 mV. With 10 bits it works."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Every signal is a mixture. Now you learn to unmix it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many different values can a 14-bit converter output?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "89961270e687666d1566334a114fc74caa5d8afb74783e463afca851babd661f",
+              "89c91f54f466fa020f4ed9cbe5b849ef8afe3b7c06257d23a5adf5c03ecc5a5a"
+            ]
+          },
+          "hints": [
+            "2¹⁴"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call the filter in front of the converter?",
+          "kind": "answer",
+          "format": "****-******** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f0abc3b41dd660d55b9579166734ff8176eb6876b14fcf2fb61965ee5083c1ad",
+              "14df1febd1020e67daf65d46f5a83d3d5ca360feb68e41701542eb1641776af2",
+              "de1aabfa4c0e4f4477e3022ffdd9bfdf954e8ea06dfe9e07c6249fce9c32153e",
+              "1e92959df1780b96d88f953ab9fcb5aeb6e15da63620aee5598ed7853070c85e",
+              "5c8fd67ad7b994eb75c7af4161afb8334d82ca935a6ae0b6d61f12ece0944181"
+            ]
+          },
+          "hints": [
+            "Its name says what it prevents."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I know why wheels turn backwards in films.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

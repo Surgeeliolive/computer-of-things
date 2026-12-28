@@ -1,0 +1,527 @@
+{
+  "id": "cce-p2-m4-r3",
+  "code": "CCE 17",
+  "title": "Toolchains: gcc, make & gdb",
+  "subtitle": "From source code to a crash report",
+  "description": "The compiler is really four tools in a row, make decides what to rebuild, and the debugger shows the exact line of a crash. Use all three to repair a sensor program.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Toolchain",
+    "make",
+    "gdb"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "toolchain",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to toolchain, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "toolchain\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "main.c": "#include <stdio.h>\n#include \"adc.h\"\n\nstatic const adc_config defaults = {2, -24};\n\nint main(void)\n{\n    const adc_config *cfg = NULL;\n\n    printf(\"channel 0: %d\\n\", adc_read(cfg, 0));\n    return 0;\n}\n",
+          "adc.c": "#include \"adc.h\"\n\nstatic const int raw[4] = {512, 498, 505, 730};\n\nint adc_read(const adc_config *cfg, int channel)\n{\n    int value = raw[channel];\n    return value * cfg->gain + cfg->offset;\n}\n",
+          "adc.h": "#ifndef ADC_H\n#define ADC_H\n\ntypedef struct {\n    int gain;\n    int offset;\n} adc_config;\n\nint adc_read(const adc_config *cfg, int channel);\n\n#endif\n",
+          "Makefile": "CFLAGS = -Wall -g\n\nsensor: main.o adc.o\n\tgcc main.o adc.o -o sensor\n\nmain.o: main.c adc.h\n\tgcc $(CFLAGS) -c main.c\n\nadc.o: adc.c adc.h\n\tgcc $(CFLAGS) -c adc.c\n\nclean:\n\trm -f *.o sensor\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "make": "import hashlib, os, sys\ndef read(p):\n    return open(p).read() if os.path.exists(p) else None\ndef tag(*files):\n    return hashlib.md5(\"\".join(open(f).read() for f in files).encode()).hexdigest()\nif \"clean\" in sys.argv:\n    print(\"rm -f *.o sensor\")\n    for f in (\"main.o\", \"adc.o\", \"sensor\"):\n        if os.path.exists(f):\n            with open(f, \"w\") as out:\n                out.write(\"\")\n    raise SystemExit(0)\ndid = False\nfor obj, src in ((\"main.o\", \"main.c\"), (\"adc.o\", \"adc.c\")):\n    want = \"ELF object \" + tag(src, \"adc.h\") + \"\\n\"\n    if read(obj) != want:\n        print(\"gcc -Wall -g -c \" + src)\n        with open(obj, \"w\") as out:\n            out.write(want)\n        did = True\nkey = \"@fixed\" if \"&defaults\" in read(\"main.c\") else \"@crash\"\nif did or not read(\"sensor\"):\n    print(\"gcc main.o adc.o -o sensor\")\n    with open(\"sensor\", \"w\") as out:\n        out.write(\"ELF\\n\" + key + \"\\n\")\n    os.chmod(\"sensor\", 0o755)\nelse:\n    print(\"make: 'sensor' is up to date.\")\n",
+      "gdb": "import os, sys\nif len(sys.argv) < 2 or not os.path.exists(sys.argv[1]):\n    print(\"gdb: give me a program, for example:  gdb ./sensor   (build it with make first)\")\n    raise SystemExit(1)\nif \"@fixed\" in open(sys.argv[1]).read():\n    print(\"(simulator) This version doesn't crash. There is nothing to look for.\")\n    raise SystemExit(0)\nimport re\nstates = {'start': [('(r|run)', 'Starting program: /home/student/sensor\\n\\nProgram received signal SIGSEGV, Segmentation fault.\\n0x0000555555555171 in adc_read (cfg=0x0, channel=0) at adc.c:8\\n8\\t    return value * cfg->gain + cfg->offset;', 'crash', 'run'), ('(b|break) (main|adc_read)', 'Breakpoint 1 at 0x555555555151', 'start', 'break main'), ('(l|list).*', '6\\tint main(void)\\n7\\t{\\n8\\t    const adc_config *cfg = NULL;\\n9\\t\\n10\\t    printf(\"channel 0: %d\\\\n\", adc_read(cfg, 0));', 'start', 'list'), ('(bt|backtrace|info .*|p .*|print .*)', 'No stack.')], 'crash': [('(bt|backtrace|where)', '#0  0x0000555555555171 in adc_read (cfg=0x0, channel=0) at adc.c:8\\n#1  0x00005555555551a2 in main () at main.c:10', 'crash', 'bt'), ('(p|print) cfg', '$1 = (const adc_config *) 0x0', 'crash', 'print cfg'), ('(p|print) value', '$2 = 512', 'crash', 'print value'), ('(p|print) channel', '$3 = 0', 'crash', 'print channel'), ('(p|print) (cfg->\\\\w+|\\\\*cfg)', 'Cannot access memory at address 0x0'), ('(i|info) locals', 'value = 512', 'crash', 'info locals'), ('(up|frame 1|f 1)', '#1  0x00005555555551a2 in main () at main.c:10\\n10\\t    printf(\"channel 0: %d\\\\n\", adc_read(cfg, 0));', 'crash', 'frame 1'), ('(l|list).*', '6\\t{\\n7\\t    int value = raw[channel];\\n8\\t    return value * cfg->gain + cfg->offset;\\n9\\t}', 'crash', 'list'), ('(c|continue)', 'Program terminated with signal SIGSEGV, Segmentation fault.\\nThe program no longer exists.', 'start')]}\nstate = 'start'\nprint('Reading symbols from ./sensor...')\nwhile True:\n    try:\n        line = input(\"(gdb) \").strip()\n    except EOFError:\n        break\n    if line in (\"q\", \"quit\", \"exit\"):\n        break\n    if line == \"\":\n        continue\n    for row in states[state]:\n        if re.fullmatch(row[0], line):\n            print(row[1])\n            if len(row) > 2:\n                state = row[2]\n            break\n    else:\n        print(\"(simulator) Not recorded here. Try: \" + \", \".join(sorted(set(r[3] if len(r) > 3 else r[0] for r in states[state] if len(r) > 3))) )\n",
+      "@crash": "print(\"Segmentation fault (core dumped)\")\nraise SystemExit(139)",
+      "@fixed": "print(\"channel 0: 1000\")\nprint(\"[bench] Correct reading. THM{null_pointers_lead_nowhere}\")"
+    },
+    "commands": {
+      "nm adc.o": "0000000000000000 T adc_read\n0000000000000000 r raw\n",
+      "nm main.o": "                 U adc_read\n0000000000000000 r defaults\n0000000000000000 T main\n                 U printf\n",
+      "gcc -E main.c | tail -3": "    printf(\"channel 0: %d\\n\", adc_read(cfg, 0));\n    return 0;\n}\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Four Tools in One",
+      "gist": "Four programs work one after another to build a C program. Error messages make more sense when you know who is speaking.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the four steps from source code to program",
+            "Read a Makefile and predict what it rebuilds",
+            "Find the line of a crash with gdb",
+            "Repair the program and prove it"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`gcc` looks like one program, but four take turns:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "In → out",
+            "Does"
+          ],
+          "rows": [
+            [
+              "Preprocessor",
+              "`.c` → text",
+              "puts in the `#include` files, replaces `#define`"
+            ],
+            [
+              "Compiler",
+              "text → `.s`",
+              "translates C into assembly"
+            ],
+            [
+              "Assembler",
+              "`.s` → `.o`",
+              "turns assembly into machine code"
+            ],
+            [
+              "Linker",
+              "`.o` + `.o` → program",
+              "joins all parts and libraries"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "That explains two classic messages. \"implicit declaration of function\" comes from the **compiler**: a header is missing. \"undefined reference to adc_read\" comes from the **linker**: the code itself was never handed over, usually a forgotten `.o` file."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@toolchain:~$ cat adc.h\nstudent@toolchain:~$ cat main.c"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You include `adc.h` but forget `adc.o` when building. Who complains?",
+          "answer": "The linker. The header is a promise that the function exists, and the linker can't find it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which step joins the object files into one program?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a7cf33c8b8e6c103a3d67cf585e65dad0900d69b5b5b35ef035725e398fe1a34",
+              "5c29ec519e73ff63024fe59a6f5db85e8398dc8b8024446944c63b6b3d51affb",
+              "f58ad09ae0dc628946e391be744aa1da6112681bf7cd9145633934bddb11ac4b"
+            ]
+          },
+          "hints": [
+            "It is the last one."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "\"undefined reference to `adc_read`\" is in the output. Which tool is speaking?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e8ecc36df36667a7b468f7c1081446643e5f6343104d4db264995c9e3d86b51f",
+              "f910a2c293131d30522c771326882115a3adf2a018c1086403f4c0da6d408398",
+              "b40089c2395aa0ff0049f45523795a3522fa8dca9670f057c2e5707e9a9f9885"
+            ]
+          },
+          "hints": [
+            "It looked for the finished code of the function."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "What is the usual ending of an object file?",
+          "kind": "answer",
+          "format": ".*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c6e988ebe6f2fa4540619270cea353ff3185aa824249991793f08f4bd23a49eb"
+            ]
+          },
+          "hints": [
+            "It is short for object."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "make: Only What's Needed",
+      "gist": "A Makefile lists what depends on what. make compares the ages of the files and rebuilds only what is older than its sources.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A project with a thousand files can't be compiled from scratch each time. A **Makefile** contains rules:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "target: what it depends on\n<TAB>   command that builds it"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@toolchain:~$ cat Makefile"
+        },
+        {
+          "type": "p",
+          "text": "If a file is newer than its target, make runs the command. If not, it does nothing. Try it twice:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@toolchain:~$ make\nstudent@toolchain:~$ make"
+        },
+        {
+          "type": "p",
+          "text": "The first character of a command line must be a **tab**. Spaces look the same and give the message \"missing separator\". Everyone meets it once."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A Makefile runs any command it contains, with your rights. Read the one from an unknown project before you type `make`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You change `adc.h`. Which files does make rebuild?",
+          "answer": "Both object files depend on it, so `main.o` and `adc.o`, and after that `sensor`."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "You change only `adc.c`. How many object files are rebuilt?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504c57969a0b05034d3f144451af870a7794ab5d372cde729e298014b0204060",
+              "53a6988b1017e5ba6f60c52c89146b2ffcb2993fcb1799b08fd1983f1cd3eaad"
+            ]
+          },
+          "hints": [
+            "Look for `adc.c` in the rules."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What has to be the first character of a command line in a Makefile?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9fcf03ae593316d7c32c39c014d917c74eb70ed5c8e06e12f26a72c496dba521",
+              "b3d587face82583fc2840a079b16e73a5bc49d91b9d8322592c06f7e403c7f82"
+            ]
+          },
+          "hints": [
+            "It isn't a space."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What does make say when there is nothing to do? Complete: 'sensor' is up to ...",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fb7abf9714a6ab57fe5c44b27dd4525b7659c88d4d19b9ccd272719791b83dc9"
+            ]
+          },
+          "hints": [
+            "Run `make` twice."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "gdb: Freeze the Crash",
+      "gist": "The debugger stops at the exact moment of the crash. Ask it where it is, how it got there and what the variables hold.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Build the program and run it:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@toolchain:~$ make\nstudent@toolchain:~$ ./sensor"
+        },
+        {
+          "type": "p",
+          "text": "A **segmentation fault** means that the program touched memory that doesn't belong to it. The system stops it at once. But where?"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "gdb command",
+            "Short",
+            "Does"
+          ],
+          "rows": [
+            [
+              "`run`",
+              "`r`",
+              "start the program"
+            ],
+            [
+              "`backtrace`",
+              "`bt`",
+              "who called whom"
+            ],
+            [
+              "`print cfg`",
+              "`p cfg`",
+              "show a variable"
+            ],
+            [
+              "`frame 1`",
+              "`f 1`",
+              "step to the caller"
+            ],
+            [
+              "`break main`",
+              "`b main`",
+              "stop there next time"
+            ],
+            [
+              "`quit`",
+              "`q`",
+              "leave"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "gdb can only show source lines if the program was built with **`-g`**. Look for it in the Makefile."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`bt` shows #0 and #1. Which one is `main`?",
+          "answer": "The highest number. #0 is the place where it stopped, and each following line is the caller of the one above."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which gcc option adds the information that gdb needs?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "6a3056c83de865535af44748bac6ed68b86d717c5fd7317682c6a5c2d70a1b67",
+              "fcf5ad050caf67f422f32d7081f6de5cc12c8dea2f77f7dbde3c91e23affea0a"
+            ]
+          },
+          "hints": [
+            "It is in the CFLAGS line of the Makefile."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which gdb command shows the chain of calls that led to the crash?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5ae0733e58f51ca813bac4f005ca56354e7320c81d2e837c0e7ec33d089684fa",
+              "3daf397e6ff87d3bba2e7728c582b4e141781247711fbce43b011132f622ac66"
+            ]
+          },
+          "hints": [
+            "\"Trace\" back the way you came."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Find It, Fix It",
+      "gist": "Let the program crash inside gdb. One command names the line, and another shows which pointer is empty. Then give it something to point to.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Time to use it. Start the debugger with `gdb ./sensor` and type `run`, then `bt`, then `print cfg`."
+        },
+        {
+          "type": "p",
+          "text": "The crash is in `adc.c`, but the mistake isn't. Follow the pointer back to where it was born. `main.c` already contains something useful that nobody uses."
+        },
+        {
+          "type": "p",
+          "text": "Change the file with `sed`, for example:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "sed -i 's/= NULL/= &something/' main.c"
+        },
+        {
+          "type": "p",
+          "text": "In `sed`, `&` stands for the text that was found, so write `\\&` to get a real one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Build with `make`",
+          "Look at the crash with `gdb`",
+          "Repair `main.c` with `sed`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "In gdb: `run` stops at adc.c line 8. `print cfg` shows 0x0, an empty pointer.",
+          "`frame 1` leads to main.c. There `cfg` is set to NULL in line 8, although `defaults` is ready to use.",
+          "`sed -i 's/= NULL/= \\&defaults/' main.c`, then `make` and `./sensor`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "In which line of `adc.c` does the program crash?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f7a2a5657f5ec027224e1ac18073fbbf24ab83c6d9546859918bf8f282cb35e2",
+              "97dafafa25a02b9aaa6191a220aec98d3578af284289028093c22a1fe23e6ee8",
+              "77f503523a722ebc13c104249114a194fd338c5c9b1e3256accc72925f7b8c6c"
+            ]
+          },
+          "hints": [
+            "`gdb ./sensor`, then `run`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What value does the pointer `cfg` have? (in hex, as gdb shows it)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e951984da76bf4277b0ccdf169d393210358d668051989ada7561ae450557a6d",
+              "01ce3a3369de96bcad3e9d7bbe8108983ea85e31777d2365ec0301b2d69f3f5e",
+              "e855ce28fbdf92011758ca97258d463706bb920c526db49cc7c3ec1ea40bd2cf"
+            ]
+          },
+          "hints": [
+            "`print cfg`"
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Repair and rebuild the program. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_********_****_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "dbcd6703a75f90cf1e91b7f1261d4145c9289e6d085f43dd7ac5a379c0ee0b4e"
+            ]
+          },
+          "hints": [
+            "Let `cfg` point to `defaults`: you need the address, so an `&`.",
+            "`sed -i 's/= NULL/= \\&defaults/' main.c`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Place Isn't the Cause",
+      "gist": "A crash shows where the damage became visible. The mistake is often earlier, so follow the wrong value back.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Make the crash repeatable.",
+            "Find the line: `run`, `bt`.",
+            "Find the wrong value: `print`.",
+            "Follow it back to its origin: `frame`.",
+            "Fix the origin, not the symptom."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Somebody fixes this crash with `if (cfg == NULL) return 0;` in `adc_read`. Good idea?",
+          "answer": "It no longer crashes, but now it returns wrong readings without a word. A check is fine, but it should report an error, and the caller still has to be fixed."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What happens before your program: from the power button to the login."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can find the line of a crash and follow the wrong value back.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

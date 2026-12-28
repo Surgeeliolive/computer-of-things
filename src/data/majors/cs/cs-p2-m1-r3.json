@@ -1,0 +1,645 @@
+{
+  "id": "cs-p2-m1-r3",
+  "code": "CS 5",
+  "title": "Functions, Recursion & Files",
+  "subtitle": "Pieces that work together",
+  "description": "Functions give a piece of code a name, recursion lets a function call itself, and files keep results. Combine all three to search a maze of folders.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Python",
+    "Recursion",
+    "Files"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "maze",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to maze, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "maze\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "archive/   folders in folders in folders. Many hold a small file with a number and a character.\n           Put all characters in the order of their numbers.\n",
+          "archive": {
+            "left": {
+              "old": {
+                "old": {
+                  "left": {
+                    "left": {},
+                    "blue": {},
+                    "part18.txt": "18 h\n"
+                  },
+                  "blue": {
+                    "new2": {},
+                    "blue": {}
+                  },
+                  "part00.txt": "00 T\n"
+                },
+                "new2": {
+                  "blue": {
+                    "blue": {},
+                    "new2": {},
+                    "part19.txt": "19 e\n"
+                  },
+                  "old": {
+                    "right": {},
+                    "attic": {}
+                  },
+                  "part01.txt": "01 H\n"
+                }
+              },
+              "red": {
+                "blue": {
+                  "old": {
+                    "red": {},
+                    "left": {}
+                  },
+                  "right": {
+                    "attic": {},
+                    "right": {
+                      "part03.txt": "03 {\n"
+                    }
+                  },
+                  "part20.txt": "20 d\n"
+                },
+                "old": {
+                  "left": {
+                    "blue": {},
+                    "attic": {}
+                  },
+                  "red": {
+                    "new2": {},
+                    "left": {
+                      "part04.txt": "04 b\n"
+                    }
+                  },
+                  "part21.txt": "21 }\n"
+                },
+                "part02.txt": "02 M\n"
+              }
+            },
+            "red": {
+              "new2": {
+                "red": {
+                  "attic": {
+                    "old": {},
+                    "attic": {}
+                  },
+                  "old": {
+                    "new2": {},
+                    "blue": {},
+                    "part05.txt": "05 a\n"
+                  }
+                },
+                "new2": {
+                  "blue": {
+                    "old": {},
+                    "red": {}
+                  },
+                  "red": {
+                    "left": {},
+                    "red": {},
+                    "part06.txt": "06 s\n"
+                  }
+                }
+              },
+              "left": {
+                "right": {
+                  "old": {
+                    "new2": {},
+                    "blue": {
+                      "part07.txt": "07 e\n"
+                    }
+                  },
+                  "blue": {
+                    "right": {},
+                    "blue": {}
+                  }
+                },
+                "left": {
+                  "attic": {
+                    "attic": {},
+                    "right": {
+                      "part08.txt": "08 _\n"
+                    }
+                  },
+                  "blue": {
+                    "new2": {},
+                    "attic": {}
+                  }
+                }
+              }
+            },
+            "blue": {
+              "attic": {
+                "new2": {
+                  "old": {
+                    "blue": {},
+                    "red": {},
+                    "part09.txt": "09 c\n"
+                  },
+                  "attic": {
+                    "red": {},
+                    "new2": {}
+                  }
+                },
+                "red": {
+                  "red": {
+                    "red": {},
+                    "new2": {},
+                    "part10.txt": "10 a\n"
+                  },
+                  "blue": {
+                    "right": {},
+                    "attic": {}
+                  }
+                }
+              },
+              "red": {
+                "new2": {
+                  "red": {
+                    "right": {},
+                    "red": {}
+                  },
+                  "blue": {
+                    "left": {},
+                    "old": {}
+                  },
+                  "part11.txt": "11 s\n"
+                },
+                "blue": {
+                  "attic": {
+                    "attic": {},
+                    "right": {}
+                  },
+                  "new2": {
+                    "blue": {},
+                    "old": {}
+                  },
+                  "part12.txt": "12 e\n"
+                }
+              }
+            },
+            "attic": {
+              "red": {
+                "right": {
+                  "left": {
+                    "blue": {},
+                    "old": {}
+                  },
+                  "right": {
+                    "attic": {
+                      "part14.txt": "14 r\n"
+                    },
+                    "blue": {}
+                  }
+                },
+                "blue": {
+                  "old": {
+                    "new2": {},
+                    "attic": {}
+                  },
+                  "attic": {
+                    "right": {
+                      "part15.txt": "15 e\n"
+                    },
+                    "left": {}
+                  }
+                }
+              },
+              "old": {
+                "left": {
+                  "old": {
+                    "new2": {},
+                    "red": {}
+                  },
+                  "red": {
+                    "left": {},
+                    "right": {},
+                    "part16.txt": "16 a\n"
+                  }
+                },
+                "new2": {
+                  "new2": {
+                    "new2": {},
+                    "left": {}
+                  },
+                  "red": {
+                    "new2": {},
+                    "old": {},
+                    "part17.txt": "17 c\n"
+                  }
+                }
+              },
+              "part13.txt": "13 _\n"
+            }
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "import os\n\ndef search(folder):\n    \"\"\"Return the contents of all files in this folder and in everything below it.\"\"\"\n    found = []\n    for name in os.listdir(folder):\n        path = folder + \"/\" + name\n        if os.path.isdir(path):\n            pass                      # TODO: search this folder too, and add what it finds\n        else:\n            found.append(open(path).read().strip())\n    return found\n\nparts = search(\"archive\")\nparts.sort()\nprint(len(parts), \"files\")\nprint(\"\".join(p[3:] for p in parts))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Functions: Name It Once",
+      "gist": "A function has inputs, does one job and returns a result. Variables inside it are invisible from the outside.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Write functions with inputs and results",
+            "Explain recursion with a base case",
+            "Read and write files safely",
+            "Search a tree of folders"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def area(width, height):        # inputs: the parameters\n    result = width * height\n    return result               # the output\n\nprint(area(3, 4))               # 12"
+        },
+        {
+          "type": "p",
+          "text": "A good function does **one** thing, and its name says which. If you need the word \"and\" to describe it, make two."
+        },
+        {
+          "type": "p",
+          "text": "What happens inside stays inside: `result` doesn't exist outside of the function. This is called **scope**. It means that you can use a function without knowing how it works, and nobody's variables get in the way of yours."
+        },
+        {
+          "type": "p",
+          "text": "A function without `return` gives back `None`. A classic mistake is to print the result instead of returning it: you can see it, but you can't calculate with it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`def double(x): print(x * 2)`. What is in `y` after `y = double(5)`?",
+          "answer": "`None`. The function shows 10 on the screen but returns nothing."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is `area(2, area(2, 3))`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f0b0bc573252ece731d2c375681b2eaaac1818bb804ad9a23317e9e5f1c0a003"
+            ]
+          },
+          "hints": [
+            "The inner call comes first: 2 × 3."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What does a function without `return` give back?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f925bab46dffd8ef2dae987e2a945cf7e77ae848631ed4732d175a9178dccf18"
+            ]
+          },
+          "hints": [
+            "It is Python's word for \"nothing\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Recursion: A Function That Calls Itself",
+      "gist": "A recursive function solves a small part and hands the rest to itself. It needs a case that is so small that it can answer directly, or it never stops.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "To count the people in a queue, the last one says \"1\". Everyone else asks the person behind them and adds one. Nobody has to see the whole queue. That is **recursion**."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def factorial(n):\n    if n == 0:                      # base case: small enough to answer at once\n        return 1\n    return n * factorial(n - 1)     # a smaller version of the same problem"
+        },
+        {
+          "type": "p",
+          "text": "Every recursion needs two parts:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A **base case** that answers without another call.",
+            "A step that makes the problem **smaller**."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Each open call waits on the **call stack** until the one above it is finished:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "factorial(3) → 3 × factorial(2)\n                   2 × factorial(1)\n                       1 × factorial(0) = 1"
+        },
+        {
+          "type": "p",
+          "text": "Without a base case the stack fills up. Python stops at about 1,000 open calls with a `RecursionError`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A program that reads nested data with recursion can be crashed by data that is nested ten thousand times. Set a limit for the depth when the input comes from strangers."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is the base case for \"search a folder and everything in it\"?",
+          "answer": "A folder without subfolders. There is nothing left to call the function for."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call the case that answers without another call? (two words)",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e6280ad1a478c167246eb7f2a6032dcb5c8539b1b5da97a61d892ee499629b67",
+              "a550aa98b1459cafbdb1d977658407340dff1be3e7c1a7754acec44e5a1b61fa"
+            ]
+          },
+          "hints": [
+            "Look at the comment in `factorial`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "`def f(n): return 1 if n == 0 else 2 * f(n - 1)`. What is `f(4)`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "841936e1bab677e3c11fe57e22a5bc28b260996e284e56be41478df025d8ec77"
+            ]
+          },
+          "hints": [
+            "It doubles four times, starting from 1."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "How many calls of `factorial` happen in total for `factorial(5)`?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "27da467a7f71ade14b1d398527afa3eb8c74e78489e2426c0c3483939f59efaa",
+              "9485fdf5317b39b76e9a2bee5a5c79946f297fb1ce8d3a87f3a59ccf0a90b246"
+            ]
+          },
+          "hints": [
+            "Count 5, 4, 3, 2, 1 and 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Files: Open, Use, Close",
+      "gist": "The with block opens a file and closes it for you, even if something goes wrong. The mode decides whether you read, overwrite or add.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "with open(\"result.txt\", \"w\") as f:     # w: write, the old content is gone\n    f.write(\"first line\\n\")\n\nwith open(\"result.txt\") as f:          # without a mode: read\n    for line in f:\n        print(line.strip())"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Mode",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "`\"r\"`",
+              "read (the default)"
+            ],
+            [
+              "`\"w\"`",
+              "write, and **empty the file first**"
+            ],
+            [
+              "`\"a\"`",
+              "append at the end"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`with` closes the file at the end of the block, whatever happens inside. Without closing, the last lines may never reach the disk."
+        },
+        {
+          "type": "p",
+          "text": "Each line you read still has its `\\n` at the end. `strip()` removes it."
+        },
+        {
+          "type": "p",
+          "text": "If the file doesn't exist, you get a `FileNotFoundError`. Catch it if you can do something useful with it:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "try:\n    text = open(\"settings.txt\").read()\nexcept FileNotFoundError:\n    text = \"default\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program opens its log with `\"w\"` at every start. What does the user complain about?",
+          "answer": "That the log only ever shows the last run. `\"a\"` would have kept the older ones."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which mode empties an existing file the moment you open it? (one letter)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c52bfff5d6c4dc0a72f4010afe71fe175139f7251a67ec4e93f685b8dc0cd18e"
+            ]
+          },
+          "hints": [
+            "It stands for \"write\"."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which exception do you get when you read a file that isn't there?",
+          "kind": "answer",
+          "format": "*****************",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "00c4458aaa3150902108e3ecaf327937bc00902a69151b678f1f13323f2f53ee"
+            ]
+          },
+          "hints": [
+            "The name says exactly what happened."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Archive",
+      "gist": "The function already reads the files of one folder. Let it call itself for every subfolder and add the results to its own.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Folders in folders are a natural case for recursion: a subfolder is the same problem again, only smaller."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@maze:~$ cat README.txt\nstudent@maze:~$ ls archive"
+        },
+        {
+          "type": "p",
+          "text": "The function `search` in the Code Sandbox reads the files of one folder. For subfolders it does nothing yet. Replace `pass` with a call of the function itself, and add what comes back to `found`."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Trust it",
+          "text": "Don't try to follow all the calls in your head. Assume that `search(path)` gives you the right list for the subfolder, and ask what is left to do in this one."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look into `archive` with `ls`",
+          "Draw the maze with `tree`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`search(path)` returns a list. `found += search(path)` adds it to yours.",
+          "Write that in place of `pass`, and run the program."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many files are in the archive, in all folders together?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3c13539980de61fff71e9d6e1bf9b7a0740f0c64f22ba0f0e3507aed762ebcb6"
+            ]
+          },
+          "hints": [
+            "Repair the program and read the first line of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Put the characters in order. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_****_*******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "880068f6a6758cadf347dd16820d272680f23357b17edb753f372a72d76928ad"
+            ]
+          },
+          "hints": [
+            "The function has to use the result of its own call.",
+            "`found += search(path)`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Recursion or Loop?",
+      "gist": "Everything recursive can be written as a loop. Use recursion where the data itself is nested, and a loop everywhere else.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Loop**: lists, counting, anything flat. Faster, and no limit from the stack.",
+            "**Recursion**: folders, trees, nested data, puzzles with branches. Shorter, and closer to how you think about the problem."
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Would you calculate the sum of a list with recursion?",
+          "answer": "You can, but a loop is clearer, and it survives a list with a million elements."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The same ideas in C, where you manage the memory yourself."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can find the base case of a recursive function.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

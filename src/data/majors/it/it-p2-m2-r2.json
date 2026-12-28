@@ -1,0 +1,576 @@
+{
+  "id": "it-p2-m2-r2",
+  "code": "IT 9",
+  "title": "Users, Groups & Permissions",
+  "subtitle": "Who may do what",
+  "description": "Read accounts and permissions on a Linux server, build a shared folder that works for a whole team, and find the script that anybody could turn against you.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Linux",
+    "Permissions",
+    "Users"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "srv-files",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-files, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-files\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\nlea:x:1001:1001:Lea,,,:/home/lea:/bin/bash\ntom:x:1002:1002:Tom,,,:/home/tom:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "group": "root:x:0:\nadm:x:4:student\nsudo:x:27:student\nstudent:x:1000:\nlea:x:1001:\ntom:x:1002:\ndevs:x:1010:lea\n",
+        "cron.d": {
+          "backup": "# every night at 02:00, as root\n0 2 * * * root /opt/backup/backup.sh\n"
+        }
+      },
+      "home": {
+        "student": {
+          "task.txt": "From: Lea\nWe need the folder /srv/project for the group \"devs\".\n - Tom has to be in the group too, only I am at the moment\n - everybody in the group may read, change and delete\n - new files must belong to the group automatically\n - nobody else may look inside\nA welcome note appears in the folder as soon as all of this is right.\n"
+        },
+        "lea": {},
+        "tom": {}
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "srv": {
+        "project": {
+          "plan.txt": "Milestone 1: January\n"
+        }
+      },
+      "opt": {
+        "backup": {
+          "backup.sh": "#!/bin/bash\ntar -czf /var/backups/srv.tar.gz /srv\n"
+        },
+        "tools": {
+          "hello.sh": "#!/bin/bash\necho hello\n"
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "modes": {
+      "/opt/backup/backup.sh": "-rwxrwxrwx",
+      "/opt/tools/hello.sh": "-rwxr-xr-x",
+      "/tmp": "drwxrwxrwt"
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "useradd": "TOOL = \"useradd\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "usermod": "TOOL = \"usermod\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "userdel": "TOOL = \"userdel\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "groupadd": "TOOL = \"groupadd\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "passwd": "TOOL = \"passwd\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "gpasswd": "TOOL = \"gpasswd\"\nimport os, re, sys\na = sys.argv[1:]\nif os.environ.get(\"USER\") != \"root\":\n    print(TOOL + \": Permission denied.\\n\" + TOOL + \": cannot lock /etc/passwd; try again later.\" if TOOL != \"passwd\" else \"passwd: You may only change your own password here. Use sudo for others.\")\n    raise SystemExit(1)\nP = [l for l in open(\"/etc/passwd\").read().split(\"\\n\") if l]\nG = [l for l in open(\"/etc/group\").read().split(\"\\n\") if l] if os.path.exists(\"/etc/group\") else []\ndef save():\n    with open(\"/etc/passwd\", \"w\") as f:\n        f.write(\"\\n\".join(P) + \"\\n\")\n    with open(\"/etc/group\", \"w\") as f:\n        f.write(\"\\n\".join(G) + \"\\n\")\ndef group(name):\n    return [i for i, l in enumerate(G) if l.split(\":\")[0] == name]\ndef join(user, names):\n    for g in names:\n        i = group(g)\n        if not i:\n            print(TOOL + \": group '\" + g + \"' does not exist\")\n            raise SystemExit(6)\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m]\n        if user not in members:\n            G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members + [user])\nopt, rest, i = {}, [], 0\nwhile i < len(a):\n    if a[i].startswith(\"-\"):\n        k = a[i]\n        takes = [c for c in k if c in \"GsdcgLn\"] and k not in (\"-L\", \"-U\", \"-l\", \"-d\") or k in (\"--groups\", \"--shell\")\n        if takes and i + 1 < len(a) and TOOL != \"gpasswd\":\n            opt[k] = a[i + 1]\n            i += 1\n        else:\n            opt[k] = \"\"\n    else:\n        rest.append(a[i])\n    i += 1\nif not rest:\n    print(\"Usage: \" + TOOL + \" [options] NAME\")\n    raise SystemExit(2)\nname = rest[-1] if TOOL != \"gpasswd\" else rest[0]\nhave = [i for i, l in enumerate(P) if l.split(\":\")[0] == name]\nids = [int(l.split(\":\")[2]) for l in P + G if l.split(\":\")[2].isdigit() and int(l.split(\":\")[2]) < 60000]\nnew = str(max([n for n in ids] + [999]) + 1)\nif TOOL == \"groupadd\":\n    if group(name):\n        print(\"groupadd: group '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    G.append(name + \":x:\" + new + \":\")\nelif TOOL == \"useradd\":\n    if have:\n        print(\"useradd: user '\" + name + \"' already exists\")\n        raise SystemExit(9)\n    shell = [opt[k] for k in opt if k in (\"-s\", \"--shell\")] or [\"/bin/sh\"]\n    P.append(name + \":x:\" + new + \":\" + new + \"::/home/\" + name + \":\" + shell[0])\n    G.append(name + \":x:\" + new + \":\")\n    if any(\"m\" in k for k in opt):\n        os.makedirs(\"/home/\" + name)\n    for k in opt:\n        if \"G\" in k or k == \"--groups\":\n            join(name, opt[k].split(\",\"))\nelif TOOL in (\"usermod\", \"userdel\", \"passwd\"):\n    if not have:\n        print(TOOL + \": user '\" + name + \"' does not exist\")\n        raise SystemExit(6)\n    p = P[have[0]].split(\":\")\n    if TOOL == \"userdel\":\n        P.pop(have[0])\n        G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G if l.split(\":\")[0] != name]\n    for k in opt:\n        if TOOL == \"usermod\" and \"G\" in k:\n            if \"a\" not in k:\n                G = [\":\".join(l.split(\":\")[:3]) + \":\" + \",\".join(m for m in l.split(\":\")[3].split(\",\") if m and m != name) for l in G]\n            join(name, opt[k].split(\",\"))\n        elif TOOL == \"usermod\" and k == \"-s\":\n            P[have[0]] = \":\".join(p[:6] + [opt[k]])\n        elif k in (\"-L\", \"-l\", \"-U\", \"-u\"):\n            P[have[0]] = \":\".join([p[0], \"!\" if k in (\"-L\", \"-l\") else \"x\"] + p[2:])\n            if TOOL == \"passwd\":\n                print(\"passwd: password expiry information changed.\")\n    if TOOL == \"passwd\" and not opt:\n        x, y = input(\"New password: \"), input(\"Retype new password: \")\n        print(\"passwd: password updated successfully\" if x == y else \"Sorry, passwords do not match.\")\nelif TOOL == \"gpasswd\":\n    user, g = (rest + [\"\"])[0], (rest + [\"\"])[1]\n    i = group(g)\n    if i:\n        members = [m for m in G[i[0]].split(\":\")[3].split(\",\") if m and m != user] + ([user] if \"-a\" in opt else [])\n        G[i[0]] = \":\".join(G[i[0]].split(\":\")[:3]) + \":\" + \",\".join(members)\n        print((\"Adding\" if \"-a\" in opt else \"Removing\") + \" user \" + user + (\" to\" if \"-a\" in opt else \" from\") + \" group \" + g)\nsave()\n",
+      "welcome-note": "open(\"/srv/project/welcome.txt\", \"w\").write(\"Welcome to the project, devs!\\nTHM{shared_with_the_team_only}\\n\")\n"
+    },
+    "cron": [
+      "[ \"$(stat -c \"%G %a\" /srv/project)\" = \"devs 2770\" ] && id -nG tom | grep -qw devs && id -nG lea | grep -qw devs && welcome-note"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Accounts",
+      "gist": "Every account has a number, and the system only cares about the number. Accounts for services have no login program, so that nobody can sign in with them.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Read `/etc/passwd` and create accounts",
+            "Translate permissions into numbers and back",
+            "Build a folder that a whole team can use",
+            "Find dangerous permissions"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Linux keeps its accounts in a plain text file. Each line has seven fields, separated by colons:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-files:~$ grep lea /etc/passwd"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "lea : x : 1001 : 1001 : Lea,,, : /home/lea : /bin/bash\nname  |   user   group  full     home        program that\n      |   number number name     folder      starts at login\n      password is in /etc/shadow"
+        },
+        {
+          "type": "p",
+          "text": "The **user number** (UID) is what counts. `root` has the number **0**, and whoever has 0 may do everything, whatever the name says. People start at 1000. Numbers below that belong to services."
+        },
+        {
+          "type": "p",
+          "text": "A web server or a database needs an account too, but nobody should ever sign in with it. That is why its last field holds a program that says goodbye at once."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Does"
+          ],
+          "rows": [
+            [
+              "`id tom`",
+              "shows number and groups"
+            ],
+            [
+              "`sudo useradd -m -s /bin/bash nina`",
+              "creates an account with a home folder"
+            ],
+            [
+              "`sudo passwd nina`",
+              "sets the password"
+            ],
+            [
+              "`sudo usermod -aG devs nina`",
+              "adds a group. Don't forget the **a**"
+            ],
+            [
+              "`sudo userdel -r nina`",
+              "removes account and home folder"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The forgotten a",
+          "text": "`usermod -G devs nina` without `-a` **replaces** all other groups. That is how administrators lock themselves out of `sudo`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You find a line `support:x:0:0::/home/support:/bin/bash`. Why does this worry you?",
+          "answer": "The user number is 0. This account is a second root with a harmless name."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the user number of tom?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f4b6f0900d0127b0552b03a0447599e9cad45b4ff27cffe1d72b5723e2549121"
+            ]
+          },
+          "hints": [
+            "`id tom`"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which program stands in the last field of accounts that nobody may sign in with? (full path)",
+          "kind": "answer",
+          "format": "/***/****/*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "400de40dc3075ed097cae9a6008b0fc9372eeb2932f4885775f61fcd50744169",
+              "c435c2572c78bc6f020edb730dc433f6188226c72a15957324c3cb72c4aa90ad",
+              "e46b8e8fab3d659f8d351ec7f2fcce784ac725878ae3559806ccf6b0bbfc9172"
+            ]
+          },
+          "hints": [
+            "Look at the line of `www-data` in `/etc/passwd`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Read, Write, Execute",
+      "gist": "Nine letters describe three groups of people with three rights each. As a number, reading counts 4, writing 2 and executing 1.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "-rwxr-x---  1  root  devs  812  report.sh\n │  │  │       │     └ group\n │  │  │       └ owner\n │  │  └ everybody else: nothing\n │  └ group: read and execute\n └ owner: read, write, execute",
+          "caption": "ls -l"
+        },
+        {
+          "type": "p",
+          "text": "For the short way of writing them, add up the numbers of each block: **r = 4, w = 2, x = 1**."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Letters",
+            "Sum",
+            "Typical for"
+          ],
+          "rows": [
+            [
+              "`rwx`",
+              "7",
+              "the owner of a program"
+            ],
+            [
+              "`rw-`",
+              "6",
+              "the owner of a text file"
+            ],
+            [
+              "`r-x`",
+              "5",
+              "a program for others"
+            ],
+            [
+              "`r--`",
+              "4",
+              "a file for others to read"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "So `rw-r--r--` is 644. You set it with `chmod 644 file`, or step by step: `chmod g+w file` gives the group the right to write."
+        },
+        {
+          "type": "p",
+          "text": "On a **folder** the letters mean something else: `r` lists the names, `x` lets you go through it, and `w` lets you create **and delete** files in it, no matter whom those files belong to."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Tom may not write to a file, but he deleted it. How?",
+          "answer": "Deleting changes the folder, not the file. He has the right to write in the folder."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Write `rwxr-x---` as a number.",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "13f95e5762e55753a138a2b55889f45fd513232b4c0ae64418a5fbbb490276a6"
+            ]
+          },
+          "hints": [
+            "4+2+1, then 4+1, then nothing."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "And `rw-rw-r--`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5b0b128481c20d7f8e59de6fce38e91403101a7c51be113716b8dcc411c51d55"
+            ]
+          },
+          "hints": [
+            "The middle block is the same as the first one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Special Bits and the umask",
+      "gist": "One extra bit makes new files inherit the group of the folder, another one stops people from deleting each other's files. The umask says which rights new files don't get.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three more bits stand in front of the nine:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bit",
+            "Number",
+            "On a folder"
+          ],
+          "rows": [
+            [
+              "set-group-ID (**setgid**)",
+              "2000",
+              "new files belong to the group of the **folder**"
+            ],
+            [
+              "**sticky**",
+              "1000",
+              "only the owner of a file may delete it"
+            ],
+            [
+              "set-user-ID (setuid)",
+              "4000",
+              "(only for programs: runs with the rights of its owner)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Without the first one, a shared folder is a constant annoyance: Lea creates a file, it belongs to Lea's own group, and Tom can't change it."
+        },
+        {
+          "type": "p",
+          "text": "`/tmp` is open to everybody. Its **t** at the end keeps people from deleting files of others:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-files:~$ ls -ld /tmp"
+        },
+        {
+          "type": "p",
+          "text": "What rights does a brand-new file have? Files start with 666 and folders with 777. The **umask** is taken away from that:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "umask 022:  file 644   folder 755     everybody may read\numask 027:  file ?     folder 750     others get nothing\numask 077:  file 600   folder 700     private"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is umask 022 a bad choice for a server with personnel files?",
+          "answer": "Every new file is readable for all accounts, also for a web server that an attacker has taken over."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which permissions does a new **file** get with umask 027? (number)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7f98c9d0ca931e3febd74bf98d1158a99de537b78b84cfdf4406fb888a610306"
+            ]
+          },
+          "hints": [
+            "Take 2 away from the middle 6, and everything from the last one."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which bit makes new files belong to the group of the folder?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b359325c2897ff8083d566b06f89c0aabfb780497bf740f95d7ac5decadba364",
+              "29a0c0d96801be20fc54168d3eb704ed47e6198f3d1805e7e570db110132572d",
+              "07d205b1e3fda8784b9f7ba942e83f8ff211de894161af8f3cc61a52b3cdd958",
+              "8324f58fb10678b35bd85b9b8f3d191ef64a2fb94d6c95720b6c4751d9aba92e"
+            ]
+          },
+          "hints": [
+            "It is the first row of the table."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which bit protects your files in `/tmp` from being deleted by others?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0e5619f4d4e1dac7c22fcaaf7ff102e81409aad2fb09af5fb62711772409dd67",
+              "ba8225bf9b860ded98e3d4eda6ed627a0f267e17f13050b7352950ceb441d135",
+              "099a4cb8e7389311a23c9354f62ea05b2b68e1d01061f32f98db42a29febbc5e"
+            ]
+          },
+          "hints": [
+            "Its letter is t."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: A Folder for the Team",
+      "gist": "Put both people into the group, hand the folder to the group, and set the permissions so that new files inherit it and nobody else gets in.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-files:~$ cat task.txt\nstudent@srv-files:~$ ls -ld /srv/project\nstudent@srv-files:~$ getent group devs"
+        },
+        {
+          "type": "p",
+          "text": "You may use `sudo` for everything here. Check your work as a real user would, for example with `sudo -u tom touch /srv/project/test`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `task.txt`",
+          "Add Tom to the group with `usermod`",
+          "Change the group of the folder with `chgrp`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sudo usermod -aG devs tom`",
+          "`sudo chgrp devs /srv/project`",
+          "Owner and group get everything, others nothing. Put the special bit in front: four digits in total.",
+          "You are not in the group yourself. Read the note with `sudo` or as Lea."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which number does the group devs have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "069016de08ef053087eb7fc512b7f6d0cd7e92cb233fe180faee73b672d15e1f"
+            ]
+          },
+          "hints": [
+            "`getent group devs` shows it in the third field."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Fulfil all four wishes and read the welcome note. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_****_***_****_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c6b2887b84a33b0f761702f9a20209ebf7bd3d54606537e8a4f75c73aac18986"
+            ]
+          },
+          "hints": [
+            "`ls -ld /srv/project` should show `drwxrws---` and the group devs.",
+            "`sudo chmod 2770 /srv/project`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Dangerous Permissions",
+      "gist": "A file that anybody may change becomes dangerous when a powerful account runs it. Search for such files regularly.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Many break-ins don't need a clever trick. After the first small account, attackers simply look for a mistake in the permissions. You can look for the same mistakes first:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-files:~$ find / -type f -perm -o+w 2>/dev/null\nstudent@srv-files:~$ cat /etc/cron.d/backup"
+        },
+        {
+          "type": "p",
+          "text": "The first command lists every file that **everybody** may change. The second shows what root runs by itself at night."
+        },
+        {
+          "type": "p",
+          "text": "Put the two together. If anybody can change a script that root runs, then anybody can give orders to root."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The rule",
+          "text": "A program must never be writable for people with fewer rights than the account that runs it. The same goes for every folder on the way to it."
+        },
+        {
+          "type": "p",
+          "text": "More places worth a look: programs with the setuid bit (`find / -perm -4000`), private keys that others can read, and old accounts that still work."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Someone \"solves\" every problem with `chmod -R 777`. What do you say?",
+          "answer": "Now every account can change everything, including programs and keys. The right question is: who needs which right? Then set the group, not the whole world."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Programs that run without anybody watching: packages and services."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which script can everybody change although root runs it every night? (full path)",
+          "kind": "answer",
+          "format": "/***/******/******.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ef7f7f226016a24144ab10e384afe1bed11e8bb45417121aa68e00391a8c8114"
+            ]
+          },
+          "hints": [
+            "Compare the outputs of the two commands."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Only root should read, change and run it. Which number do you give to `chmod`?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9179cd5270e1a55cca7b5f94c67f288d1cf77b15f97bc4d85c3ca857a4030054",
+              "e5b2651f074e47c684e2602c4e2ae45206a7b3f4f4011fee81a4a82aea87fb2b"
+            ]
+          },
+          "hints": [
+            "Everything for the owner, nothing for the rest."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I built a shared folder and found a dangerous script.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

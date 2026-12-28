@@ -4,13 +4,11 @@ import { ArrowUp, Bot, Paperclip, Settings, Square, TriangleExclamationPoint, X 
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { useApp } from '../app/context'
 import { Rich } from '../components/ui'
-import { FREE_AI_MESSAGES_PER_DAY } from '../config/economy'
 import { getTrack } from '../data/majors'
 import { guardReply } from '../lib/ai/guard'
 import { offlineReply } from '../lib/ai/hints'
 import { chat, providerLabel, readProviderConfig, type ChatMessage } from '../lib/ai/providers'
 import { buildSystemPrompt, composeUserMessage, type TutorContext } from '../lib/ai/tutor'
-import * as repo from '../lib/db/repo'
 import type { RoomContent, Task } from '../types/content'
 import { CopyButton } from './Blocks'
 import { getConversation, nextMessageId, type Message } from './conversations'
@@ -100,18 +98,13 @@ export function AiTutor({
   const [input, setInput] = useState('')
   const [attachment, setAttachment] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const [used, setUsed] = useState(0)
   const abort = useRef<AbortController | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
 
   const cfg = readProviderConfig(app.settings)
-  const remaining = app.isPro ? Infinity : Math.max(0, FREE_AI_MESSAGES_PER_DAY - used)
-  const online = cfg.provider !== 'off' && remaining > 0
+  const online = cfg.provider !== 'off'
 
-  useEffect(() => {
-    void repo.getAiUsage(app.db, app.today).then(setUsed)
-  }, [app.db, app.today])
   useEffect(() => () => abort.current?.abort(), [])
   useEffect(() => {
     if (request?.selection) setAttachment(request.selection)
@@ -165,8 +158,6 @@ export function AiTutor({
       setPending(true)
       try {
         reply = await chat(cfg, buildSystemPrompt(ctx), history, control.signal)
-        await repo.incrementAiUsage(app.db, app.today)
-        setUsed((n) => n + 1)
       } catch (e) {
         if (control.signal.aborted) {
           setPending(false)
@@ -177,10 +168,11 @@ export function AiTutor({
       }
       setPending(false)
     }
-    const guarded = await guardReply(
-      reply ?? offlineReply(text, ctx, conversation.offline),
-      room.tasks.flatMap((t) => t.questions).filter((q) => !solved.has(q.id)),
-    )
+    // The offline tutor only says what ships with the app, and the tests check that for answers.
+    const guarded =
+      reply === null
+        ? { text: offlineReply(text, ctx, conversation.offline), redactions: 0 }
+        : await guardReply(reply, room.tasks.flatMap((t) => t.questions).filter((q) => !solved.has(q.id)))
     push({ role: 'assistant', text: guarded.text, problem, hidden: guarded.redactions > 0 })
   }
 
@@ -322,17 +314,8 @@ export function AiTutor({
         <p className="mt-2 text-xs leading-relaxed text-ink-mute">
           {cfg.provider === 'off' ? (
             <>These are offline hints. For open conversation, {toSettings('connect Claude, OpenAI or Ollama')}.</>
-          ) : app.isPro ? (
-            'AI replies can be wrong. Check them in the lab.'
-          ) : remaining > 0 ? (
-            `${remaining} of ${FREE_AI_MESSAGES_PER_DAY} AI messages left today. Offline hints never run out.`
           ) : (
-            <>
-              Today's AI messages are used up, so these are offline hints.{' '}
-              <button type="button" onClick={() => app.openUpgrade('unlimited AI tutoring')} className="text-tool hover:underline">
-                Go unlimited
-              </button>
-            </>
+            'AI replies can be wrong. Check them in the lab.'
           )}
         </p>
       </div>

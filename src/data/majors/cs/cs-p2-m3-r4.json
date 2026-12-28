@@ -1,0 +1,419 @@
+{
+  "id": "cs-p2-m3-r4",
+  "code": "CS 15",
+  "title": "Graphs: Representations & Traversal",
+  "subtitle": "Finding a way through anything",
+  "description": "Store a graph so that a program can use it, then explore it in waves or in depth. At the end your code finds the shortest way through a maze and reads what is written along it.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Data structures",
+    "Graphs",
+    "BFS"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "maze-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to maze-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "maze-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "maze.txt   # is a wall, @ is the start, $ is the exit\n           Letters lie on the floor. Only those on the shortest way matter.\nfriends.txt   who knows whom\n",
+          "maze.txt": "#########################################\n#@#..x#xx.#x..f.i.r.#vg.i.n.d.s.#.e._.s.#\n#T###j#.#_#.#_#####s###f#######_#h#####h#\n#.H.#.y.#.n.#.h.#j#.t._.#wkbx.#.t.#q..#.#\n###M###########t#.#########v#.#####e###o#\n#.#.{.b.r.e.a.d.#...y..m.c..#f#..b.k#.r.#\n#.###############o###.#######.###v#t#t###\n#...#.ln.of..q#...#wv.#h#...#h#eoj#.#.e.#\n#.###.#####i###.###.###o#_#c#s#.#######s#\n#..hbvyr#.e.#..v#...#p.k.j#ojo#s#..sca#.#\n#########x###.###z#####.#######_#.#w###t#\n#po...o.qb#fd.#.d.#.z.#._x.f....#h#j.x#.#\n#.#########.###y###_#.#####.#####i###.#}#\n#..z#hgh...s#.#.#.._#...#vuf#._k..#h#.#.#\n#.#.#o#######u#.#.#####t#####v#####y#c#.#\n#x#fuy.wahs.t.#.eo..af#..fs..c.n..ez#..$#\n#########################################\n",
+          "friends.txt": "mia: tom lena\ntom: mia paul\nlena: mia sara\npaul: tom ivan\nsara: lena ivan\nivan: paul sara olga\nolga: ivan\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "starter": "maze = open(\"maze.txt\").read().split(\"\\n\")\nstart, goal = (1, 1), (39, 15)          # column, row\n\ncame = {start: None}                    # where did we come from?\nqueue = [start]\nwhile queue:\n    x, y = queue.pop(0)\n    for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n        pass    # TODO: if n is no wall and not in came yet: remember (x, y) for it, and add it to the queue\n\nway = []\nat = goal\nwhile at and at in came:\n    way.append(at)\n    at = came[at]\nway.reverse()\nprint(len(way) - 1, \"steps\")\nprint(\"\".join(maze[y][x] for x, y in way if maze[y][x] not in \".@$\"))\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Storing a Graph",
+      "gist": "You can store the neighbours of each point, or a table of all pairs. The first saves space, and the second answers \"is there an edge\" at once.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Store a graph as a list or as a matrix",
+            "Explore a graph in waves with a queue",
+            "Explore it in depth with a stack",
+            "Find and rebuild the shortest way"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "How do you put points and lines into a program? Two ways:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Adjacency list",
+            "Adjacency matrix"
+          ],
+          "rows": [
+            [
+              "Stores",
+              "the neighbours of each vertex",
+              "0 or 1 for every pair"
+            ],
+            [
+              "Space",
+              "vertices + edges",
+              "vertices²"
+            ],
+            [
+              "\"Is A next to B?\"",
+              "search the list of A",
+              "one look"
+            ],
+            [
+              "Good for",
+              "most real graphs",
+              "small, dense graphs"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In Python a dictionary of lists does the job:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "graph = {\"mia\": [\"tom\", \"lena\"], \"tom\": [\"mia\", \"paul\"]}"
+        },
+        {
+          "type": "p",
+          "text": "Real graphs have few edges per vertex. A social network with a million people would need a matrix with a million million entries, nearly all of them 0."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@maze-lab:~$ cat friends.txt"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In an undirected graph, what is special about the matrix?",
+          "answer": "It is symmetric: if A is next to B, then B is next to A. Half of it is enough."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many entries does the matrix of a graph with 1,000 vertices have?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f4ee6a3f4e847083ff13f03566faafb476c351d2f91d81cca83cf79711d36f41",
+              "8a5d3f3b0dfd5089afcc993a2c523bd8477edd31fb44e635c82fd14d6b0fcf64",
+              "5462a291079a80425519a8b151c690c80acc3680c953315df14a6a05aee93dab",
+              "f21d4e2380bd000b1eec8609d6fae8f9bdad866c7fbc0a8aa31febfe2209621d"
+            ]
+          },
+          "hints": [
+            "1,000 × 1,000."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which of the two wastes most of its space on a road network?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f8ecb9795533ac9c57cf01b79c926b689d0d05d82858632200315befcec917c8",
+              "f7e46000af56ae981410a15192e53204c12d530e5e2887e19d751b2467cb34e6",
+              "f0296d767008099bdfdbe9875112961228aad1de751f53d699187fa5937b1bd4",
+              "09a2eb777b072a2b0f75cefd547b49d1b10cae253bb5f9438dceeec902d8668d"
+            ]
+          },
+          "hints": [
+            "Each crossing has only three or four neighbours, and all other entries would be 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "In Waves: Breadth-First Search",
+      "gist": "Breadth-first search visits all neighbours first, then their neighbours. That is why it finds the way with the fewest steps.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Throw a stone into water: the wave reaches everything at distance 1, then everything at distance 2. **Breadth-first search**, BFS, explores a graph like that."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "queue ← [start],  seen ← {start}\nwhile queue isn't empty:\n    x ← take the FIRST element out of the queue\n    for each neighbour n of x:\n        if n is not in seen:\n            add n to seen and to the END of the queue"
+        },
+        {
+          "type": "p",
+          "text": "Because the wave grows evenly, the first time you reach a vertex you came by a way with the **fewest edges**. Write down for each vertex where you came from, and you can walk back from the goal to the start."
+        },
+        {
+          "type": "p",
+          "text": "The set `seen` is essential. Without it the search runs around in every cycle for ever."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Start at mia in `friends.txt`. Who is reached in the second wave?",
+          "answer": "paul and sara. The first wave is tom and lena, and their new neighbours are paul and sara."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many steps is olga away from mia?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d9562ed78fe834f700cc5304fcf4f3c1300d8a603322a37b9cdedf321a470712",
+              "6bf857642ffcaed5bcd53a5f6b560ae9697010bc351c3ea94baafe99870a35f6"
+            ]
+          },
+          "hints": [
+            "mia, tom, paul, ivan, olga."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which data structure does BFS need?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c8175549b683c619a5efa7a7556c20ecf5c8820fd829b01ba44ade105adc7620",
+              "8ff3df997decff9ea3384966f9ea115ab5e5d40ea9b24c071815c6eb756ea401"
+            ]
+          },
+          "hints": [
+            "First in, first out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Into the Depths: Depth-First Search",
+      "gist": "Depth-first search follows one way to its end before it tries the next. It uses a stack or recursion, and it is good at finding cycles and connected parts.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Depth-first search**, DFS, walks like you would in a real maze: always further, and at a dead end back to the last junction. Replace the queue with a **stack**, or let recursion do it:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def visit(x):\n    seen.add(x)\n    for n in graph[x]:\n        if n not in seen:\n            visit(n)"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "BFS",
+            "DFS"
+          ],
+          "rows": [
+            [
+              "Uses",
+              "queue",
+              "stack or recursion"
+            ],
+            [
+              "Finds",
+              "shortest way",
+              "some way"
+            ],
+            [
+              "Good for",
+              "distances, \"nearest\"",
+              "cycles, connected parts, orders"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Both visit each vertex and each edge once, so the work grows with V + E."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A web crawler explores links with BFS or DFS. A worm spreads like BFS, wave after wave. And defenders draw the rights in a company as a graph: \"how many steps from this account to the administrator?\" is a shortest path."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How do you find out with DFS whether a network is connected?",
+          "answer": "Start anywhere and count what you have seen. If it is fewer than all vertices, some part can't be reached."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "You want the way with the fewest changes on an underground map. BFS or DFS?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "10272e8008a7516a5373838b4f670ab7b70e408fdccd9d7a0c7da556330d0283",
+              "9724907c418958f7977ba5c4c2f7d1a9f40b6f172a71a793b50eaec7e10ba23d"
+            ]
+          },
+          "hints": [
+            "Which one finds the shortest way?"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What do both searches need so that they don't run in circles? A set of vertices that were already ...",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3d77cac92c095e64cad00679ab835f610e82fcf85a437d828f6f8bbe399c1bb5",
+              "b65872f14c140a3dbd1657d6eb1569232c4b51627999d204d950d0708da910f1"
+            ]
+          },
+          "hints": [
+            "Look at the pseudocode."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Through the Maze",
+      "gist": "Every floor tile is a vertex, and tiles next to each other are connected. Finish the search, walk back from the exit, and read the letters on the way.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody wrote down the edges here, and you don't need them: each floor tile is a vertex, and its neighbours are the tiles above, below, left and right that aren't walls."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@maze-lab:~$ cat maze.txt"
+        },
+        {
+          "type": "p",
+          "text": "Letters lie all over the floor, and most of them are decoys. Only those on the **shortest** way from `@` to `$` form a text. The Code Sandbox has a BFS with one gap in the middle."
+        },
+        {
+          "type": "p",
+          "text": "Now replace `queue.pop(0)` with `queue.pop()` and run it again. The search takes the **last** element first, and you have DFS. In this maze the result is the same, because there is only one way. With several ways it could be a long detour."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What would you change if the tiles had different costs, such as mud and road?",
+          "answer": "Always take the vertex with the lowest total cost so far instead of the first one: a priority queue instead of a queue. That is Dijkstra's algorithm."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The tools around the code. First, Git."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Look at `maze.txt`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The missing lines: `if maze[n[1]][n[0]] != \"#\" and n not in came:` and, indented, `came[n] = (x, y)` and `queue.append(n)`.",
+          "The program then walks back from the exit through `came`, and turns the list around."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many steps does the shortest way have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "61850377085debddb04592c518dc581d4c158151bbc866b036f5fa33031d59a0"
+            ]
+          },
+          "hints": [
+            "Fill the gap and read the first line of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is written along the way? Enter the flag.",
+          "kind": "flag",
+          "format": "THM{*******_*****_*****_***_********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9a071cfd841df89885e0c5e935ddc1a97d2fdcd193dff5790bd0949870780b76"
+            ]
+          },
+          "hints": [
+            "A tile is `maze[row][column]`, so the second number of the pair comes first."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "I can explain why BFS finds the shortest way.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

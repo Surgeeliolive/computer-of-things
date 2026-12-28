@@ -5,14 +5,16 @@ import {
   PyBytes,
   PyDict,
   PyDictView,
-  PyException,
   PyExc,
+  PyException,
+  PyInstance,
   PyIterator,
   PyList,
   PyObject,
   PyRange,
   PySet,
   PyTuple,
+  dunder,
   isInt,
   isNumeric,
   pyEquals,
@@ -21,6 +23,7 @@ import {
   toNum,
   typeName,
   type PyValue,
+  truthy,
 } from './values'
 
 /** Biggest sequence the sandbox will build (keeps a typo like "a" * 10**12 from freezing the app). */
@@ -242,11 +245,32 @@ export function iterate(v: PyValue): Iterator<PyValue> {
   if (v instanceof PySet) return v.items()[Symbol.iterator]()
   if (v instanceof PyBytes) return bytesIter(v)
   if (v instanceof PyIterator) return v.it
+  if (v instanceof PyInstance) {
+    const it = dunder(v, '__iter__')
+    if (it instanceof PyInstance) return instanceIter(it)
+    if (it !== undefined) return iterate(it)
+    if (v.cls.find('__next__') !== undefined) return instanceIter(v)
+  }
   if (v instanceof PyObject) {
     const it = v.attrs.get('__iter__')
     if (it instanceof PyBuiltin) return iterate(it.fn([], new Map()))
   }
   err('TypeError', `'${typeName(v)}' object is not iterable`)
+}
+
+/** An object with __next__, which ends by raising StopIteration. */
+function* instanceIter(it: PyInstance): Generator<PyValue> {
+  for (;;) {
+    let v: PyValue | undefined
+    try {
+      v = dunder(it, '__next__')
+    } catch (e) {
+      if (e instanceof PyException && e.pyType === 'StopIteration') return
+      throw e
+    }
+    if (v === undefined) err('TypeError', `iter() returned non-iterator of type '${typeName(it)}'`)
+    yield v
+  }
 }
 
 /** Collects an iterable into a fresh array (never aliased with the source). */
@@ -263,6 +287,8 @@ export function materialize(v: PyValue): PyValue[] {
 }
 
 export function pyLen(v: PyValue): number {
+  const own = dunder(v, '__len__')
+  if (own !== undefined) return asInt(own, '__len__')
   if (typeof v === 'string') return strLen(v)
   if (v instanceof PyList || v instanceof PyTuple) return v.items.length
   if (v instanceof PyDict) return v.map.size
@@ -278,6 +304,10 @@ export function pyLen(v: PyValue): number {
 }
 
 export function contains(container: PyValue, item: PyValue): boolean {
+  if (container instanceof PyInstance) {
+    const own = dunder(container, '__contains__', item)
+    return own === undefined ? materialize(container).some((x) => pyEquals(x, item)) : truthy(own)
+  }
   if (typeof container === 'string') {
     if (typeof item !== 'string') err('TypeError', `'in <string>' requires string as left operand, not ${typeName(item)}`)
     return container.includes(item)
@@ -429,7 +459,14 @@ function isSequence(v: PyValue): boolean {
   return typeof v === 'string' || v instanceof PyList || v instanceof PyTuple || v instanceof PyBytes
 }
 
+const OPERATOR_METHODS: Record<string, string> = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'truediv', '//': 'floordiv', '%': 'mod', '**': 'pow', '&': 'and', '|': 'or', '^': 'xor', '<<': 'lshift', '>>': 'rshift', '@': 'matmul' }
+
 export function binop(op: string, a: PyValue, b: PyValue): PyValue {
+  if (a instanceof PyInstance || b instanceof PyInstance) {
+    let own = dunder(a, `__${OPERATOR_METHODS[op]}__`, b)
+    if (own === undefined) own = dunder(b, `__r${OPERATOR_METHODS[op]}__`, a)
+    if (own !== undefined) return own
+  }
   if (isNumeric(a) && isNumeric(b)) {
     if (typeof a === 'number' || typeof b === 'number') return floatOp(op, toNum(a), toNum(b), a, b)
     return intOp(op, toBig(a), toBig(b))
@@ -496,6 +533,8 @@ export function binop(op: string, a: PyValue, b: PyValue): PyValue {
 }
 
 export function unaryop(op: string, v: PyValue): PyValue {
+  const own = dunder(v, op === '-' ? '__neg__' : op === '+' ? '__pos__' : '__invert__')
+  if (own !== undefined) return own
   if (op === '-') {
     if (typeof v === 'number') return -v
     if (isInt(v)) return -toBig(v)
@@ -510,6 +549,17 @@ export function unaryop(op: string, v: PyValue): PyValue {
 
 /** Ordering for <, <=, >, >= and sorting. NaN result means "unordered" (every comparison is False). */
 export function order(a: PyValue, b: PyValue, op = '<'): number {
+  if (a instanceof PyInstance || b instanceof PyInstance) {
+    let less = dunder(a, '__lt__', b)
+    if (less === undefined) less = dunder(b, '__gt__', a)
+    if (less !== undefined) {
+      if (truthy(less)) return -1
+      return pyEquals(a, b) ? 0 : 1
+    }
+    let more = dunder(a, '__gt__', b)
+    if (more === undefined) more = dunder(b, '__lt__', a)
+    if (more !== undefined) return truthy(more) ? 1 : pyEquals(a, b) ? 0 : -1
+  }
   if (isNumeric(a) && isNumeric(b)) {
     if (typeof a === 'number' || typeof b === 'number') {
       const x = toNum(a)
@@ -676,6 +726,8 @@ export function delSlice(obj: PyValue, lo: PyValue, hi: PyValue, step: PyValue) 
 }
 
 export function getItem(obj: PyValue, key: PyValue): PyValue {
+  const own = dunder(obj, '__getitem__', key)
+  if (own !== undefined) return own
   if (obj instanceof PyList) return obj.items[normIndex(indexNumber(key, 'list'), obj.items.length, 'list')]
   if (obj instanceof PyTuple) return obj.items[normIndex(indexNumber(key, 'tuple'), obj.items.length, 'tuple')]
   if (typeof obj === 'string') {
@@ -684,7 +736,7 @@ export function getItem(obj: PyValue, key: PyValue): PyValue {
   }
   if (obj instanceof PyDict) {
     const v = obj.get(key)
-    if (v === undefined) keyError(key)
+    if (v === undefined) return obj.missing ? obj.missing(key) : keyError(key)
     return v
   }
   if (obj instanceof PyBytes) return BigInt(obj.data[normIndex(indexNumber(key, 'byte'), obj.data.length, 'index')])
@@ -697,6 +749,7 @@ export function getItem(obj: PyValue, key: PyValue): PyValue {
 }
 
 export function setItem(obj: PyValue, key: PyValue, value: PyValue) {
+  if (dunder(obj, '__setitem__', key, value) !== undefined) return
   if (obj instanceof PyList) {
     obj.items[normIndex(indexNumber(key, 'list'), obj.items.length, 'list assignment')] = value
     return
@@ -709,6 +762,7 @@ export function setItem(obj: PyValue, key: PyValue, value: PyValue) {
 }
 
 export function delItem(obj: PyValue, key: PyValue) {
+  if (dunder(obj, '__delitem__', key) !== undefined) return
   if (obj instanceof PyList) {
     obj.items.splice(normIndex(indexNumber(key, 'list'), obj.items.length, 'list assignment'), 1)
     return

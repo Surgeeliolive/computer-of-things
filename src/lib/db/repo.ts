@@ -1,6 +1,7 @@
 // All SQL lives here. Every function takes the driver so it works on desktop and in the browser.
-import type { Pace, Tier, TrackId } from '../../types/content'
-import type { MoveAction } from '../../config/economy'
+// Version 1.0.0 had a paid plan and daily limits. The app has neither now, but their columns and tables
+// (tier, license_*, daily_moves, move_events, ai_usage) stay: a migration that has shipped can't change.
+import type { Pace, TrackId } from '../../types/content'
 import type { StreakState } from '../gamification'
 import type { DbDriver, SqlValue } from './types'
 
@@ -15,10 +16,6 @@ export interface UserRow {
   display_name: string
   active_track: TrackId | null
   pace: Pace
-  tier: Tier
-  license_key: string | null
-  license_holder: string | null
-  license_expires_at: string | null
   total_xp: number
   onboarded: number
   created_at: string
@@ -35,10 +32,6 @@ const USER_COLUMNS = [
   'display_name',
   'active_track',
   'pace',
-  'tier',
-  'license_key',
-  'license_holder',
-  'license_expires_at',
   'onboarded',
 ] as const
 export type UserPatch = Partial<Pick<UserRow, (typeof USER_COLUMNS)[number]>>
@@ -78,7 +71,6 @@ export interface RoomSeedRow {
   kind: string
   est_minutes: number
   xp_reward: number
-  tier: Tier
   playable: number
   sort_order: number
 }
@@ -92,14 +84,14 @@ export async function seedRooms(db: DbDriver, rows: RoomSeedRow[], fingerprint: 
   const current = await db.select<{ value: string }>("SELECT value FROM settings WHERE key = 'curriculum_fingerprint'")
   if (current[0]?.value === fingerprint) return false
 
-  const columns = ['id', 'track', 'phase', 'module_id', 'title', 'difficulty', 'kind', 'est_minutes', 'xp_reward', 'tier', 'playable', 'sort_order'] as const
+  const columns = ['id', 'track', 'phase', 'module_id', 'title', 'difficulty', 'kind', 'est_minutes', 'xp_reward', 'playable', 'sort_order'] as const
   const chunkSize = 40
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize)
-    const placeholders = chunk.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ')
+    const placeholders = chunk.map(() => `(${columns.map(() => '?').join(', ')}, 'free')`).join(', ')
     const values = chunk.flatMap((r) => columns.map((c) => r[c] as SqlValue))
     await db.execute(
-      `INSERT INTO rooms (${columns.join(', ')}) VALUES ${placeholders}
+      `INSERT INTO rooms (${columns.join(', ')}, tier) VALUES ${placeholders}
        ON CONFLICT(id) DO UPDATE SET
          track = excluded.track, phase = excluded.phase, module_id = excluded.module_id,
          title = excluded.title, difficulty = excluded.difficulty, kind = excluded.kind,
@@ -115,38 +107,6 @@ export async function seedRooms(db: DbDriver, rows: RoomSeedRow[], fingerprint: 
   )
   await setSetting(db, 'curriculum_fingerprint', fingerprint)
   return true
-}
-
-/* ------------------------------------------------------------------ */
-/* Daily moves                                                         */
-/* ------------------------------------------------------------------ */
-
-export async function getMovesUsed(db: DbDriver, day: string): Promise<number> {
-  const rows = await db.select<{ moves_used: number }>(
-    'SELECT moves_used FROM daily_moves WHERE user_id = ? AND day = ?',
-    [USER_ID, day],
-  )
-  return Number(rows[0]?.moves_used ?? 0)
-}
-
-export async function hasMoveEvent(db: DbDriver, day: string, action: MoveAction, ref: string): Promise<boolean> {
-  const rows = await db.select<{ n: number }>(
-    'SELECT COUNT(*) AS n FROM move_events WHERE user_id = ? AND day = ? AND action = ? AND ref = ?',
-    [USER_ID, day, action, ref],
-  )
-  return Number(rows[0]?.n ?? 0) > 0
-}
-
-/** Logs a move-costing action. `cost` is 0 for Pro learners (still logged for analytics). */
-export async function recordMove(db: DbDriver, day: string, action: MoveAction, ref: string, cost: number): Promise<void> {
-  await db.execute('INSERT INTO move_events (user_id, day, action, ref, cost) VALUES (?, ?, ?, ?, ?)', [USER_ID, day, action, ref, cost])
-  if (cost > 0) {
-    await db.execute(
-      `INSERT INTO daily_moves (user_id, day, moves_used) VALUES (?, ?, ?)
-       ON CONFLICT(user_id, day) DO UPDATE SET moves_used = moves_used + excluded.moves_used, updated_at = datetime('now')`,
-      [USER_ID, day, cost],
-    )
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -348,36 +308,13 @@ export async function getLatestMatcherResult(db: DbDriver): Promise<MatcherResul
 }
 
 /* ------------------------------------------------------------------ */
-/* AI tutor usage                                                      */
-/* ------------------------------------------------------------------ */
-
-export async function getAiUsage(db: DbDriver, day: string): Promise<number> {
-  const rows = await db.select<{ messages: number }>('SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?', [USER_ID, day])
-  return Number(rows[0]?.messages ?? 0)
-}
-
-export async function incrementAiUsage(db: DbDriver, day: string): Promise<void> {
-  await db.execute(
-    `INSERT INTO ai_usage (user_id, day, messages) VALUES (?, ?, 1)
-     ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + 1`,
-    [USER_ID, day],
-  )
-}
-
-/* ------------------------------------------------------------------ */
 /* Danger zone                                                         */
 /* ------------------------------------------------------------------ */
 
-/**
- * Wipes learning progress but keeps the profile name, license and AI settings. What was used up
- * today stays counted, or resetting would be a way to get more daily moves.
- */
-export async function resetProgress(db: DbDriver, today: string): Promise<void> {
-  for (const table of ['progress', 'task_unlocks', 'room_progress', 'activity_days', 'matcher_results']) {
+/** Wipes learning progress but keeps the profile name and AI settings. */
+export async function resetProgress(db: DbDriver): Promise<void> {
+  for (const table of ['progress', 'task_unlocks', 'room_progress', 'activity_days', 'matcher_results', 'daily_moves', 'move_events', 'ai_usage']) {
     await db.execute(`DELETE FROM ${table} WHERE user_id = ?`, [USER_ID])
-  }
-  for (const table of ['daily_moves', 'move_events', 'ai_usage']) {
-    await db.execute(`DELETE FROM ${table} WHERE user_id = ? AND day <> ?`, [USER_ID, today])
   }
   await db.execute('UPDATE streaks SET current_streak = 0, longest_streak = 0, last_active_day = NULL WHERE user_id = ?', [USER_ID])
   await db.execute("UPDATE users SET total_xp = 0, active_track = NULL, onboarded = 0, updated_at = datetime('now') WHERE id = ?", [USER_ID])

@@ -1,0 +1,581 @@
+{
+  "id": "it-p2-m2-r3",
+  "code": "IT 10",
+  "title": "Packages, Services & systemd",
+  "subtitle": "Programs that run by themselves",
+  "description": "Install and update software from trusted sources, understand how systemd starts and watches services, and bring one back to life that refuses to start.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Linux",
+    "systemd",
+    "Packages"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "srv-app",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to srv-app, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "srv-app\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\ninventory:x:1001:1001:Inventory,,,:/home/inventory:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n",
+        "inventory.conf": "# inventory 2.4\ndata=/opt/inventory/data\nport=80\n",
+        "systemd": {
+          "system": {
+            "inventory.service": "[Unit]\nDescription=Inventory of the warehouse\nAfter=network.target\n\n[Service]\nUser=inventry\nExecStart=/opt/inventory/bin/inventoryd --config /etc/inventory.conf\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n",
+            "backup.timer": "[Unit]\nDescription=Nightly backup\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n"
+          }
+        }
+      },
+      "home": {
+        "student": {
+          "ticket.txt": "Since the restart this morning the inventory page is empty.\nThe program is called \"inventory\" and has its own account of the same name.\nThe web server expects it on port 8080.\nPlease make sure that it survives the next restart, too.\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "opt": {
+        "inventory": {
+          "bin": {
+            "inventoryd": "ELF (binary data)"
+          },
+          "data": {
+            "stock.db": "binary data"
+          }
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "tools": {
+      "systemctl": "TOOL = \"systemctl\"\nimport os, re, sys\nUNITS = {'ssh.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'OpenBSD Secure Shell server', 'pid': 702}, 'cron.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'Regular background program processing daemon', 'pid': 655}, 'nginx.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'A high performance web server', 'pid': 811}, 'inventory.service': {'active': 'failed', 'enabled': 'disabled', 'pid': 2290, 'ok': ['reading /etc/inventory.conf', 'listening on port 8080', 'licence THM{active_running_enabled} accepted']}, 'backup.timer': {'active': 'active', 'enabled': 'enabled', 'desc': 'Nightly backup', 'next': '*-*-* 02:00:00'}}\nJOURNAL = [('Dec 03 07:58:01', 'ssh.service', '702', 'info', 'Server listening on 0.0.0.0 port 22.'), ('Dec 03 07:58:02', 'nginx.service', '811', 'info', 'Started nginx.service - A high performance web server.'), ('Dec 03 07:58:04', 'inventory.service', '0', 'err', 'Failed to determine user credentials: No such process (user inventry)'), ('Dec 03 07:58:04', 'inventory.service', '0', 'err', \"inventory.service: Failed with result 'exit-code'.\")]\nRULES = [('inventory.service', '/etc/inventory.conf', '(?m)^port=8080\\\\s*$', 'cannot listen on port 80: Permission denied (ports below 1024 are for root only)')]\nHOST = 'srv-app'\nNOW = \"Dec 01 10:15:0\"\nSTATE = \"/tmp/.systemd\"\ndef load():\n    out = {}\n    if os.path.exists(STATE):\n        for l in open(STATE).read().split(\"\\n\"):\n            if l:\n                k, _, v = l.partition(\"=\")\n                out[k] = v\n    return out\nnow = load()\ndef save():\n    with open(STATE, \"w\") as f:\n        f.write(\"\".join(k + \"=\" + now[k] + \"\\n\" for k in now))\ndef entries():\n    rows = [tuple(e) for e in JOURNAL]\n    if os.path.exists(\"/tmp/.journal\"):\n        rows += [tuple(l.split(\"\\t\")) for l in open(\"/tmp/.journal\").read().split(\"\\n\") if l]\n    return rows\ndef note(unit, prio, text):\n    with open(\"/tmp/.journal\", \"a\") as f:\n        f.write(\"\\t\".join([NOW + str(len(entries()) % 10), unit, \"\", prio, text]) + \"\\n\")\ndef file(u):\n    for d in (\"/etc/systemd/system/\", \"/lib/systemd/system/\"):\n        if os.path.exists(d + u):\n            return d + u\n    return \"\"\ndef field(u, name):\n    got = re.findall(r\"(?m)^\" + name + r\"=(.*)$\", open(file(u)).read()) if file(u) else []\n    return got[-1] if got else \"\"\ndef names():\n    out = list(UNITS)\n    d = \"/etc/systemd/system\"\n    if os.path.isdir(d):\n        out += [f for f in os.listdir(d) if (f.endswith(\".service\") or f.endswith(\".timer\")) and f not in out]\n    return out\ndef active(u):\n    return now.get(u + \".active\", UNITS.get(u, {}).get(\"active\", \"inactive\"))\ndef enabled(u):\n    return now.get(u + \".enabled\", UNITS.get(u, {}).get(\"enabled\", \"disabled\"))\ndef line(e, short=False):\n    return e[0] + \" \" + HOST + \" \" + e[1].replace(\".service\", \"\") + (\"[\" + e[2] + \"]\" if e[2] else \"\") + \": \" + e[4]\ndef why(u):\n    if not file(u):\n        return \"Unit \" + u + \" not found.\"\n    prog = field(u, \"ExecStart\").lstrip(\"-@+\").split(\" \")[0]\n    if prog and not os.path.exists(prog):\n        return \"Failed to locate executable \" + prog + \": No such file or directory\"\n    user = field(u, \"User\")\n    if user and not re.search(r\"(?m)^\" + re.escape(user) + \":\", open(\"/etc/passwd\").read()):\n        return \"Failed to determine user credentials: No such process (user \" + user + \")\"\n    for unit, path, want, text in RULES:\n        if unit == u and not (os.path.exists(path) and re.search(want, open(path).read())):\n            return text\n    return \"\"\ndef full(u):\n    return u if \".\" in u else u + \".service\"\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nopts = [a for a in sys.argv[1:] if a.startswith(\"-\")]\nif TOOL == \"systemctl\":\n    cmd = args[0] if args else \"list-units\"\n    todo = [full(a) for a in args[1:]]\n    root = True\n    if cmd in (\"start\", \"stop\", \"restart\", \"reload\", \"enable\", \"disable\", \"mask\", \"daemon-reload\") and os.environ.get(\"USER\") != \"root\" and root:\n        print(\"Failed to \" + cmd + (\" \" + todo[0] if todo else \"\") + \": Access denied (try it with sudo)\")\n        raise SystemExit(1)\n    if cmd == \"daemon-reload\":\n        raise SystemExit(0)\n    if cmd in (\"list-units\", \"list-unit-files\", \"list-timers\"):\n        kind = [o.split(\"=\")[1] for o in opts if o.startswith(\"--type=\")] or ([args[args.index(\"-t\") + 1]] if \"-t\" in opts and len(args) > 1 else [])\n        failed = \"--failed\" in opts or \"--state=failed\" in opts\n        rows = [u for u in names() if (not failed or active(u) == \"failed\") and (not kind or u.endswith(\".\" + kind[0])) and (cmd != \"list-timers\" or u.endswith(\".timer\"))]\n        if cmd == \"list-timers\":\n            print(\"NEXT\".ljust(26) + \"UNIT\".ljust(26) + \"ACTIVATES\")\n            for u in rows:\n                print((field(u, \"OnCalendar\") or UNITS.get(u, {}).get(\"next\", \"-\")).ljust(26) + u.ljust(26) + u.replace(\".timer\", \".service\"))\n        elif cmd == \"list-unit-files\":\n            print(\"UNIT FILE\".ljust(28) + \"STATE\")\n            for u in sorted(rows):\n                print(u.ljust(28) + enabled(u))\n        else:\n            print(\"  \" + \"UNIT\".ljust(26) + \"LOAD   ACTIVE   SUB      DESCRIPTION\")\n            for u in sorted(rows):\n                a = active(u)\n                if a == \"inactive\" and \"--all\" not in opts:\n                    continue\n                print((\"* \" if a == \"failed\" else \"  \") + u.ljust(26) + \"loaded \" + a.ljust(9) + (\"running\" if a == \"active\" else \"failed\" if a == \"failed\" else \"dead\").ljust(9) + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"\\n\" + str(len([u for u in rows if active(u) != \"inactive\"])) + \" loaded units listed.\")\n        raise SystemExit(0)\n    if not todo:\n        print(\"Too few arguments.\")\n        raise SystemExit(1)\n    for u in todo:\n        if u not in names():\n            print((\"Unit \" + u + \" could not be found.\") if cmd in (\"status\", \"cat\", \"is-active\", \"is-enabled\") else \"Failed to \" + cmd + \" \" + u + \": Unit \" + u + \" not found.\")\n            raise SystemExit(4)\n        if cmd in (\"start\", \"restart\", \"reload\"):\n            err = why(u) if file(u) else \"\"\n            now[u + \".active\"] = \"failed\" if err else \"active\"\n            save()\n            if err:\n                note(u, \"err\", err)\n                note(u, \"err\", u + \": Failed with result 'exit-code'.\")\n                print(\"Job for \" + u + \" failed because the control process exited with error code.\\nSee \\\"systemctl status \" + u + \"\\\" and \\\"journalctl -u \" + u.replace(\".service\", \"\") + \"\\\" for details.\")\n                raise SystemExit(1)\n            note(u, \"info\", \"Started \" + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")) + \".\")\n            for l in UNITS.get(u, {}).get(\"ok\", []):\n                note(u, \"info\", l)\n        elif cmd == \"stop\":\n            now[u + \".active\"] = \"inactive\"\n            save()\n            note(u, \"info\", \"Stopped \" + u + \".\")\n        elif cmd in (\"enable\", \"disable\", \"mask\"):\n            now[u + \".enabled\"] = cmd + (\"ed\" if cmd == \"mask\" else \"d\")\n            if \"--now\" in opts:\n                now[u + \".active\"] = \"active\" if cmd == \"enable\" else \"inactive\"\n            save()\n            print(\"Created symlink /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"enable\" else \"Removed /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"disable\" else \"Created symlink /etc/systemd/system/\" + u + \" -> /dev/null.\")\n        elif cmd == \"is-active\":\n            print(active(u))\n        elif cmd == \"is-enabled\":\n            print(enabled(u))\n        elif cmd == \"cat\":\n            if file(u):\n                print(\"# \" + file(u) + \"\\n\" + open(file(u)).read(), end=\"\")\n            else:\n                print(\"(simulator) The file of this unit isn't stored in the lab.\")\n        elif cmd == \"status\":\n            a = active(u)\n            print((\"x \" if a == \"failed\" else \"* \") + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"     Loaded: loaded (\" + (file(u) or \"/lib/systemd/system/\" + u) + \"; \" + enabled(u) + \")\")\n            print(\"     Active: \" + (\"active (running)\" if a == \"active\" else \"failed (Result: exit-code)\" if a == \"failed\" else \"inactive (dead)\"))\n            pid = UNITS.get(u, {}).get(\"pid\")\n            if pid and a == \"active\":\n                print(\"   Main PID: \" + str(pid))\n            print()\n            for e in [e for e in entries() if e[1] == u][-5:]:\n                print(line(e))\n        else:\n            print(\"Unknown command verb \" + cmd + \".\")\n            raise SystemExit(1)\nelse:\n    rows = entries()\n    a = sys.argv[1:]\n    LEVEL = [\"emerg\", \"alert\", \"crit\", \"err\", \"warning\", \"notice\", \"info\", \"debug\"]\n    i = 0\n    count = None\n    flip = plain = False\n    while i < len(a):\n        o, _, v = a[i].partition(\"=\")\n        def take():\n            global i\n            if v:\n                return v\n            i += 1\n            return a[i] if i < len(a) else \"\"\n        if o in (\"-u\", \"--unit\"):\n            u = take()\n            rows = [e for e in rows if e[1] == full(u) or e[1] == u]\n        elif o in (\"-t\", \"--identifier\"):\n            u = take()\n            rows = [e for e in rows if e[1].replace(\".service\", \"\") == u]\n        elif o in (\"-p\", \"--priority\"):\n            p = take()\n            top = int(p) if p.isdigit() else LEVEL.index(\"err\" if p == \"error\" else p) if p in LEVEL + [\"error\"] else 7\n            rows = [e for e in rows if LEVEL.index(e[3]) <= top]\n        elif o in (\"-g\", \"--grep\"):\n            g = take()\n            rows = [e for e in rows if re.search(g, e[4], 0 if re.search(\"[A-Z]\", g) else re.I)]\n        elif o in (\"-n\", \"--lines\"):\n            count = int(take())\n        elif re.fullmatch(r\"-n\\d+\", o):\n            count = int(o[2:])\n        elif o in (\"--since\", \"--until\", \"-S\", \"-U\"):\n            t = take()\n            m = re.search(r\"(\\d\\d:\\d\\d(:\\d\\d)?)\", t)\n            if m:\n                clock = m.group(1) + (\"\" if m.group(2) else \":00\")\n                rows = [e for e in rows if (e[0][-8:] >= clock if o in (\"--since\", \"-S\") else e[0][-8:] <= clock)]\n        elif o in (\"-k\", \"--dmesg\"):\n            rows = [e for e in rows if e[1] == \"kernel\"]\n        elif o in (\"-r\", \"--reverse\"):\n            flip = True\n        elif o in (\"-o\", \"--output\"):\n            plain = take() == \"cat\"\n        elif o in (\"-b\", \"--no-pager\", \"-e\", \"-x\", \"-xe\", \"-a\", \"--boot\"):\n            pass\n        elif o == \"--disk-usage\":\n            print(\"Archived and active journals take up 184.0M in the file system.\")\n            raise SystemExit(0)\n        elif o == \"-f\":\n            print(\"(simulator) Following isn't simulated. Showing the newest lines instead.\")\n            count = 10\n        else:\n            print(\"journalctl: unrecognized option '\" + a[i] + \"'\")\n            raise SystemExit(1)\n        i += 1\n    if count is not None:\n        rows = rows[-count:]\n    if flip:\n        rows = rows[::-1]\n    if not rows:\n        print(\"-- No entries --\")\n    for e in rows:\n        print(e[4] if plain else line(e))\n",
+      "journalctl": "TOOL = \"journalctl\"\nimport os, re, sys\nUNITS = {'ssh.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'OpenBSD Secure Shell server', 'pid': 702}, 'cron.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'Regular background program processing daemon', 'pid': 655}, 'nginx.service': {'active': 'active', 'enabled': 'enabled', 'desc': 'A high performance web server', 'pid': 811}, 'inventory.service': {'active': 'failed', 'enabled': 'disabled', 'pid': 2290, 'ok': ['reading /etc/inventory.conf', 'listening on port 8080', 'licence THM{active_running_enabled} accepted']}, 'backup.timer': {'active': 'active', 'enabled': 'enabled', 'desc': 'Nightly backup', 'next': '*-*-* 02:00:00'}}\nJOURNAL = [('Dec 03 07:58:01', 'ssh.service', '702', 'info', 'Server listening on 0.0.0.0 port 22.'), ('Dec 03 07:58:02', 'nginx.service', '811', 'info', 'Started nginx.service - A high performance web server.'), ('Dec 03 07:58:04', 'inventory.service', '0', 'err', 'Failed to determine user credentials: No such process (user inventry)'), ('Dec 03 07:58:04', 'inventory.service', '0', 'err', \"inventory.service: Failed with result 'exit-code'.\")]\nRULES = [('inventory.service', '/etc/inventory.conf', '(?m)^port=8080\\\\s*$', 'cannot listen on port 80: Permission denied (ports below 1024 are for root only)')]\nHOST = 'srv-app'\nNOW = \"Dec 01 10:15:0\"\nSTATE = \"/tmp/.systemd\"\ndef load():\n    out = {}\n    if os.path.exists(STATE):\n        for l in open(STATE).read().split(\"\\n\"):\n            if l:\n                k, _, v = l.partition(\"=\")\n                out[k] = v\n    return out\nnow = load()\ndef save():\n    with open(STATE, \"w\") as f:\n        f.write(\"\".join(k + \"=\" + now[k] + \"\\n\" for k in now))\ndef entries():\n    rows = [tuple(e) for e in JOURNAL]\n    if os.path.exists(\"/tmp/.journal\"):\n        rows += [tuple(l.split(\"\\t\")) for l in open(\"/tmp/.journal\").read().split(\"\\n\") if l]\n    return rows\ndef note(unit, prio, text):\n    with open(\"/tmp/.journal\", \"a\") as f:\n        f.write(\"\\t\".join([NOW + str(len(entries()) % 10), unit, \"\", prio, text]) + \"\\n\")\ndef file(u):\n    for d in (\"/etc/systemd/system/\", \"/lib/systemd/system/\"):\n        if os.path.exists(d + u):\n            return d + u\n    return \"\"\ndef field(u, name):\n    got = re.findall(r\"(?m)^\" + name + r\"=(.*)$\", open(file(u)).read()) if file(u) else []\n    return got[-1] if got else \"\"\ndef names():\n    out = list(UNITS)\n    d = \"/etc/systemd/system\"\n    if os.path.isdir(d):\n        out += [f for f in os.listdir(d) if (f.endswith(\".service\") or f.endswith(\".timer\")) and f not in out]\n    return out\ndef active(u):\n    return now.get(u + \".active\", UNITS.get(u, {}).get(\"active\", \"inactive\"))\ndef enabled(u):\n    return now.get(u + \".enabled\", UNITS.get(u, {}).get(\"enabled\", \"disabled\"))\ndef line(e, short=False):\n    return e[0] + \" \" + HOST + \" \" + e[1].replace(\".service\", \"\") + (\"[\" + e[2] + \"]\" if e[2] else \"\") + \": \" + e[4]\ndef why(u):\n    if not file(u):\n        return \"Unit \" + u + \" not found.\"\n    prog = field(u, \"ExecStart\").lstrip(\"-@+\").split(\" \")[0]\n    if prog and not os.path.exists(prog):\n        return \"Failed to locate executable \" + prog + \": No such file or directory\"\n    user = field(u, \"User\")\n    if user and not re.search(r\"(?m)^\" + re.escape(user) + \":\", open(\"/etc/passwd\").read()):\n        return \"Failed to determine user credentials: No such process (user \" + user + \")\"\n    for unit, path, want, text in RULES:\n        if unit == u and not (os.path.exists(path) and re.search(want, open(path).read())):\n            return text\n    return \"\"\ndef full(u):\n    return u if \".\" in u else u + \".service\"\nargs = [a for a in sys.argv[1:] if not a.startswith(\"-\")]\nopts = [a for a in sys.argv[1:] if a.startswith(\"-\")]\nif TOOL == \"systemctl\":\n    cmd = args[0] if args else \"list-units\"\n    todo = [full(a) for a in args[1:]]\n    root = True\n    if cmd in (\"start\", \"stop\", \"restart\", \"reload\", \"enable\", \"disable\", \"mask\", \"daemon-reload\") and os.environ.get(\"USER\") != \"root\" and root:\n        print(\"Failed to \" + cmd + (\" \" + todo[0] if todo else \"\") + \": Access denied (try it with sudo)\")\n        raise SystemExit(1)\n    if cmd == \"daemon-reload\":\n        raise SystemExit(0)\n    if cmd in (\"list-units\", \"list-unit-files\", \"list-timers\"):\n        kind = [o.split(\"=\")[1] for o in opts if o.startswith(\"--type=\")] or ([args[args.index(\"-t\") + 1]] if \"-t\" in opts and len(args) > 1 else [])\n        failed = \"--failed\" in opts or \"--state=failed\" in opts\n        rows = [u for u in names() if (not failed or active(u) == \"failed\") and (not kind or u.endswith(\".\" + kind[0])) and (cmd != \"list-timers\" or u.endswith(\".timer\"))]\n        if cmd == \"list-timers\":\n            print(\"NEXT\".ljust(26) + \"UNIT\".ljust(26) + \"ACTIVATES\")\n            for u in rows:\n                print((field(u, \"OnCalendar\") or UNITS.get(u, {}).get(\"next\", \"-\")).ljust(26) + u.ljust(26) + u.replace(\".timer\", \".service\"))\n        elif cmd == \"list-unit-files\":\n            print(\"UNIT FILE\".ljust(28) + \"STATE\")\n            for u in sorted(rows):\n                print(u.ljust(28) + enabled(u))\n        else:\n            print(\"  \" + \"UNIT\".ljust(26) + \"LOAD   ACTIVE   SUB      DESCRIPTION\")\n            for u in sorted(rows):\n                a = active(u)\n                if a == \"inactive\" and \"--all\" not in opts:\n                    continue\n                print((\"* \" if a == \"failed\" else \"  \") + u.ljust(26) + \"loaded \" + a.ljust(9) + (\"running\" if a == \"active\" else \"failed\" if a == \"failed\" else \"dead\").ljust(9) + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"\\n\" + str(len([u for u in rows if active(u) != \"inactive\"])) + \" loaded units listed.\")\n        raise SystemExit(0)\n    if not todo:\n        print(\"Too few arguments.\")\n        raise SystemExit(1)\n    for u in todo:\n        if u not in names():\n            print((\"Unit \" + u + \" could not be found.\") if cmd in (\"status\", \"cat\", \"is-active\", \"is-enabled\") else \"Failed to \" + cmd + \" \" + u + \": Unit \" + u + \" not found.\")\n            raise SystemExit(4)\n        if cmd in (\"start\", \"restart\", \"reload\"):\n            err = why(u) if file(u) else \"\"\n            now[u + \".active\"] = \"failed\" if err else \"active\"\n            save()\n            if err:\n                note(u, \"err\", err)\n                note(u, \"err\", u + \": Failed with result 'exit-code'.\")\n                print(\"Job for \" + u + \" failed because the control process exited with error code.\\nSee \\\"systemctl status \" + u + \"\\\" and \\\"journalctl -u \" + u.replace(\".service\", \"\") + \"\\\" for details.\")\n                raise SystemExit(1)\n            note(u, \"info\", \"Started \" + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")) + \".\")\n            for l in UNITS.get(u, {}).get(\"ok\", []):\n                note(u, \"info\", l)\n        elif cmd == \"stop\":\n            now[u + \".active\"] = \"inactive\"\n            save()\n            note(u, \"info\", \"Stopped \" + u + \".\")\n        elif cmd in (\"enable\", \"disable\", \"mask\"):\n            now[u + \".enabled\"] = cmd + (\"ed\" if cmd == \"mask\" else \"d\")\n            if \"--now\" in opts:\n                now[u + \".active\"] = \"active\" if cmd == \"enable\" else \"inactive\"\n            save()\n            print(\"Created symlink /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"enable\" else \"Removed /etc/systemd/system/multi-user.target.wants/\" + u + \".\" if cmd == \"disable\" else \"Created symlink /etc/systemd/system/\" + u + \" -> /dev/null.\")\n        elif cmd == \"is-active\":\n            print(active(u))\n        elif cmd == \"is-enabled\":\n            print(enabled(u))\n        elif cmd == \"cat\":\n            if file(u):\n                print(\"# \" + file(u) + \"\\n\" + open(file(u)).read(), end=\"\")\n            else:\n                print(\"(simulator) The file of this unit isn't stored in the lab.\")\n        elif cmd == \"status\":\n            a = active(u)\n            print((\"x \" if a == \"failed\" else \"* \") + u + \" - \" + (field(u, \"Description\") or UNITS.get(u, {}).get(\"desc\", \"\")))\n            print(\"     Loaded: loaded (\" + (file(u) or \"/lib/systemd/system/\" + u) + \"; \" + enabled(u) + \")\")\n            print(\"     Active: \" + (\"active (running)\" if a == \"active\" else \"failed (Result: exit-code)\" if a == \"failed\" else \"inactive (dead)\"))\n            pid = UNITS.get(u, {}).get(\"pid\")\n            if pid and a == \"active\":\n                print(\"   Main PID: \" + str(pid))\n            print()\n            for e in [e for e in entries() if e[1] == u][-5:]:\n                print(line(e))\n        else:\n            print(\"Unknown command verb \" + cmd + \".\")\n            raise SystemExit(1)\nelse:\n    rows = entries()\n    a = sys.argv[1:]\n    LEVEL = [\"emerg\", \"alert\", \"crit\", \"err\", \"warning\", \"notice\", \"info\", \"debug\"]\n    i = 0\n    count = None\n    flip = plain = False\n    while i < len(a):\n        o, _, v = a[i].partition(\"=\")\n        def take():\n            global i\n            if v:\n                return v\n            i += 1\n            return a[i] if i < len(a) else \"\"\n        if o in (\"-u\", \"--unit\"):\n            u = take()\n            rows = [e for e in rows if e[1] == full(u) or e[1] == u]\n        elif o in (\"-t\", \"--identifier\"):\n            u = take()\n            rows = [e for e in rows if e[1].replace(\".service\", \"\") == u]\n        elif o in (\"-p\", \"--priority\"):\n            p = take()\n            top = int(p) if p.isdigit() else LEVEL.index(\"err\" if p == \"error\" else p) if p in LEVEL + [\"error\"] else 7\n            rows = [e for e in rows if LEVEL.index(e[3]) <= top]\n        elif o in (\"-g\", \"--grep\"):\n            g = take()\n            rows = [e for e in rows if re.search(g, e[4], 0 if re.search(\"[A-Z]\", g) else re.I)]\n        elif o in (\"-n\", \"--lines\"):\n            count = int(take())\n        elif re.fullmatch(r\"-n\\d+\", o):\n            count = int(o[2:])\n        elif o in (\"--since\", \"--until\", \"-S\", \"-U\"):\n            t = take()\n            m = re.search(r\"(\\d\\d:\\d\\d(:\\d\\d)?)\", t)\n            if m:\n                clock = m.group(1) + (\"\" if m.group(2) else \":00\")\n                rows = [e for e in rows if (e[0][-8:] >= clock if o in (\"--since\", \"-S\") else e[0][-8:] <= clock)]\n        elif o in (\"-k\", \"--dmesg\"):\n            rows = [e for e in rows if e[1] == \"kernel\"]\n        elif o in (\"-r\", \"--reverse\"):\n            flip = True\n        elif o in (\"-o\", \"--output\"):\n            plain = take() == \"cat\"\n        elif o in (\"-b\", \"--no-pager\", \"-e\", \"-x\", \"-xe\", \"-a\", \"--boot\"):\n            pass\n        elif o == \"--disk-usage\":\n            print(\"Archived and active journals take up 184.0M in the file system.\")\n            raise SystemExit(0)\n        elif o == \"-f\":\n            print(\"(simulator) Following isn't simulated. Showing the newest lines instead.\")\n            count = 10\n        else:\n            print(\"journalctl: unrecognized option '\" + a[i] + \"'\")\n            raise SystemExit(1)\n        i += 1\n    if count is not None:\n        rows = rows[-count:]\n    if flip:\n        rows = rows[::-1]\n    if not rows:\n        print(\"-- No entries --\")\n    for e in rows:\n        print(e[4] if plain else line(e))\n"
+    },
+    "commands": {
+      "apt list --upgradable": "Listing... Done\ncurl/stable 8.14.1-2+deb13u2 amd64 [upgradable from: 8.14.1-2]\nopenssh-server/stable-security 1:10.0p1-7+deb13u1 amd64 [upgradable from: 1:10.0p1-7]\ntzdata/stable-updates 2026b-0+deb13u1 all [upgradable from: 2026a-0+deb13u1]\nvim-common/stable 2:9.1.1230-2 all [upgradable from: 2:9.1.1230-1]\n",
+      "apt update": "Hit:1 http://deb.debian.org/debian trixie InRelease\nGet:2 http://security.debian.org/debian-security trixie-security InRelease [43.4 kB]\nReading package lists... Done\n4 packages can be upgraded. Run 'apt list --upgradable' to see them.\n",
+      "dpkg -S /usr/bin/dig": "bind9-dnsutils: /usr/bin/dig\n",
+      "dpkg -S /usr/sbin/sshd": "openssh-server: /usr/sbin/sshd\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Packages",
+      "gist": "Software comes in signed packages from the sources of the distribution. First refresh the list of versions, then install the updates, security ones first.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Install and update software with a package manager",
+            "Read and change the unit file of a service",
+            "Find out why a service doesn't start",
+            "Plan jobs with timers"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "On Linux you rarely download a program from a website. A **package manager** fetches it from the sources of your distribution, together with everything it needs. Each package is **signed**, so nobody can swap it on the way."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Task",
+            "Debian, Ubuntu",
+            "Fedora, RHEL"
+          ],
+          "rows": [
+            [
+              "refresh the list",
+              "`sudo apt update`",
+              "`sudo dnf check-update`"
+            ],
+            [
+              "install updates",
+              "`sudo apt upgrade`",
+              "`sudo dnf upgrade`"
+            ],
+            [
+              "install a program",
+              "`sudo apt install jq`",
+              "`sudo dnf install jq`"
+            ],
+            [
+              "remove it",
+              "`sudo apt remove jq`",
+              "`sudo dnf remove jq`"
+            ],
+            [
+              "whose file is this?",
+              "`dpkg -S /usr/bin/dig`",
+              "`rpm -qf /usr/bin/dig`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Notice the difference: `update` only fetches the **list**. Nothing on your system changes. `upgrade` installs."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-app:~$ sudo apt update\nstudent@srv-app:~$ apt list --upgradable"
+        },
+        {
+          "type": "p",
+          "text": "The part after the slash says where the new version comes from. Security updates can't wait for the next maintenance evening."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Think before you pipe",
+          "text": "Many guides say `curl … | sudo bash`. That runs a stranger's script as root, unread. Use a package, or at least download the script and read it first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A server got no updates for two years, and nobody noticed. What would you set up?",
+          "answer": "Automatic security updates (`unattended-upgrades` on Debian) and a report that lists servers with waiting updates."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "One of the waiting updates closes a security hole. Which package is it?",
+          "kind": "answer",
+          "format": "*******-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce4155f3dfb2800011c12bbb9852d1baa46541cc6d3970013ac5b5d3dabf0667"
+            ]
+          },
+          "hints": [
+            "Look for \"security\" after the slash."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which package does the file `/usr/bin/dig` belong to?",
+          "kind": "answer",
+          "format": "*****-********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ec422a221270c549084136c3d16d4dd7edb271825d4b97224516c7715bac25f3"
+            ]
+          },
+          "hints": [
+            "The last row of the table shows the command."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What systemd Does",
+      "gist": "The first process starts all services, in the right order, and watches them. Running now and starting at the next boot are two separate settings.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "When a Linux system starts, the kernel launches one single program: **systemd**, process number 1. It starts everything else, keeps an eye on it, and collects what the services say."
+        },
+        {
+          "type": "p",
+          "text": "What it manages is called a **unit**. The ending tells you the kind: `.service` for a program, `.timer` for a schedule, `.mount` for a drive."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Does"
+          ],
+          "rows": [
+            [
+              "`systemctl status nginx`",
+              "state, process number, last messages"
+            ],
+            [
+              "`sudo systemctl start nginx`",
+              "starts it **now**"
+            ],
+            [
+              "`sudo systemctl enable nginx`",
+              "starts it **at every boot**"
+            ],
+            [
+              "`sudo systemctl enable --now nginx`",
+              "both"
+            ],
+            [
+              "`systemctl --failed`",
+              "everything that broke"
+            ],
+            [
+              "`systemctl cat nginx`",
+              "shows its unit file"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The classic mistake: a service is started by hand and works for months. Then the server restarts, and nobody remembers why the page is empty."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-app:~$ systemctl status ssh\nstudent@srv-app:~$ systemctl --failed"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`status` says \"active (running)\" and \"disabled\". Is everything all right?",
+          "answer": "For now. After the next restart the service stays off, because it isn't set to start at boot."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which service has failed on this server? (without the ending)",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "feb4a75392a0fc384960cecc1ae347daf1e89cce25f68f3d45f3d43c533dbd6c",
+              "a42431423bb18ec1f3df40edb48a63eb4078aa435d32fa0d275c5e1f3c8b083e"
+            ]
+          },
+          "hints": [
+            "Look at the output of `systemctl --failed`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which word after `systemctl` makes a service start at every boot?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d046e93e5a9d0aae8556606699811d8480b5758dac3de988c0018d732beba279"
+            ]
+          },
+          "hints": [
+            "\"Start\" is only for now."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Unit File",
+      "gist": "A small text file tells systemd which program to start, with which account, and what to do when it crashes. After each change systemd has to read it again.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[Unit]\nDescription=Web shop\nAfter=network.target          ← not before the network is up\n\n[Service]\nUser=shop                     ← never root without a good reason\nExecStart=/opt/shop/bin/shopd --port 9000\nRestart=on-failure            ← start it again after a crash\n\n[Install]\nWantedBy=multi-user.target    ← where \"enable\" hooks it in",
+          "caption": "/etc/systemd/system/shop.service"
+        },
+        {
+          "type": "p",
+          "text": "Your own files belong in `/etc/systemd/system`. Those of the packages lie in `/lib/systemd/system`. Leave them alone, an update would overwrite your changes. `systemctl edit nginx` creates a small extra file instead."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Don't forget",
+          "text": "After every change to a unit file, run `sudo systemctl daemon-reload`. Until then systemd works with the old version."
+        },
+        {
+          "type": "p",
+          "text": "You can lock a service in with a few lines in the same file. If an attacker takes it over, they don't get far:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Line",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "`NoNewPrivileges=yes`",
+              "can never gain more rights"
+            ],
+            [
+              "`ProtectSystem=strict`",
+              "sees the system as read-only"
+            ],
+            [
+              "`ProtectHome=yes`",
+              "can't see any home folder"
+            ],
+            [
+              "`PrivateTmp=yes`",
+              "gets its own `/tmp`"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why should each service have its own account?",
+          "answer": "If one is taken over, the attacker gets only the files of that one. With a common account, one hole opens everything."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "You changed a unit file. Which word after `systemctl` makes systemd read it again?",
+          "kind": "answer",
+          "format": "******-******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7dd8f8bfca361030da647add60810532a0b7da3585c22b26c6685c112abeeab9"
+            ]
+          },
+          "hints": [
+            "It has a hyphen."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which line starts a service again after a crash? (the word before the equals sign)",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a245580b04c62f75a453bb3386519ba11e186b733c93462e6c7f231b956509b1",
+              "409bb8ac70312d40da66e5493f4232d898b6feaae6b4f1b7756602f22124b68e"
+            ]
+          },
+          "hints": [
+            "It is in the [Service] section."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Service That Won't Start",
+      "gist": "Read the last messages of the service, repair what they name, and try again. There is more than one mistake, and each start shows you the next.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-app:~$ cat ticket.txt\nstudent@srv-app:~$ systemctl status inventory\nstudent@srv-app:~$ systemctl cat inventory"
+        },
+        {
+          "type": "p",
+          "text": "The way is always the same: **start, read, repair, start again**. The messages of one service come from"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-app:~$ journalctl -u inventory"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `ticket.txt`",
+          "Look at the state with `systemctl`",
+          "Read the messages with `journalctl`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "First message: the account doesn't exist. Compare the spelling with the ticket.",
+          "`sudo sed -i 's/inventry/inventory/' /etc/systemd/system/inventory.service`, then `sudo systemctl daemon-reload` and start again.",
+          "Second message: the port. The settings are in `/etc/inventory.conf`.",
+          "At the end, make it survive the next restart."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which account does the unit file name, although it doesn't exist?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2d6dc739848d5e622b6c4660a660057307e36392230cc54d61f8ba6258b63431"
+            ]
+          },
+          "hints": [
+            "`systemctl cat inventory`, the line that starts with User."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Get the service running and read its messages. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_*******_*******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "1dfd65608e0ef296828cc79cd7dab5eb815b534d737cca2dfe0d56dd3d4a821d"
+            ]
+          },
+          "hints": [
+            "After repairing the account, start it again and read the new error.",
+            "The ticket says which port the web server expects."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "From which port number on may accounts other than root listen?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bf191c681198efa1c094b28679a84c2355375a66efa3b329c8ed3f756335d89a"
+            ]
+          },
+          "hints": [
+            "The second error message gives you the limit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Timers",
+      "gist": "Jobs can run at fixed times. Compared with the older table of jobs, the way systemd does it keeps messages and catches up on runs that were missed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Backups, clean-ups and reports run at fixed times. There are two ways to plan them. The old one is **cron**, a table with one line per job. The newer one is a systemd **timer**: a unit that starts a service with the same name."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@srv-app:~$ systemctl list-timers\nstudent@srv-app:~$ systemctl cat backup.timer"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Line",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`OnCalendar=daily`",
+              "every midnight"
+            ],
+            [
+              "`OnCalendar=Mon *-*-* 06:30`",
+              "Mondays at half past six"
+            ],
+            [
+              "`OnBootSec=5min`",
+              "five minutes after the start"
+            ],
+            [
+              "`Persistent=true`",
+              "make up for a run that was missed while the server was off"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The advantages over cron: every run leaves its messages in the journal, you can start the job by hand with `systemctl start backup`, and you see at once when it last ran."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Attackers love timers and cron tables, because their program then comes back after every restart. Look through `systemctl list-timers --all` now and then, and ask about each entry you can't explain."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The nightly backup didn't run, because the server was switched off at 02:00. Which line would have helped?",
+          "answer": "`Persistent=true`: the timer makes up for the run at the next start."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What a server writes down, and how to read it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "At what time does the backup run on this server? (HH:MM)",
+          "kind": "answer",
+          "format": "**:**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5778cf26e5da96bd790d731c194616677e75f938678e90210ca60f0282a1ce5a",
+              "b962b25bbe35665da8f6f781647a8ae2e3ac0bafa77ff4b9185e1dda4d97e741"
+            ]
+          },
+          "hints": [
+            "`systemctl list-timers`"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which ending does a unit have that starts a service on a schedule?",
+          "kind": "answer",
+          "format": ".*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9aa0167e9b6c0486b9f165197cb1003632876c54cea4dcfb375d9d5d50a48bab"
+            ]
+          },
+          "hints": [
+            "It is in the heading of this task."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I repaired a service and made it survive the next restart.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

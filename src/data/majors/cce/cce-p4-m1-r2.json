@@ -1,0 +1,564 @@
+{
+  "id": "cce-p4-m1-r2",
+  "code": "CCE 36",
+  "title": "ARM Cortex-M Architecture",
+  "subtitle": "What happens between reset and main",
+  "description": "Read the first bytes of a firmware, learn how the most widespread microcontroller core works, and solve a crash from nothing but a dump of eight registers.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "ARM",
+    "Cortex-M",
+    "Debugging"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "embedded-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to embedded-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "embedded-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "vectors.txt": "00000000: 00 80 01 20  c1 01 00 08  3d 02 00 08  0d 02 00 08\n00000010: 3d 02 00 08  3d 02 00 08  3d 02 00 08  00 00 00 00\n00000020: 00 00 00 00  00 00 00 00  00 00 00 00  3d 02 00 08\n00000030: 3d 02 00 08  00 00 00 00  3d 02 00 08  3d 02 00 08\n",
+          "crash.log": "*** HARD FAULT ***\nSaved by the processor on the stack:\nR0   = 0x3ff00010\nR1   = 0x00000004\nR2   = 0x20001a40\nR3   = 0x00000000\nR12  = 0x00000000\nLR   = 0x08001ae1\nPC   = 0x08001a5e\nxPSR = 0x21000000\nFault registers:\nCFSR = 0x00008200      bus fault, precise, address valid\nBFAR = 0x3ff00010\nEXC_RETURN = 0xfffffff9\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "arm-none-eabi-nm -n firmware.elf": "08000000 R g_vectors\n080001c0 T Reset_Handler\n0800020c T HardFault_Handler\n0800023c T Default_Handler\n08000400 T main\n08000a10 T uart_send\n08001200 T i2c_transfer\n08001a20 T sensor_read\n08001abc T sensor_average\n08002b40 T display_update\n08003f00 T memcpy\n",
+      "arm-none-eabi-nm -n -S firmware.elf": "08000000 00000188 R g_vectors\n080001c0 0000004c T Reset_Handler\n0800020c 00000030 T HardFault_Handler\n0800023c 00000004 T Default_Handler\n08000400 000001a8 T main\n08000a10 00000074 T uart_send\n08001200 000001f0 T i2c_transfer\n08001a20 0000009c T sensor_read\n08001abc 00000068 T sensor_average\n08002b40 000002d0 T display_update\n08003f00 0000009c T memcpy\n",
+      "arm-none-eabi-nm -S -n firmware.elf": "08000000 00000188 R g_vectors\n080001c0 0000004c T Reset_Handler\n0800020c 00000030 T HardFault_Handler\n0800023c 00000004 T Default_Handler\n08000400 000001a8 T main\n08000a10 00000074 T uart_send\n08001200 000001f0 T i2c_transfer\n08001a20 0000009c T sensor_read\n08001abc 00000068 T sensor_average\n08002b40 000002d0 T display_update\n08003f00 0000009c T memcpy\n"
+    },
+    "tools": {
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Crash report for firmware.elf':\n    print('Crash report for firmware.elf')\nfor ask, want in [('In which function did it crash?', 'sensor_read'), ('Which function had called it?', 'sensor_average'), ('Which address could not be read (hexadecimal)?', '0x3ff00010')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{the_stack_remembers}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Core in Billions of Devices",
+      "gist": "One small processor design sits in washing machines, drones and medical devices. It has sixteen registers, and three of them have a special job.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the special registers of a Cortex-M",
+            "Read a vector table",
+            "Explain what the processor saves at an exception",
+            "Find the cause of a HardFault"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The **Cortex-M** from ARM is a processor core that hundreds of chip makers build into their microcontrollers. M0 is the smallest one, M3 and M4 are the workhorses, M7 and M85 the fast ones. Learn one, and you know them all."
+        },
+        {
+          "type": "p",
+          "text": "It works in **Thumb** code, commands of 2 or 4 bytes. There are 16 registers:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Register",
+            "Job"
+          ],
+          "rows": [
+            [
+              "r0–r3",
+              "arguments and result"
+            ],
+            [
+              "r4–r11",
+              "belong to the caller, must be restored"
+            ],
+            [
+              "r12",
+              "scratch"
+            ],
+            [
+              "r13 = **SP**",
+              "stack pointer"
+            ],
+            [
+              "r14 = **LR**",
+              "link register: where to return to"
+            ],
+            [
+              "r15 = **PC**",
+              "program counter: where are we?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "All memory lies in one single address space of 4 GB with fixed regions:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "From",
+            "What"
+          ],
+          "rows": [
+            [
+              "`0x00000000`",
+              "code (on STM32 the flash starts at `0x08000000`)"
+            ],
+            [
+              "`0x20000000`",
+              "RAM"
+            ],
+            [
+              "`0x40000000`",
+              "peripherals: the registers of timers, pins, buses"
+            ],
+            [
+              "`0xE0000000`",
+              "the core's own parts, for example the NVIC"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You see a pointer with the value 0x40013800 in a debugger. What does it point to?",
+          "answer": "Not to a variable, but to a peripheral, for example a serial interface."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which register number is the program counter?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ecacb6d083ba0d411ac1ffa26274aaf50a2d545f6b70fdd7a1842d3a2256b1e7",
+              "a73d8f717085d8a1569e556c912532c7094be988fdb9903ebbc0798c62b755fe"
+            ]
+          },
+          "hints": [
+            "Last row of the first table."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "At which address does the RAM region begin?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "07513baae366422d22850e597780f6d8d57e52430bf9c51e9353927bb21607c9",
+              "d62b7a6ed92bc31fbc6c29c5479e3bd3561ab0ad68b0933ca773dfdb73cdec87"
+            ]
+          },
+          "hints": [
+            "Second row of the second table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The First Eight Bytes",
+      "gist": "At power-on the processor reads two numbers from the start of its memory: where the stack begins and where the first function is. Everything else follows from there.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "What does the chip do after a reset? No operating system, no loader. The processor reads the **vector table** at the beginning of the flash. It is simply a list of 32-bit addresses:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Entry",
+            "Content"
+          ],
+          "rows": [
+            [
+              "0",
+              "first value of the stack pointer"
+            ],
+            [
+              "1",
+              "reset handler: the first code that runs"
+            ],
+            [
+              "2",
+              "NMI"
+            ],
+            [
+              "3",
+              "HardFault"
+            ],
+            [
+              "15",
+              "SysTick timer"
+            ],
+            [
+              "16 and up",
+              "interrupts of the chip, number 0, 1, 2 …"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat vectors.txt"
+        },
+        {
+          "type": "p",
+          "text": "The numbers are **little-endian**: the smallest byte comes first. `00 80 01 20` is read from right to left: `0x20018000`."
+        },
+        {
+          "type": "p",
+          "text": "Code addresses in the table are always **odd**. The lowest bit isn't part of the address. It means \"Thumb code\". So `0x0800020d` points to a function at `0x0800020c`."
+        },
+        {
+          "type": "p",
+          "text": "The reset handler copies the initial values of variables into RAM, fills the rest with zeros, starts the clocks and finally calls `main`."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Recognise a firmware",
+          "text": "If you find a file and suspect Cortex-M code, look at the first 8 bytes. Something like `0x2000…` and then an odd `0x0800…` is a very good sign."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the stack begin at the end of the RAM?",
+          "answer": "It grows downwards. The variables lie at the beginning, so both have the space in between."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "At which address does the reset handler's code begin?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bcac4d9b8e047c7a3cef29eb70e2fa5ddd5df1385552d72904dc93a41cf1f345",
+              "6b837d9913c7ebca96c00cf40b7754c076f427a435036c2208ed00404ed0ed50",
+              "d8bb8a7ae5f41095b105ff56e1a831b391b2d0bedc1653374b00e37e9469bcdb"
+            ]
+          },
+          "hints": [
+            "Second number in the table, read from right to left, without the lowest bit."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How many KB of RAM does the chip have, if the stack starts at its very end?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "160b1c5c6d868a1137dbe23317a7c64e973c0b37fad14ae37604b23b1d722327",
+              "2c4e7a6b5afe4a0a1b9d8d4c9e8b4f7620964b3fa2417404321d8e7d6d93013c"
+            ]
+          },
+          "hints": [
+            "0x20018000 − 0x20000000 = 0x18000 bytes. Divide by 1024."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "When an Exception Comes",
+      "gist": "The processor itself saves half of the registers, so a handler can be an ordinary function. A magic number tells it how to get back.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Interrupts and errors are both **exceptions**. When one occurs, the hardware pushes eight registers onto the stack, before any code runs: r0, r1, r2, r3, r12, LR, PC and xPSR (the flags)."
+        },
+        {
+          "type": "p",
+          "text": "Those are exactly the registers that a function may destroy. That is why a handler can be a normal C function."
+        },
+        {
+          "type": "p",
+          "text": "Into LR the processor writes a magic number, the **EXC_RETURN**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Value",
+            "Means: go back to"
+          ],
+          "rows": [
+            [
+              "`0xFFFFFFF1`",
+              "another handler"
+            ],
+            [
+              "`0xFFFFFFF9`",
+              "the main program, main stack"
+            ],
+            [
+              "`0xFFFFFFFD`",
+              "the main program, process stack (used by operating systems)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "\"Jumping\" to this address tells the hardware to restore the eight registers."
+        },
+        {
+          "type": "p",
+          "text": "There are two modes. Handlers run in **handler mode** with all rights. The main program runs in **thread mode**, with full or limited rights. An operating system uses this to keep its tasks in check."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the hardware save PC as well?",
+          "answer": "So that the interrupted program can go on at exactly the same command."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many registers does the processor save by itself?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246",
+              "19ba64a921bc6b0872fd9048a66621a46acecb74a73ca5644ec58f1cb629a01b"
+            ]
+          },
+          "hints": [
+            "Count the list."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "In which mode do interrupt handlers run?",
+          "kind": "answer",
+          "format": "******* ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "619ad8b40b3fdb8fd38180af5ffc0427ab411125dcd25b4ec47170cab96b9683",
+              "8047dd3990e36b078b27d52b6751682b8701e314e6270e3f3def1d6f0561e8d8"
+            ]
+          },
+          "hints": [
+            "The main program runs in thread mode."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Weather Station Crashes",
+      "gist": "The saved program counter shows the command that failed. Look for the last function that begins before this address. The saved link register leads to the caller.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A weather station on a roof restarts once a week. The new firmware writes a crash log. You have this log and the list of all functions with their addresses:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat crash.log\n$ arm-none-eabi-nm -n firmware.elf"
+        },
+        {
+          "type": "p",
+          "text": "An address belongs to the function that begins at or before it, as long as the next one begins later."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "What was wrong?",
+          "text": "`0x3ff00010` is one step before `0x40000000`. The program calculated the address of a peripheral and got it wrong. In code: a base address minus something, instead of plus."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the addresses in `crash.log` with the list from `arm-none-eabi-nm`",
+          "Hand in your result with `report`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`PC` is where it happened. Between which two functions does it lie?",
+          "`LR` is where the function would have returned to. That is inside the caller. Ignore the lowest bit.",
+          "`BFAR` is the address that the processor couldn't access."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "In which function did it crash?",
+          "kind": "answer",
+          "format": "******_****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e878ac07bb1756fce8c6db54137b960ea7224ee784568b5d82eb44f1ed538eef"
+            ]
+          },
+          "hints": [
+            "PC = 0x08001a5e"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which function had called it?",
+          "kind": "answer",
+          "format": "******_*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ba3cac265692529b8caf7bfb0abbe7154cc86c95252440643137e3a1b0127613"
+            ]
+          },
+          "hints": [
+            "LR = 0x08001ae1. Look at which function begins just before."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag do you get for your report?",
+          "kind": "flag",
+          "format": "THM{***_*****_*********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "594b1005954e2b428f05dad2ddccb87aa34451d31c7447145f544d657de22541"
+            ]
+          },
+          "hints": [
+            "The third answer stands twice in the log: as R0 and as BFAR."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Fences for Small Chips",
+      "gist": "Small chips have no virtual memory, but some can forbid access to whole regions. Newer ones split the chip into a trusted half and a normal half.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A Cortex-M has no MMU. All code sees all memory. A buffer overflow in the display code can overwrite the keys of the radio code."
+        },
+        {
+          "type": "p",
+          "text": "Two features help:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **MPU** (memory protection unit) defines a handful of regions with rules: read-only, not executable, no access without privileges. Many products leave it off, although it is there.",
+            "**TrustZone-M** (Cortex-M23, M33 and later) splits the chip into a **secure** and a **non-secure** world. Keys and the update code live in the secure one. The rest can only call them through defined gates."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "For an attacker, the crash you just analysed is a gift. If the bad address comes from their input, they control a pointer. Without MPU and with writable, executable RAM, there is little between that and their own code. A crash that happens \"once a week, no idea why\" always deserves an explanation."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You may use only one MPU region. What do you protect?",
+          "answer": "A good choice is to make the RAM non-executable. That blocks the simplest attacks."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Several tasks on one processor, and who gets to run."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the unit called that defines rules for memory regions on a Cortex-M?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "19222183eec767a542910a4ee89ba81e1dbef88116af0542be0233e5601af88a",
+              "eed1bca57894c096721c7377495cf4c74b5773d1cb3333e7cca5df15bf5cb907"
+            ]
+          },
+          "hints": [
+            "Three letters, not to be confused with MMU."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call ARM's division into a secure and a non-secure world?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d8be67352895bccfa8140206f35f4d07ff370acb873ba4548b6e803b5ade8cba",
+              "607bb22f19ce6da1c46f77dabfc55ca36642d6b753786cc991cbf230e644cdb9",
+              "ddc504750fe76d76639f2324a19be8fce33593c198bb01da4258a06211acdbef"
+            ]
+          },
+          "hints": [
+            "Trust plus zone."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found a crash without seeing the source code.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

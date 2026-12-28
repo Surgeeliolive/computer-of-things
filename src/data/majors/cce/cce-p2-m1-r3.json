@@ -1,0 +1,523 @@
+{
+  "id": "cce-p2-m1-r3",
+  "code": "CCE 5",
+  "title": "Diodes, Transistors & Op-Amps",
+  "subtitle": "The parts that switch, protect and amplify",
+  "description": "One-way streets, electric switches and amplifiers. Learn what diodes, transistors and op-amps do, then review three designs before they are built.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Electronics",
+    "Transistors",
+    "Op-amps"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "design-desk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to design-desk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "design-desk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "Design review, board rev A\n\nThree small circuits in designs/. Each one needs a number or a fix from you.\nWhen you are done, run:  review\n",
+          "designs": {
+            "led.txt": "CIRCUIT  status LED\nsupply        5.0 V\nLED           red, forward voltage 2.0 V, wanted current 10 mA\nresistor R1   ??? ohm\n",
+            "relay.txt": "CIRCUIT  relay driver\nsupply        12 V\nrelay coil    400 ohm\nswitch        NPN transistor, gain (beta) at least 100\nbase resistor 1 kohm from a 3.3 V pin\nparts across the coil: none\n",
+            "sensor.txt": "CIRCUIT  sensor amplifier (non-inverting op-amp)\nsupply        5.0 V\nRf            90 kohm (output to minus input)\nRg            10 kohm (minus input to ground)\nsensor        0 to 0.4 V\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Design review, board rev A':\n    print('Design review, board rev A')\nfor ask, want in [('led.txt: value of R1 in ohm?', '300'), ('relay.txt: which part is missing across the coil?', 'diode'), ('relay.txt: coil current in mA?', '30'), ('sensor.txt: gain of the amplifier?', '10'), ('sensor.txt: output in V at 0.25 V in?', '2.5')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{review_before_you_solder}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Diodes: One Way Only",
+      "gist": "A diode lets current flow one way and blocks it the other way. A small voltage, about 0.7 V for silicon, is lost on the way.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Predict which way current flows through a diode",
+            "Use a transistor as a switch",
+            "Calculate the gain of an op-amp amplifier",
+            "Review a design before it is built"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **diode** is a valve. Current flows from the **anode** to the **cathode**, the end with the stripe, and not back. It takes a price: about **0.7 V** is lost across a silicon diode."
+        },
+        {
+          "type": "p",
+          "text": "An **LED** is a diode that turns this loss into light. Its forward voltage depends on the colour: about 2 V for red and 3 V for blue. It has almost no resistance of its own, so it always needs a resistor:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "R = (supply − forward voltage) / current\nR = (5 V − 2 V) / 0.015 A = 200 Ω"
+        },
+        {
+          "type": "p",
+          "text": "A **Zener diode** blocks backwards too, but only up to a chosen voltage. Above that it conducts, which makes it a simple overvoltage guard."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A battery device has a diode in its supply line. What is it for?",
+          "answer": "It protects the device when somebody puts the battery in the wrong way round. No current can flow backwards."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A silicon diode is in series with a 5 V supply. About how many volts are left behind it?",
+          "kind": "answer",
+          "format": "*.*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ef51f60c1e9d2d3edec8e7b5386bd4342c105c7781bae914312e01f49668c8e7",
+              "901c3521afb6959194b92cab1f7d57fc19d3b1c668f0769d5ca3f3afb38d5b59"
+            ]
+          },
+          "hints": [
+            "Subtract the usual loss of a silicon diode."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which end of a diode carries the stripe?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c378eecd719a2a2a1cd40d670e4e2a98904befdef73e0b6fd17f07d8abe9dd6c",
+              "a2e8e1de6d90fe70c3db75495cbedae566e26fd0fd6211320d35ad012ce36f1c"
+            ]
+          },
+          "hints": [
+            "It is the end where the current comes out."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "A blue LED (3 V) runs from 5 V at 20 mA. Which resistor does it need, in Ω?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "835ba6f0fcdc4c477fa5463336edf436a14cfd6576b1d93a296e873d8c5b00b8",
+              "ea30d4016c317cc94c5060f4fe5c03aedcd4c8d003cda522a42de2b712f9b398",
+              "08ca4a4774f2c0a0de7bfb4b0eccaa052d275c8da557c0a57fac1f2697432ef8"
+            ]
+          },
+          "hints": [
+            "The resistor has to use up 5 − 3 = 2 volts.",
+            "2 V divided by 0.02 A."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Transistors: A Switch Without Fingers",
+      "gist": "A transistor lets a tiny signal control a much larger current. The older kind is driven by a small current, the newer kind by a voltage.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A pin of a microcontroller can deliver perhaps 10 mA. A motor needs a hundred times more. The **transistor** closes that gap: a small signal opens a gate for a large current."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Control pin",
+            "Opens with",
+            "Good for"
+          ],
+          "rows": [
+            [
+              "BJT (NPN)",
+              "base",
+              "a small **current**",
+              "small loads, cheap circuits"
+            ],
+            [
+              "MOSFET (N-channel)",
+              "gate",
+              "a **voltage**",
+              "motors, lamps, processors"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For a BJT the large current is at most the small one times the **gain** β (beta). With β = 100, 1 mA into the base allows up to 100 mA through the collector."
+        },
+        {
+          "type": "h",
+          "text": "Coils kick back"
+        },
+        {
+          "type": "p",
+          "text": "A relay or a motor is a coil, and a coil doesn't like a sudden stop. Switch it off, and it answers with a voltage peak of a hundred volts or more. A **flyback diode** across the coil gives that energy a harmless path. Without it the transistor dies early."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A processor is billions of MOSFETs, and each one draws a tiny current when it switches. The total depends on the data being processed. That is why a power measurement can say something about a secret key, a topic of Stage 3."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why not simply connect a motor to the pin of a microcontroller?",
+          "answer": "It needs far more current than the pin can give. The pin would be damaged, and the kick of the coil would finish it off."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A transistor has β = 200 and gets 0.5 mA into its base. How many mA can its collector carry?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "046ef7c61e9c8ca94a90f241833203c863957b4f340d8c60ba5c20c1ccdc2af3",
+              "82eea304481c1a68e1a76ff508d488fe891f25dd71d66776e48cb0e8f70135c8"
+            ]
+          },
+          "hints": [
+            "Multiply the two."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which type of transistor is opened by a voltage and not by a current?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8a27a2ec813e3db5bab362619ea59d29698b451f2cdba7db42856b3ec9100426",
+              "3753cba9accdc58da4a8a9778fd2ab59cf2be2ee8b97a091ebef8d40cc31a4a2",
+              "284e47d9df4cb04ac57331e22f8be44faeda5c20de5cd6596c9d279b8af7b2d0",
+              "7b169599d1a109c65b205ad93225ded45c9400f3e3fb98bdc336b45e0a20defb"
+            ]
+          },
+          "hints": [
+            "Compare the two rows of the table."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "What do you call the diode that protects a transistor from a coil? (one word before \"diode\")",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ffde28f50d4e4e00f7107ffb91100fa9a2de0c49dbff5ef77b0d5b080dea09dd",
+              "9a1fe6a0267aadcacff68546af7e82507f91f165db434dc6156a20f95c832061",
+              "5396800aa7a897c0d972feafc015d32860db309e0d0132108f7b406958fc1ec2",
+              "a0866e5c367efd7b418cb0cba435f88bf6b3a89282bde66629d014e809e06d73",
+              "bd652dc8845429c061005c9ef6ecd3fd8593a85bdd163f0f316b61bea1bb9620",
+              "67be9e95e239a31fbcc1a556f813826ea2e27195eb36efbf97fc45d23628b1f7"
+            ]
+          },
+          "hints": [
+            "It gives the energy that flies back a harmless path."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Op-Amps: Making Small Signals Big",
+      "gist": "An op-amp compares its two inputs and pushes its output until they are equal. Two resistors then decide how much the signal grows.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sensors often give millivolts, while a converter wants volts. An **operational amplifier** has a plus input, a minus input and an output. On its own it amplifies the difference by a huge factor. With two resistors that feed part of the output back, it becomes exact."
+        },
+        {
+          "type": "p",
+          "text": "Two rules explain nearly every op-amp circuit:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No current flows into the inputs.",
+            "With feedback, the output moves until both inputs have the same voltage."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "For the most common circuit, the non-inverting amplifier, that gives:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "gain = 1 + Rf / Rg"
+        },
+        {
+          "type": "p",
+          "text": "With Rf = 40 kΩ and Rg = 10 kΩ the gain is 5, so 0.2 V becomes 1 V."
+        },
+        {
+          "type": "p",
+          "text": "The output can never leave the range of the supply. If the calculation says 7 V and the supply is 5 V, you get about 5 V. The signal **clips**."
+        },
+        {
+          "type": "p",
+          "text": "Without feedback an op-amp becomes a **comparator**: the output is high when plus is above minus, and low otherwise. That is a yes-or-no question about a voltage, such as \"is the battery empty?\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Rf = 0 Ω, a plain wire. What is the gain, and what is that good for?",
+          "answer": "1 + 0 = 1. The output copies the input but can deliver more current. It is called a buffer, and it protects weak signals."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Rf = 47 kΩ and Rg = 1 kΩ. What is the gain?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4e4268f23ecfbf86b462876a556ab241061a17f405b616b8aaddcd86dfea4311"
+            ]
+          },
+          "hints": [
+            "Don't forget the 1."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "An amplifier with gain 20 runs from 5 V and gets 0.4 V. What voltage comes out, roughly?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bc90a1000bb2c4340bd34e5d70901ad6b4e8730e6bc1a186e6396cf0765b3ad9",
+              "bb44d54b92d8980bfe3db4afe154de570118ada7702995139873fb96b655ccd5",
+              "944441cb631c28c083dd3ab96b5aebbcdb3b0a0e39d12bdf5216d43a6c277032"
+            ]
+          },
+          "hints": [
+            "The calculation says 8 V. Can that happen?",
+            "The output can't leave the range of the supply."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "What do you call an op-amp without feedback that only says \"higher\" or \"lower\"?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aab588c2cc81fb8282a8c969dffa357fa35fbee73fb8f006e1234ff4eb18ac2f",
+              "903afc2c0c8771d8a830763be42d38287ce2a73c1bfb021af7936f323e3ec89e"
+            ]
+          },
+          "hints": [
+            "It compares two voltages."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Design Review",
+      "gist": "Three circuits wait for your review. Work out the LED resistor, notice what is missing at the relay, and calculate the amplifier.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Every good team reviews a design before it is built. A mistake on paper costs a minute, and a mistake on a finished board costs weeks. Read the three files:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@design-desk:~$ cat README.txt\nstudent@design-desk:~$ cat designs/led.txt\nstudent@design-desk:~$ cat designs/relay.txt"
+        },
+        {
+          "type": "p",
+          "text": "Then run `review` and answer its questions. All the numbers you need are in the files."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `designs/led.txt`",
+          "Read `designs/relay.txt`",
+          "Read `designs/sensor.txt`",
+          "Run `review`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "LED: (5.0 − 2.0) V / 0.010 A.",
+          "Relay: the last line says that nothing is connected across the coil. You know what belongs there.",
+          "The coil current is Ohm's law: 12 V / 400 Ω.",
+          "Amplifier: 1 + 90/10, then multiply by the input voltage."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many ohms should R1 in `designs/led.txt` have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4604c79d90f77c98ff4e0d45810c2fa3c5db2ff5251432d800a485298779f41",
+              "834bfddcf8a119fa011ee87c340a9a17211e47faedbc241cf260ff1090aab044"
+            ]
+          },
+          "hints": [
+            "(supply − forward voltage) / current, with the current in amps."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many mA flow through the relay coil when it is on?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2bd315e090ac2a4feff375a889c3468ea3416cc708dbe5fced16f435fe705122",
+              "835fad7f561f7eb7e35b67e606475c49c065c3f39d21c2e4d067eaf6d30f8d4c"
+            ]
+          },
+          "hints": [
+            "Ohm's law with the numbers from `designs/relay.txt`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Finish the review. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_******_***_******}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ac8562d5b6691e659897b489bc42782aa91e8c0e6cbd326cd86c1a0c0e8bc874"
+            ]
+          },
+          "hints": [
+            "Run `review`. If one answer is wrong, it stops, and you can start again.",
+            "The missing part across the coil is the one from the task about transistors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "From Parts to Blocks",
+      "gist": "You now know the parts that every board is built from, and how to check their numbers.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Remember"
+          ],
+          "rows": [
+            [
+              "Diode",
+              "one way, minus 0.7 V"
+            ],
+            [
+              "LED",
+              "always with a resistor"
+            ],
+            [
+              "BJT",
+              "current in, larger current through"
+            ],
+            [
+              "MOSFET",
+              "voltage in, large current through"
+            ],
+            [
+              "Op-amp",
+              "gain = 1 + Rf / Rg, never beyond the supply"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "In `designs/sensor.txt` the sensor gives up to 0.4 V. Does the amplifier clip?",
+          "answer": "No. 0.4 V × 10 = 4 V, and the supply is 5 V. There is still some room."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You can calculate a circuit. Next you learn to measure whether reality agrees."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can explain what each of these parts does in one sentence.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

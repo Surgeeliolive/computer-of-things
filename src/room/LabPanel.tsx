@@ -130,7 +130,7 @@ export function LabPanel({
       <Modal open={confirming} onClose={() => setConfirming(false)} title="Reset the lab?" labelledBy="reset-lab" width="max-w-md">
         <div className="px-6 pb-6 pt-3">
           <p className="text-[15px] leading-relaxed text-ink-dim">
-            You get a brand-new lab machine: files you created and command history are cleared. Your answers, ticked objectives and Code Sandbox stay. It doesn't use a move.
+            You get a brand-new lab machine: files you created and command history are cleared. Your answers, ticked objectives and Code Sandbox stay.
           </p>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="quiet" onClick={() => setConfirming(false)}>

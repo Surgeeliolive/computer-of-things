@@ -1,0 +1,532 @@
+{
+  "id": "cce-p3-m4-r2",
+  "code": "CCE 32",
+  "title": "Ethernet, Switching & Error Detection (CRC)",
+  "subtitle": "Frames, switches and checksums",
+  "description": "Learn how a switch finds the right cable, calculate a CRC by hand, and find the damaged frames in a recording.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Networking",
+    "Ethernet",
+    "CRC"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "net-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to net-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "net-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "frames.txt": "# number  data  crc32 sent along\n1 41c712f6feb8930f7eef679dbf8aeb39dbb0abc0 a0bfb4dd\n2 e9959aef012d0c6d8dcff2c5bf9ba346369b4d13 45f78a06\n3 e8ca5a842113df27acb701bbca88d307630ee0bb 329da2ae\n4 0c31aef51f3286a08a20dc11605218e818609c98 05384203\n5 b47efd30a838ed1c2e51aae18feb1205c7b938d7 c474a597\n6 16b7b061fb2333aaf48392319e0eaa6d2c616d35 da8d5382\n7 8efecef2c387edb4db40c87f9596ed5420248c89 f283f338\n8 8d380811b2b537333f579fcf8785cf317839b6ff 039bc694\n9 3d1ed58eb9dfccafd5207d48c69881e0cd4d6d43 d46f9c84\n10 3f19e2e782a4a6de92f595cdf16c42156118a162 957cac9c\n11 5605f280deefffbdd6562f9a6fef578b474e88f9 c97a4eb9\n12 55fde7c942767c68fc861370b4fd342190982a13 6056b136\n13 5d34564426ba773fd10c3959e2a9d79dfd05c6ed 898137c3\n14 a4cbf8bf9f686109ed77bc1b1d53893c1e65b6e3 3162bfea\n15 b2a84a28d89c09e5432ded7501e2b0a24d755d1d 592a48af\n16 b404aa1afcaf1fc54fd86291531983be04c55df8 3e0dd039\n17 bcfd8fe30b2d87e0503d19bd229b463bee9bd679 e128901d\n18 03a7e398204572167f38c686b149e2ddaf1079dc 72950ffa\n19 bedd500e9e049564075090e02ed3a2087ba5326a d8c2a6d2\n20 6f2d04cfd4192a2b2fd64062157a2d5bf6135628 d38b96e6\n21 b950fbe645a0ef7b1162592bd5b9146e138b7ed5 2d3f78cc\n22 c0e9a79df9677f77cd5ebd62d277e8e5fe0db1d9 d9fba94c\n23 833def525100687edc874546e356aafe44d74b03 b7a9f26b\n24 194b91026288cb6d3f2bb1d10969fb03bec4d30d 97474339\n25 7cb362b116921b9a3b3301472ebe75e52f7f8cd5 8916c689\n26 394438015c3ca518b0aded573a0776b64af8e289 369424de\n27 949bd44d14a146a211ec3bff3ed93b2f69f66dd9 28e75dec\n28 4b7d354534d7dd8487c3c092a6f937f8916f8a50 d46daa69\n29 728a86bfd036f065f471e6eddb366973a4cdc635 108d5b2d\n30 224ad25279bbe7a1494db26d11179136585e42aa 55b50c90\n31 5f2d3955d72d60ccfd97460eb8673ea39a58018b 742c77f6\n32 cc7842af1b5e0ce702e7fdc721c27b971b3f62d3 6ffaf990\n33 b2b9acfaffbc2e8f832485f1599126d25229177b 78a22200\n34 501f6abadaa8103cdd426554c4ebdaeabc919db3 1bb85fc4\n35 b6050ed0373dffcf75451d85a932d24da214f9c3 5f078456\n36 8db4f80cb0614b6c1cbedd84fd89b000579bcafd 1e7ea473\n37 549be275eff716a3e086b065f9f22d246a9bc310 e826ef4a\n38 2198955435c21462f30ec658d8eca663f4112165 635d6caa\n39 17cbc49ff4f7090e1c1c7c2b8fcc220543c79a12 f0337f4c\n40 8dfafef685e5511a12b65b64686d6ca83feffcb4 d8c0fd4c\n",
+          "switch.log": "# port  source             destination\n1       02:1c:00:00:0a:01  ff:ff:ff:ff:ff:ff\n2       02:1c:00:00:0a:02  02:1c:00:00:0a:01\n1       02:1c:00:00:0a:01  02:1c:00:00:0a:02\n5       02:1c:00:00:0a:03  02:1c:00:00:0a:01\n1       02:1c:00:00:0a:01  02:1c:00:00:0a:03\n2       02:1c:00:00:0a:02  02:1c:00:00:0a:04\n7       02:1c:00:00:0a:04  02:1c:00:00:0a:02\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "cable": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Numbers of the damaged frames (ascending, with spaces)?', '3 9 11')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not these. Count again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_flipped_bit_is_enough}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Frame",
+      "gist": "A frame begins with who it is for, who sent it and what is inside, and ends with a checksum. Its size has a lower and an upper limit.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the fields of an Ethernet frame",
+            "Explain how a switch learns",
+            "Calculate a CRC",
+            "Say what a checksum protects against and what not"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ethernet is over 50 years old and still runs in nearly every building, today at a thousand times its first speed. The frame has hardly changed:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Field",
+            "Bytes",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "preamble",
+              "8",
+              "wake up the receiver, find the rhythm"
+            ],
+            [
+              "destination",
+              "6",
+              "MAC address of the receiver"
+            ],
+            [
+              "source",
+              "6",
+              "MAC address of the sender"
+            ],
+            [
+              "type",
+              "2",
+              "what is inside: `0800` = IPv4"
+            ],
+            [
+              "data",
+              "46 to 1500",
+              "the packet"
+            ],
+            [
+              "FCS",
+              "4",
+              "checksum over everything (CRC-32)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "1500 bytes is the famous **MTU**, the largest piece of data in a frame. Smaller packets are filled up to 46 bytes."
+        },
+        {
+          "type": "p",
+          "text": "A **MAC address** has 6 bytes. The first three belong to the manufacturer. `ff:ff:ff:ff:ff:ff` means \"to everybody\", a **broadcast**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is there a minimum length?",
+          "answer": "In the days of shared cables, two stations could send at the same time. The frame had to last long enough for both to notice the collision."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many bytes of data fit into one normal Ethernet frame at most?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "29dff50ae0b49bebbd9d7739aff199ec4f9cbd7823ce11081159e4d63539df33",
+              "df0ede7cff42bce31e8c3d822528ce4388cdd2ba643ce93e76de55b9d144eaa6",
+              "e0d8a4525eff8d44aef44db60c53c5958b644c42dc0fc76d8ba89b10857b3401"
+            ]
+          },
+          "hints": [
+            "The MTU."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many bytes does a MAC address have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "db036f6234dd239f1432580cf04bbc50697bb7fe6bbfc224e09f2d5658a674e7",
+              "a5869d6f700bd4600607b544ed6b1775f177ffcd66feba4088dccd5d58ada5e3"
+            ]
+          },
+          "hints": [
+            "Third row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "The Switch Learns",
+      "gist": "A switch remembers behind which port it has seen each sender. If it doesn't know the receiver yet, it sends the frame out of every other port.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A **switch** connects many cables. Nobody tells it who is where. It finds out by itself:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A frame comes in on port 2. The switch reads the **source** address and notes: this address is behind port 2.",
+            "It looks for the **destination** in its table. If it is there, the frame goes out of exactly that port.",
+            "If it isn't, the frame goes out of **all** other ports. This is **flooding**. The answer will teach the switch the missing entry."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Entries are forgotten after a few minutes, usually five."
+        },
+        {
+          "type": "p",
+          "text": "`switch.log` shows the first frames after the switch was turned on:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat switch.log"
+        },
+        {
+          "type": "p",
+          "text": "Play the switch: keep a list of addresses and ports, and decide for each line what happens."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Loops are deadly",
+          "text": "If two switches are connected by two cables, a flooded frame goes round in circles forever. The **spanning tree protocol** finds such loops and blocks one of the ports."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does a broadcast always go to all ports?",
+          "answer": "Its destination `ff:ff:ff:ff:ff:ff` is never a source address, so it can't be learned."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What does the switch do with the frame in the sixth line of data, from `0a:02` to `0a:04`?",
+          "kind": "answer",
+          "format": "***** **",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "eaa349bf6b6bae44aa34cb343aaa4553351c4d18d9be061858729f16309adc3f",
+              "a989eae0cba0c3de0abefbf65d5a972f531f1d58c1737cf16a08f0494c48b4b7",
+              "034f32f10a701e5f467385a88f5fb4117efeaba53a2064ee7ff78a1eeca84af0",
+              "ffd80fe5d35987a4b71d6227326d90480e86f199db4aeb208fe0e26359fde556",
+              "b852d7970a6d172bfd1656eb2c4993899ff780ca7bbeee06315de13054bbe299",
+              "99a16035d1b2a10d35d773d72c041aa059e830bc54ac388cdfbea1050cff9fdc"
+            ]
+          },
+          "hints": [
+            "Has it already seen `0a:04` as a source by then?"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Behind which port is the camera with the address `02:1c:00:00:0a:03`?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4bdf94cba9e56f2633a6a5fe32f12b202d735270b10b1737fede33f5e21d9119",
+              "72d8a415f405c593adac138cf986bf4521fcbafc0fa17bc510facc9a0a33bdec",
+              "f397b607bc22a22e0c861a8cbcf7a344f8d3dbdf2b8698fee6ac57e781ad5a2f"
+            ]
+          },
+          "hints": [
+            "Look for the line where it is the source."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "A Checksum With Teeth",
+      "gist": "A CRC divides the message by a fixed pattern, without carrying over, and sends the remainder along. The receiver divides again and compares.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Interference on a cable flips bits. The receiver must notice. Simply adding up all bytes would be a weak test: two errors can cancel each other out. The **CRC** (cyclic redundancy check) is much better."
+        },
+        {
+          "type": "p",
+          "text": "The idea: treat the message as a long binary number and **divide** it by a fixed number, the generator. The remainder is the checksum. The special thing is that you calculate **without carries**: subtracting is simply exclusive or."
+        },
+        {
+          "type": "p",
+          "text": "Example with the message `1101` and the generator `1011`. Append three zeros, because the generator has four digits:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "1101000\n1011        the first digit is 1: XOR with the generator\n-------\n0110000\n 1011       next 1\n-------\n0011100\n  1011\n-------\n0001010\n   1011\n-------\n0000001     the remainder is 001"
+        },
+        {
+          "type": "p",
+          "text": "So `1101` is sent as `1101 001`. The receiver divides again. If the remainder is 0, all is well."
+        },
+        {
+          "type": "p",
+          "text": "Ethernet does the same with a 33-digit generator. CRC-32 finds every single and double error and every damaged stretch of up to 32 bits."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why three appended zeros?",
+          "answer": "They make room for the remainder. It always has one digit less than the generator."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Calculate the remainder for the message `1010` with the generator `1011`.",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3daa613b6bcf7eef5c2bfe51b13f8eedf09d264cf92c65351fa69f9881fb69e8"
+            ]
+          },
+          "hints": [
+            "Append three zeros and do the same steps. If the first digit is already 0, go on to the next 1."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many bits does the checksum of an Ethernet frame have?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d77d4727e9bfe2f7b3d660050d0f5b3051cb550cebff025c708de43ed8d7aff",
+              "141d22cc0c0eaea1394349a37e31b2c9022f4dc8317b0fe2761914945b4f597f",
+              "696d309660bffa91b274e8112480e7cd9b707d4f6f716139bb382ba2730b5e5f"
+            ]
+          },
+          "hints": [
+            "The FCS has 4 bytes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Bad Cable",
+      "gist": "Recalculate the checksum of each frame and compare it with the one that was sent along. The frames where they differ were damaged on the way.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A machine stops now and then. You suspect the network cable next to the motor. `frames.txt` holds 40 frames with their data and the checksum that was sent along."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ head -4 frames.txt"
+        },
+        {
+          "type": "p",
+          "text": "Python can calculate CRC-32. For the first frame:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ python3 -c \"import binascii; print(f'{binascii.crc32(bytes.fromhex(\\\"41c712f6feb8930f7eef679dbf8aeb39dbb0abc0\\\")):08x}')\""
+        },
+        {
+          "type": "p",
+          "text": "It matches the third column. Check the others."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "In daily work",
+          "text": "`ip -s link` or the counters of the switch show how many frames were dropped with a wrong checksum. If the number keeps growing, replace the cable first."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare all checksums in `frames.txt` with `python3`",
+          "Report the damaged ones with `cable`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Loop over the lines, skip the first one, and split each into number, data and checksum.",
+          "Print the number if `binascii.crc32(bytes.fromhex(data))` isn't equal to `int(checksum, 16)`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What is the checksum of frame 2 in the file?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9449382f8947a26ca1ee331d0ebb2756a02c2df4f0900d0de7321bbd94fb16a0"
+            ]
+          },
+          "hints": [
+            "Third column."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which frames are damaged? (numbers in ascending order, with spaces)",
+          "kind": "answer",
+          "format": "* * **",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d0f2945dce34ac874ea2787d0daf61c5df3e4b5fd29e7f7446fd6b76dbcfebd5"
+            ]
+          },
+          "hints": [
+            "There are three of them."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does `cable` print?",
+          "kind": "flag",
+          "format": "THM{***_*******_***_**_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "fe19a0e9b47440917f98b12fbac051939316291c6f9a276b2aecd9dc569cd8a3"
+            ]
+          },
+          "hints": [
+            "Enter the three numbers with spaces in between."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "What a Checksum Can't Do",
+      "gist": "A checksum catches accidents. An attacker simply calculates a new one, and also uses the switch's own habits against it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Anybody can calculate a CRC. If you change the data on purpose, you just change the checksum as well. A CRC protects against **accidents**, not against **people**. For that you need a cryptographic check with a secret key."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The old Wi-Fi encryption WEP used a CRC as its protection against changes. Attackers could flip bits in encrypted packets and correct the CRC to match, without knowing the key. It was one of several reasons why WEP was abolished."
+        },
+        {
+          "type": "p",
+          "text": "Switches have weak spots, too:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Attack",
+            "Idea",
+            "Protection"
+          ],
+          "rows": [
+            [
+              "MAC flooding",
+              "thousands of false senders fill the table. A full switch floods everything, and the attacker can listen",
+              "limit the number of addresses per port (port security)"
+            ],
+            [
+              "ARP spoofing",
+              "false answers: \"The router? That's me!\"",
+              "the switch checks ARP answers (dynamic ARP inspection)"
+            ],
+            [
+              "a foreign device",
+              "plug in and listen",
+              "logon at the port (802.1X), unused ports off"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The switch in a public corridor has eight free sockets. What do you do?",
+          "answer": "Turn off the unused ports or put them into a network without access to anything."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The same tasks without a cable."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Does a CRC protect against somebody who changes the data on purpose? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "81a6b41748f07e0b31ebf9e7a1fa4ad4677c3a15cf1520ba2df093a4cfd577f8"
+            ]
+          },
+          "hints": [
+            "Can they calculate a new one?"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the attack called that fills the address table of a switch?",
+          "kind": "answer",
+          "format": "*** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a75543c6f04faec9b87effbbd3e39d9df42ef0b77ff475e42d5f47007c7b979a",
+              "133600163fe0c91120e040a12f443ae6b9d147533fe81c42df0c1fee38f92257",
+              "d89cabbc4f2c67279a2bac37860197eb687c339f068a57d700ccdbe321fb43e9",
+              "bc74abfa38966a3060591cb74b9e1b14eff63f22c918776502b3f816107cf390"
+            ]
+          },
+          "hints": [
+            "Two words, first row of the table."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I divided without carrying over.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

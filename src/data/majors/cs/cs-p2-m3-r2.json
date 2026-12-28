@@ -1,0 +1,452 @@
+{
+  "id": "cs-p2-m3-r2",
+  "code": "CS 13",
+  "title": "Hash Tables & Collisions",
+  "subtitle": "Find anything in one step",
+  "description": "A hash table goes straight to the right place instead of searching. Learn how that works, what happens when two keys want the same place, and how attackers turn it into a traffic jam.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Data structures",
+    "Hashing",
+    "Performance"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "hash-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to hash-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "hash-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "requests.log   client address and parameter name, one request per line\nThe server keeps the names in a hash table with 64 buckets. Since noon it is very slow.\nWhen you know why, run:  report\n",
+          "requests.log": "198.51.100.12 price12\n198.51.100.13 filter61\n198.51.100.30 filter62\n203.0.113.77 gviebd\n198.51.100.26 price15\n203.0.113.77 gsjkmm\n198.51.100.44 limit53\n198.51.100.54 token98\n198.51.100.33 zip9\n198.51.100.9 color31\n203.0.113.77 dwfyah\n203.0.113.77 kehdcz\n198.51.100.32 city55\n198.51.100.25 cart61\n198.51.100.57 color17\n198.51.100.36 sort71\n198.51.100.59 token70\n203.0.113.77 xixtgg\n198.51.100.35 offset70\n198.51.100.53 mode15\n198.51.100.21 limit72\n198.51.100.14 mode56\n203.0.113.77 meepyc\n198.51.100.40 state23\n203.0.113.77 mrqidt\n198.51.100.15 state50\n198.51.100.24 code48\n198.51.100.56 view22\n203.0.113.77 mdpkxs\n203.0.113.77 naxpqs\n203.0.113.77 pkwxrc\n203.0.113.77 lahzjp\n198.51.100.42 filter50\n198.51.100.3 limit77\n198.51.100.15 view40\n198.51.100.26 query12\n198.51.100.2 view91\n203.0.113.77 wafmtp\n198.51.100.58 view79\n203.0.113.77 sfhdnl\n203.0.113.77 amtegw\n203.0.113.77 xtgitc\n198.51.100.57 sort16\n198.51.100.25 mode27\n203.0.113.77 heyxct\n198.51.100.51 mode15\n198.51.100.21 view22\n198.51.100.18 limit96\n203.0.113.77 muwytw\n198.51.100.35 size37\n198.51.100.29 price76\n198.51.100.30 mode94\n198.51.100.15 state59\n198.51.100.43 limit36\n198.51.100.32 cart97\n198.51.100.29 offset46\n203.0.113.77 agtlve\n203.0.113.77 zoegnd\n203.0.113.77 njvquk\n203.0.113.77 gqxrmv\n203.0.113.77 sojixj\n198.51.100.10 token12\n198.51.100.28 user89\n203.0.113.77 gbyrkd\n198.51.100.32 item40\n198.51.100.34 lang30\n203.0.113.77 rnqbxx\n198.51.100.42 item59\n198.51.100.9 item64\n198.51.100.41 city10\n198.51.100.12 price46\n198.51.100.46 item48\n198.51.100.36 cart87\n203.0.113.77 ssivhh\n203.0.113.77 hczoeb\n198.51.100.16 cart48\n203.0.113.77 yirfbk\n198.51.100.32 cart6\n198.51.100.52 color70\n198.51.100.4 size52\n198.51.100.16 token79\n198.51.100.30 sort74\n198.51.100.50 view52\n198.51.100.28 limit78\n198.51.100.55 view51\n198.51.100.40 cart3\n198.51.100.24 offset18\n203.0.113.77 sggmwj\n198.51.100.17 size20\n198.51.100.15 state92\n203.0.113.77 swpusw\n203.0.113.77 xhemav\n198.51.100.27 cart53\n198.51.100.43 limit62\n198.51.100.27 state79\n198.51.100.34 filter24\n198.51.100.52 lang19\n203.0.113.77 tvrspz\n198.51.100.55 query1\n198.51.100.39 sort38\n198.51.100.33 color19\n198.51.100.34 price5\n198.51.100.54 lang29\n203.0.113.77 ittuyz\n198.51.100.47 filter23\n203.0.113.77 gxlywf\n198.51.100.52 user62\n203.0.113.77 veonrq\n198.51.100.49 query24\n203.0.113.77 eiuyjo\n198.51.100.49 color39\n198.51.100.48 sort34\n198.51.100.2 page21\n203.0.113.77 ldnhid\n198.51.100.43 mode89\n198.51.100.38 color33\n198.51.100.52 price31\n203.0.113.77 zbqlfp\n198.51.100.57 sort47\n203.0.113.77 wekief\n198.51.100.31 price93\n198.51.100.11 sort27\n198.51.100.37 zip65\n203.0.113.77 hgowqw\n198.51.100.16 zip19\n203.0.113.77 zxjvfi\n198.51.100.32 color78\n198.51.100.39 lang17\n198.51.100.43 sort46\n203.0.113.77 erwmhr\n198.51.100.30 token74\n203.0.113.77 gscehg\n203.0.113.77 piagtb\n203.0.113.77 evnbks\n203.0.113.77 zurpma\n203.0.113.77 jdyljj\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "report": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Incident: slow parameter table':\n    print('Incident: slow parameter table')\nfor ask, want in [('Which bucket is overloaded?', '13'), ('How many of the names land in it?', '46'), ('Which address sends them?', '203.0.113.77')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{one_bucket_to_slow_them_all}')\n"
+    },
+    "starter": "def bucket(name, size=64):\n    h = 0\n    for c in name:\n        h = (h * 31 + ord(c)) % size\n    return h\n\ncount = [0] * 64\nfor line in open(\"requests.log\"):\n    address, name = line.split()\n    # TODO: count this name in its bucket\n\nfor i in range(64):\n    if count[i] > 5:\n        print(\"bucket\", i, \"has\", count[i], \"names\")\n"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "From a Name to a Place",
+      "gist": "A hash function turns a key into a number, and the number is the place in an array. Looking something up needs one calculation instead of a search.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how a hash table finds a key at once",
+            "Handle collisions in two ways",
+            "Say when a table has to grow",
+            "Recognise a hash-flooding attack"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A list with a million names needs up to a million comparisons. A sorted list needs 20. A **hash table** needs about **one**."
+        },
+        {
+          "type": "p",
+          "text": "The trick: calculate the place from the key itself."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "hash(\"mia\") → a number → number mod size → bucket 5 → there she is"
+        },
+        {
+          "type": "p",
+          "text": "The array has a fixed number of places, called **buckets**. A good **hash function** is fast, always gives the same result for the same key, and spreads the keys evenly."
+        },
+        {
+          "type": "p",
+          "text": "Python's dictionaries and sets are hash tables. So are the tables a router uses for its connections, the cache of a browser and the symbol table of a compiler."
+        },
+        {
+          "type": "p",
+          "text": "Here is a very simple function: add the codes of all letters and take the rest modulo the size. With 10 buckets, \"ab\" is 97 + 98 = 195, so it goes to bucket 5."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is \"add up the letters\" a poor hash function?",
+          "answer": "Words with the same letters land in the same bucket: \"listen\" and \"silent\". A good function also uses the position."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "With the simple function above, in which bucket does \"ba\" land?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9597a3873b5898733ff37a87aec6a4127ecbd8fbe2eef28578e8ebe774d14afe",
+              "62f24843cc506cec3fb310d8a42f744c0213bb5ee76bf68b73c65e8064fde87e"
+            ]
+          },
+          "hints": [
+            "Add the same two codes."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "The keys are numbers, and the hash is n mod 7. In which bucket is 100?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d18d6c1ba450c30ede9214e885955a0cfa24b8dcd261091fccfc9fddd29d352f",
+              "058d831901ca0f979e84bb6bb2bc023142352d9d7f2f24c77c7570c195273f43"
+            ]
+          },
+          "hints": [
+            "14 × 7 = 98."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Two Keys, One Place",
+      "gist": "Collisions can't be avoided. Either each bucket holds a small list, or the second key moves on to the next free place.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are more possible keys than buckets, so sooner or later two keys want the same place: a **collision**. Two common answers:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Chaining**: each bucket holds a small list. Collisions are simply added to it.",
+            "**Open addressing**: if the place is taken, look at the next one, and the next, until one is free. This version is called **linear probing**."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "10 → 3               [ _ _ _ 10 _ _ _ ]\n 3 → 3, taken → 4    [ _ _ _ 10 3 _ _ ]\n17 → 3, taken → 4, taken → 5",
+          "caption": "7 buckets, hash = n mod 7, linear probing: insert 10, 3, 17"
+        },
+        {
+          "type": "p",
+          "text": "Looking up works the same way: go to the calculated place, compare the key, and move on until you find it or hit an empty place."
+        },
+        {
+          "type": "p",
+          "text": "That is why the table must store the **key** as well as the value. The place alone doesn't prove anything."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "With linear probing, why can't you simply empty a place when you delete a key?",
+          "answer": "A search stops at an empty place. Keys behind it would become invisible. So you mark the place as \"deleted\" instead."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "In the example above, 24 comes next. In which bucket does it end up?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "4c7ba42fe5509daedfa259d643d44072f7959acdf348a2ae6a6104d7024f9bf8",
+              "09cdee530dd23adc17cb2a0f2213ad80362a91e9606d73be597cb67c866490d6"
+            ]
+          },
+          "hints": [
+            "24 mod 7 = 3. Buckets 3, 4 and 5 are taken."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What do you call the method where each bucket holds a small list?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "500875e11ca1a1eeb8e9d462b12205add8a23ecb3f69aa99a4a1694a4fdcc157",
+              "d21ffd50965ed5c96b43bff797b7dc52288c5d58a8844523af1c56f861d0e150"
+            ]
+          },
+          "hints": [
+            "The entries hang together like a chain."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Growing in Time",
+      "gist": "The load factor says how full a table is. When it passes a limit, the table doubles its size and puts every key into its new place.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **load factor** is the number of keys divided by the number of buckets. The fuller the table, the more collisions:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Load factor",
+            "Looks per search, linear probing"
+          ],
+          "rows": [
+            [
+              "0.5",
+              "about 1.5"
+            ],
+            [
+              "0.75",
+              "about 2.5"
+            ],
+            [
+              "0.9",
+              "about 5.5"
+            ],
+            [
+              "0.99",
+              "about 50"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "So a table grows in time, usually at 0.7 or so. It doubles its size and **rehashes** each key, because \"mod 16\" gives a different place than \"mod 8\"."
+        },
+        {
+          "type": "p",
+          "text": "One single insert is slow then, and thousands after it are fast. On average an insert still costs constant time. This way of averaging is called **amortised** cost."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program inserts a million keys, and every few thousand inserts there is a short pause, longer each time. What is happening?",
+          "answer": "The table doubles and moves all keys. Reserving the final size at the start avoids it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "48 keys are in 64 buckets. What is the load factor?",
+          "kind": "answer",
+          "format": "*.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b9ea7be8e78cdf259c576c98a5a4aaf0a006d10419a349c83c676007ec374012",
+              "318ee2216bc302ea9c4c2186869ea8cd4256cdb11800fef64ec52be60b2b821a"
+            ]
+          },
+          "hints": [
+            "Keys divided by buckets."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A table with 16 buckets doubles. The hash of a key is 21. In which bucket is it afterwards?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "dbf0515eaf581dca3b567a5792edcc11ed6de8188167c04c5051e7cc331c3d3a"
+            ]
+          },
+          "hints": [
+            "The new table has 32 buckets."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "When Someone Wants Collisions",
+      "gist": "If an attacker can choose keys that all land in one bucket, every insert has to walk the whole chain. A random secret start value makes the buckets unpredictable.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The speed relies on keys that spread evenly. What if someone picks them on purpose, so that they all land in the **same** bucket? The table becomes one long list:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "1,000 keys, evenly spread      about 1,000 steps\n1,000 keys in one bucket       1,000 × 999 / 2 = 499,500 steps"
+        },
+        {
+          "type": "p",
+          "text": "With 100,000 keys it is 5 billion. A single request with many chosen parameter names kept whole servers busy for minutes when this was shown in public in 2011. The attack is called **hash flooding**, a denial of service with very little data."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "The defence",
+          "text": "Mix a **random secret** into the hash function when the program starts. The attacker can no longer calculate which keys collide. Python, Ruby, Rust and others do this today. A limit on the number of parameters helps too."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Print `hash(\"mia\")` in Python twice, in two separate runs. Why do you get two different numbers?",
+          "answer": "Python picks a new random secret at each start. Within one run the value stays the same."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many steps do 200 keys cost that all land in one bucket? Use n × (n − 1) / 2.",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f1e2900564d86c5d92ac0f013a4dca04f51ca051c8b12b9611571e18266f95c5",
+              "1d71f5caf5ed721f124f9fc9e81523d448b8b6691437911271005ebc9c2748f7"
+            ]
+          },
+          "hints": [
+            "200 × 199 / 2."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What do you call an attack that fills one bucket on purpose? (two words)",
+          "kind": "answer",
+          "format": "**** ********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31879c29b0be0ebbd24b1774a8d082302c150805b1cbbe510be75f017f110e67",
+              "907945502ca9026113873a52237659105418b65505bd291e9d3b7df64c466098",
+              "51a966020044224b5438001da55af830115fcc1234c3fb6edcb09a95a18a1b0d"
+            ]
+          },
+          "hints": [
+            "The table is flooded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Lab: The Slow Server",
+      "gist": "Count how many parameter names land in each bucket. One bucket is far too full, and the names in it all come from the same address.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Since noon a web server has been answering slowly, although there are few requests. The names of the parameters are stored in a table with 64 buckets."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@hash-lab:~$ cat README.txt\nstudent@hash-lab:~$ head -3 requests.log"
+        },
+        {
+          "type": "p",
+          "text": "The program in the Code Sandbox uses the same hash function as the server. Count the names per bucket. Then change the program so that it shows **who** sends the names in the overloaded bucket."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Trees, which keep everything sorted while you add and remove."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `README.txt`",
+          "Look at `requests.log`",
+          "Hand in your result with `report`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Replace the TODO with `count[bucket(name)] += 1`.",
+          "One bucket has far more names than the others.",
+          "For the sender: `if bucket(name) == 13: print(address, name)` inside the loop."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which bucket is overloaded?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "68c025c91e94bda0cf71587c01d71b59a24762ce745f126c72032a4e3d740c5d"
+            ]
+          },
+          "hints": [
+            "`count[bucket(name)] += 1`"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Hand in your report. What is the flag?",
+          "kind": "flag",
+          "format": "THM{***_******_**_****_****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "27e3239f8d272f2f982fcc6b45ca28c3b75989374bfcd13cba3142581b3585c1"
+            ]
+          },
+          "hints": [
+            "Print the address of every name that lands in the overloaded bucket.",
+            "The address appears much more often than all others: `cut -d' ' -f1 requests.log | sort | uniq -c | sort -rn | head -1`"
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can explain why one full bucket slows a server down.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

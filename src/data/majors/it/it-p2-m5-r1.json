@@ -1,0 +1,589 @@
+{
+  "id": "it-p2-m5-r1",
+  "code": "IT 18",
+  "title": "The Troubleshooting Methodology",
+  "subtitle": "Think first, click later",
+  "description": "Learn a method that finds faults in any system, use it on a page that won't open, and see why \"what changed?\" is the most powerful question in IT.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Troubleshooting",
+    "Method",
+    "DNS"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "helpdesk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to helpdesk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "helpdesk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "ticket.txt": "Ticket 2210, today 08:10\nFrom: several people in sales\n\"The intranet (http://intranet.cot.example) doesn't open. Everything else works.\"\n",
+          "changes.log": "2026-11-24 19:00  printers      new toner for the second floor\n2026-11-30 21:00  switch-2      firmware 4.1.7\n2026-12-01 18:30  mail-01       more memory\n2026-12-02 20:00  intranet      moved to the new server web-07, address 10.10.30.81, old server switched off\n",
+          "report.txt": "When you know the cause, run:  close-ticket\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.10.30.81",
+          "hostname": "web-07",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.28"
+            },
+            {
+              "port": 22,
+              "proto": "tcp",
+              "service": "ssh",
+              "version": "OpenSSH 10.0"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<h1>Intranet</h1>\n<p>Lunch today: soup</p>\n"
+              }
+            }
+          }
+        },
+        {
+          "ip": "10.10.20.53",
+          "hostname": "dns-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 53,
+              "proto": "tcp",
+              "service": "domain"
+            },
+            {
+              "port": 53,
+              "proto": "udp",
+              "service": "domain"
+            }
+          ]
+        },
+        {
+          "ip": "10.10.20.25",
+          "hostname": "mail-01",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 25,
+              "proto": "tcp",
+              "service": "smtp",
+              "version": "Postfix"
+            }
+          ]
+        }
+      ],
+      "dns": {
+        "intranet.cot.example": {
+          "A": [
+            "10.10.30.80"
+          ]
+        },
+        "mail.cot.example": {
+          "A": [
+            "10.10.20.25"
+          ]
+        },
+        "cot.example": {
+          "MX": [
+            "10 mail.cot.example."
+          ],
+          "NS": [
+            "dns-01.cot.example."
+          ]
+        }
+      }
+    },
+    "tools": {
+      "close-ticket": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Ticket 2210':\n    print('Ticket 2210')\nfor ask, want in [('Which address does DNS give for the intranet?', '10.10.30.80'), ('Which address would be right?', '10.10.30.81'), ('What is the cause: cable, server, dns or firewall?', 'dns')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{what_changed_yesterday}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Six Steps",
+      "gist": "Ask and look first, then guess, test the guess, plan the repair, check that everything works, and write it down.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Follow a method instead of guessing",
+            "Ask questions that narrow a fault down",
+            "Test from the bottom up or in halves",
+            "Check, prevent and document"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Two people look at the same fault. The first one tries this and that, restarts something, and after two hours it works, nobody knows why. The second one needs twenty minutes and can explain it. The difference is a method:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Understand the problem.** What exactly happens? Who is affected? Since when? What changed?",
+            "**Form a theory.** What is the simplest cause that explains everything?",
+            "**Test the theory.** One quick test that proves it right or wrong. Wrong? Back to step 2.",
+            "**Plan and repair.** What are the side effects? How do you get back if it goes wrong?",
+            "**Check everything.** Does it work for the user, not only for you? Can you prevent it next time?",
+            "**Write it down.** Symptom, cause, solution."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The most common mistake is to jump straight to step 4."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "The rubber duck",
+          "text": "If you are stuck, explain the problem aloud, to a colleague or to a rubber duck on your desk. Halfway through the explanation you often see the gap yourself."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You restarted the server, and now it works. Is the ticket finished?",
+          "answer": "You removed the symptom, not the cause. Look into the logs from before the restart, or it comes back next week."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Your theory turns out to be wrong. To which step do you go back? (number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "179fb5dc22d14b1c314840a0b968e290e8bb2dabdada876107c43456bd2f420f",
+              "06617f1e0ed5638b74dce985779e333d6ef01f0a542d97e2e7a7cf4515e0d785",
+              "66f69de8087c24c02384ec47a45ae13af5c0dc2ba0faeed36923071480ef2070"
+            ]
+          },
+          "hints": [
+            "You need a new idea."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which step do you think about the way back, in case the repair goes wrong? (number)",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "172882c5dcc40ab52176dbd23478ca66d45091bfbccdeb06e39dbf2b754a883d",
+              "5f760022ac362a216e7ffeefc4070b9ae658bc16d984c231503aeb1e2aa69aec",
+              "9b92809100919d413a22276ba19230f86ddab91ed8f870dec79858046c81af79"
+            ]
+          },
+          "hints": [
+            "Before you touch anything."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Good Questions",
+      "gist": "Find out who is affected, when it began and what was different before. Compare a case that works with one that doesn't.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "\"The internet is broken\" can mean twenty different things. A few questions turn it into something you can work with:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "What it tells you"
+          ],
+          "rows": [
+            [
+              "What exactly do you see?",
+              "the real message instead of an interpretation"
+            ],
+            [
+              "Is it only you, or your colleagues too?",
+              "one PC or something shared"
+            ],
+            [
+              "Did it work before? Since when not?",
+              "fits to a change"
+            ],
+            [
+              "What was different before that?",
+              "update, move, new password"
+            ],
+            [
+              "Can you show me?",
+              "often it solves itself"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The scope is worth gold. One person: their PC, account or cable. A whole room: a switch. Everybody: a server or the connection. One **page** for everybody: that page."
+        },
+        {
+          "type": "p",
+          "text": "Be kind. Nobody likes to look stupid. \"Did you switch it on?\" becomes \"Could you unplug it for ten seconds and plug it in again?\" You learn the same, and nobody loses face."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Printing works for everybody except Lena, and Lena can't print on any printer. Where do you look?",
+          "answer": "At Lena's PC or account. The printers and the print server work for everyone else."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "A whole room has no network, the room next door is fine. Which device do you suspect: PC, switch or DNS server?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "86acd952bd7fd908abaa66d1e16c6cfdffd3e55f03684b8d41c1de6f06acdcde",
+              "caeaea2bbd0bf189293f7b019d385f2d005bb8e4635f5247561661e7739f3a3f",
+              "1c4cf31a368c98ee411f2159cbaccb70c5cdb99889256c4b6ecc4f2e4484fc9a"
+            ]
+          },
+          "hints": [
+            "All the cables of a room meet there."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which question is the most powerful one, because most faults start with a human action? \"What has …?\"",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de20673057e446ac36cc9acaa4ebc8093cfc392f218c20254171e25467139c09",
+              "55f5566dadd1e70366b7ef9eefcf77b37fc8236a3eb1f29a0903c1bd4d06d1c8",
+              "91f2bc72b5f41fa6d76cf7663436f90f2e845a9236c73796e77cf45985ae67d3",
+              "169fc55f4340dfd0902afabc5af47aa9c74875699958299772d87e0565291e6e"
+            ]
+          },
+          "hints": [
+            "Somebody did something."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Halve the Problem",
+      "gist": "Test in the middle of the chain. If the middle works, the fault lies in the second half. That takes far fewer tests than going through everything.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Between a user and a web page lie many links: PC, cable, switch, router, name lookup, server, program. Three ways to go through them:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**From the bottom up**: cable, address, connection, name, program. Thorough, good for beginners.",
+            "**From the top down**: start with the program. Good when most things work.",
+            "**In halves**: test in the middle. If it works, the fault is behind it. With 16 links you need four tests instead of sixteen."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For a page that doesn't open, four commands go through the chain:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Test",
+            "If it works"
+          ],
+          "rows": [
+            [
+              "`ping 10.10.20.1` (the router)",
+              "PC, cable and local network are fine"
+            ],
+            [
+              "`ping` the server's address",
+              "the way to the server is fine"
+            ],
+            [
+              "`dig +short` the name",
+              "the name lookup answers. Is the address right?"
+            ],
+            [
+              "`curl -I` the page",
+              "the web server itself works"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "A note on ping",
+          "text": "Some servers don't answer ping on purpose. \"No answer\" is a hint, not a proof."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`ping 1.1.1.1` works, `ping example.com` says \"Name or service not known\". Which link is broken?",
+          "answer": "The name lookup, DNS. The connection to the internet is fine."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A chain has 32 links, and you always test in the middle. How many tests do you need at most?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a620bbe7bfba34e7ad7097086e7277df4ca14145f979b125aa52aadfdfe30611",
+              "04e3df5fed4cc2b19f5ca6517e8af52442c8aca8d0937a404f1bc257c834f04c"
+            ]
+          },
+          "hints": [
+            "32, 16, 8, 4, 2, 1"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which command shows whether a name leads to the right address?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cc50957d8aaaa917139fab80950d5e16660dbac3de08a0b6c7c7dc29be305ff4",
+              "fd339e15b87c2c92baee5295a9407042486e6e960e38c7846160f3a860225f2d",
+              "51650ad1afbf53d4f94900291940c1d5a674aecf296eaebdae5882c6ad29b0d0",
+              "5a208415d64dd219e94801c483a5f5f57a39a22ba4f13e1d8d5c5e2dab7faf17"
+            ]
+          },
+          "hints": [
+            "Third row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Page That Won't Open",
+      "gist": "Go through the chain from the router to the page. Then compare the address you get with the newest entry in the change log.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@helpdesk:~$ cat ticket.txt\nstudent@helpdesk:~$ ping -c 2 10.10.20.1"
+        },
+        {
+          "type": "p",
+          "text": "Several people, one page, everything else works. That already says a lot. Now test your theory."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `ticket.txt`",
+          "Look up the name with `dig`",
+          "Read `changes.log`",
+          "Finish the ticket with `close-ticket`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`curl http://intranet.cot.example` gets no connection. Which address did it try?",
+          "`dig +short intranet.cot.example` gives you the address that everybody gets.",
+          "Compare it with the last line of the change log, and open the page with the new address: `curl http://10.10.30.81`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which address does the name lookup give for the intranet?",
+          "kind": "answer",
+          "format": "**.**.**.**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "806dcc48ad3f5038013c3aea899d3b2a36c5f341d001738d78aa696eadd456db"
+            ]
+          },
+          "hints": [
+            "`dig +short intranet.cot.example`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is for lunch today, according to the intranet?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7681f660a8e28abec111986738ab257e21b7ea87f8f2c10250e2ab2bc1630c7"
+            ]
+          },
+          "hints": [
+            "The page still exists. Open it with its new address."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Finish the ticket. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_*******_*********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "f5f743c718b3fcc0f00720f2987a925e54bb35af03b0c2fa2dbfc99190283d80"
+            ]
+          },
+          "hints": [
+            "The server moved, but somebody forgot the entry that leads to it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Afterwards",
+      "gist": "Two sentences in the ticket save the next person hours. And a small change in the way you work keeps the fault from coming back.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The page works again. Two more minutes, and the work pays off twice:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Symptom:   Intranet didn't open, all departments, since 2 December 20:00.\nCause:     The server moved to a new address. The DNS entry still had the old one.\nSolution:  DNS entry changed to 10.10.30.81, tested from three PCs.\nNext time: \"Change DNS entries\" is now part of the checklist for moving a server.",
+          "caption": "a good ending for a ticket"
+        },
+        {
+          "type": "p",
+          "text": "The last line is the most valuable. It asks why the fault was **possible**, not who made it. People who fear blame hide mistakes, and hidden mistakes come back."
+        },
+        {
+          "type": "p",
+          "text": "Two kinds of work, two words:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "An **incident** is a disturbance: get people working again, even with a workaround.",
+            "A **problem** is the cause behind one or many incidents: find it and remove it for good."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Many security incidents first look like ordinary faults: a slow PC, a locked account, a full drive. If the cause doesn't fit any normal explanation, think of the other possibility and ask the security team."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Every Monday the same server is slow, and every Monday somebody restarts it. What is missing?",
+          "answer": "A problem ticket. The incidents are solved each time, but nobody looks for the cause: perhaps a weekly job that runs into the working hours."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How to write all this down so that others can work with it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call the cause behind many similar disturbances?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7138798e4e74834c1056ef24d266e2774360454831b056f751570f5bbdd09927",
+              "736eb2eeb14a0946a1c9e4f674b2933ae768e34dd75cc27f2cc54b1edfc0551b"
+            ]
+          },
+          "hints": [
+            "It is one of the two words in bold."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "In the example, which part tells you how to avoid the fault in future? (the two words at the start of the line)",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "46ce4d43b18cd38342e1252d6d6636c75a689990c28dbc704975492950234031"
+            ]
+          },
+          "hints": [
+            "It is the last line."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found the cause with tests instead of guesses.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

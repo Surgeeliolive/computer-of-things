@@ -558,7 +558,19 @@ function fromJson(v: unknown): PyValue {
 }
 
 function jsonModule(): PyModule {
-  return new PyModule('json', {
+  /** Calls read() or write() of an open file. */
+  const onFile = (file: PyValue, name: 'read' | 'write', args: PyValue[]): PyValue => {
+    const method = file instanceof PyObject ? file.attrs.get(name) : undefined
+    if (!(method instanceof PyBuiltin)) return err('AttributeError', `'${typeName(file)}' object has no attribute '${name}'`)
+    return method.fn(args, new Map())
+  }
+  const json: PyModule = new PyModule('json', {
+    load: fn('load', (a, k) => (json.attrs.get('loads') as PyBuiltin).fn([onFile(a[0], 'read', [])], k)),
+    dump: fn('dump', (a, k) => {
+      if (a.length !== 2) err('TypeError', "dump() missing 1 required positional argument: 'fp'")
+      onFile(a[1], 'write', [(json.attrs.get('dumps') as PyBuiltin).fn([a[0]], k)])
+      return null
+    }),
     dumps: fn('dumps', (a, k) => {
       if (a.length !== 1) err('TypeError', `dumps() takes 1 positional argument but ${a.length} were given`)
       const indent = k.get('indent')
@@ -578,6 +590,7 @@ function jsonModule(): PyModule {
     }),
     JSONDecodeError: excType('json.JSONDecodeError'),
   })
+  return json
 }
 
 /* ------------------------------------------------------------------ */
@@ -646,6 +659,18 @@ function osModule(rt: Runtime): PyModule {
     path,
     environ,
     getcwd: fn('getcwd', () => cwd()),
+    remove: fn('remove', (a) => {
+      host.remove?.(asStr(a[0], 'path'))
+      return null
+    }),
+    makedirs: fn('makedirs', (a) => {
+      host.makeDirs?.(asStr(a[0], 'path'))
+      return null
+    }),
+    chmod: fn('chmod', (a) => {
+      host.chmod?.(asStr(a[0], 'path'), Number(a[1]))
+      return null
+    }),
     getenv: fn('getenv', (a) => environ.get(asStr(a[0], 'key')) ?? (a.length > 1 ? a[1] : null)),
     getlogin: fn('getlogin', () => host.env?.USER ?? 'student'),
     getpid: fn('getpid', () => 4242n),

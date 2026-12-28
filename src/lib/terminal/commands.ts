@@ -2,7 +2,8 @@
 import { md5, sha1, sha256, toHex } from '../python/hash'
 import { color } from './ansi'
 import { parseFlags, usageError, type CmdContext, type CommandFn } from './context'
-import { VfsError, sizeOf, type VNode } from './vfs'
+import { parseDate } from './dates'
+import { VfsError, globToRegExp, modeBits, modeString, sizeOf, type VNode } from './vfs'
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -28,7 +29,7 @@ function flagsOrUsage(ctx: CmdContext, spec: Parameters<typeof parseFlags>[1], a
 }
 
 /** Text inputs for filters: named files (or "-") or stdin. Errors are printed; null entries are skipped. */
-function readInputs(ctx: CmdContext, files: string[]): { name: string; text: string }[] {
+export function readInputs(ctx: CmdContext, files: string[]): { name: string; text: string }[] {
   if (!files.length) return [{ name: '-', text: ctx.stdin ?? '' }]
   const out: { name: string; text: string }[] = []
   for (const f of files) {
@@ -53,7 +54,7 @@ export function splitLines(text: string): string[] {
   return lines
 }
 
-const joinLines = (lines: string[]) => (lines.length ? lines.join('\n') + '\n' : '')
+export const joinLines = (lines: string[]) => (lines.length ? lines.join('\n') + '\n' : '')
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -83,7 +84,7 @@ function humanSize(n: number): string {
   return v < 10 ? `${Math.ceil(v * 10) / 10}${units[u]}`.replace(/^(\d+)([KMGT])$/, '$1.0$2') : `${Math.ceil(v)}${units[u]}`
 }
 
-const isExec = (node: VNode) => node.kind === 'file' && node.mode[3] === 'x'
+const isExec = (node: VNode) => node.kind === 'file' && /[xs]/.test(node.mode[3])
 
 function paint(ctx: CmdContext, name: string, node: VNode): string {
   if (!ctx.isTTY) return name
@@ -148,7 +149,7 @@ const ls: CommandFn = (ctx) => {
   const p = flagsOrUsage(
     ctx,
     {
-      bool: 'laAhR1Fdrt',
+      bool: 'laAhR1FdrtSi',
       long: { '--all': 'a', '--almost-all': 'A', '--human-readable': 'h', '--recursive': 'R', '--classify': 'F', '--directory': 'd', '--reverse': 'r' },
     },
     ctx.args.filter((a) => !a.startsWith('--color')),
@@ -160,7 +161,7 @@ const ls: CommandFn = (ctx) => {
   let code = 0
 
   const order = (entries: Entry[]) => {
-    entries.sort((a, b) => (flags.has('t') ? b.node.mtime - a.node.mtime || byName(a.name, b.name) : byName(a.name, b.name)))
+    entries.sort((a, b) => (flags.has('S') ? sizeOf(b.node) - sizeOf(a.node) : flags.has('t') ? b.node.mtime - a.node.mtime : 0) || byName(a.name, b.name))
     if (flags.has('r')) entries.reverse()
     return entries
   }
@@ -182,16 +183,17 @@ const ls: CommandFn = (ctx) => {
         mode: n.mode,
         links: String(links),
         owner: n.owner,
+        group: n.group,
         size: flags.has('h') ? humanSize(size) : String(size),
         date: lsDate(n.mtime),
         name: paint(ctx, e.name, n) + (flags.has('F') ? classify(n) : ''),
         blocks: n.kind === 'dir' ? 4 : Math.ceil(size / 4096) * 4,
       }
     })
-    const w = (k: 'links' | 'owner' | 'size') => Math.max(0, ...rows.map((r) => r[k].length))
-    const [wl, wo, ws] = [w('links'), w('owner'), w('size')]
+    const w = (k: 'links' | 'owner' | 'group' | 'size') => Math.max(0, ...rows.map((r) => r[k].length))
+    const [wl, wo, wg, ws] = [w('links'), w('owner'), w('group'), w('size')]
     const lines = rows.map(
-      (r) => `${r.mode} ${r.links.padStart(wl)} ${r.owner.padEnd(wo)} ${r.owner.padEnd(wo)} ${r.size.padStart(ws)} ${r.date} ${r.name}`,
+      (r) => `${r.mode} ${r.links.padStart(wl)} ${r.owner.padEnd(wo)} ${r.group.padEnd(wg)} ${r.size.padStart(ws)} ${r.date} ${r.name}`,
     )
     const total = rows.reduce((a, r) => a + r.blocks, 0)
     return (withTotal ? `total ${flags.has('h') ? humanSize(total * 1024) : total}\n` : '') + (lines.length ? lines.join('\n') + '\n' : '')
@@ -282,7 +284,7 @@ const cd: CommandFn = (ctx) => {
     ctx.err(`bash: cd: ${ctx.args[0]}: Not a directory\n`)
     return 1
   }
-  if (s.vfs.isDenied(abs)) {
+  if (!s.vfs.may(node, 'x') || (s.vfs.isDenied(abs) && s.vfs.may(node, 'r'))) {
     ctx.err(`bash: cd: ${ctx.args[0]}: Permission denied\n`)
     return 1
   }
@@ -295,12 +297,6 @@ const cd: CommandFn = (ctx) => {
 
 const whoami: CommandFn = (ctx) => {
   ctx.out(ctx.session.user + '\n')
-  return 0
-}
-
-const id: CommandFn = (ctx) => {
-  const { user, uid } = ctx.session
-  ctx.out(`uid=${uid}(${user}) gid=${uid}(${user}) groups=${uid}(${user})\n`)
   return 0
 }
 
@@ -328,11 +324,6 @@ const uname: CommandFn = (ctx) => {
   }
   const picked = ['s', 'n', 'r', 'v', 'm', 'o'].filter((k) => f.has(k))
   ctx.out((picked.length ? picked.map((k) => parts[k]) : [parts.s]).join(' ') + '\n')
-  return 0
-}
-
-const date: CommandFn = (ctx) => {
-  ctx.out(dateString() + '\n')
   return 0
 }
 
@@ -431,13 +422,26 @@ const env: CommandFn = (ctx) => {
     ctx.out(ctx.args.filter((k) => e[k] !== undefined).map((k) => e[k] + '\n').join(''))
     return missing.length ? 1 : 0
   }
-  ctx.out(Object.entries(e).filter(([k]) => k !== '?').map(([k, v]) => `${k}=${v}`).join('\n') + '\n')
+  const args = [...ctx.args]
+  const extra: [string, string][] = []
+  while (/^[A-Za-z_]\w*=/.test(args[0] ?? '')) {
+    const a = args.shift() as string
+    extra.push([a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])
+  }
+  if (args.length) {
+    const s = { ...ctx.session, env: { ...e, ...Object.fromEntries(extra) }, exports: new Set([...ctx.session.exports, ...extra.map(([k]) => k)]) }
+    return ctx.shell.runArgs(args[0], args.slice(1), ctx, s)
+  }
+  ctx.out(joinLines([...exported(ctx), ...extra].map(([k, v]) => `${k}=${v}`)))
   return 0
 }
 
+/** The variables that programs started from here get to see. */
+const exported = (ctx: CmdContext): [string, string][] => [...ctx.session.exports].filter((k) => ctx.session.env[k] !== undefined).map((k) => [k, ctx.session.env[k]])
+
 const exportCmd: CommandFn = (ctx) => {
   if (!ctx.args.length || ctx.args[0] === '-p') {
-    ctx.out(Object.entries(ctx.session.env).filter(([k]) => k !== '?').map(([k, v]) => `declare -x ${k}="${v}"`).join('\n') + '\n')
+    ctx.out(joinLines(exported(ctx).map(([k, v]) => `declare -x ${k}="${v}"`)))
     return 0
   }
   for (const a of ctx.args) {
@@ -447,13 +451,20 @@ const exportCmd: CommandFn = (ctx) => {
       return 1
     }
     if (m[2] !== undefined) ctx.session.env[m[1]] = m[2]
-    else ctx.session.env[m[1]] ??= ''
+    ctx.session.exports.add(m[1])
   }
   return 0
 }
 
 const unset: CommandFn = (ctx) => {
-  for (const a of ctx.args) delete ctx.session.env[a]
+  const { env, exports, functions } = ctx.session
+  for (const a of ctx.args) {
+    if (a === '-f' || a === '-v') continue
+    if (ctx.args[0] !== '-v') delete functions[a]
+    delete env[a]
+    exports.delete(a)
+    for (const k of Object.keys(env)) if (k.startsWith(`${a}[`)) delete env[k]
+  }
   return 0
 }
 
@@ -587,7 +598,7 @@ export const cat: CommandFn = (ctx) => {
 }
 
 function headTail(ctx: CmdContext, head: boolean): number {
-  const args = ctx.args.flatMap((a) => (/^-\d+$/.test(a) ? ['-n', a.slice(1)] : [a]))
+  const args = ctx.args.flatMap((a, i) => (/^-\d+$/.test(a) && !/^(-[nc]|--lines|--bytes)$/.test(ctx.args[i - 1] ?? '') ? ['-n', a.slice(1)] : [a]))
   const p = flagsOrUsage(ctx, { bool: 'qvf', value: 'nc', long: { '--lines': 'n', '--bytes': 'c', '--quiet': 'q', '--verbose': 'v' } }, args)
   if (!p) return 2
   const spec = p.values.get('n') ?? '10'
@@ -604,7 +615,7 @@ function headTail(ctx: CmdContext, head: boolean): number {
     let body: string
     if (p.values.has('c')) {
       const bytes = Number(p.values.get('c'))
-      body = head ? input.text.slice(0, bytes) : input.text.slice(-bytes)
+      body = head ? input.text.slice(0, bytes) : /^\+/.test(p.values.get('c') ?? '') ? input.text.slice(bytes - 1) : input.text.slice(-Math.abs(bytes))
     } else {
       const lines = splitLines(input.text)
       let picked: string[]
@@ -726,9 +737,14 @@ export function posixToJs(p: string, extended: boolean): string {
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const grep: CommandFn = (ctx) => {
+  const patterns: string[] = []
+  const own = ctx.args.filter((a) => !/^--(color|include|exclude|exclude-dir)\b/.test(a)).map((a) => (/^-\d+$/.test(a) ? `-C${a.slice(1)}` : a))
+  for (let i = own.length - 1; i >= 0; i--) if (own[i] === '-e' && own[i + 1] !== undefined) patterns.unshift(...own.splice(i, 2).slice(1))
+  const only = (kind: string) => ctx.args.filter((a) => a.startsWith(`--${kind}=`)).map((a) => globToRegExp(a.slice(kind.length + 3)))
+  const [include, exclude] = [only('include'), only('exclude')]
   const p = flagsOrUsage(ctx, {
-    bool: 'invcrRlLowEFHhqsx',
-    value: 'e',
+    bool: 'invcrRlLowEFPHhqsxa',
+    value: 'eABCmf',
     long: {
       '--ignore-case': 'i',
       '--line-number': 'n',
@@ -746,22 +762,34 @@ const grep: CommandFn = (ctx) => {
       '--with-filename': 'H',
       '--no-filename': 'h',
       '--regexp': 'e',
+      '--perl-regexp': 'P',
+      '--after-context': 'A',
+      '--before-context': 'B',
+      '--context': 'C',
+      '--max-count': 'm',
+      '--file': 'f',
     },
-  }, ctx.args.filter((a) => !a.startsWith('--color')))
+  }, own)
   if (!p) return 2
   const f = p.flags
   const rest = [...p.rest]
-  const pattern = p.values.get('e') ?? rest.shift()
-  if (pattern === undefined) {
+  if (p.values.has('e')) patterns.push(p.values.get('e') as string)
+  if (p.values.has('f')) {
+    const list = readInputs(ctx, [p.values.get('f') as string])
+    if (!list.length) return 2
+    patterns.push(...splitLines(list[0].text))
+  }
+  if (!patterns.length && rest.length && !p.values.has('f')) patterns.push(rest.shift() as string)
+  if (!patterns.length) {
     ctx.err("Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n")
     return 2
   }
   let re: RegExp
   try {
-    let source = f.has('F') ? escapeRegExp(pattern) : posixToJs(pattern, f.has('E'))
+    let source = patterns.map((x) => (f.has('F') ? escapeRegExp(x) : f.has('P') ? x.replace(/^\(\?i\)/, '').replace(/^([^]*?)\\K/, '(?<=$1)') : posixToJs(x, f.has('E')))).join('|')
     if (f.has('w')) source = `(?<![\\w])(?:${source})(?![\\w])`
     if (f.has('x')) source = `^(?:${source})$`
-    re = new RegExp(source, f.has('i') ? 'gi' : 'g')
+    re = new RegExp(source, f.has('i') || (f.has('P') && /^\(\?i\)/.test(patterns[0])) ? 'gi' : 'g')
   } catch (e) {
     ctx.err(`grep: ${e instanceof Error && /Unmatched/.test(e.message) ? e.message : 'Invalid regular expression'}\n`)
     return 2
@@ -802,6 +830,7 @@ const grep: CommandFn = (ctx) => {
           if (vfs.isDenied(path)) fail(`${shown}: Permission denied`)
           continue
         }
+        if ((include.length && !include.some((g) => g.test(n.name))) || exclude.some((g) => g.test(n.name))) continue
         try {
           inputs.push({ name: shown, text: vfs.readFile(path) })
         } catch (e) {
@@ -825,7 +854,7 @@ const grep: CommandFn = (ctx) => {
   let matchedAny = false
   const out: string[] = []
   for (const input of inputs) {
-    if (input.text.startsWith('ELF ') || input.text.includes('\u0000')) {
+    if (/^ELF (?!Header)/.test(input.text) || input.text.includes('\u0000')) {
       re.lastIndex = 0
       if (re.test(input.text)) {
         matchedAny = true
@@ -835,7 +864,17 @@ const grep: CommandFn = (ctx) => {
     }
     let count = 0
     const lines = splitLines(input.text)
-    for (let i = 0; i < lines.length; i++) {
+    const around = Number(p.values.get('C') ?? 0)
+    const [before, after] = [Number(p.values.get('B') ?? around), Number(p.values.get('A') ?? around)]
+    const most = Number(p.values.get('m') ?? Infinity)
+    let shownTo = -1
+    const context = (from: number, to: number) => {
+      for (let k = Math.max(from, shownTo + 1); k <= to && k < lines.length; k++) {
+        out.push((showName ? nameOf(input.name) + (tty ? color.cyan('-') : '-') : '') + (f.has('n') ? `${k + 1}-` : '') + lines[k])
+        shownTo = k
+      }
+    }
+    for (let i = 0; i < lines.length && count < most; i++) {
       re.lastIndex = 0
       const hit = re.test(lines[i]) !== f.has('v')
       if (!hit) continue
@@ -848,7 +887,17 @@ const grep: CommandFn = (ctx) => {
       if (f.has('o') && !f.has('v')) {
         re.lastIndex = 0
         for (const m of lines[i].matchAll(re)) if (m[0]) out.push(prefix + (tty ? `\x1b[01;31m${m[0]}\x1b[0m` : m[0]))
-      } else out.push(prefix + highlight(lines[i]))
+      } else {
+        if ((before || after) && out.length && i - before > shownTo + 1) out.push('--')
+        context(i - before, i - 1)
+        out.push(prefix + highlight(lines[i]))
+        shownTo = i
+        if (after) {
+          let next = i + 1
+          while (next < lines.length && next <= i + after && ((re.lastIndex = 0), re.test(lines[next]) === f.has('v'))) next++
+          context(i + 1, next - 1)
+        }
+      }
     }
     if (f.has('l') && count) out.push(nameOf(input.name))
     if (f.has('L') && !count) out.push(nameOf(input.name))
@@ -880,6 +929,8 @@ const find: CommandFn = (ctx) => {
   let maxDepth = Infinity
   let minDepth = 0
   let negateNext = false
+  let remove = false
+  const runs: { words: string[]; once: boolean }[] = []
   const add = (t: (path: string, node: VNode, depth: number) => boolean) => {
     const neg = negateNext
     negateNext = false
@@ -935,10 +986,84 @@ const find: CommandFn = (ctx) => {
           add((_p, node) => node.owner === u)
           break
         }
+        case '-group': {
+          const g = need()
+          add((_p, node) => node.group === g)
+          break
+        }
+        case '-readable':
+        case '-writable':
+        case '-executable':
+          add((_p, node) => ctx.session.vfs.may(node, a === '-readable' ? 'r' : a === '-writable' ? 'w' : 'x'))
+          break
+        case '-perm': {
+          const want = need()
+          const plain = want.replace(/^[-/]/, '')
+          let bits = /^[0-7]+$/.test(plain) ? parseInt(plain, 8) : 0
+          if (!/^[0-7]+$/.test(plain)) {
+            for (const part of plain.split(',')) {
+              const m = /^([ugoa]*)[+=]([rwxst]+)$/.exec(part)
+              if (!m) throw new Error(`invalid mode '${want}'`)
+              for (const who of !m[1] || m[1].includes('a') ? 'ugo' : m[1]) {
+                for (const c of m[2]) {
+                  const at = 'ugo'.indexOf(who)
+                  if (c === 't') bits |= 0o1000
+                  else if (c === 's') bits |= who === 'u' ? 0o4000 : who === 'g' ? 0o2000 : 0
+                  else bits |= { r: 4, w: 2, x: 1 }[c as 'r']! << (3 * (2 - at))
+                }
+              }
+            }
+          }
+          add((_p, node) => {
+            const have = modeBits(node.mode)
+            return want[0] === '-' ? (have & bits) === bits : want[0] === '/' ? (have & bits) !== 0 : have === bits
+          })
+          break
+        }
+        case '-size': {
+          const m = /^([-+]?)(\d+)([ckMG]?)$/.exec(need())
+          if (!m) throw new Error(`invalid argument to -size`)
+          const unit = { c: 1, k: 1024, M: 1024 ** 2, G: 1024 ** 3 }[m[3]] ?? 512
+          add((_p, node) => {
+            const n = Math.ceil(sizeOf(node) / unit)
+            return m[1] === '+' ? n > Number(m[2]) : m[1] === '-' ? n < Number(m[2]) : n === Number(m[2])
+          })
+          break
+        }
+        case '-mtime':
+        case '-mmin':
+        case '-atime':
+        case '-ctime': {
+          const m = /^([-+]?)(\d+)$/.exec(need())
+          if (!m) throw new Error(`invalid argument to \`${a}'`)
+          const unit = a === '-mmin' ? 60_000 : 86_400_000
+          add((_p, node) => {
+            const n = Math.floor((Date.now() - node.mtime) / unit)
+            return m[1] === '+' ? n > Number(m[2]) : m[1] === '-' ? n < Number(m[2]) : n === Number(m[2])
+          })
+          break
+        }
+        case '-newer':
+        case '-newermt': {
+          const w = need()
+          const than = a === '-newer' ? ctx.session.vfs.stat(absPath(ctx, w)).mtime : parseDate(w)
+          if (than === null) throw new Error(`I cannot figure out how to interpret '${w}' as a date or time`)
+          add((_p, node) => node.mtime > than)
+          break
+        }
         case '-print':
           break
+        case '-delete':
+          remove = true
+          break
         case '-exec':
-          throw new Error('-exec is not available in this simulator (try piping into another command instead)')
+        case '-execdir': {
+          const end = args.findIndex((x, k) => k > i && (x === ';' || x === '+'))
+          if (end < 0) throw new Error(`missing argument to \`${a}'`)
+          runs.push({ words: args.slice(i + 1, end), once: args[end] === '+' })
+          i = end
+          break
+        }
         default:
           throw new Error(`unknown predicate \`${a}'`)
       }
@@ -972,7 +1097,30 @@ const find: CommandFn = (ctx) => {
       code = 1
     }
   }
-  ctx.out(joinLines(out))
+  if (remove) {
+    for (const p of out.reverse()) {
+      try {
+        vfs.remove(absPath(ctx, p), true)
+      } catch (e) {
+        ctx.err(`find: cannot delete '${p}': ${errMessage(e)}\n`)
+        code = 1
+      }
+    }
+    return code
+  }
+  if (!runs.length) ctx.out(joinLines(out))
+  const fill = (words: string[], files: string[]) => words.flatMap((w) => (w === '{}' ? files : [w.replaceAll('{}', files.join(' '))]))
+  for (const p of runs.some((r) => !r.once) ? out : []) {
+    for (const r of runs) {
+      if (r.once) continue
+      const [name, ...rest] = fill(r.words, [p])
+      if (ctx.shell.runArgs(name, rest, ctx, ctx.session) !== 0) break
+    }
+  }
+  for (const r of runs.filter((x) => x.once && out.length)) {
+    const [name, ...rest] = fill(r.words, out)
+    ctx.shell.runArgs(name, rest, ctx, ctx.session)
+  }
   return code
 }
 
@@ -1022,6 +1170,8 @@ const tree: CommandFn = (ctx) => {
 
 export function describeFile(name: string, content: string): string {
   if (content === '') return 'empty'
+  if (content.startsWith('\x1f\x8bzip')) return 'Zip archive data, at least v2.0 to extract'
+  if (content.startsWith('\x1f\x8b')) return 'gzip compressed data, from Unix'
   if (content.startsWith('ELF') || content.startsWith('\x7fELF')) {
     return 'ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped'
   }
@@ -1179,7 +1329,10 @@ function copyTree(ctx: CmdContext, from: string, to: string) {
   const vfs = ctx.session.vfs
   const node = vfs.stat(from)
   if (node.kind === 'file') {
+    const old = vfs.lookup(to)
     vfs.writeFile(to, vfs.readFile(from))
+    const copy = vfs.lookup(to)
+    if (!old && copy) copy.mode = '-' + modeString(modeBits(node.mode) & 0o777 & ~vfs.mask)
     return
   }
   if (vfs.isDenied(from)) throw new VfsError('EACCES')
@@ -1227,12 +1380,8 @@ function copyOrMove(ctx: CmdContext, move: boolean): number {
       continue
     }
     try {
-      if (move) {
-        const parent = srcAbs.slice(0, srcAbs.lastIndexOf('/')) || '/'
-        if (!vfs.canWrite(parent)) throw new VfsError('EACCES')
-      }
-      copyTree(ctx, srcAbs, target)
-      if (move) vfs.remove(srcAbs, true)
+      if (move) vfs.move(srcAbs, target)
+      else copyTree(ctx, srcAbs, target)
       if (p.flags.has('v')) ctx.out(`${move ? 'renamed ' : ''}'${src}' -> '${target}'\n`)
     } catch (e) {
       const verb = move ? `cannot move '${src}' to '${dest}'` : node.kind === 'dir' ? `cannot create directory '${dest}'` : `cannot create regular file '${dest}'`
@@ -1247,33 +1396,23 @@ const cp: CommandFn = (ctx) => copyOrMove(ctx, false)
 const mv: CommandFn = (ctx) => copyOrMove(ctx, true)
 
 export function applyMode(mode: string, spec: string): string | null {
-  const bits = mode.slice(1).split('').map((c) => c !== '-')
-  if (/^[0-7]{3,4}$/.test(spec)) {
-    const digits = spec.slice(-3)
-    for (let g = 0; g < 3; g++) {
-      const d = Number(digits[g])
-      bits[g * 3] = (d & 4) !== 0
-      bits[g * 3 + 1] = (d & 2) !== 0
-      bits[g * 3 + 2] = (d & 1) !== 0
-    }
-  } else {
+  let bits = modeBits(mode)
+  if (/^[0-7]{3,4}$/.test(spec)) bits = parseInt(spec, 8)
+  else {
     for (const clause of spec.split(',')) {
-      const m = /^([ugoa]*)([+\-=])([rwxX]*)$/.exec(clause)
+      const m = /^([ugoa]*)([+\-=])([rwxXst]*)$/.exec(clause)
       if (!m) return null
-      const who = (m[1] || 'a').replace('a', 'ugo')
-      for (const w of new Set(who)) {
-        const g = 'ugo'.indexOf(w)
-        if (m[2] === '=') {
-          bits[g * 3] = bits[g * 3 + 1] = bits[g * 3 + 2] = false
-        }
+      for (const w of new Set((m[1] || 'a').replace('a', 'ugo'))) {
+        const shift = 6 - 3 * 'ugo'.indexOf(w)
+        if (m[2] === '=') bits &= ~(7 << shift)
         for (const perm of m[3]) {
-          const idx = g * 3 + 'rwx'.indexOf(perm === 'X' ? 'x' : perm)
-          bits[idx] = m[2] !== '-'
+          const bit = perm === 's' ? (w === 'u' ? 0o4000 : w === 'g' ? 0o2000 : 0) : perm === 't' ? 0o1000 : (1 << 'xwr'.indexOf(perm.toLowerCase())) << shift
+          bits = m[2] === '-' ? bits & ~bit : bits | bit
         }
       }
     }
   }
-  return mode[0] + bits.map((b, i) => (b ? 'rwx'[i % 3] : '-')).join('')
+  return mode[0] + modeString(bits)
 }
 
 const chmod: CommandFn = (ctx) => {
@@ -1355,25 +1494,6 @@ const base64: CommandFn = (ctx) => {
   return 0
 }
 
-const sort: CommandFn = (ctx) => {
-  const p = flagsOrUsage(ctx, { bool: 'rnufh', long: { '--reverse': 'r', '--numeric-sort': 'n', '--unique': 'u', '--ignore-case': 'f' } })
-  if (!p) return 2
-  const lines = readInputs(ctx, p.rest).flatMap((i) => splitLines(i.text))
-  const f = p.flags
-  const num = (s: string) => {
-    const m = /^\s*(-?\d+(?:\.\d+)?)/.exec(s)
-    return m ? Number(m[1]) : 0
-  }
-  lines.sort((a, b) => {
-    if (f.has('n')) return num(a) - num(b) || a.localeCompare(b, 'en')
-    return f.has('f') ? a.toLowerCase().localeCompare(b.toLowerCase(), 'en') : a.localeCompare(b, 'en')
-  })
-  if (f.has('r')) lines.reverse()
-  const result = f.has('u') ? lines.filter((l, i) => i === 0 || (f.has('f') ? l.toLowerCase() !== lines[i - 1].toLowerCase() : l !== lines[i - 1])) : lines
-  ctx.out(joinLines(result))
-  return 0
-}
-
 const uniq: CommandFn = (ctx) => {
   const p = flagsOrUsage(ctx, { bool: 'cdui', long: { '--count': 'c', '--repeated': 'd', '--unique': 'u', '--ignore-case': 'i' } })
   if (!p) return 2
@@ -1405,7 +1525,7 @@ function parseList(spec: string): ((n: number) => boolean) | null {
 }
 
 const cut: CommandFn = (ctx) => {
-  const p = flagsOrUsage(ctx, { bool: 's', value: 'dfcb', long: { '--delimiter': 'd', '--fields': 'f', '--characters': 'c', '--bytes': 'b' } })
+  const p = flagsOrUsage(ctx, { bool: 'sv', value: 'dfcbo', long: { '--delimiter': 'd', '--fields': 'f', '--characters': 'c', '--bytes': 'b', '--complement': 'v', '--output-delimiter': 'o' } })
   if (!p) return 2
   const fieldSpec = p.values.get('f')
   const charSpec = p.values.get('c') ?? p.values.get('b')
@@ -1413,8 +1533,9 @@ const cut: CommandFn = (ctx) => {
     ctx.err("cut: you must specify a list of bytes, characters, or fields\nTry 'cut --help' for more information.\n")
     return 1
   }
-  const pick = parseList((fieldSpec ?? charSpec) as string)
-  if (!pick) {
+  const listed = parseList((fieldSpec ?? charSpec) as string)
+  const pick = (n: number) => listed!(n) !== p.flags.has('v')
+  if (!listed) {
     ctx.err(`cut: invalid field value '${fieldSpec ?? charSpec}'\n`)
     return 1
   }
@@ -1434,7 +1555,7 @@ const cut: CommandFn = (ctx) => {
       if (!p.flags.has('s')) out.push(line)
       continue
     }
-    out.push(line.split(delim).filter((_, i) => pick(i + 1)).join(delim))
+    out.push(line.split(delim).filter((_, i) => pick(i + 1)).join(p.values.get('o') ?? delim))
   }
   ctx.out(joinLines(out))
   return 0
@@ -1549,6 +1670,28 @@ function hashCommand(fn: (data: Uint8Array) => Uint8Array): CommandFn {
   return (ctx) => {
     const files = ctx.args.filter((a) => !a.startsWith('-') || a === '-')
     const inputs = readInputs(ctx, files)
+    if (ctx.args.some((a) => /^(-\w*c\w*|--check)$/.test(a))) {
+      const quiet = ctx.args.some((a) => a === '--quiet' || a === '--status')
+      let [bad, missing, seen] = [0, 0, 0]
+      for (const line of inputs.flatMap((i) => splitLines(i.text))) {
+        const m = /^\\?([0-9a-fA-F]{32,128}) [ *]?(.+)$/.exec(line)
+        if (!m) continue
+        seen++
+        try {
+          const ok = toHex(fn(utf8.encode(ctx.session.vfs.readFile(absPath(ctx, m[2]))))) === m[1].toLowerCase()
+          if (!ok) bad++
+          if (!ok || !quiet) ctx.out(`${m[2]}: ${ok ? 'OK' : 'FAILED'}\n`)
+        } catch (e) {
+          missing++
+          ctx.err(`${ctx.name}: ${m[2]}: ${errMessage(e)}\n`)
+          ctx.out(`${m[2]}: FAILED open or read\n`)
+        }
+      }
+      if (!seen) ctx.err(`${ctx.name}: ${files[0] ?? '-'}: no properly formatted checksum lines found\n`)
+      if (missing) ctx.err(`${ctx.name}: WARNING: ${missing} listed file${missing === 1 ? '' : 's'} could not be read\n`)
+      if (bad) ctx.err(`${ctx.name}: WARNING: ${bad} computed checksum${bad === 1 ? '' : 's'} did NOT match\n`)
+      return seen && !bad && !missing ? 0 : 1
+    }
     ctx.out(inputs.map((i) => `${toHex(fn(utf8.encode(i.text)))}  ${i.name}\n`).join(''))
     return inputs.length === Math.max(1, files.length) ? 0 : 1
   }
@@ -1572,6 +1715,11 @@ const apt: CommandFn = (ctx) => {
     ctx.out('Listing... Done\n')
     return 0
   }
+  if (ctx.session.uid === 0) {
+    ctx.out('Reading package lists... Done\nBuilding dependency tree... Done\n')
+    ctx.err("(simulator) This lab has no internet access, so packages can't be downloaded or changed.\n")
+    return 100
+  }
   ctx.err(
     'E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\n' +
       'E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n',
@@ -1588,33 +1736,13 @@ const pip: CommandFn = (ctx) => {
   return 1
 }
 
-const sudo: CommandFn = (ctx) => {
-  if (!ctx.args.length) {
-    ctx.err('usage: sudo -h | -K | -k | -V\nusage: sudo [-u user] command\n')
-    return 1
-  }
-  if (ctx.args[0] === '-l') {
-    ctx.err(`Sorry, user ${ctx.session.user} may not run sudo on ${ctx.session.hostname}.\n`)
-    return 1
-  }
-  ctx.err(`${ctx.session.user} is not in the sudoers file.\n`)
-  return 1
-}
-
-const su: CommandFn = (ctx) => {
-  ctx.err('su: Authentication failure\n')
-  return 1
-}
-
 export const FILE_COMMANDS: Record<string, CommandFn> = {
   ls,
   pwd,
   cd,
   whoami,
-  id,
   hostname,
   uname,
-  date,
   uptime,
   free,
   df,
@@ -1648,7 +1776,6 @@ export const FILE_COMMANDS: Record<string, CommandFn> = {
   mv,
   chmod,
   base64,
-  sort,
   uniq,
   cut,
   tr,
@@ -1665,6 +1792,4 @@ export const FILE_COMMANDS: Record<string, CommandFn> = {
   'apt-get': apt,
   pip,
   pip3: pip,
-  sudo,
-  su,
 }

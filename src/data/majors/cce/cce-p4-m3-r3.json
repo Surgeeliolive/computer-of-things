@@ -1,0 +1,516 @@
+{
+  "id": "cce-p4-m3-r3",
+  "code": "CCE 45",
+  "title": "Secure Boot & the Chain of Trust",
+  "subtitle": "Trust that starts in silicon",
+  "description": "Follow a device from the first unchangeable instruction to the finished system, and bring one back to life that refuses to start.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Secure boot",
+    "TPM",
+    "Embedded"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "boot-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to boot-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "boot-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "flash": {
+            "bootloader.bin": "BOOTLOADER 3.1\nkernel_sha256=62de6d07591dfc511aaf9cab94c88060c97f7dffc45129accdd7bf75a9f3860c\n",
+            "kernel.bin": "KERNEL 1.5\nmodules: uart i2c can debug\napp_sha256=525ebc99cbbd19879e7d5f7a31b3308a268ecbcfeaf1b7ccbc0ad0314457613f\n",
+            "app.bin": "APP controller 2.0\nlisten 443\nsensor 0x48\nlog /var/log/controller\nlisten 4444   # keeps the door open\n"
+          },
+          "archive": {
+            "kernel-1.4.bin": "KERNEL 1.4\nmodules: uart i2c\napp_sha256=3ce02863d4ea94f514dd8a1d48bdd6f3ab556875cdfa6f3f745f2243729c6a9e\n",
+            "kernel-1.5.bin": "KERNEL 1.5\nmodules: uart i2c can\napp_sha256=525ebc99cbbd19879e7d5f7a31b3308a268ecbcfeaf1b7ccbc0ad0314457613f\n",
+            "kernel-1.5-dev.bin": "KERNEL 1.5\nmodules: uart i2c can debug\napp_sha256=525ebc99cbbd19879e7d5f7a31b3308a268ecbcfeaf1b7ccbc0ad0314457613f\n",
+            "app-1.9.bin": "APP controller 1.9\n",
+            "app-2.0.bin": "APP controller 2.0\nlisten 443\nsensor 0x48\nlog /var/log/controller\n"
+          },
+          "measurements.txt": "6d61595598aab0599e8f8a57599a1821ecc0344b55be5bd6c32d6e6afbec03fe\n89f137899ca6c5392500c6cd0388642624cbddc3f799a4353e1f09c1c9772cbe\n2a7394f7a3cf08e63c195ed6cb825780c31caa1e2e8e37a43fbe6011dd9004c7\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "boot": "import hashlib, re, sys\ndef load(n):\n    try: return open('flash/' + n).read()\n    except OSError: print(f'      flash/{n} is missing. HALT.'); sys.exit(1)\ndef check(who, name, text, want):\n    got = hashlib.sha256(text.encode()).hexdigest()\n    print(f'{who:<12} {name}: expected {want[:16]}..., found {got[:16]}...  {\"ok\" if got == want else \"WRONG\"}')\n    if got != want: print(f'{who:<12} stop. I will not start {name}.'); sys.exit(1)\nwant = '0e459b5ac8ebe3a78e7b72776e3b85e03e5585730031dc7b2ea43efab4f03cfe'\nprint('ROM          power on, reading the fuses')\nfor who, name, key in (('ROM', 'bootloader.bin', 'kernel_sha256'), ('bootloader', 'kernel.bin', 'app_sha256'), ('kernel', 'app.bin', '')):\n    t = load(name); check(who, name, t, want)\n    if key:\n        m = re.search(key + '=(\\\\w+)', t)\n        want = m.group(1) if m else '-'\nprint('app          controller 2.0 is running. THM{each_link_checks_the_next}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Who Checks the Checker?",
+      "gist": "A program can't vouch for itself. Every stage must be checked by the one before it, and the very first one must be impossible to change.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain chain of trust and root of trust",
+            "Follow a start with checks from stage to stage",
+            "Repair a device that refuses to start",
+            "Tell secure boot and measured boot apart"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Your antivirus program checks all files. But who checks the antivirus program? The operating system. And who checks that? If somebody changed the lowest layer, every layer above it can be deceived."
+        },
+        {
+          "type": "p",
+          "text": "The way out: begin at a place that **nobody can change**, and let each stage check the next one before starting it."
+        },
+        {
+          "type": "list",
+          "items": [
+            "The **boot ROM** is burnt into the chip in the factory. It checks the bootloader.",
+            "The **bootloader** checks the kernel.",
+            "The **kernel** checks the applications."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "This is the **chain of trust**. Its unchangeable beginning is the **root of trust**. If one link finds a mistake, it stops. This is **secure boot**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is a bug in the boot ROM so bad for a maker?",
+          "answer": "It can't be repaired. All chips that have been sold keep it forever. This has really happened to phone and console makers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call the unchangeable beginning of the chain?",
+          "kind": "answer",
+          "format": "**** ** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0ea37fbc0039b188ae81892624a73e3913ef9a946931fbf52e2a082dea56e791",
+              "0321fd8a5b4ad64e251d7a1ce19f67563cf5a0b34dfda3b7a0464c720920b289",
+              "d9c0bb43669596c30842a5cc2cc0073748c0095a1f6d61dd7557957ddb46040b",
+              "70e444a8dd7ded3c353ca6c97167933c82fd73377af15df0002507b679c4a132"
+            ]
+          },
+          "hints": [
+            "Like the part of a tree under the earth."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which stage checks the kernel?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2e94e9440ca61eea88341f6db510855ac12b3041710d4c9776a85e9bcaeb0517",
+              "936e6f099d860115a13d89773297a18343cf22ed6386ef2f14670a428f6c416d",
+              "d1a12496791f353b591da88c376ccde5cbf2501d6d56f4890759ce5711da400a"
+            ]
+          },
+          "hints": [
+            "The one directly before it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Hash or Signature?",
+      "gist": "The first stage can hold a fixed fingerprint or one half of a key pair. With a fingerprint nothing can ever change, with a key the maker can release new versions.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How does the ROM know which bootloader is right?"
+        },
+        {
+          "type": "p",
+          "text": "**Variant 1**: the hash of the bootloader is stored in the chip. Simple, but then the bootloader can never be updated."
+        },
+        {
+          "type": "p",
+          "text": "**Variant 2**: the chip stores the maker's **public key**, or its hash. The bootloader carries a signature. A new version just needs a new signature. This is how nearly all systems do it."
+        },
+        {
+          "type": "p",
+          "text": "The key is written into **fuses** (eFuses, OTP memory): bits that can be set once and never changed again. There are more fuses for"
+        },
+        {
+          "type": "list",
+          "items": [
+            "switching on secure boot forever,",
+            "turning off the debug interface,",
+            "counting the oldest version still allowed (against going back to old versions)."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The chain is only as strong as the private key at the maker. If it is stolen, or if a test key was forgotten in the product, all checks succeed, also those of the attacker. In 2024 researchers found hundreds of PC models whose key was marked \"DO NOT TRUST\" by its maker, a sample that was never meant to be shipped."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A maker loses the private key without anybody stealing it. What are the consequences?",
+          "answer": "No more updates for the bootloader, for any device sold. The key needs backups that are just as well protected."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which key is stored in the chip: the public or the private one?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fcae3f73d744337983892385386162fbbd4a6339b4d55b0fe18c59177202cbfa",
+              "19c48a0b000f6aca19946575057b958b65dc00125a0539c1d1e553d62f1e8409",
+              "250690126d668b039468c648a62642aec619c7a7cb7e133f82765389fa1efc8e",
+              "40cee974b6374f0737526ee65e0b8fa3ed981fc8f0813b1ac2e18740f6bb3f99"
+            ]
+          },
+          "hints": [
+            "The device only has to check signatures, not make them."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What are the bits in a chip called that can be set only once?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "57b1e833d0c405126c022abd907316b1eb893f7669d996fa60860458dee3fc16",
+              "2ae096179dd64f8e9065f55a00ffbbe1825e0958c6ea0d337ccb138ff89e71e1",
+              "dbb667c9062c2d4a886ee266079ecfe4ca0a175856b0e59da17f373b109d0902",
+              "73a8fb5983183cbf2da818636238968b7f5ef9916484aac08e38d3956d36f6a1",
+              "33f3e6fea9f162acddeede1e25d9a0817fe05e32160dd23ea2bc47dcc87410ad",
+              "ce95b99d0a6d431160044fa6550c1fb3bfb5501f810210a89c4bd7d8662b6b00"
+            ]
+          },
+          "hints": [
+            "In a house they protect the cables."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: The Controller Won't Start",
+      "gist": "Read who stops and which value they expected. Search the archive for the file with exactly this value, put it back and start again.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The controller of a water pump doesn't start since last night. The files of its flash are in `flash`, and the archive of the maker is in `archive`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ boot"
+        },
+        {
+          "type": "p",
+          "text": "Every stage shows whom it checked. The expected values stand in the previous stage: `kernel_sha256=` in the bootloader, `app_sha256=` in the kernel."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Start the device with `boot`",
+          "Repair the files in `flash/` with copies from `archive/`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`sha256sum archive/*` shows the fingerprints of all archived files.",
+          "`grep sha256 flash/bootloader.bin` shows which one the bootloader wants to see.",
+          "After that, `boot` gets one stage further. Then do the same again."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which stage stops the start at first?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff021cf15e5efa7de8a17e32f74a2967d6f7965c69b72cd9b6543de9cf9d33d6",
+              "501c979af793e72d9705043077f1c6c1abd281aa62749ff29056c81ef89780fc"
+            ]
+          },
+          "hints": [
+            "It is on the left of the last line."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which file from the archive is the right kernel?",
+          "kind": "answer",
+          "format": "******-*.*.***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b834ebde20a6688f2bc93ccf127d9e169edb8a154039dd5a9f27721748a02beb"
+            ]
+          },
+          "hints": [
+            "Compare its fingerprint with the expected one."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "The application was changed, too. Which port did the intruder open?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c083fadf649ad0ce62852b6e6037737734a55b3ea322a655bb4b85d7836ec41e"
+            ]
+          },
+          "hints": [
+            "`diff flash/app.bin archive/app-2.0.bin`"
+          ]
+        },
+        {
+          "id": "t3-q4",
+          "prompt": "What flag does the repaired controller show?",
+          "kind": "flag",
+          "format": "THM{****_****_******_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "79888c847306374f73c03b6eef81ad1d8f8b3f8a95a5b3a9fe908d52854e6f90"
+            ]
+          },
+          "hints": [
+            "Two files must be replaced."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Measuring Instead of Stopping",
+      "gist": "Another approach never stops anything. It writes down what was started in a register that can only be extended, so that others can judge later.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Secure boot decides: start or stop. **Measured boot** only takes notes. Each stage calculates the hash of the next one and hands it to a security chip, the **TPM**. This has special registers, the **PCRs**, with a strange rule. You can't write to them, only **extend** them:"
+        },
+        {
+          "type": "p",
+          "text": "**new value = SHA-256(old value + hash)**"
+        },
+        {
+          "type": "p",
+          "text": "The final value depends on every single stage and its order. If one changes, the result is completely different, and nobody can calculate backwards which input would lead to the desired value."
+        },
+        {
+          "type": "p",
+          "text": "What is it good for?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The TPM gives out the key for the hard disk only if the PCRs have the right values. BitLocker works like this.",
+            "A server can ask a device for its signed values before it lets it into the network. This is **remote attestation**."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You can calculate it. The register starts with 32 zero bytes. `measurements.txt` contains the hashes of three stages:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "import hashlib\npcr = bytes(32)\nfor line in open(\"measurements.txt\"):\n    pcr = hashlib.sha256(pcr + bytes.fromhex(line.strip())).digest()\nprint(pcr.hex())"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "After a BIOS update, Windows suddenly asks for the BitLocker recovery key. Why?",
+          "answer": "The measured values have changed. The TPM can't know that the change was harmless."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What are the first 8 digits of the final value for `measurements.txt`?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7e075e00d6a23d1a65150be770770b8d2e795f78bd840752597df426bbb60726"
+            ]
+          },
+          "hints": [
+            "Copy the program into `python3`, or write it into a file and run that."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the security chip called that holds the PCRs? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "61c0eb520b183803609950d969afe23048cbb32167b47d9870729abb56f813af",
+              "e7af33dbb37b908f2226e4251ca3d6a296356323f9c96a6e431a3ee7988559b4"
+            ]
+          },
+          "hints": [
+            "Windows 11 requires it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Where Chains Break",
+      "gist": "The checks are rarely broken by mathematics. Attackers go around them: a forgotten test mode, an unchecked file, or a moment of bad power.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hardly anyone attacks the signature itself. These are the usual ways around it:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Weak spot",
+            "Example"
+          ],
+          "rows": [
+            [
+              "a link doesn't check",
+              "the kernel is signed, but its settings aren't"
+            ],
+            [
+              "check first, use later",
+              "the file is exchanged between checking and starting"
+            ],
+            [
+              "test mode",
+              "the bootloader accepts commands on the serial line"
+            ],
+            [
+              "old version",
+              "a genuine but faulty version is installed again"
+            ],
+            [
+              "disturbance",
+              "a short dip in the supply voltage makes the chip skip a command"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And there is a question of fairness: whose device is it? If only the maker's software starts, owners can't install their own, even when the maker no longer delivers updates. Good systems let the owner store their own key."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The bootloader is signed, but it reads its options from an unprotected memory area. What can happen?",
+          "answer": "An attacker sets options such as \"start without checking\" or \"open a console\". The options belong to the chain, too."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How new software gets into the chain safely."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "A genuine, signed but outdated version with a known hole is installed again. What protects against this? The device has to check the … of the software.",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1f67e6ae6d0022517a5e6e94a266a9f7744bf2e323000828701cdb205dab66df",
+              "10bebba8a37e717eb93eb0d850f6f1818e8d388ebd5ad6eb25f6f4e321b01e10",
+              "a030caf818998360002d2b787b3a785e51902947d49f574e1cf0a509b974c28c",
+              "a189bf78cfeb9ae932df88f66285b0c6e6541a028d28ffe09e92e6d32cb9a19c"
+            ]
+          },
+          "hints": [
+            "There is a counter in the fuses for that."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Does measured boot stop a changed kernel from starting? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "702be32d98aa9eab941455e9d795a63f01532909683b375311739159610a1d6c"
+            ]
+          },
+          "hints": [
+            "It only takes notes."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I got a controller running that didn't trust itself any more.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

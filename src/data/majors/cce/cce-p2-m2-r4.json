@@ -1,0 +1,499 @@
+{
+  "id": "cce-p2-m2-r4",
+  "code": "CCE 10",
+  "title": "Finite State Machines & Intro to Verilog",
+  "subtitle": "Machines that follow a plan, and the language that builds them",
+  "description": "A traffic light, a lift and a digital lock are all state machines. Learn to draw one, read it in Verilog, and find the state that nobody was supposed to reach.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Digital logic",
+    "Verilog",
+    "FSM"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "fsm-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to fsm-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "fsm-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "lock.v        the lock as Verilog\nlock KEYS     the finished lock: type a row of key presses, for example  lock 0101\nlight.txt     the plan of a traffic light\n",
+          "lock.v": "// Digital lock. One key press per clock: 0 or 1.\nmodule lock (\n    input  wire clk,\n    input  wire reset,\n    input  wire key,\n    output reg  open\n);\n    localparam IDLE = 3'd0, S1 = 3'd1, S2 = 3'd2, S3 = 3'd3, S4 = 3'd4, OPEN = 3'd5, TEST = 3'd6;\n    reg [2:0] state;\n\n    always @(posedge clk) begin\n        if (reset) state <= IDLE;\n        else case (state)\n            IDLE: state <= key ? S1 : IDLE;\n            S1:   state <= key ? S1 : S2;\n            S2:   state <= key ? S3 : IDLE;\n            S3:   state <= key ? S4 : S2;\n            S4:   state <= key ? TEST : OPEN;\n            TEST: state <= key ? TEST : OPEN;    // factory test, remove before release\n            OPEN: state <= OPEN;\n        endcase\n    end\n\n    always @(*) open = (state == OPEN);\nendmodule\n",
+          "light.txt": "state        next         seconds  lamps (red yellow green)\nRED          RED_YELLOW   30       100\nRED_YELLOW   GREEN        2        110\nGREEN        YELLOW       25       001\nYELLOW       RED          3        010\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "lock": "import sys\nkeys = sys.argv[1] if len(sys.argv) > 1 else \"\"\nif keys == \"\" or keys.strip(\"01\"):\n    print(\"usage: lock KEYS       example: lock 0101\")\n    raise SystemExit(1)\nnexts = dict(IDLE=(\"IDLE\", \"S1\"), S1=(\"S2\", \"S1\"), S2=(\"IDLE\", \"S3\"), S3=(\"S2\", \"S4\"), S4=(\"OPEN\", \"TEST\"), TEST=(\"OPEN\", \"TEST\"), OPEN=(\"OPEN\", \"OPEN\"))\nstate = \"IDLE\"\npath = [state]\nfor k in keys:\n    state = nexts[state][int(k)]\n    path.append(state)\nprint(\" > \".join(path))\nif state != \"OPEN\":\n    print(\"LOCKED\")\nelif \"TEST\" in path:\n    print(\"OPEN, through the factory test:\", 'THM{undocumented_state_found}')\nelse:\n    print(\"OPEN\", 'THM{states_never_lie}')\n"
+    },
+    "commands": {
+      "iverilog -Wall -o lock lock.v": "lock.v:1: warning: No timescale specified; assuming 1 s.\n",
+      "iverilog -o lock lock.v": "\n",
+      "iverilog -Wall lock.v": "lock.v:1: warning: No timescale specified; assuming 1 s.\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Plan with States",
+      "gist": "A state machine is always in exactly one state. Inputs decide which state comes next.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Draw a state machine as circles and arrows",
+            "Tell Moore machines from Mealy machines",
+            "Read a state machine in Verilog",
+            "Find a way through a lock, and one that shouldn't exist"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A **finite state machine** (FSM) has a fixed number of states, and it is always in one of them. At each clock edge it looks at its inputs and moves to the next state. Draw it as circles with arrows:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "   ┌─────┐  press   ┌─────┐\n   │ OFF │ ───────> │ ON  │\n   │     │ <─────── │     │\n   └─────┘  press   └─────┘",
+          "caption": "A light with one button"
+        },
+        {
+          "type": "p",
+          "text": "In hardware the state sits in a few flip-flops. With n of them you can number 2ⁿ states. A machine with 5 states needs 3 flip-flops, and then 3 numbers are left over. Remember them: they come back in the lab."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Moore machine**: the output depends on the state only. Calm and predictable.",
+            "**Mealy machine**: the output depends on the state and the input. Faster by one clock, but it can flicker with the input."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@fsm-lab:~$ cat light.txt"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Which type of machine is the traffic light in `light.txt`?",
+          "answer": "A Moore machine. The lamps depend only on the state."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "How many flip-flops do you need at least for a machine with 9 states?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "be2476d814cee8749ce4ed74b54a8d0d293828d00358a500195276ae007279dc",
+              "b37bda2076a4020753859349b55326535325cdf2d57a26b7724a67acb4b14943"
+            ]
+          },
+          "hints": [
+            "3 flip-flops give 8 numbers. That isn't enough."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which type of machine does the output depend on the state only?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cfecf2aafab701cf62dd1d8604d1a92d2ed01a2447c16ccf9ab644bb93824256",
+              "27c131738cb7f853fda08496192c24faeedf462ba413c1d8ce6eb80d9a8bc683",
+              "950302547d53c70ccd2983a6595b57d853e6a80fbc5012251fb761fc525fc6f6"
+            ]
+          },
+          "hints": [
+            "It is the calm one."
+          ]
+        },
+        {
+          "id": "t1-q3",
+          "prompt": "How many seconds does the traffic light need for one full round?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "062361ecfd8df564a7d6a9eee9ae9c41e42065092975961c21ef96b14becd521",
+              "f70ac35137b935912a0b6c53490065191a911ed159cd298c81f36b2b048a7170"
+            ]
+          },
+          "hints": [
+            "Add up the third column of `light.txt`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Verilog in Ten Minutes",
+      "gist": "Verilog describes hardware as text. It is not a list of steps: all blocks work at the same time.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody draws a chip with a billion gates by hand. Engineers describe it in a **hardware description language**, and a program turns the text into gates. That step is called **synthesis**. Verilog and VHDL are the two big ones."
+        },
+        {
+          "type": "code",
+          "lang": "verilog",
+          "code": "module counter (              // a block with connections\n    input  wire       clk,\n    output reg  [3:0] count   // 4 bits: count[3] to count[0]\n);\n    always @(posedge clk)     // at every rising clock edge\n        count <= count + 1;\nendmodule"
+        },
+        {
+          "type": "p",
+          "text": "It looks like a program, but it isn't one. A program runs line by line. Here everything exists at once, like parts on a table that all work at the same time."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Verilog",
+            "Means"
+          ],
+          "rows": [
+            [
+              "`always @(posedge clk)`",
+              "flip-flops: do this at the rising edge"
+            ],
+            [
+              "`always @(*)` or `assign`",
+              "plain logic without memory"
+            ],
+            [
+              "`<=`",
+              "store at the edge, all at the same moment"
+            ],
+            [
+              "`4'd9`",
+              "a 4-bit number, written in decimal: 9"
+            ],
+            [
+              "`4'b1001`",
+              "the same number, written in binary"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "One rule prevents most trouble",
+          "text": "Use `<=` in blocks with a clock and `=` in blocks without one."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two lines in a clocked block say `a <= b;` and `b <= a;`. What happens?",
+          "answer": "They swap. Both read the old values at the edge and store at the same moment. In a normal program one value would be lost."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What do you call the step that turns Verilog into gates?",
+          "kind": "answer",
+          "format": "*********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "176ad924d671f5f0375b59bbc1ce81e9c5ed9b1f5326712cb618d2534dee545e"
+            ]
+          },
+          "hints": [
+            "It starts with \"syn\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What does `posedge` react to? (two words)",
+          "kind": "answer",
+          "format": "****** ****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "85308208d0927239d09830c95b55db15d0de8f02b88008629571c5c9437d8654",
+              "47914905aa3aa93abd3a90c1f91711242274e5ba4f458b7d238304ee81ae61ea",
+              "72057c83afa525f1962174cfb9eb48cda1afb6b43b5ec0b6f605573ab2d19d01",
+              "8dc959ec5cf0caf9cef5795e8ae8b14c167a5e39d26d8459ffaa807d2735166d"
+            ]
+          },
+          "hints": [
+            "\"pos\" stands for positive."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which decimal number is `4'b1010`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6af457bdb967eaf05e41be1106ac1661c181e527d717e2a2f700fe0661cc0ee5"
+            ]
+          },
+          "hints": [
+            "8 + 0 + 2 + 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Lab: Read the Lock",
+      "gist": "The lock is a state machine in Verilog. Follow the arrows from IDLE to OPEN and note the key for every step.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A digital lock takes one key press per clock, 0 or 1. Its complete plan is in `lock.v`. Each line of the `case` says where to go: `key ? X : Y` means \"X if the key is 1, otherwise Y\"."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@fsm-lab:~$ cat lock.v"
+        },
+        {
+          "type": "p",
+          "text": "Draw the seven states on paper with two arrows each. The shortest way from `IDLE` to `OPEN` that doesn't pass through `TEST` is the official code. Try it on the finished lock:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@fsm-lab:~$ lock 0101"
+        },
+        {
+          "type": "p",
+          "text": "It prints every state it passes, so you can compare it with your drawing."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `lock.v`",
+          "Try a code with `lock`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "From IDLE a 1 leads to S1. From S1 a 0 leads to S2.",
+          "From S2 a 1 leads to S3, and from S3 a 1 leads to S4.",
+          "From S4 a 0 opens the lock. Run `lock 10110`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the official code? (five digits)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b78cd6e489f5842d60ae722125bc6b1b69eb2ce0664687ac532521b453f9e2e2"
+            ]
+          },
+          "hints": [
+            "Write down the key for each arrow on the way IDLE, S1, S2, S3, S4, OPEN."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Open the lock with it. What is the flag?",
+          "kind": "flag",
+          "format": "THM{******_*****_***}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ab395b150556101881871a6c076842c2b427a69ec047c75e2d20c7b3ae8da3a7"
+            ]
+          },
+          "hints": [
+            "Type `lock` and the five digits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The State That Shouldn't Be There",
+      "gist": "One state is left over from the factory. Find out which keys lead through it and into the open lock.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Look at the comment in `lock.v` again. Somebody added a state for the factory and forgot to remove it. From there the lock opens too."
+        },
+        {
+          "type": "p",
+          "text": "A forgotten state is a **back door**. It passes every normal test, because nobody tests what the plan doesn't mention. Reviewers therefore ask of each state: who needs it, and how do you get there?"
+        },
+        {
+          "type": "p",
+          "text": "Find a row of keys that opens the lock through `TEST`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Real chips have had undocumented test modes that were found years after they were sold. A designer removes them, or fuses them off for good before the chip leaves the factory. The numbers that no state uses need a safe target too: add a `default` line that leads back to IDLE."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the word TEST in `lock.v` with `grep`",
+          "Open the `lock` through the factory state"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`grep TEST lock.v` shows that S4 goes to TEST when the key is 1.",
+          "So start as before with 1, 0, 1, 1 and then press 1 instead of 0.",
+          "From TEST a 0 opens the lock: `lock 101110`."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which state leads into TEST?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6b8b5b33d2f504a756a2a6c762da7dbfa6b7c273a797b1ea129612e7f4018465"
+            ]
+          },
+          "hints": [
+            "`grep TEST lock.v` and look at the start of the line."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Open the lock through TEST. What is the second flag?",
+          "kind": "flag",
+          "format": "THM{************_*****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4ae79b1e59186c35c5b26546d4485993ad2e93a682dc365a3f9f7ab78fe01804"
+            ]
+          },
+          "hints": [
+            "Go the official way up to S4, then take the other key.",
+            "After TEST you need one more key press."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which Verilog keyword inside a `case` catches all numbers that no state uses?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "69d013a8f4e62054f7fbc4f16800b9e75fcf6e69519120472f5a80e2fb85db3c"
+            ]
+          },
+          "hints": [
+            "It is what happens when nothing else fits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "State Machines Everywhere",
+      "gist": "Once you know the pattern, you see it in network protocols, menus and security checks.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A TCP connection, the login of a website, the start of a device: all are state machines. Many attacks consist of messages in an order that nobody expected. The question is always the same: **what happens in this state when that input arrives?**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Check",
+            "Question"
+          ],
+          "rows": [
+            [
+              "Complete",
+              "Does each state handle each input?"
+            ],
+            [
+              "Reachable",
+              "Can each state be reached, and should it be?"
+            ],
+            [
+              "Safe",
+              "Where does a broken state value lead?"
+            ]
+          ]
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A login has the states START, PASSWORD_OK, CODE_OK and INSIDE. Which arrow must not exist?",
+          "answer": "Any arrow to INSIDE that doesn't come from CODE_OK. If one leads there from PASSWORD_OK, the second factor is worthless."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "From gates to code. C is the language closest to the hardware you just met."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "I can read a state machine and look for a state that doesn't belong.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

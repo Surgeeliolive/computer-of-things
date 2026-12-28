@@ -1,0 +1,481 @@
+{
+  "id": "cce-p3-m3-r2",
+  "code": "CCE 28",
+  "title": "Fourier Analysis for Engineers",
+  "subtitle": "Every signal is a sum of waves",
+  "description": "Take signals apart into their frequencies, find a hum that spoils a measurement, and open a lock that listens to tones.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Signals",
+    "Fourier",
+    "FFT"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "signal-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to signal-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "signal-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "dft.py": "# usage: python3 dft.py FILE SAMPLES_PER_SECOND\n# Prints the strongest frequencies in a list of samples.\nimport math, sys\n\nx = [float(v) for v in open(sys.argv[1]).read().split()]\nrate, n = float(sys.argv[2]), len(x)\nfound = []\nfor k in range(1, n // 2):              # one frequency after the other\n    w = 2 * math.pi * k / n\n    c = sum(v * math.cos(w * i) for i, v in enumerate(x))\n    s = sum(v * math.sin(w * i) for i, v in enumerate(x))\n    found.append((2 / n * math.sqrt(c * c + s * s), k * rate / n))\nfor size, f in sorted(found, reverse=True)[:4]:\n    print(f\"{f:7.1f} Hz  {size:5.1f}  \" + \"#\" * round(size))\n",
+          "heart.txt": "24.2\n34.5\n37.5\n33.7\n24.8\n16.9\n11.8\n5.9\n3.9\n-3.6\n-14.9\n-24.8\n-24.5\n-18.3\n-9.2\n0.5\n9.5\n12.0\n15.8\n25.7\n35.1\n43.5\n44.5\n39.5\n27.2\n20.2\n13.0\n6.7\n0.8\n-10.1\n-20.2\n-31.9\n-34.6\n-29.1\n-19.2\n-11.9\n-5.3\n-5.6\n1.1\n9.7\n16.6\n26.5\n27.3\n19.6\n9.8\n-1.5\n-7.3\n-13.0\n-17.7\n-27.4\n-38.4\n-46.1\n-46.3\n-42.6\n-30.7\n-19.0\n-14.1\n-8.9\n-2.7\n8.1\n18.0\n29.4\n28.7\n25.3\n15.5\n10.3\n3.7\n-1.1\n-3.3\n-10.1\n-22.9\n-30.3\n-31.7\n-21.6\n-12.8\n-3.3\n4.7\n8.6\n17.5\n26.7\n36.9\n44.9\n45.7\n42.1\n33.5\n21.7\n17.6\n12.6\n3.8\n-3.8\n-14.0\n-23.0\n-25.5\n-20.8\n-14.3\n-4.7\n-0.7\n1.8\n6.2\n15.0\n25.2\n32.9\n32.0\n25.3\n15.7\n3.6\n-1.5\n-7.9\n-13.1\n-24.3\n-35.4\n-43.2\n-48.5\n-42.6\n-29.7\n-20.2\n-15.1\n-13.5\n-5.1\n4.4\n12.1\n24.6\n26.4\n18.3\n10.9\n0.0\n-4.8\n-7.5\n-11.6\n-18.7\n-27.9\n-35.3\n-35.9\n-29.4\n-18.6\n-7.1\n-1.3\n5.2\n9.6\n20.2\n30.5\n40.0\n43.5\n40.0\n30.8\n20.2\n15.5\n13.3\n6.4\n-2.1\n-12.1\n-20.3\n-25.0\n-17.7\n-9.8\n-1.4\n4.3\n8.5\n14.3\n23.7\n31.2\n41.2\n39.3\n31.9\n23.7\n13.0\n3.5\n1.7\n-5.0\n-18.2\n-28.5\n-40.2\n-40.9\n-34.9\n-29.0\n-19.3\n-11.4\n-9.2\n-6.2\n5.0\n14.7\n20.3\n21.8\n17.5\n8.9\n-0.1\n-6.6\n-12.6\n-17.8\n-24.4\n-36.9\n-43.9\n-42.6\n-38.7\n-25.1\n-17.6\n-9.9\n-4.8\n3.4\n12.4\n",
+          "lock": {
+            "key1.txt": "50\n72\n28\n12\n13\n16\n15\n-43\n-58\n-48\n-8\n32\n33\n13\n-3\n35\n28\n15\n-28\n-69\n-40\n10\n42\n11\n9\n12\n39\n38\n-1\n-32\n-64\n-47\n4\n19\n8\n-10\n37\n65\n60\n13\n-43\n-63\n-25\n-16\n3\n-10\n-21\n36\n57\n58\n10\n-48\n-48\n-28\n-7\n-20\n-37\n-3\n48\n64\n48\n7\n-33\n-20\n0\n-13\n-52\n-62\n-13\n48\n58\n46\n7\n-18\n-12\n14\n-16\n-65\n-57\n-20\n50\n71\n37\n-4\n15\n12\n-1\n-33\n-74\n-58\n-16\n53\n49\n29\n11\n39\n51\n24\n-40\n-65\n-56\n7\n17\n21\n-1\n2\n52\n60\n5\n-32\n-82\n-34\n-4\n9\n1\n-12\n28\n71\n51\n3\n-33\n-61\n-38\n-2\n2\n-21\n-6\n44\n67\n64\n0\n-39\n-42\n-16\n-1\n-30\n-25\n-7\n42\n80\n53\n16\n-40\n-17\n-9\n-29\n-56\n-50\n-13\n33\n57\n33\n-7\n-2\n3\n17\n-17\n-50\n-47\n-22\n",
+            "key2.txt": "46\n56\n38\n-6\n-4\n-12\n-7\n-1\n-42\n-49\n-23\n28\n70\n71\n27\n-20\n-45\n-23\n-21\n-24\n-20\n-32\n20\n39\n61\n45\n-8\n-49\n-55\n-29\n-4\n24\n-2\n6\n12\n45\n52\n-3\n-38\n-60\n-49\n-10\n40\n25\n8\n15\n28\n24\n20\n-34\n-54\n-54\n-32\n19\n71\n43\n27\n-12\n-16\n-4\n-7\n-34\n-54\n-49\n2\n64\n67\n27\n1\n-42\n-42\n-2\n-16\n-13\n-16\n-20\n43\n64\n61\n-3\n-50\n-47\n-42\n7\n15\n14\n2\n13\n37\n42\n16\n-18\n-67\n-67\n-8\n19\n29\n22\n-4\n4\n23\n24\n1\n-55\n-68\n-29\n9\n44\n57\n19\n-14\n-23\n12\n-12\n-37\n-42\n-40\n-14\n56\n77\n40\n14\n-36\n-33\n-12\n-5\n-28\n-40\n-4\n12\n68\n56\n30\n-34\n-61\n-38\n-27\n4\n-5\n-9\n1\n41\n43\n43\n-12\n-63\n-66\n-37\n12\n49\n35\n21\n15\n29\n15\n5\n-38\n-65\n-44\n8\n",
+            "key3.txt": "50\n50\n36\n-2\n-46\n-30\n-6\n-4\n-5\n-4\n20\n26\n32\n8\n-39\n-70\n-36\n26\n80\n54\n-8\n-40\n-48\n-28\n21\n32\n21\n3\n2\n17\n-3\n-30\n-51\n-41\n6\n59\n77\n23\n-48\n-75\n-66\n6\n34\n43\n32\n-5\n-7\n-2\n3\n-7\n-17\n-7\n35\n40\n44\n-17\n-69\n-53\n-7\n29\n71\n31\n-10\n-29\n-45\n-17\n-5\n23\n-9\n10\n32\n26\n6\n-42\n-47\n-45\n11\n75\n62\n18\n-39\n-58\n-28\n6\n37\n25\n22\n11\n-9\n-3\n-10\n-33\n-29\n-10\n59\n62\n44\n-42\n-57\n-52\n-1\n42\n55\n40\n-9\n-21\n-21\n0\n1\n-5\n-8\n33\n50\n46\n-11\n-69\n-81\n-15\n39\n61\n61\n-13\n-38\n-54\n-19\n22\n9\n11\n9\n17\n27\n11\n-40\n-50\n-48\n5\n64\n66\n10\n-28\n-80\n-41\n6\n36\n50\n16\n-8\n0\n-12\n-9\n-12\n-37\n-4\n44\n51\n36\n-31\n-74\n-63\n-9\n",
+            "key4.txt": "42\n57\n41\n2\n-12\n-14\n0\n-1\n-15\n-43\n-47\n-36\n9\n65\n65\n31\n-1\n-47\n-54\n-47\n4\n-5\n-5\n1\n-9\n18\n50\n62\n16\n-27\n-63\n-73\n-37\n4\n49\n42\n25\n1\n-6\n14\n2\n-14\n-37\n-53\n-54\n-13\n26\n70\n74\n38\n0\n-26\n-25\n-26\n-15\n-10\n-24\n-17\n19\n34\n61\n46\n-5\n-42\n-60\n-62\n-19\n24\n16\n6\n-5\n13\n25\n47\n15\n-12\n-59\n-57\n-63\n-3\n56\n55\n50\n13\n-5\n-15\n7\n2\n-4\n-37\n-52\n-32\n25\n63\n76\n39\n-3\n-52\n-41\n-46\n-4\n-7\n-1\n1\n10\n30\n57\n44\n8\n-18\n-69\n-62\n-25\n23\n48\n33\n13\n-7\n1\n18\n8\n5\n-43\n-51\n-51\n-13\n42\n76\n76\n22\n-9\n-23\n-45\n-19\n-7\n-22\n-18\n-29\n-1\n44\n70\n55\n17\n-50\n-68\n-43\n-32\n22\n15\n31\n14\n2\n25\n38\n26\n-11\n-55\n-59\n-40\n12\n",
+            "key5.txt": "46\n55\n30\n-5\n6\n9\n1\n-36\n-73\n-50\n5\n61\n49\n21\n-11\n-8\n1\n-10\n-63\n-70\n-34\n28\n71\n31\n-5\n10\n-2\n13\n-27\n-70\n-54\n0\n44\n57\n43\n0\n-8\n27\n-3\n-44\n-79\n-56\n20\n69\n48\n18\n-6\n8\n22\n4\n-47\n-62\n-36\n40\n65\n48\n-5\n-12\n23\n11\n-11\n-60\n-70\n0\n39\n65\n40\n3\n-10\n23\n15\n-44\n-72\n-43\n-2\n56\n49\n10\n8\n3\n20\n-1\n-61\n-60\n-23\n24\n58\n36\n10\n-16\n1\n-2\n-28\n-61\n-68\n-18\n48\n47\n24\n-13\n-3\n16\n13\n-28\n-68\n-59\n12\n55\n43\n29\n1\n10\n8\n-19\n-64\n-64\n-37\n28\n61\n32\n0\n-14\n0\n24\n-19\n-55\n-46\n-16\n54\n57\n41\n11\n12\n23\n9\n-48\n-55\n-43\n2\n66\n64\n13\n3\n12\n22\n-7\n-50\n-61\n-34\n29\n70\n38\n11\n-7\n-4\n22\n-25\n-50\n-49\n0\n",
+            "keypad.txt": "         1200 Hz  1350 Hz  1500 Hz\n700 Hz      1        2        3\n750 Hz      4        5        6\n850 Hz      7        8        9\n950 Hz      *        0        #\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "door": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif '':\n    print('')\nfor ask, want in [('Code (5 digits)?', '35016')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Beep. The door stays closed.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{listen_with_mathematics}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Unmixing",
+      "gist": "Any signal can be built from pure waves of different speed and strength. The list of these waves tells you more than the curve itself.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what a spectrum shows",
+            "Say how a frequency is measured in a list of numbers",
+            "Calculate how finely frequencies can be told apart",
+            "Find hidden tones in measured data"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Play a chord on a piano. The air carries a single, complicated wave, and still you hear three notes. Your ear takes the mixture apart."
+        },
+        {
+          "type": "p",
+          "text": "Joseph Fourier found around 1807 that this always works: **every signal is a sum of pure waves** of different frequency, strength and shift. The recipe, how much of which frequency, is called the **spectrum**."
+        },
+        {
+          "type": "p",
+          "text": "You can look at the same signal in two ways:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Time domain",
+            "Frequency domain"
+          ],
+          "rows": [
+            [
+              "value over time",
+              "strength over frequency"
+            ],
+            [
+              "shows **when** something happens",
+              "shows **which** rhythms are in it"
+            ],
+            [
+              "oscilloscope",
+              "spectrum analyser"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A disturbance that is invisible in the curve often stands out as a sharp peak in the spectrum. A machine with a damaged bearing, a radio station, a humming power supply: each has its own line."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A square wave isn't a pure tone. What is it made of?",
+          "answer": "Of its basic frequency plus the odd multiples: 3 times, 5 times, 7 times and so on, each weaker. That is why it sounds sharper."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call the list that says how much of each frequency is in a signal?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d4bc71ea47c3e09a97f681060df3db1cb2504e0fe00f8b20d1ce431a391bd6af",
+              "fd856d19d5c40ef44b678d697ea5be1e09ea206fa70f92162c3bad64681a2041",
+              "58a6502e98069b5eaa90430f9e36180d0901ba6ae41e6656a46f5f080d7945dd"
+            ]
+          },
+          "hints": [
+            "You also see one when light passes through a prism."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which domain does an oscilloscope show a signal?",
+          "kind": "answer",
+          "format": "**** ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "337bb4942a03ae33bed38d1c10d75f36aa03edc02c9be974504a6c681e3a1966",
+              "f862a8e925e6c15f8461da180f0109a6f3338453a96e9e54815c2ccb41a35d69",
+              "e8da48a9bc9d9387ce10dfa288a40f82f6c0a214498b977dae92c9891784a64e"
+            ]
+          },
+          "hints": [
+            "Its horizontal axis counts milliseconds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Measuring a Frequency",
+      "gist": "Multiply the signal by a wave of the frequency you are looking for and add everything up. If it is in there, a large sum remains, otherwise everything cancels out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "How do you find out whether 50 Hz is in a signal? Multiply the signal by a 50 Hz wave, value by value, and add up the products."
+        },
+        {
+          "type": "list",
+          "items": [
+            "If the signal swings along, plus meets plus and minus meets minus. All products are positive, and the sum is **large**.",
+            "If it swings differently, positive and negative products alternate, and the sum is **about zero**."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Do this once with a sine and once with a cosine, because the wave may be shifted in time. Repeat it for every frequency. That is the **discrete Fourier transform (DFT)**. It fits on a page:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat dft.py"
+        },
+        {
+          "type": "p",
+          "text": "The patient's heart signal in `heart.txt` was recorded at 1000 samples per second:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ python3 dft.py heart.txt 1000"
+        },
+        {
+          "type": "p",
+          "text": "The strongest line isn't the heart. It comes from the power socket."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your notebook shows a strong 50 Hz line in Europe and 60 Hz in the USA. Why?",
+          "answer": "That is the frequency of the power grid. Every cable picks it up."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which frequency in Hz is the strongest in `heart.txt`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f5d19441b0c945a42ee13c933e1befa5b0097d2b2580d572d3c83e36c7a79e4b",
+              "155aee60a562011befd0c294d665c2027cb56e83ad9a7ea3d2656dda8ad21be8",
+              "390e43b01004a49d12620411b0964a2ea4a9eee79c81d3157126a72ac7fec036"
+            ]
+          },
+          "hints": [
+            "First line of the output."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "The third line is a multiple of the hum. How many times higher is it?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ce8f0e999ca9075351370a53d24f53aa20e9bcdcaddaa553fd1eed0abeddf2e1",
+              "ed5022917bb04d981fa1d6ba924b9e6c6009150635df0a548b1445d00a67a040",
+              "02949f45448229badc44fef78cacedab4fbcc3a6feef97a0a5c324c5d0e1b3d1"
+            ]
+          },
+          "hints": [
+            "Divide 150 by 50."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Fine Lines Need Time",
+      "gist": "How closely two frequencies may lie together depends on how long you listen. A clever way of calculating makes all this fast enough for every phone.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two tones of 440 and 441 Hz sound the same for the first tenth of a second. Only after a while can you hear the difference. It is the same with numbers:"
+        },
+        {
+          "type": "p",
+          "text": "**resolution = sampling rate / number of samples**"
+        },
+        {
+          "type": "p",
+          "text": "200 samples at 1000 Hz are 0.2 seconds, so the lines are 5 Hz apart. If you want 1 Hz, you must listen for a whole second."
+        },
+        {
+          "type": "p",
+          "text": "A DFT of n values takes about n² steps. For a million values that would be a trillion. In 1965 Cooley and Tukey published a faster way, the **fast Fourier transform (FFT)**. It needs about n · log₂(n) steps, here 20 million. The result is identical. Without the FFT there would be no MP3, no Wi-Fi and no fast MRI scanner."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Leakage",
+          "text": "If a wave doesn't fit into the time window a whole number of times, its line spreads to the neighbours. Fading the signal in and out at the edges (a **window function**) reduces this."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why can't you have both, precise time and precise frequency?",
+          "answer": "A short listening time tells you exactly when, but only roughly which frequency. Long listening gives you the opposite. You have to choose."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "You record 1,000 samples at 8,000 Hz. How far apart are the lines, in Hz?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "858d304fdba33ccc6ca6f017ab8f0ec6100721253d4c95ca8b6d002317e43246",
+              "00faa1e13b34fd5bca742d258a4bd27d43099c0b6ed8f9467680823fd8062c42"
+            ]
+          },
+          "hints": [
+            "Rate divided by the number of samples."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What is the name of the fast version of the DFT? (short form)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "656e22294243c6b1e007c28949e58874ab00cc9338723d69c4f48041f9b2e048",
+              "89c83c26dd418d653a3aca0781e9a6ca6aef89ed271c8924a7b683d4723c15c5"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Lock That Listens",
+      "gist": "Each key press is a mixture of two tones, one for the row and one for the column. Find the two strongest frequencies in each recording and look them up in the keypad.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An old door opener at the back entrance works with tones, like a telephone. Each key plays **two** tones at once: one for its row, one for its column."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat lock/keypad.txt"
+        },
+        {
+          "type": "p",
+          "text": "You have recordings of somebody entering the code, one file per key, with 8000 samples per second. There is plenty of noise on them."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Analyse the files in `lock/` with `python3`",
+          "Enter the code at the `door`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`python3 dft.py lock/key1.txt 8000` shows the strongest frequencies. Two of them stand out.",
+          "A loop does all five: `for i in 1 2 3 4 5; do echo \"key $i\"; python3 dft.py lock/key$i.txt 8000 | head -2; done`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which is the lower one of the two tones of the first key, in Hz?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "de74cea4ad83d6440664b3e05837dc4f8b170fe45b0e85e5476f9084cce2b072"
+            ]
+          },
+          "hints": [
+            "Only the first two lines matter."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the code?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "af641e2fb4cd0bbf40c3f5aaeef13880505a90c84fa240d1d4ba2a9258f59020"
+            ]
+          },
+          "hints": [
+            "Row from the lower tone, column from the higher one.",
+            "Every pair of tones belongs to exactly one key."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag do you get at the door?",
+          "kind": "flag",
+          "format": "THM{******_****_***********}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "650e804eb5da098a5324db2c6d042f696817207dcafd197b1ff5ebd9371eb782"
+            ]
+          },
+          "hints": [
+            "Start `door` and type the five digits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Seeing the Invisible",
+      "gist": "Many measurements side by side make signals visible as patterns. It helps to find radio stations and faults, and it also reveals secrets that were never meant to be sent.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Put many short spectra side by side, one per moment, and colour them by strength. You get a **spectrogram**, or waterfall. Speech, birdsong, a car key, a Wi-Fi network: each draws its own typical picture. In the later radio rooms you'll spend a lot of time looking at one."
+        },
+        {
+          "type": "p",
+          "text": "Filters are easy to understand now, too: a **low-pass** lets the low frequencies through, a **high-pass** the high ones, and a **notch** removes a single line, for example the 50 Hz hum from the heart signal."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Whatever swings can be measured. Researchers have reconstructed typed text from the sound of keys and screen contents from the faint radio waves of a cable. The spectrum shows that something is there, even when the curve looks like noise."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You see a line at 16 MHz near a device that has no radio. What is it?",
+          "answer": "Probably its clock. Every digital circuit sends a little of it into the room."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How information gets onto a wave."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which filter removes only a narrow range, such as the 50 Hz hum?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "416908b1791c4451682a6b463bd222f606a32355c30d5880ae9d4747a1cfcaaa",
+              "fbfdf23f313bf6b3e2c3250a2b88e43afaba4cfad2474a6943d9208c1979e8fd",
+              "1f7f018ffbc166dd138feabe7f2b6b59bb8223d49e6d3c020f35bfdde52c38e5",
+              "10e8e0b64174198e848e3732262d7b390e13cb5eb5f438a8caa386c73b75f4a8",
+              "117f0348ce5efe0c2ec4a44e5d4d92294af93c9e8990941376e15e9763f7d270"
+            ]
+          },
+          "hints": [
+            "The word means a small V-shaped cut."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What do you call many spectra side by side over time?",
+          "kind": "answer",
+          "format": "***********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "79faeec50755db625ba77af65f4425e57ae86efe08f64ddaf3b2a569426c935e",
+              "7183c6ae7509333aee6dae2a828c6acc631ab38463aedd78f796bb937ea461bb",
+              "bc9eb75f7483f163db69b5df359b6c2dd364c37e892108a0c0eb653f248872e8"
+            ]
+          },
+          "hints": [
+            "Spectrum plus \"-gram\"."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I opened a door with sine waves.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

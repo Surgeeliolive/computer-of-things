@@ -1,0 +1,691 @@
+{
+  "id": "cce-p4-m4-r2",
+  "code": "CCE 49",
+  "title": "Device-to-Cloud Architectures",
+  "subtitle": "From the sensor to the data centre and back",
+  "description": "Follow a measurement on its long way, learn how a million devices are kept in order, and find a clone and a badly guarded door in a real-looking fleet.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "IoT",
+    "Cloud",
+    "Architecture"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "cloud-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to cloud-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "cloud-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "fleet.json": "{\n \"devices\": [\n  {\n   \"id\": 1001,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"29cf73d06388f90b\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1002,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"9106b49d696c2745\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1003,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"5e5cf7f6cc48a423\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1004,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"cd2b263c6ea34c39\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1005,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"7b90056072a2130e\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1006,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"17f0b58aa288bea5\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1007,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"adb5ea529d3fabd4\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1008,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"9a7f72836cd577c6\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1009,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"ae492be7a2391421\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1010,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"0c690828622e8480\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1011,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"3c5decef3d6428e7\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1012,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"00d8e2d69bc41525\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1013,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"806f11dc0ce1a3c9\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1014,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"70639e36ff10e97e\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1015,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"5620fe93578146a1\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1016,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"b7e41b6bff4cc7dc\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1017,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"3bcf9b92f989a6d6\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1018,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"9a6666c58ece4126\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1019,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"7cb005ad058e9650\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1020,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"f2d13d8408d3b9f3\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1021,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"42f5ca52cfb46b88\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1022,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"debff0d61bfba94f\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1023,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"003d59d016d93569\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1024,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"c7a8d61548a542d2\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1025,\n   \"type\": \"gateway\",\n   \"online\": false,\n   \"fingerprint\": \"b83aae94d6ab6d44\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1026,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"00fbd0989c9d33f4\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1027,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"23affc5165069f0b\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1028,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"6aa64dedb506721b\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1029,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"ff3627343a705d71\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1030,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"09778d1625ab32ed\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1031,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"573146434e5c2bd9\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1032,\n   \"type\": \"gateway\",\n   \"online\": false,\n   \"fingerprint\": \"9af411b63a53208d\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1033,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"c29129cfec667eb9\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1034,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"4f2f85d6c58caa72\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1035,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"3d58b7509994f2b6\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1036,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"75b939d4c814423c\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1037,\n   \"type\": \"gateway\",\n   \"online\": false,\n   \"fingerprint\": \"8df39753659d394c\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1038,\n   \"type\": \"meter\",\n   \"online\": false,\n   \"fingerprint\": \"9c641a1604c80b84\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1039,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"a84b80a77205215d\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1040,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"02dcff5a63a4a935\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1041,\n   \"type\": \"gateway\",\n   \"online\": false,\n   \"fingerprint\": \"a7722b45e8415097\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1042,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"00d8e2d69bc41525\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1043,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"1c55878174a63931\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1044,\n   \"type\": \"meter\",\n   \"online\": false,\n   \"fingerprint\": \"6bbfa9a689f39f29\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1045,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"27d09a37e4f4f000\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1046,\n   \"type\": \"meter\",\n   \"online\": false,\n   \"fingerprint\": \"2ef7f5898f482fef\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1047,\n   \"type\": \"gateway\",\n   \"online\": false,\n   \"fingerprint\": \"dd631c01100f23bc\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1048,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"81f4bc671a355558\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1049,\n   \"type\": \"valve\",\n   \"online\": false,\n   \"fingerprint\": \"07bbf0ce13cad5f9\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1050,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"052d2f888a5eeb64\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1051,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"c509eebba51780e1\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1052,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"5182e09873305edf\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.0.9\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1053,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"afcadf37c2e4bdc5\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1054,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"690afed99c2db0e7\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1055,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"fb31c8b0b17617bb\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.1.3\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1056,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"cd2ccd2997b42ab5\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1057,\n   \"type\": \"gateway\",\n   \"online\": true,\n   \"fingerprint\": \"674aad2ebe4c4a56\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1058,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"bf669c652408ad5c\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1059,\n   \"type\": \"valve\",\n   \"online\": true,\n   \"fingerprint\": \"d3c20b88f629fc39\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  },\n  {\n   \"id\": 1060,\n   \"type\": \"meter\",\n   \"online\": true,\n   \"fingerprint\": \"f5ec96fd407eb100\",\n   \"desired\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   },\n   \"reported\": {\n    \"firmware\": \"4.2.0\",\n    \"interval\": 60\n   }\n  }\n ]\n}\n",
+          "NOTES.txt": "fleet.json   export from our device management, 60 devices\nAPI          http://fleet.lab/api/v1/me and /api/v1/devices/<id>\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.10.20.40",
+          "hostname": "fleet.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx"
+            }
+          ],
+          "http": {
+            "80": {
+              "/api/v1/devices/1001": {
+                "body": "{\"id\": 1001, \"owner\": \"customer-630\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1002": {
+                "body": "{\"id\": 1002, \"owner\": \"customer-637\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1003": {
+                "body": "{\"id\": 1003, \"owner\": \"customer-644\", \"type\": \"gateway\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1004": {
+                "body": "{\"id\": 1004, \"owner\": \"customer-651\", \"type\": \"meter\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1005": {
+                "body": "{\"id\": 1005, \"owner\": \"customer-658\", \"type\": \"gateway\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1006": {
+                "body": "{\"id\": 1006, \"owner\": \"customer-665\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1007": {
+                "body": "{\"id\": 1007, \"owner\": \"customer-672\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1008": {
+                "body": "{\"id\": 1008, \"owner\": \"customer-679\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1009": {
+                "body": "{\"id\": 1009, \"owner\": \"customer-686\", \"type\": \"meter\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1010": {
+                "body": "{\"id\": 1010, \"owner\": \"customer-693\", \"type\": \"valve\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1011": {
+                "body": "{\"id\": 1011, \"owner\": \"customer-700\", \"type\": \"gateway\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1012": {
+                "body": "{\"id\": 1012, \"owner\": \"customer-707\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1013": {
+                "body": "{\"id\": 1013, \"owner\": \"customer-714\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1014": {
+                "body": "{\"id\": 1014, \"owner\": \"customer-721\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1015": {
+                "body": "{\"id\": 1015, \"owner\": \"customer-728\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1016": {
+                "body": "{\"id\": 1016, \"owner\": \"customer-735\", \"type\": \"meter\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1017": {
+                "body": "{\"id\": 1017, \"owner\": \"you\", \"type\": \"gateway\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1018": {
+                "body": "{\"id\": 1018, \"owner\": \"customer-749\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1019": {
+                "body": "{\"id\": 1019, \"owner\": \"customer-756\", \"type\": \"meter\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1020": {
+                "body": "{\"id\": 1020, \"owner\": \"customer-763\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1021": {
+                "body": "{\"id\": 1021, \"owner\": \"customer-770\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1022": {
+                "body": "{\"id\": 1022, \"owner\": \"customer-777\", \"type\": \"meter\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1023": {
+                "body": "{\"id\": 1023, \"owner\": \"customer-784\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1024": {
+                "body": "{\"id\": 1024, \"owner\": \"customer-791\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1025": {
+                "body": "{\"id\": 1025, \"owner\": \"customer-798\", \"type\": \"gateway\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1026": {
+                "body": "{\"id\": 1026, \"owner\": \"customer-805\", \"type\": \"valve\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1027": {
+                "body": "{\"id\": 1027, \"owner\": \"customer-812\", \"type\": \"meter\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1028": {
+                "body": "{\"id\": 1028, \"owner\": \"customer-819\", \"type\": \"gateway\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1029": {
+                "body": "{\"id\": 1029, \"owner\": \"customer-826\", \"type\": \"gateway\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1030": {
+                "body": "{\"id\": 1030, \"owner\": \"customer-833\", \"type\": \"meter\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1031": {
+                "body": "{\"id\": 1031, \"owner\": \"customer-840\", \"type\": \"gateway\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1032": {
+                "body": "{\"id\": 1032, \"owner\": \"customer-847\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1033": {
+                "body": "{\"id\": 1033, \"owner\": \"customer-854\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1034": {
+                "body": "{\"id\": 1034, \"owner\": \"customer-861\", \"type\": \"meter\", \"location\": \"roof\", \"note\": \"THM{check_who_is_asking}\"}"
+              },
+              "/api/v1/devices/1035": {
+                "body": "{\"id\": 1035, \"owner\": \"customer-868\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1036": {
+                "body": "{\"id\": 1036, \"owner\": \"customer-875\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1037": {
+                "body": "{\"id\": 1037, \"owner\": \"customer-882\", \"type\": \"gateway\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1038": {
+                "body": "{\"id\": 1038, \"owner\": \"customer-889\", \"type\": \"meter\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1039": {
+                "body": "{\"id\": 1039, \"owner\": \"customer-896\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1040": {
+                "body": "{\"id\": 1040, \"owner\": \"customer-903\", \"type\": \"meter\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1041": {
+                "body": "{\"id\": 1041, \"owner\": \"customer-910\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1042": {
+                "body": "{\"id\": 1042, \"owner\": \"customer-6\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1043": {
+                "body": "{\"id\": 1043, \"owner\": \"customer-13\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1044": {
+                "body": "{\"id\": 1044, \"owner\": \"customer-20\", \"type\": \"meter\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1045": {
+                "body": "{\"id\": 1045, \"owner\": \"customer-27\", \"type\": \"gateway\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1046": {
+                "body": "{\"id\": 1046, \"owner\": \"customer-34\", \"type\": \"meter\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1047": {
+                "body": "{\"id\": 1047, \"owner\": \"customer-41\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1048": {
+                "body": "{\"id\": 1048, \"owner\": \"customer-48\", \"type\": \"valve\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1049": {
+                "body": "{\"id\": 1049, \"owner\": \"customer-55\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1050": {
+                "body": "{\"id\": 1050, \"owner\": \"customer-62\", \"type\": \"gateway\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1051": {
+                "body": "{\"id\": 1051, \"owner\": \"customer-69\", \"type\": \"meter\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1052": {
+                "body": "{\"id\": 1052, \"owner\": \"customer-76\", \"type\": \"meter\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1053": {
+                "body": "{\"id\": 1053, \"owner\": \"customer-83\", \"type\": \"gateway\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1054": {
+                "body": "{\"id\": 1054, \"owner\": \"customer-90\", \"type\": \"valve\", \"location\": \"garden\"}"
+              },
+              "/api/v1/devices/1055": {
+                "body": "{\"id\": 1055, \"owner\": \"customer-97\", \"type\": \"meter\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1056": {
+                "body": "{\"id\": 1056, \"owner\": \"customer-104\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1057": {
+                "body": "{\"id\": 1057, \"owner\": \"customer-111\", \"type\": \"gateway\", \"location\": \"hall\"}"
+              },
+              "/api/v1/devices/1058": {
+                "body": "{\"id\": 1058, \"owner\": \"customer-118\", \"type\": \"meter\", \"location\": \"cellar\"}"
+              },
+              "/api/v1/devices/1059": {
+                "body": "{\"id\": 1059, \"owner\": \"customer-125\", \"type\": \"valve\", \"location\": \"roof\"}"
+              },
+              "/api/v1/devices/1060": {
+                "body": "{\"id\": 1060, \"owner\": \"customer-132\", \"type\": \"meter\", \"location\": \"cellar\"}"
+              },
+              "/": {
+                "body": "{\"service\": \"fleet API\", \"hint\": \"/api/v1/devices/<id>\"}"
+              },
+              "/api/v1/me": {
+                "body": "{\"user\": \"you\", \"devices\": [1017]}"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Long Way of a Measurement",
+      "gist": "A value travels from the sensor through several stations before you see it. Calculating close to the sensor saves time, money and trouble.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the stations between sensor and app",
+            "Explain how a device proves its identity",
+            "Work with desired and reported states",
+            "Recognise a missing permission check in an API"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A water meter reports 412 litres. Until you see it on your phone, it passes these stations:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Device**: measures, often sleeps, runs on a battery.",
+            "**Gateway**: collects data from many devices by radio and passes them on through the internet.",
+            "**Entrance** (ingestion): a broker or API that accepts millions of messages.",
+            "**Processing**: rules, alarms, statistics.",
+            "**Storage**: databases for time series.",
+            "**Application**: app, website, monthly bill."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "And commands go all the way back."
+        },
+        {
+          "type": "p",
+          "text": "Not everything has to go to the data centre. **Edge computing** means calculating close to the device. A camera that recognises a person itself sends one message instead of a video all day long. That is faster, cheaper and more private, and it works without the internet."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Should a machine's emergency stop run through the cloud?",
+          "answer": "Never. It must work within milliseconds and without a network. Control belongs on site, the cloud is for overview and statistics."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call calculating close to the device instead of in the data centre?",
+          "kind": "answer",
+          "format": "**** *********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ecf1aa5e461d760501371ff40f3820f67478438f460e7f87251ba26761062cd6",
+              "184996c302b30cf9fd4e1eea989835470afdd17629275162ad7be5788dd16009",
+              "63e7b04540199adc981ce78803ea39dd77035ec68595444555866979b57ce6d0"
+            ]
+          },
+          "hints": [
+            "The outer rim of the network."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which station collects data from many small devices by radio and passes them on?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "00a067c58b0ce58e6fc8b6b4bbe726c688be7a5801493779fd897c12338c6318",
+              "34b00cfacfe436dac7ee321ad45c498eee0a4651d8daeaad7600645da6d09f47",
+              "e5756d693a9b2544ae7f72c80b3d2e49c29b171fb644dbec7c8e8ffaa2ceaeed"
+            ]
+          },
+          "hints": [
+            "Number 2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Who Are You, Little Sensor?",
+      "gist": "Every device needs an identity of its own from the day it is made. Copied identities stand out if you look for doubles.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A shared password for all devices is the classic mistake. If one is cracked, all are. A good system gives **each device its own identity**:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "In the factory the device creates a pair of keys. The private one never leaves the chip.",
+            "The maker signs a **certificate** for it: \"This is number 1017.\"",
+            "When connecting, **both** sides show a certificate, the server and the device. This is **mutual TLS (mTLS)**.",
+            "If a device is stolen, only its own certificate is blocked."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The first contact is called **provisioning**: the device reports for the first time, is assigned to an owner and gets its settings."
+        },
+        {
+          "type": "p",
+          "text": "In `fleet.json` each device has the fingerprint of its certificate:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ jq -c '.devices[0]' fleet.json"
+        },
+        {
+          "type": "p",
+          "text": "No fingerprint may appear twice. If one does, somebody has copied a device, or the factory made a mistake."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is the serial number not suitable as a password?",
+          "answer": "It is printed on the housing and usually counts up. Whoever knows one can guess the next."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What is it called when both the server and the device show a certificate? (short form)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "cff38e59d880665efeb2a870c3ae83dca44435a42198708dfa02874a21d06063",
+              "26e6a5402f1690cd1771f5e9ded3a27734b7f0a659cdec2e0bc5fb96fa34b2fb"
+            ]
+          },
+          "hints": [
+            "The m comes from \"mutual\"."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Two devices use the same fingerprint. What is the id of the one with the smaller number?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2e8ea0623910625f90f6432b15d643c0cfb711f12e3b4b9b02326ca1266dca47"
+            ]
+          },
+          "hints": [
+            "`jq -r '.devices[].fingerprint' fleet.json | sort | uniq -d` finds the double."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "A Shadow of Every Device",
+      "gist": "The cloud keeps a copy of each device with two halves: how it should be and how it last was. The difference is the work that remains to be done.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You want to change the interval of a sensor, but it is asleep. So you don't talk to the sensor but to its **device shadow** (also called digital twin). It is a small document in the cloud with two halves:"
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "code": "{\n  \"desired\":  { \"firmware\": \"4.2.0\", \"interval\": 60 },\n  \"reported\": { \"firmware\": \"4.1.3\", \"interval\": 60 }\n}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**desired**: how it should be. You write this.",
+            "**reported**: how it is. The device writes this."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "As soon as the device wakes up, it reads the difference, the **delta**, acts on it and reports the new state. If both halves are the same, everything is done."
+        },
+        {
+          "type": "p",
+          "text": "With this trick you can also see how an update spreads through a whole fleet."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Questions in jq",
+          "text": "`select(...)` picks those that fulfil a condition: `jq '[.devices[] | select(.type == \"valve\")] | length' fleet.json` counts the valves."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A device reports the old firmware for three weeks although it is online. What does that tell you?",
+          "answer": "The update fails there. Maybe the memory is full or the signature check rejects it. Look at its log."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "How many devices are offline?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ca69ba611db6cda1cd957c008992af767a29a6ceb77d961adf4c02ee5068e17f"
+            ]
+          },
+          "hints": [
+            "`select(.online == false)` or `select(.online | not)`"
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many devices don't yet run the desired firmware?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c28d3f6ec2d172a2e6612f92c88b05609db64bfe7ea8ef06b23c2bde741669c3"
+            ]
+          },
+          "hints": [
+            "Compare `.reported.firmware` with `.desired.firmware`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Your Device, My Device",
+      "gist": "Ask the interface for your own device, then change the number in the address. A good server would refuse, this one doesn't.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The fleet has a web interface for customers. You are a customer and own one device."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -s http://fleet.lab/api/v1/me | jq .\n$ curl -s http://fleet.lab/api/v1/devices/1017 | jq ."
+        },
+        {
+          "type": "p",
+          "text": "Everything works. But does the server check **whose** device you're asking about? The numbers run from 1001 to 1060. You have the maker's permission to find out."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "This hole is called **IDOR** (insecure direct object reference), or broken object level authorization. It is number 1 in the OWASP list for APIs. Being logged in is not the same as being allowed. The check belongs on the server, at every single request."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Query other devices with `curl`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Try a neighbour: just change the number at the end.",
+          "`for i in $(seq 1001 1060); do curl -s http://fleet.lab/api/v1/devices/$i; echo; done` asks for all of them."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which id does your own device have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "80877d91d24a51b2ba3448f28668d798df02d6788a1e983e765ca4791c1a3fdc"
+            ]
+          },
+          "hints": [
+            "`/api/v1/me`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "In the entry of a stranger's device there is a note. What does it say (a flag)?",
+          "kind": "flag",
+          "format": "THM{*****_***_**_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "76f2c53c0d92f47de99d2bd7b7da2c64c6d831c2f68068b35793c61559be5ee9"
+            ]
+          },
+          "hints": [
+            "Loop over all numbers and look for `note`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What is this kind of hole called? (short form)",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "310dbe6c8f99e5c3908ff6b760094642a44a86cf2623a28ee49aa864bf5c38a8",
+              "2b69f29a5148e592cd67a21ffd99e61e918410fcd5295e0c5995b8e9725de49b",
+              "0fab48007f5badcbc8017ad8a477e06ce309e05909d38807326c96cc77d0ea65",
+              "70206662807356de2b50dd0650aa5ded1914232234c8bf38721c37b5ce443586"
+            ]
+          },
+          "hints": [
+            "It stands for \"insecure direct object …\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "When the Cloud Is Gone",
+      "gist": "Networks fail, companies close and prices rise. A good product keeps doing its basic job on its own and says honestly how long it will be cared for.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In 2016 a maker switched off the servers of its smart home hub. The devices, sold for 300 dollars, became paperweights overnight. This has happened again and again since then."
+        },
+        {
+          "type": "p",
+          "text": "Questions for every design:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Situation",
+            "Good answer"
+          ],
+          "rows": [
+            [
+              "the internet fails for an hour",
+              "local control keeps working, data is stored and sent later"
+            ],
+            [
+              "the cloud fails for a day",
+              "the same, with a clear message"
+            ],
+            [
+              "the service ends",
+              "open interface, export of the data, owners can run it themselves"
+            ],
+            [
+              "the device is sold on",
+              "a reset really deletes everything, also in the cloud"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "And think about **data minimisation**: what you don't collect can't be stolen. A meter doesn't need to know the names of the residents."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A heating control reports the room temperature to the cloud every 5 seconds. Is that necessary?",
+          "answer": "Hardly. Every 10 minutes is enough for statistics. The exact pattern reveals when somebody is at home."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The ten most common mistakes in connected devices."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call the principle of collecting only the data that you really need?",
+          "kind": "answer",
+          "format": "**** ************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bbb54561d504e4f4152f451654bd1509baeda68cb60494aecdb5e4163518095a",
+              "b467306fcfe9414d7a46117747b72a8dc20e4a0a852fedceb6cbfbac2b32fcb3",
+              "fce0502022815f83d6b821496e969008011100188a66941160eb5978bcf98e5b",
+              "ccf80d72e0dae8c5087c2a84eb93ed78293d1903dc89858ea6e9a873ff27e135",
+              "5b4be8384b52489542fbbb97537346e07e2001a61659b490c90cc921812bf31d"
+            ]
+          },
+          "hints": [
+            "Two words, in bold."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the difference between desired and reported state called?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "468f6559e058b638c4d92fa1c756f87fc74bae970025dc9c42619059d16ab38f",
+              "ca6d6c4e0834100dab7cb30a86c871365db49b76fe9b0d9495978f222f20a7dc"
+            ]
+          },
+          "hints": [
+            "A Greek letter."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found a clone and an open door in the cloud.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

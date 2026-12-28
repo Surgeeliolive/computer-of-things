@@ -1,0 +1,524 @@
+{
+  "id": "it-p2-m5-r2",
+  "code": "IT 19",
+  "title": "Documentation & Ticketing",
+  "subtitle": "Written down is half solved",
+  "description": "Write tickets others can work with, decide what comes first, plan changes with a way back, and find the hidden pattern in sixty tickets.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Ticketing",
+    "Documentation",
+    "Change control"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "helpdesk",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to helpdesk, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "helpdesk\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "tickets.csv": "id,day,category,floor,priority,minutes,reporter\n3001,2026-11-15,wifi,C,3,74,tom\n3002,2026-11-02,software,D,2,151,lena\n3003,2026-11-17,network,D,3,69,jonas\n3004,2026-11-21,password,D,3,161,ines\n3005,2026-11-12,network,A,3,36,lena\n3006,2026-11-09,hardware,A,3,42,omar\n3007,2026-11-21,password,B,3,82,tom\n3008,2026-11-03,wifi,C,1,45,tom\n3009,2026-11-14,wifi,C,3,87,tom\n3010,2026-11-23,wifi,C,3,67,jonas\n3011,2026-11-22,wifi,C,3,42,lena\n3012,2026-11-09,password,D,3,112,tom\n3013,2026-11-01,printer,B,2,175,emil\n3014,2026-11-03,network,D,3,174,tom\n3015,2026-11-21,printer,A,3,170,sofia\n3016,2026-11-01,wifi,C,3,50,jonas\n3017,2026-11-10,password,B,3,116,nina\n3018,2026-11-04,wifi,C,3,44,nina\n3019,2026-11-14,software,B,3,146,ines\n3020,2026-11-16,printer,A,4,108,lena\n3021,2026-11-02,software,B,3,99,tom\n3022,2026-11-14,hardware,B,2,214,tom\n3023,2026-11-09,network,A,4,125,lena\n3024,2026-11-18,software,A,3,216,ines\n3025,2026-11-12,printer,A,3,173,nina\n3026,2026-11-08,software,B,3,10,emil\n3027,2026-11-18,software,D,2,186,jonas\n3028,2026-11-02,printer,D,2,115,jonas\n3029,2026-11-07,software,A,4,176,tom\n3030,2026-11-22,software,B,3,60,emil\n3031,2026-11-02,password,D,4,198,sofia\n3032,2026-11-21,password,A,1,95,nina\n3033,2026-11-23,hardware,D,3,176,jonas\n3034,2026-11-14,password,A,3,112,tom\n3035,2026-11-02,printer,B,3,161,jonas\n3036,2026-11-21,wifi,C,3,23,tom\n3037,2026-11-17,password,A,2,192,lena\n3038,2026-11-15,password,B,4,58,sofia\n3039,2026-11-07,wifi,C,3,35,sofia\n3040,2026-11-02,password,A,4,50,jonas\n3041,2026-11-22,hardware,A,3,151,emil\n3042,2026-11-22,network,B,3,174,emil\n3043,2026-11-09,software,D,4,106,omar\n3044,2026-11-03,password,D,3,221,tom\n3045,2026-11-20,printer,D,1,130,sofia\n3046,2026-11-10,wifi,C,3,59,lena\n3047,2026-11-02,printer,A,3,34,ines\n3048,2026-11-09,wifi,C,3,85,emil\n3049,2026-11-22,hardware,D,4,97,ines\n3050,2026-11-03,software,A,3,83,omar\n3051,2026-11-09,network,D,2,20,nina\n3052,2026-11-17,hardware,B,3,79,tom\n3053,2026-11-13,password,B,3,49,ines\n3054,2026-11-19,password,B,2,215,ines\n3055,2026-11-18,software,A,4,58,ines\n3056,2026-11-03,wifi,C,3,81,jonas\n3057,2026-11-01,password,D,4,69,omar\n3058,2026-11-18,network,B,3,46,jonas\n3059,2026-11-09,printer,D,2,29,emil\n3060,2026-11-03,network,D,3,63,jonas\n",
+          "sla.txt": "priority  must be solved within\n1         60 minutes\n2         240 minutes\n3         480 minutes\n4         1440 minutes\n",
+          "task.txt": "The boss asks for the November review:\n - how many tickets were solved too late?\n - which category has the most tickets?\n - is there a pattern that points to ONE cause?\nHand it in with:  review\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "review": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Review of November':\n    print('Review of November')\nfor ask, want in [('Tickets solved too late?', '2'), ('Category with the most tickets?', 'password'), ('Which category has all its tickets on a single floor?', 'wifi'), ('Which floor is it?', 'C')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{sixty_tickets_one_cause}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Ticket Others Can Use",
+      "gist": "A good ticket answers what happened, to whom, since when and what was already tried, so that nobody has to ask again.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Write a ticket that needs no questions",
+            "Set priorities by impact and urgency",
+            "Plan a change with a way back",
+            "Find patterns in many tickets"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A ticket is a message to somebody who isn't here: the night shift, a specialist, or yourself in three months. Compare:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bad",
+            "Good"
+          ],
+          "rows": [
+            [
+              "\"Printer broken\"",
+              "\"Printer P2-07 prints white pages since this morning, for everybody. Paper and toner are full. Restarted twice, no change.\""
+            ],
+            [
+              "\"Fixed.\"",
+              "\"Drum unit was worn out. Replaced it, three test pages are fine. Ordered a spare one.\""
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Five things belong into each ticket: **who**, **what exactly** (the message word for word), **since when**, **how many are affected**, and **what has been tried**."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Never in a ticket",
+          "text": "Passwords, card numbers, health data. Many people can read tickets, often for years. If a user sends you a password, delete it and have them change it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A user writes: \"It's the same problem as last time.\" What do you do?",
+          "answer": "Look for the old ticket, link it, and describe the symptom again in the new one. The next reader doesn't know what \"last time\" was."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A user puts a password into the ticket. You delete it. What must the user do as well?",
+          "kind": "answer",
+          "format": "****** **",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58259c5c68123bbb159fded703d7480f05b99e3d3b71578e8e1b0a021cd4fb20",
+              "1e4275e2b5ec33f77277819448c351de21d9b3007e58823870975c0ffc7a638d",
+              "9ebe9407ccd58668cb7c30cfde3b4e09910972e93a2631213e7bff63136db9e7",
+              "7de0736b59e0a8b37d4ceef9a031c2946bc234000cef6316fb617d6774d11e93"
+            ]
+          },
+          "hints": [
+            "Others may have read it already."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Number the five things in the text from 1 to 5. Which one is missing here? \"Lena, sales: Excel says 'file locked by another user'. Only Lena. Restart didn't help.\"",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58e54549a93b72f67e150d50c001a7b787082ed92ec0eadb7d778ba6a795554e",
+              "d2e71ec72e81d643c0fd7a99dc13d8007ced37a43d11c4867e7d43a5d40dfa7d",
+              "333c6e34f5a5a67b046a95fba8661647c38f99299d7235464f29283619638aa9"
+            ]
+          },
+          "hints": [
+            "You would have to ask Lena for a date or a time of day."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What Comes First?",
+      "gist": "Priority comes from two questions: how many are affected and how badly, and how soon does it hurt. The loudest voice is not a criterion.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Priority is not a feeling. It is the result of **impact** (how many, how important?) and **urgency** (how soon does it hurt?):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Urgent today",
+            "Can wait some days"
+          ],
+          "rows": [
+            [
+              "Whole company",
+              "1",
+              "2"
+            ],
+            [
+              "One department",
+              "2",
+              "3"
+            ],
+            [
+              "One person",
+              "3",
+              "4"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Each priority has a promise about the time, the **service level agreement**, SLA for short. For example: priority 1 is solved within an hour, priority 3 within a working day."
+        },
+        {
+          "type": "p",
+          "text": "Two examples: the boss's wallpaper is one person and can wait: 4. The payroll program on the last day of the month is one department and urgent: 2."
+        },
+        {
+          "type": "p",
+          "text": "If you can't keep a promise, say so **before** the time is up. People forgive delays, but not silence."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The till in the shop is down, on a Saturday before Christmas. One device, one person at the till. Is it priority 3?",
+          "answer": "No. The whole shop can't sell. Look at the effect, not at the number of devices."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "One department can't work, and it is urgent today. Which priority does the table give?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b",
+              "79ed6ca0119952207c43cabc5b7a27f50fbf60241a4e368cf32d54df13b62a12"
+            ]
+          },
+          "hints": [
+            "Second row, first column."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the short name for the promise how fast a ticket is solved?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "df22d89a036b0c6faac1add369a14e5f572340e7722b7c671cf6f7b100f21a38",
+              "e53bad24b82ca50cf21393b5dd0dd5f4abcaf09f2b9b5d0d81ce1cfbefd9500c"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Changes With a Way Back",
+      "gist": "Most big failures follow a change. Write down what you will do, when, how you test it, and how you undo it, and let somebody else look at it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ask around in any IT department: most major failures began with \"we just quickly changed something\". **Change control** sounds bureaucratic, but it is mostly a list of good questions:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**What** will be changed, and why?",
+            "**Who** is affected? Have they been told?",
+            "**When?** Outside working hours, and never on a Friday evening.",
+            "How do we **test** that it worked?",
+            "How do we get **back** if it didn't? And at what point do we decide that?",
+            "Who has read this besides me?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "Small routine changes, such as a new keyboard, don't need a meeting. They are approved once and for all: **standard changes**. In an emergency you act first and write the request afterwards, but you do write it."
+        },
+        {
+          "type": "p",
+          "text": "The way back is called **rollback**. A change without one is a bet."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "An unknown change is an alarm signal. If a firewall rule appears that nobody can explain, either the documentation is bad, or somebody was in the system who doesn't belong there. Only a good change log lets you tell the two apart."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A change fails at 23:40, and the team keeps trying until 05:30. What was missing in the plan?",
+          "answer": "A point of no return: \"If it doesn't work by 01:00, we go back.\" In the middle of the night nobody makes this decision well."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What do you call the prepared way back to the state before the change?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d5a65692197348dbfaa0803402f44e6273c8af224a03f9f2087eccd28943c473",
+              "fbd5ff7627d1636d56aba0dd3eec249d728e66ef0e342c3a965e5ba8fd4fafeb",
+              "c6cfc43f4d5ace4072303a61a060c159209594571ab4819ec131cefccc160bca",
+              "6547a6be3ba81e682f06999ceab51892d25da2fe67fa179d68a4e32454e7affd"
+            ]
+          },
+          "hints": [
+            "You rolled back a driver in an earlier room."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "A new keyboard is approved once and for all. What kind of change is that?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39c0000fa0210beee0796fc6806d7f48a20d119ba5eb9e7acd00e4fc5d623b95",
+              "25da00193ee0eab7f0fb13d219cbe4ba69739c744d5c2b261e432f889846cbbd",
+              "975fc0358291f42b11da339500cef94f97688999c76139f6ec1f0b0413edad15"
+            ]
+          },
+          "hints": [
+            "It is printed in bold."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Sixty Tickets",
+      "gist": "Filter the table by columns. Count per category, compare the minutes with the promise for each priority, and look for a group that all comes from the same place.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@helpdesk:~$ cat task.txt\nstudent@helpdesk:~$ head -4 tickets.csv\nstudent@helpdesk:~$ cat sla.txt"
+        },
+        {
+          "type": "p",
+          "text": "The columns are: number, day, category, floor, priority, minutes until solved, reporter."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "cut -d, -f3 tickets.csv | sort | uniq -c | sort -rn      count per category\nawk -F, '$5 == 1' tickets.csv                            all tickets with priority 1",
+          "caption": "two recipes"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `task.txt`",
+          "Count the categories in `tickets.csv`",
+          "Hand in the result with `review`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "For the late ones, go through the priorities one after the other: `awk -F, '$5 == 1 && $6 > 60' tickets.csv | wc -l`",
+          "For the pattern, count two columns together: `cut -d, -f3,4 tickets.csv | sort | uniq -c | sort -rn | head`",
+          "One category appears on a single floor only. A single access point could be the cause."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which category has the most tickets?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7a176122889036ac0aa060b742bcd90a049fc3f4e9863285989d17b02c8462a"
+            ]
+          },
+          "hints": [
+            "First recipe."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many tickets were solved too late?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31accd3be8352db0bd232be9b0e5f0ee065ff6d6f57aee23931a488a5e4fe50b"
+            ]
+          },
+          "hints": [
+            "Priority 1 has 60 minutes, priority 2 has 240, and so on."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Hand in the review. What is the flag?",
+          "kind": "flag",
+          "format": "THM{*****_*******_***_*****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "1d9f2615a888163e3d509ff9d2240357776d30dfd440eb38ff68ffb0a0dbc252"
+            ]
+          },
+          "hints": [
+            "The third question is about a category that all comes from the same floor."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Knowledge That Stays",
+      "gist": "Write instructions so that a tired colleague can follow them at night, keep them next to the systems they describe, and test them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "When only one person knows how the backup is restored, the company has a problem, and that person has no holidays. Good documentation has a few simple forms:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kind",
+            "Answers"
+          ],
+          "rows": [
+            [
+              "**Inventory**",
+              "what do we have, where, and who is responsible?"
+            ],
+            [
+              "**Network plan**",
+              "what is connected to what?"
+            ],
+            [
+              "**Runbook**",
+              "what exactly do I do when this happens, step by step?"
+            ],
+            [
+              "**Knowledge article**",
+              "how do users solve this themselves?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Write a runbook for a colleague who is tired and has never seen the system. Short sentences, exact commands, what you should see after each step, and whom to call if you don't."
+        },
+        {
+          "type": "p",
+          "text": "The most important runbook describes the **restore** of a backup. Try it once a year, with somebody who didn't write it. Every question they ask is a missing line."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "One place, one owner, one date",
+          "text": "Documentation that is spread over five places is wrong in four of them. Write down who looks after it and when it was last checked."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Network plans and runbooks help attackers too. Protect them like a key, and keep a printed copy of the emergency plan. When everything is encrypted, the wiki is encrypted as well."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "An instruction says \"then configure the server as usual\". What is wrong?",
+          "answer": "\"As usual\" is only known to the author. Name the exact settings or link to the page that has them."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have the basics of an IT professional. The next stage opens up networks, servers and directories."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you call step-by-step instructions for a certain event?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2645a4c7010f8fcffdd97bde1905ee08a38dc09efbfcba3ea6cd82ab4e078cda",
+              "4d663423cbb77196e5c7667686df08e6e421720ff7045c0e3605113839746992",
+              "dea8d5dff5713c50a82862aa8a06d650b945e4f6941aeab4ac97142c2ff553e5"
+            ]
+          },
+          "hints": [
+            "Third row."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which runbook is the most important one, according to the text? The one for the …",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "2b85bdcb604a005135c8cf2a922496972b25688d8a07c3481e9c0b0a67b45f10",
+              "d36bd3bb0223de22f8158febf81dd773b7abdfbd3701c40b89b9a18b008ea9af",
+              "b775c4cb809b808d888344124b1338fcbd69b4b5c3e56a44b3271e182e09bf60",
+              "08b25ca7deaa400b1610d57d43a1b7e417a8a31edd8ca77b81351248c6a4a9b9",
+              "764203570cfe21e4739949f396d2ebf23587afb80583e24bd6529ccba9b10549"
+            ]
+          },
+          "hints": [
+            "You need it on the worst day of the year."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I found the pattern behind twelve tickets.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

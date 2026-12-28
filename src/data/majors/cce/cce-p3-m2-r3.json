@@ -1,0 +1,534 @@
+{
+  "id": "cce-p3-m2-r3",
+  "code": "CCE 25",
+  "title": "Calling Conventions & the Stack",
+  "subtitle": "Rules for working together",
+  "description": "Learn how functions hand over values, who has to save what, and how the stack is built up and taken down. Then repair a program that breaks these rules.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Assembly",
+    "Stack",
+    "Calling convention"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "asm-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to asm-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "asm-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "frame.s": "main:\n    mov  edi, 5\n    mov  esi, 7\n    call area\n    ret\narea:\n    push rbp                      # save the caller's frame\n    mov  rbp, rsp                 # start of our own frame\n    sub  rsp, 16                  # room for two local variables\n    mov  qword ptr [rbp-8], rdi   # local variable: width\n    mov  qword ptr [rbp-16], rsi  # local variable: height\n    mov  rax, qword ptr [rbp-8]\n    imul rax, qword ptr [rbp-16]\n    leave                         # take the frame down\n    ret\n",
+          "total.s": "# total = square(a) + square(b) + square(c)\n.data\nnums: .quad 3, 4, 5\n.text\nmain:\n    push rbx\n    xor  ebx, ebx                 # total, kept in rbx\n    mov  rdi, [rip+nums]\n    call square\n    add  rbx, rax\n    mov  rdi, [rip+nums+8]\n    call square\n    add  rbx, rax\n    mov  rdi, [rip+nums+16]\n    call square\n    add  rbx, rax\n    mov  rax, rbx\n    pop  rbx\n    ret\nsquare:\n    mov  rbx, rdi                 # needs a second register\n    imul rbx, rdi\n    mov  rax, rbx\n    ret\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "x86": "import sys, re\nR = {}; NAME = {}; MEM = {}; LAB = {}; CODE = []; FL = {}; OUT = []\nfor q, d, w, b in [('rax', 'eax', 'ax', 'al'), ('rbx', 'ebx', 'bx', 'bl'), ('rcx', 'ecx', 'cx', 'cl'), ('rdx', 'edx', 'dx', 'dl'), ('rsi', 'esi', 'si', 'sil'), ('rdi', 'edi', 'di', 'dil'), ('rbp', 'ebp', 'bp', 'bpl'), ('rsp', 'esp', 'sp', 'spl')] + [(f'r{i}', f'r{i}d', f'r{i}w', f'r{i}b') for i in range(8, 16)]:\n    NAME[q] = (q, 64); NAME[d] = (q, 32); NAME[w] = (q, 16); NAME[b] = (q, 8); R[q] = 0\nNAME['rip'] = ('rip', 64); R['rip'] = 0\nSIZE = {'byte': 8, 'word': 16, 'dword': 32, 'qword': 64}; END = 0xdeadbeef\nclass Bad(Exception): pass\ndef mask(n): return (1 << n) - 1\ndef sgn(v, n): return v - (1 << n) if v >> (n - 1) & 1 else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-').strip()\n    if len(t) == 3 and t[0] == \"'\" and t[2] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no register, number or label')\n    return -v if s.startswith('-') else v\ndef addr(e):\n    total = 0\n    for sign, part in re.findall(r'([+-]?)([^+-]+)', e.replace(' ', '')):\n        v = 1\n        for x in part.split('*'): v *= R[NAME[x][0]] if x in NAME else num(x)\n        total += -v if sign == '-' else v\n    return total & mask(64)\ndef opnd(s):\n    s = s.strip(); m = re.fullmatch(r'(?:(byte|word|dword|qword)\\s+(?:ptr\\s+)?)?\\[(.+)\\]', s)\n    if m: return ('m', addr(m[2]), SIZE[m[1]] if m[1] else 0)\n    if s in NAME: return ('r', NAME[s][0], NAME[s][1])\n    return ('i', num(s), 0)\ndef get(o, n):\n    k, v, z = o; z = z or n\n    if k == 'i': return v & mask(n)\n    if k == 'r': return R[v] & mask(z)\n    return sum(MEM.get(v + i, 0) << 8 * i for i in range(z // 8))\ndef put(o, x, n):\n    k, v, z = o; z = z or n; x &= mask(z)\n    if k == 'i': raise Bad('the first operand must be a register or memory, not a number')\n    if k == 'r': R[v] = x if z >= 32 else (R[v] & ~mask(z)) | x\n    else:\n        for i in range(z // 8): MEM[v + i] = x >> 8 * i & 255\ndef store(a, x, n=64): put(('m', a, n), x, n)\ndef load(a, n=64): return get(('m', a, n), n)\ndef fl(r, n, c=0, o=0):\n    r &= mask(n); FL.update(z=int(r == 0), s=r >> (n - 1), c=int(c), o=int(o)); return r\ndef cond(c):\n    z, s, k, o = FL['z'], FL['s'], FL['c'], FL['o']; t = {'e': z, 'z': z, 'l': s != o, 'nge': s != o, 'le': z or s != o, 'ng': z or s != o, 'b': k, 'c': k, 'be': k or z, 's': s, 'o': o, 'g': not (z or s != o), 'ge': s == o, 'a': not (k or z), 'ae': not k}\n    if c in t: return bool(t[c])\n    if c[:1] == 'n' and c[1:] in t: return not t[c[1:]]\n    raise Bad(f'unknown condition \"{c}\"')\ndef text_at(a):\n    s = ''\n    while MEM.get(a, 0): s += chr(MEM[a]); a += 1\n    return s\ndef assemble(src):\n    for d in (MEM, LAB): d.clear()\n    CODE.clear(); OUT.clear(); FL.update(z=0, s=0, c=0, o=0); data = 0x404000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:;|#|//).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|word|long|int|quad|zero|space|skip)\\s+(.*)', line)\n        if m:\n            for l in pend: LAB[l] = data\n            pend = []; kind, rest = m[1], m[2]\n            if kind in ('asciz', 'string', 'ascii'):\n                s = re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n').replace('\\\\t', '\\t').replace('\\\\0', '\\0') + ('' if kind == 'ascii' else '\\0')\n                for ch in s: MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space', 'skip'): data += num(rest)\n            else:\n                z = {'byte': 1, 'word': 2, 'long': 4, 'int': 4, 'quad': 8}[kind]\n                for x in re.sub(r'[;#].*', '', rest).split(','):\n                    v = num(x); data += z\n                    for i in range(z): MEM[data - z + i] = v >> 8 * i & 255\n            continue\n        if line.startswith('.') or re.match(r'(global|section|extern)\\b', line): continue\n        for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); args = [a.strip() for a in re.split(r',(?![^\\[]*\\])', rest)] if rest.strip() else []\n        CODE.append((op.lower(), [a if \"'\" in a else a.lower() if a.lower() in NAME or '[' in a and not any(l in a for l in ()) else a for a in args], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\ndef step(op, a, pc):\n    nxt = pc + 4\n    if op in ('nop', 'endbr64'): return nxt\n    if op == 'ret': t = load(R['rsp']); R['rsp'] += 8; return t\n    if op == 'leave': R['rsp'] = R['rbp']; R['rbp'] = load(R['rsp']); R['rsp'] += 8; return nxt\n    if op in ('cqo', 'cdq'): n = 64 if op == 'cqo' else 32; put(('r', 'rdx', n), mask(n) if R['rax'] >> (n - 1) & 1 else 0, n); return nxt\n    if op == 'syscall':\n        if R['rax'] == 1: OUT.append(''.join(chr(MEM.get(R['rsi'] + i, 0)) for i in range(R['rdx']))); R['rax'] = R['rdx']; return nxt\n        if R['rax'] == 60: return END\n        raise Bad(f'system call {R[\"rax\"]} is not part of this simulator (1 = write, 60 = exit)')\n    if op == 'call' and a[0] in ('puts', 'print_str', 'print_int') and a[0] not in LAB:\n        OUT.append(str(sgn(R['rdi'], 64)) + '\\n' if a[0] == 'print_int' else text_at(R['rdi']) + ('\\n' if a[0] == 'puts' else '')); return nxt\n    if op == 'jmp' or op == 'call':\n        t = get(opnd(a[0]), 64)\n        if op == 'call': R['rsp'] -= 8; store(R['rsp'], nxt)\n        return t\n    if op[0] == 'j': return num(a[0]) if cond(op[1:]) else nxt\n    o = [opnd(x) for x in a]; sizes = [x[2] for x in o if x[2]]\n    if op == 'push': R['rsp'] = (R['rsp'] - 8) & mask(64); store(R['rsp'], get(o[0], 64) if o[0][0] != 'i' else o[0][1]); return nxt\n    if op == 'pop': put(o[0], load(R['rsp']), 64); R['rsp'] += 8; return nxt\n    if not sizes: raise Bad('how many bytes? Write byte ptr, dword ptr or qword ptr before the [ ]')\n    n = sizes[0]; x = get(o[0], n)\n    if op in ('mov', 'movabs'):\n        if len(o) == 2 and o[0][0] == 'm' and o[1][0] == 'm': raise Bad('mov can not copy from memory to memory. Go through a register')\n        put(o[0], get(o[1], n), n)\n    elif op == 'lea': put(o[0], o[1][1], n)\n    elif op == 'movzx': put(o[0], get(o[1], o[1][2]), n)\n    elif op in ('movsx', 'movsxd'): put(o[0], sgn(get(o[1], o[1][2]), o[1][2]), n)\n    elif op in ('add', 'sub', 'cmp'):\n        y = get(o[1], n); r = x + y if op == 'add' else x - y; s = sgn(x, n) + sgn(y, n) if op == 'add' else sgn(x, n) - sgn(y, n)\n        r2 = fl(r, n, r < 0 or r > mask(n), s != sgn(r & mask(n), n))\n        if op != 'cmp': put(o[0], r2, n)\n    elif op in ('and', 'or', 'xor', 'test'):\n        y = get(o[1], n); r = fl(x | y if op == 'or' else x ^ y if op == 'xor' else x & y, n)\n        if op != 'test': put(o[0], r, n)\n    elif op in ('inc', 'dec'): c = FL['c']; r = x + 1 if op == 'inc' else x - 1; put(o[0], fl(r, n, c, sgn(x, n) + (1 if op == 'inc' else -1) != sgn(r & mask(n), n)), n)\n    elif op == 'neg': put(o[0], fl(-x, n, x != 0), n)\n    elif op == 'not': put(o[0], ~x, n)\n    elif op == 'imul' and len(o) > 1: put(o[0], fl(sgn(get(o[-2], n), n) * sgn(get(o[-1], n), n), n), n)\n    elif op in ('mul', 'imul'): v = (R['rax'] & mask(n)) * x if op == 'mul' else sgn(R['rax'] & mask(n), n) * sgn(x, n); put(('r', 'rax', n), v, n); put(('r', 'rdx', n), v >> n, n)\n    elif op in ('div', 'idiv'):\n        if x == 0: raise Bad('division by zero: the processor stops the program here')\n        v = (R['rdx'] & mask(n)) << n | R['rax'] & mask(n)\n        if op == 'idiv': v = sgn(v, 2 * n); d = sgn(x, n); q_ = abs(v) // abs(d) * (1 if (v < 0) == (d < 0) else -1); r = v - q_ * d\n        else: q_ = v // x; r = v % x\n        put(('r', 'rax', n), q_, n); put(('r', 'rdx', n), r, n)\n    elif op in ('shl', 'sal', 'shr', 'sar'):\n        k = get(o[1], 8) & (63 if n == 64 else 31) if len(o) > 1 else 1; r = x << k if op in ('shl', 'sal') else x >> k if op == 'shr' else sgn(x, n) >> k\n        put(o[0], fl(r, n, k and (x << k >> n & 1 if op in ('shl', 'sal') else x >> (k - 1) & 1)), n)\n    elif op.startswith('set'): put(o[0], int(cond(op[3:])), 8)\n    elif op.startswith('cmov'): put(o[0], get(o[1], n) if cond(op[4:]) else x, n)\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt\ndef run(src, regs=(), trace=0, limit=20000, entry=None, stop=None):\n    \"\"\"Runs a program and returns the number of instructions.\"\"\"\n    for r in R: R[r] = 0\n    assemble(src); R['rsp'] = 0x7fffffffe000; R['rsp'] -= 8; store(R['rsp'], END)\n    for r, v in dict(regs).items(): R[NAME[r][0]] = v & mask(64)\n    pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x401000); n = 0\n    while pc != END:\n        i = (pc - 0x401000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code (crash: segmentation fault)')\n        op, a, no, line = CODE[i]\n        if stop == n: return n\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = dict(R)\n        try: pc = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        n += 1\n        if trace: print(f'{n:>4}  {line:<30} ' + '  '.join(f'{r}={R[r]:#x}' for r in R if R[r] != before[r] and r != 'rip'))\n    return n\ndef main():\n    args = sys.argv[1:]; files = [a for a in args if not a.startswith('-') and '=' not in a]; regs = {}\n    if not files: print('usage: x86 FILE.s [rdi=5 rsi=0x10 ...] [--trace] [--regs] [--stop N] [--stack N]'); sys.exit(1)\n    opt = lambda k, d=None: int(args[args.index(k) + 1]) if k in args and args.index(k) + 1 < len(args) and args[args.index(k) + 1].isdigit() else d\n    files = [f for f in files if not f.isdigit()]\n    try:\n        src = open(files[0]).read()\n        for a in args:\n            if '=' in a:\n                k, v = a.split('=', 1)\n                if k not in NAME: raise Bad(f'there is no register \"{k}\"')\n                regs[k] = int(v, 0)\n        n = run(src, regs, '--trace' in args, stop=opt('--stop'))\n    except OSError: print(f'x86: {files[0]}: No such file or directory'); sys.exit(1)\n    except ValueError: print('x86: give registers a number, for example rdi=5'); sys.exit(1)\n    except Bad as e: print(''.join(OUT), end=''); print(f'x86: {e}'); sys.exit(1)\n    print(''.join(OUT), end='' if ''.join(OUT).endswith('\\n') or not OUT else '\\n')\n    if '--regs' in args or opt('--stop') is not None:\n        for i in range(0, 16, 2): print('   '.join(f'{r:<4}{R[r]:#018x}' for r in list(R)[i:i + 2]))\n    if '--stack' in args:\n        for i in range(opt('--stack', 4)): print(f'{R[\"rsp\"] + 8 * i:#x}  {load(R[\"rsp\"] + 8 * i):#018x}' + ('   <- rsp' if i == 0 else '   <- rbp' if R['rsp'] + 8 * i == R['rbp'] else ''))\n    print(f'rax = {sgn(R[\"rax\"], 64)} ({R[\"rax\"]:#x})   {n} instructions')\nmain()\n",
+      "check": "import sys, re\nR = {}; NAME = {}; MEM = {}; LAB = {}; CODE = []; FL = {}; OUT = []\nfor q, d, w, b in [('rax', 'eax', 'ax', 'al'), ('rbx', 'ebx', 'bx', 'bl'), ('rcx', 'ecx', 'cx', 'cl'), ('rdx', 'edx', 'dx', 'dl'), ('rsi', 'esi', 'si', 'sil'), ('rdi', 'edi', 'di', 'dil'), ('rbp', 'ebp', 'bp', 'bpl'), ('rsp', 'esp', 'sp', 'spl')] + [(f'r{i}', f'r{i}d', f'r{i}w', f'r{i}b') for i in range(8, 16)]:\n    NAME[q] = (q, 64); NAME[d] = (q, 32); NAME[w] = (q, 16); NAME[b] = (q, 8); R[q] = 0\nNAME['rip'] = ('rip', 64); R['rip'] = 0\nSIZE = {'byte': 8, 'word': 16, 'dword': 32, 'qword': 64}; END = 0xdeadbeef\nclass Bad(Exception): pass\ndef mask(n): return (1 << n) - 1\ndef sgn(v, n): return v - (1 << n) if v >> (n - 1) & 1 else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-').strip()\n    if len(t) == 3 and t[0] == \"'\" and t[2] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no register, number or label')\n    return -v if s.startswith('-') else v\ndef addr(e):\n    total = 0\n    for sign, part in re.findall(r'([+-]?)([^+-]+)', e.replace(' ', '')):\n        v = 1\n        for x in part.split('*'): v *= R[NAME[x][0]] if x in NAME else num(x)\n        total += -v if sign == '-' else v\n    return total & mask(64)\ndef opnd(s):\n    s = s.strip(); m = re.fullmatch(r'(?:(byte|word|dword|qword)\\s+(?:ptr\\s+)?)?\\[(.+)\\]', s)\n    if m: return ('m', addr(m[2]), SIZE[m[1]] if m[1] else 0)\n    if s in NAME: return ('r', NAME[s][0], NAME[s][1])\n    return ('i', num(s), 0)\ndef get(o, n):\n    k, v, z = o; z = z or n\n    if k == 'i': return v & mask(n)\n    if k == 'r': return R[v] & mask(z)\n    return sum(MEM.get(v + i, 0) << 8 * i for i in range(z // 8))\ndef put(o, x, n):\n    k, v, z = o; z = z or n; x &= mask(z)\n    if k == 'i': raise Bad('the first operand must be a register or memory, not a number')\n    if k == 'r': R[v] = x if z >= 32 else (R[v] & ~mask(z)) | x\n    else:\n        for i in range(z // 8): MEM[v + i] = x >> 8 * i & 255\ndef store(a, x, n=64): put(('m', a, n), x, n)\ndef load(a, n=64): return get(('m', a, n), n)\ndef fl(r, n, c=0, o=0):\n    r &= mask(n); FL.update(z=int(r == 0), s=r >> (n - 1), c=int(c), o=int(o)); return r\ndef cond(c):\n    z, s, k, o = FL['z'], FL['s'], FL['c'], FL['o']; t = {'e': z, 'z': z, 'l': s != o, 'nge': s != o, 'le': z or s != o, 'ng': z or s != o, 'b': k, 'c': k, 'be': k or z, 's': s, 'o': o, 'g': not (z or s != o), 'ge': s == o, 'a': not (k or z), 'ae': not k}\n    if c in t: return bool(t[c])\n    if c[:1] == 'n' and c[1:] in t: return not t[c[1:]]\n    raise Bad(f'unknown condition \"{c}\"')\ndef text_at(a):\n    s = ''\n    while MEM.get(a, 0): s += chr(MEM[a]); a += 1\n    return s\ndef assemble(src):\n    for d in (MEM, LAB): d.clear()\n    CODE.clear(); OUT.clear(); FL.update(z=0, s=0, c=0, o=0); data = 0x404000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:;|#|//).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|word|long|int|quad|zero|space|skip)\\s+(.*)', line)\n        if m:\n            for l in pend: LAB[l] = data\n            pend = []; kind, rest = m[1], m[2]\n            if kind in ('asciz', 'string', 'ascii'):\n                s = re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n').replace('\\\\t', '\\t').replace('\\\\0', '\\0') + ('' if kind == 'ascii' else '\\0')\n                for ch in s: MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space', 'skip'): data += num(rest)\n            else:\n                z = {'byte': 1, 'word': 2, 'long': 4, 'int': 4, 'quad': 8}[kind]\n                for x in re.sub(r'[;#].*', '', rest).split(','):\n                    v = num(x); data += z\n                    for i in range(z): MEM[data - z + i] = v >> 8 * i & 255\n            continue\n        if line.startswith('.') or re.match(r'(global|section|extern)\\b', line): continue\n        for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); args = [a.strip() for a in re.split(r',(?![^\\[]*\\])', rest)] if rest.strip() else []\n        CODE.append((op.lower(), [a if \"'\" in a else a.lower() if a.lower() in NAME or '[' in a and not any(l in a for l in ()) else a for a in args], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\ndef step(op, a, pc):\n    nxt = pc + 4\n    if op in ('nop', 'endbr64'): return nxt\n    if op == 'ret': t = load(R['rsp']); R['rsp'] += 8; return t\n    if op == 'leave': R['rsp'] = R['rbp']; R['rbp'] = load(R['rsp']); R['rsp'] += 8; return nxt\n    if op in ('cqo', 'cdq'): n = 64 if op == 'cqo' else 32; put(('r', 'rdx', n), mask(n) if R['rax'] >> (n - 1) & 1 else 0, n); return nxt\n    if op == 'syscall':\n        if R['rax'] == 1: OUT.append(''.join(chr(MEM.get(R['rsi'] + i, 0)) for i in range(R['rdx']))); R['rax'] = R['rdx']; return nxt\n        if R['rax'] == 60: return END\n        raise Bad(f'system call {R[\"rax\"]} is not part of this simulator (1 = write, 60 = exit)')\n    if op == 'call' and a[0] in ('puts', 'print_str', 'print_int') and a[0] not in LAB:\n        OUT.append(str(sgn(R['rdi'], 64)) + '\\n' if a[0] == 'print_int' else text_at(R['rdi']) + ('\\n' if a[0] == 'puts' else '')); return nxt\n    if op == 'jmp' or op == 'call':\n        t = get(opnd(a[0]), 64)\n        if op == 'call': R['rsp'] -= 8; store(R['rsp'], nxt)\n        return t\n    if op[0] == 'j': return num(a[0]) if cond(op[1:]) else nxt\n    o = [opnd(x) for x in a]; sizes = [x[2] for x in o if x[2]]\n    if op == 'push': R['rsp'] = (R['rsp'] - 8) & mask(64); store(R['rsp'], get(o[0], 64) if o[0][0] != 'i' else o[0][1]); return nxt\n    if op == 'pop': put(o[0], load(R['rsp']), 64); R['rsp'] += 8; return nxt\n    if not sizes: raise Bad('how many bytes? Write byte ptr, dword ptr or qword ptr before the [ ]')\n    n = sizes[0]; x = get(o[0], n)\n    if op in ('mov', 'movabs'):\n        if len(o) == 2 and o[0][0] == 'm' and o[1][0] == 'm': raise Bad('mov can not copy from memory to memory. Go through a register')\n        put(o[0], get(o[1], n), n)\n    elif op == 'lea': put(o[0], o[1][1], n)\n    elif op == 'movzx': put(o[0], get(o[1], o[1][2]), n)\n    elif op in ('movsx', 'movsxd'): put(o[0], sgn(get(o[1], o[1][2]), o[1][2]), n)\n    elif op in ('add', 'sub', 'cmp'):\n        y = get(o[1], n); r = x + y if op == 'add' else x - y; s = sgn(x, n) + sgn(y, n) if op == 'add' else sgn(x, n) - sgn(y, n)\n        r2 = fl(r, n, r < 0 or r > mask(n), s != sgn(r & mask(n), n))\n        if op != 'cmp': put(o[0], r2, n)\n    elif op in ('and', 'or', 'xor', 'test'):\n        y = get(o[1], n); r = fl(x | y if op == 'or' else x ^ y if op == 'xor' else x & y, n)\n        if op != 'test': put(o[0], r, n)\n    elif op in ('inc', 'dec'): c = FL['c']; r = x + 1 if op == 'inc' else x - 1; put(o[0], fl(r, n, c, sgn(x, n) + (1 if op == 'inc' else -1) != sgn(r & mask(n), n)), n)\n    elif op == 'neg': put(o[0], fl(-x, n, x != 0), n)\n    elif op == 'not': put(o[0], ~x, n)\n    elif op == 'imul' and len(o) > 1: put(o[0], fl(sgn(get(o[-2], n), n) * sgn(get(o[-1], n), n), n), n)\n    elif op in ('mul', 'imul'): v = (R['rax'] & mask(n)) * x if op == 'mul' else sgn(R['rax'] & mask(n), n) * sgn(x, n); put(('r', 'rax', n), v, n); put(('r', 'rdx', n), v >> n, n)\n    elif op in ('div', 'idiv'):\n        if x == 0: raise Bad('division by zero: the processor stops the program here')\n        v = (R['rdx'] & mask(n)) << n | R['rax'] & mask(n)\n        if op == 'idiv': v = sgn(v, 2 * n); d = sgn(x, n); q_ = abs(v) // abs(d) * (1 if (v < 0) == (d < 0) else -1); r = v - q_ * d\n        else: q_ = v // x; r = v % x\n        put(('r', 'rax', n), q_, n); put(('r', 'rdx', n), r, n)\n    elif op in ('shl', 'sal', 'shr', 'sar'):\n        k = get(o[1], 8) & (63 if n == 64 else 31) if len(o) > 1 else 1; r = x << k if op in ('shl', 'sal') else x >> k if op == 'shr' else sgn(x, n) >> k\n        put(o[0], fl(r, n, k and (x << k >> n & 1 if op in ('shl', 'sal') else x >> (k - 1) & 1)), n)\n    elif op.startswith('set'): put(o[0], int(cond(op[3:])), 8)\n    elif op.startswith('cmov'): put(o[0], get(o[1], n) if cond(op[4:]) else x, n)\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt\ndef run(src, regs=(), trace=0, limit=20000, entry=None, stop=None):\n    \"\"\"Runs a program and returns the number of instructions.\"\"\"\n    for r in R: R[r] = 0\n    assemble(src); R['rsp'] = 0x7fffffffe000; R['rsp'] -= 8; store(R['rsp'], END)\n    for r, v in dict(regs).items(): R[NAME[r][0]] = v & mask(64)\n    pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x401000); n = 0\n    while pc != END:\n        i = (pc - 0x401000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code (crash: segmentation fault)')\n        op, a, no, line = CODE[i]\n        if stop == n: return n\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = dict(R)\n        try: pc = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        n += 1\n        if trace: print(f'{n:>4}  {line:<30} ' + '  '.join(f'{r}={R[r]:#x}' for r in R if R[r] != before[r] and r != 'rip'))\n    return n\n\ndef judge():\n    if len(sys.argv) < 2: print('usage: check FILE.s'); return\n    try: src = open(sys.argv[1]).read()\n    except OSError: print(f'{sys.argv[1]}: No such file or directory'); return\n    for nums, want in ((None, 50), ('10, 1, 2', 105), ('0, 6, 6', 72)):\n        s = src if nums is None else re.sub(r'(nums:\\s*\\.quad).*', '\\\\1 ' + nums, src)\n        try: run(s, {'rbx': 0x1234})\n        except Bad as e: print(e); return\n        print(f'total = {sgn(R[\"rax\"], 64)}' + ('  ok' if R['rax'] == want else f'  but it should be {want}'))\n        if R['rax'] != want: return\n        if R['rbx'] != 0x1234: print('main did not give rbx back to its caller.'); return\n    if src.count('call') < 3: print('Please keep the three calls.'); return\n    try: run('main:\\nmov rbx, 77\\nmov rdi, 6\\ncall square\\nmov rax, rbx\\nret\\n' + src[src.index('square:'):])\n    except (Bad, ValueError): print('I could not call square on its own. Keep it as the last function.'); return\n    print('Everybody gets their registers back. THM{borrowed_registers_come_back}' if R['rax'] == 77 else 'square still changes rbx behind the back of its caller.')\njudge()\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Agreement",
+      "gist": "Caller and called function must agree where the arguments are. On Linux the first six travel in fixed registers, and the result comes back in one.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the argument registers in the right order",
+            "Tell caller-saved from callee-saved registers",
+            "Draw a stack frame and find things in it",
+            "Repair a function that breaks the rules"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You call `area(5, 7)`. How does the function know where the 5 and the 7 are? Processors don't care. People agreed on it, and the agreement is called a **calling convention**. Every compiler for a system follows it, so code from different compilers fits together."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Linux, macOS (System V)",
+            "Windows",
+            "RISC-V",
+            "ARM64"
+          ],
+          "rows": [
+            [
+              "Arguments",
+              "rdi, rsi, rdx, rcx, r8, r9",
+              "rcx, rdx, r8, r9",
+              "a0 to a7",
+              "x0 to x7"
+            ],
+            [
+              "Result",
+              "rax",
+              "rax",
+              "a0",
+              "x0"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Further arguments go onto the stack."
+        },
+        {
+          "type": "p",
+          "text": "Learn the Linux row by heart. When you read a `call`, look at the lines before it: what goes into `rdi`, what into `rsi`? That tells you the arguments."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Remember it",
+          "text": "There is a sentence for the order of the first four: \"**Di**ane's **si**lk **d**ress **c**osts\" for rdi, rsi, rdx, rcx."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Before a `call open` you see `mov edi, 0x4020a0` and `mov esi, 0`. What are they?",
+          "answer": "The first argument is an address, here the file name. The second is 0, the mode \"read only\"."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "In which register is the third argument on Linux x86-64?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0b695bf6840259eb7c6fdcd0b16d9b38110e2709e48de9c135ff5d3df24b5462",
+              "b4a7a1dc2450401e3fe2e7c4756fcbcb960f31b92b14f12869c548ee5f33a0d4"
+            ]
+          },
+          "hints": [
+            "rdi, rsi, …"
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "In which register does Windows x64 pass the first argument?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "6cd86ff00f3f3f577f879ed28e8f84926608e6b91e87a66922211cb0ad885ec1",
+              "e7978eaf56e2b95fa32d23482702e4ff8fe24ad12de9d34b1f56a7f63a100578"
+            ]
+          },
+          "hints": [
+            "Third column of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Who Cleans Up?",
+      "gist": "Some registers may be changed by any function, and whoever needs them must save them first. Others must be handed back unchanged by the function that borrows them.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "There are only a few registers, and all functions share them. So the agreement splits them into two groups:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Caller-saved**: any function may destroy them. If you need such a value after a call, save it yourself first. On x86-64: rax, rcx, rdx, rsi, rdi, r8 to r11.",
+            "**Callee-saved**: a function that uses them must restore the old value before it returns. On x86-64: **rbx, rbp, r12 to r15**. On RISC-V: s0 to s11."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A borrowed register is saved with `push` and restored with `pop`, in reverse order:"
+        },
+        {
+          "type": "code",
+          "lang": "asm",
+          "code": "    push rbx\n    push r12\n    ...              ; free to use both\n    pop  r12\n    pop  rbx\n    ret"
+        },
+        {
+          "type": "p",
+          "text": "A value that must survive several calls, such as a loop counter, therefore belongs in a callee-saved register."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A function uses only rax, rcx and rdx. What does it have to save?",
+          "answer": "Nothing. All three may be destroyed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Your function wants to use r12. What must it do with the old value?",
+          "kind": "answer",
+          "format": "**** **",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a4c521b0a803c016281e20186a86a9292e95c82570938de89d201335028163d2",
+              "4db860be09d46512a470aa9dd21216d6d9a35ddb11ec4ab20d285dbb62665dd4",
+              "c05d620766ff0ff7de51254239ffeaf77e8382ee67c413553c01361ec947c979",
+              "dae452a9ad4f85048cd06aafb122d9368836210d49c964f267f72146e0bfd4d8",
+              "23835f56b9062aee7a8d61af117794bcba3119400b7601fb7b9aee45707adc0e",
+              "c8bd6dc7c2a678d8806e757cd971a6b5cade09b045a9ca35c00f7e8975345f51",
+              "3e9bf4e855bb4a057aea8a893d7f5798e4a59db59a4abc8e272538cc6b81baef"
+            ]
+          },
+          "hints": [
+            "It belongs to the caller."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "You keep a value in rcx and then call another function. Can you rely on it afterwards? (yes/no)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f180bcdcf2f0d199b707369f17a083a317cd6719e81db562ce3438c8b1f86d02"
+            ]
+          },
+          "hints": [
+            "In which group is rcx?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Stack Frame",
+      "gist": "Every call gets its own piece of the stack: the way back, the saved frame pointer and the local variables. The stack grows towards smaller addresses.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The **stack** grows downwards, to smaller addresses. `push` lowers `rsp` by 8 and stores, `pop` loads and raises it. `call` pushes the address of the command after it, and `ret` pops it and jumps there."
+        },
+        {
+          "type": "p",
+          "text": "A function builds a **stack frame** at its start (the prologue) and takes it down at its end (the epilogue):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Address",
+            "Content"
+          ],
+          "rows": [
+            [
+              "`[rbp+8]`",
+              "return address"
+            ],
+            [
+              "`[rbp]`",
+              "saved rbp of the caller"
+            ],
+            [
+              "`[rbp-8]`",
+              "first local variable"
+            ],
+            [
+              "`[rbp-16]`",
+              "second local variable"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Stop the program in the middle and look at the stack. `--stop 9` runs nine commands:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat frame.s\n$ x86 frame.s --stop 9 --stack 5"
+        },
+        {
+          "type": "p",
+          "text": "From top to bottom: height, width, the saved rbp and the return address. In the simulator each command counts as 4 bytes, so `0x40100c` is the line after `call area`."
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": "Without a frame pointer",
+          "text": "Optimised code often leaves rbp out and counts everything from rsp. Then it helps to note how far rsp has moved."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why are local variables gone after a function returns?",
+          "answer": "The memory isn't erased, but it lies below rsp now. The next call overwrites it. A pointer to it is a bug."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What lies at `[rbp+8]` in such a frame?",
+          "kind": "answer",
+          "format": "****** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f6d67f078646342c6ea69fc5440d59ade0fe6c14586c353921e015d6b27930b6",
+              "309f5f74e7ad4a77bc85d4c4c105d8dd928bc349cdc0d51794774ad46b01c6be",
+              "91a16c317e183e8d83999bacdc8daa4bcf383b9af8c1eed76708bd5acd13763c",
+              "44c13d2c1529e586db640409eec0784920bd5185f33166bb5fe9254644549745"
+            ]
+          },
+          "hints": [
+            "`call` put it there."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "`rsp` is 0x7ffe0040. What is it after `push rbx`? (hexadecimal)",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "79873b840ef158fca80bf86be84acc53dfdf193116c9bc572bceeb3a897b83d6",
+              "f7584243ce862d229639b00066e57a503e13edcfa522b23c7e71db4d9c6ffd11"
+            ]
+          },
+          "hints": [
+            "The stack grows downwards by 8 bytes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Function That Never Gave Back",
+      "gist": "The helper uses a register that belongs to its caller and destroys the running total. Treat it the way the main program treats its own caller.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`total.s` should calculate 3² + 4² + 5² = 50."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ x86 total.s"
+        },
+        {
+          "type": "p",
+          "text": "It doesn't. Each function looks fine on its own. Find out which rule one of them breaks, and repair it."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the mistake in `total.s` with `x86`",
+          "Repair the file with `nano` and test it with `check`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`x86 total.s --trace` shows how rbx changes. Watch it during the calls.",
+          "`main` does it right: it saves rbx before using it.",
+          "There are two ways: save and restore, or use a register that you may destroy."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does the broken program return?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ddc7112da285ede301f2ff1e92b374e8e6b6087b4b6349b85fe8598e46f22300"
+            ]
+          },
+          "hints": [
+            "Run it."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which function breaks the rules?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "aa4f498bda85a6fe7d364234885e7fa468ba948d4b69693e28229c29445f7d2e",
+              "308296fe69c414f5a1763e1f99ffe248b61dcb033cca3820883a9178ac7d2d1c"
+            ]
+          },
+          "hints": [
+            "Which one uses rbx without saving it?"
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does `check` print after your repair?",
+          "kind": "flag",
+          "format": "THM{********_*********_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "ddb18b071a2b25f9b438ffd8626c0a3f2114e93a9a32e29916dba6a5a6fc051b"
+            ]
+          },
+          "hints": [
+            "Put `push rbx` at the start of the function and `pop rbx` before its `ret`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Most Valuable Eight Bytes",
+      "gist": "Local buffers lie right below the way back. Whoever writes too much into them can redirect the program, so compilers put a guard value in between and chips keep a second copy.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Look at the frame once more. Local variables lie **below** the return address, and a buffer is filled **upwards**. If a function writes more into it than fits, it overwrites the saved rbp and then the return address. At `ret`, the processor jumps to whatever is there now."
+        },
+        {
+          "type": "p",
+          "text": "This is the classic **stack buffer overflow**. The main defences:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Defence",
+            "Idea"
+          ],
+          "rows": [
+            [
+              "**stack canary**",
+              "a random value in front of the return address, checked before `ret`"
+            ],
+            [
+              "**NX**",
+              "the stack is not executable"
+            ],
+            [
+              "**ASLR**",
+              "addresses are different at each start"
+            ],
+            [
+              "**shadow stack**",
+              "the processor keeps a second copy of return addresses"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You recognise a canary in the disassembly: the function loads a value from `fs:0x28` at the beginning and compares it at the end. If it has changed, it calls `__stack_chk_fail`."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "The name comes from the canary birds that miners took underground. The bird felt the gas before the people did. The value dies first, and the program stops before it jumps to a wrong place."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the canary have to be random?",
+          "answer": "If an attacker knows it, they simply write the same value again while overflowing."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You know the grammar. The next room gives you texts without translation."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What is the random value in front of the return address called?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "abce4ce9496d5007c939d2948dad779a09087258c617d5a76db73d0e82e5627c",
+              "dc871b5a1c7658c86310cda8d7042afd1a6d0d0ed872e3f902c2a0963cd4a9b6",
+              "2b39b5144551e6fab362c25774dadba6d1b070fe2fb7ae1bcfaa2c1859008e3c",
+              "ca4357f74a3d41115f7be3c44b5744dc2a1836fca560d2683acd6d32b978a265",
+              "dd8f09b1c32fc0690923f9733fc637f9ae3c5b650175e241fd0220f22fefde63"
+            ]
+          },
+          "hints": [
+            "A yellow bird."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What does the processor compare in a shadow stack? The two copies of the …",
+          "kind": "answer",
+          "format": "****** *******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "fd76f244d1213ec93cac824305856826d1839bd22ec923010277ceac602c8e3d",
+              "f77b3798adb2d180ed6db15b4267de6fd17cd0af341cc04073c81625086996d4",
+              "77a6ed9137befe36940445f6649609a9ab7bafd9e3f43b6eb6277f87ababde07"
+            ]
+          },
+          "hints": [
+            "It is the target of `ret`."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I repaired a function that broke the agreement.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

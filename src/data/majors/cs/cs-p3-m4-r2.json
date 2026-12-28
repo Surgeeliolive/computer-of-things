@@ -1,0 +1,672 @@
+{
+  "id": "cs-p3-m4-r2",
+  "code": "CS 33",
+  "title": "HTTP from Scratch",
+  "subtitle": "Speak to a web server by hand",
+  "description": "Behind every click there is a short text in plain English. Write such a text yourself, read what comes back, and understand what your browser hides from you.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Networking",
+    "HTTP",
+    "Web"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "http-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to http-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "http-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "The web server is cafe.lab, port 80.\ncurl -v http://cafe.lab/       shows the whole conversation\nnc cafe.lab 80                 opens a bare connection\n",
+          "request.txt": "GET / HTTP/1.1\nHost: cafe.lab\n\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": [
+        {
+          "ip": "10.0.7.10",
+          "hostname": "cafe.lab",
+          "os": "Linux",
+          "latencyMs": 1.2,
+          "ports": [
+            {
+              "port": 80,
+              "proto": "tcp",
+              "service": "http",
+              "version": "nginx 1.24.0"
+            }
+          ],
+          "http": {
+            "80": {
+              "/": {
+                "body": "<!DOCTYPE html>\n<html>\n<head><title>Bean &amp; Leaf</title></head>\n<body>\n<h1>Bean &amp; Leaf</h1>\n<p>Coffee and tea since 1998.</p>\n<a href=\"/menu\">Menu</a>\n</body>\n</html>\n"
+              },
+              "/menu": {
+                "headers": {
+                  "Cache-Control": "max-age=3600",
+                  "ETag": "\"m-41\""
+                },
+                "body": "<h1>Menu</h1>\n<ul><li>Espresso 2.20</li><li>Green tea 2.80</li></ul>\n"
+              },
+              "/shop": {
+                "status": 301,
+                "headers": {
+                  "Location": "/store/"
+                },
+                "body": ""
+              },
+              "/store/": {
+                "headers": {
+                  "X-Powered-By": "PHP/7.2.1",
+                  "X-Debug-Note": "THM{headers_talk_too}"
+                },
+                "body": "<h1>Store</h1>\n<p>New beans every Friday.</p>\n"
+              },
+              "/login": {
+                "headers": {
+                  "Set-Cookie": "session=8f41c2; HttpOnly; Secure; SameSite=Lax; Path=/"
+                },
+                "body": "<h1>Welcome back</h1>\n"
+              },
+              "/staff": {
+                "status": 403,
+                "body": "<h1>403 Forbidden</h1>\n<p>Staff only.</p>\n"
+              },
+              "/api/today": {
+                "contentType": "application/json",
+                "body": "{\"coffee\": \"Ethiopia\", \"price\": 3.1}"
+              },
+              "/by-hand.txt": {
+                "contentType": "text/plain",
+                "body": "You spoke HTTP yourself: THM{plain_text_rules_the_web}\n"
+              },
+              "/logo.png": {
+                "contentType": "image/png",
+                "body": "PNGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Question in Plain Text",
+      "gist": "A request has a method, a path and a version in its first line, then some headers and sometimes a body. The answer looks almost the same.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Write an HTTP request by hand",
+            "Read status codes and headers",
+            "Explain how a website recognises you",
+            "Spot headers that say too much"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You type an address, and a page appears. In between, your browser sends a short text like this one:"
+        },
+        {
+          "type": "code",
+          "lang": "http",
+          "code": "GET /menu HTTP/1.1\nHost: cafe.lab\nUser-Agent: Mozilla/5.0\n",
+          "caption": "The question"
+        },
+        {
+          "type": "code",
+          "lang": "http",
+          "code": "HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 71\n\n<h1>Menu</h1> …",
+          "caption": "The answer"
+        },
+        {
+          "type": "p",
+          "text": "That is **HTTP**, the Hypertext Transfer Protocol. The first line of a request has three parts: the **method** (what do you want to do?), the **path** (with what?) and the version."
+        },
+        {
+          "type": "p",
+          "text": "Then come **headers**, one per line: name, colon, value. An **empty line** ends them. After it comes the **body**, if there is one."
+        },
+        {
+          "type": "p",
+          "text": "The most important methods:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "GET",
+              "give me this page"
+            ],
+            [
+              "POST",
+              "here is data for you, such as a form"
+            ],
+            [
+              "PUT",
+              "store this here"
+            ],
+            [
+              "DELETE",
+              "remove this"
+            ],
+            [
+              "HEAD",
+              "like GET, but only the headers"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -v http://cafe.lab/",
+          "caption": "curl shows both sides of the conversation"
+        },
+        {
+          "type": "p",
+          "text": "Lines with > were sent, lines with < were received."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "How does the server know that your request is complete?",
+          "answer": "By the empty line after the headers."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which method asks only for the headers of a page?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "349ffe625480a6c286d07780067a02f85656c88e474ff826a06d8b3e71e055ed"
+            ]
+          },
+          "hints": [
+            "It is the last one in the table."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What ends the headers of a request?",
+          "kind": "answer",
+          "format": "***** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7157fca392cdc65b4ab90c222e2ef0d5981d8da400764eceeb3e53876bd181a2",
+              "aa7f75ab1c0040552769e49b886c949713efdc2b12893f1dc6d3f55f56c6362b",
+              "ae1dfb2e02ea362ec2acc5444d633fc9736732b4eb90d540a744afe39eab8257",
+              "3d0b367e80f1a808854c5285d58f295bf7c56ba47bc8b5c6af9ac7dc26764833"
+            ]
+          },
+          "hints": [
+            "You can see it in the example, or rather, you can't."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Numbers That Explain Everything",
+      "gist": "The first digit of the status code tells who is responsible: success, look elsewhere, your mistake, or the server's mistake.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Each answer starts with a **status code**. The first digit is the most important one:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Group",
+            "Meaning",
+            "Common examples"
+          ],
+          "rows": [
+            [
+              "2xx",
+              "it worked",
+              "200 OK, 201 Created, 204 No Content"
+            ],
+            [
+              "3xx",
+              "look somewhere else",
+              "301 Moved Permanently, 304 Not Modified"
+            ],
+            [
+              "4xx",
+              "**you** made a mistake",
+              "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found"
+            ],
+            [
+              "5xx",
+              "the **server** has a problem",
+              "500 Internal Server Error, 503 Service Unavailable"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "401 and 403 are easy to mix up. 401 says: \"I don't know who you are, please log in.\" 403 says: \"I know who you are, and you may not.\""
+        },
+        {
+          "type": "p",
+          "text": "`curl -i` shows the headers together with the page. `curl -I` asks only for the headers."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -i http://cafe.lab/shop",
+          "caption": "An old address"
+        },
+        {
+          "type": "p",
+          "text": "The header **Location** says where to go. Browsers follow it without telling you. curl does it with `-L`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Ask for `/staff` and `/nothing-here` with `curl -I`",
+          "Follow the redirect with `curl -L http://cafe.lab/shop`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Which status code does the server send for /staff?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f7fce3b757147cb1d60ccf9bdc5e7dcfc58310ed8a5be0eddaf474ee962168ef"
+            ]
+          },
+          "hints": [
+            "`curl -I http://cafe.lab/staff`"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "To which path does /shop redirect you?",
+          "kind": "answer",
+          "format": "/*****/",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "13589c56613f41f596a5cda658934ae4399391625f0bde05b1431a60d8c3df49"
+            ]
+          },
+          "hints": [
+            "Read the header Location."
+          ]
+        },
+        {
+          "id": "t2-q3",
+          "prompt": "Which first digit says that the server itself has a problem?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "77d37e68db13a9ee34d42bbb42a1d823c52b4e4820fdb59a20ab898746a0286b",
+              "6ce0fa81c884729171808a077bffd1c2f30131c25455ab5f390ab6832d3adb35",
+              "789eeba1c484bfe211ab4a9cbc023b43fed0cb51a06b81427d134bf3aeed04ec"
+            ]
+          },
+          "hints": [
+            "The last group in the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "What Headers Tell",
+      "gist": "Headers describe the content, control caches and sometimes reveal more about the server than they should.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Headers carry the information about the information:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Header",
+            "Tells"
+          ],
+          "rows": [
+            [
+              "Host",
+              "which website you want, because one server can hold hundreds"
+            ],
+            [
+              "Content-Type",
+              "what kind of data this is: text/html, image/png, application/json"
+            ],
+            [
+              "Content-Length",
+              "the size of the body in bytes"
+            ],
+            [
+              "Cache-Control",
+              "how long a copy may be kept"
+            ],
+            [
+              "User-Agent",
+              "which program is asking"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The browser trusts **Content-Type**, not the end of the file name."
+        },
+        {
+          "type": "p",
+          "text": "Caching saves a lot of traffic. With `Cache-Control: max-age=3600`, the browser uses its copy for an hour without asking. After that it asks: \"Has anything changed since the version m-41?\" If not, the server answers 304 without a body."
+        },
+        {
+          "type": "p",
+          "text": "Some headers are only useful for curious people:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -sI http://cafe.lab/store/",
+          "caption": "The new address of the shop"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "`X-Powered-By: PHP/7.2.1` tells an attacker the exact version, and so the list of known holes. Good servers remove such headers. They add protective ones instead, such as `Strict-Transport-Security` and `Content-Security-Policy`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read all headers of `/store/` with `curl -I`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the Content-Type of /api/today?",
+          "kind": "answer",
+          "format": "***********/****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9196e879a70a4f98a548bda9c4bcc27999572f1051d949f00d2e3c6eb28b23e1"
+            ]
+          },
+          "hints": [
+            "Ask only for the headers."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag did a developer leave in a header of /store/?",
+          "kind": "flag",
+          "format": "THM{*******_****_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "80d396a53ee4f2f7fef38d75fcc719121f84d45c481af5f074387d22f9bfb868"
+            ]
+          },
+          "hints": [
+            "Headers that begin with X- are home-made."
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "For how many seconds may a browser keep a copy of /menu?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "99a98c8cb75d3ad430323b6e5c869bf579adaeb1eb26a0222386ccdc66507e66",
+              "4e0c2a2512853c7dcd3b7027b673b410ada685e92c13280cd18c8b8066b58d8f"
+            ]
+          },
+          "hints": [
+            "Look for max-age."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "A Protocol Without a Memory",
+      "gist": "Each request stands for itself. A small text that the browser sends back every time lets the server recognise a visitor.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "HTTP is **stateless**. The server answers a request and forgets it. The next request could come from anybody."
+        },
+        {
+          "type": "p",
+          "text": "But a shop must know what is in your basket. The solution is a **cookie**: a small text that the server hands out once and that the browser sends back with each request."
+        },
+        {
+          "type": "code",
+          "lang": "http",
+          "code": "← Set-Cookie: session=8f41c2; HttpOnly; Secure\n→ Cookie: session=8f41c2",
+          "caption": "How a session starts"
+        },
+        {
+          "type": "p",
+          "text": "The cookie usually holds only a random number, the **session ID**. Everything else is in the server's memory under this number."
+        },
+        {
+          "type": "p",
+          "text": "So whoever knows the number **is** you, without any password. That is why cookies have protective settings:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Setting",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "HttpOnly",
+              "scripts in the page can't read it"
+            ],
+            [
+              "Secure",
+              "it is sent only over HTTPS"
+            ],
+            [
+              "SameSite",
+              "other websites can't use it for requests in your name"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ curl -sI http://cafe.lab/login",
+          "caption": "Log in and watch"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why should a session ID be long and random, and not simply 1, 2, 3 …?",
+          "answer": "Otherwise you could guess the number of another visitor and take over their session."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which header does a server use to hand out a cookie?",
+          "kind": "answer",
+          "format": "***-******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a98717bf539211fd6b4115f0d5381626005b483581160a54fb8cda334a04c2d7"
+            ]
+          },
+          "hints": [
+            "It is in the answer to the login."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which setting keeps scripts in the page away from the cookie?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9a8bd15ad64da3b80b214ca964acc40fe750e804e2453b9068d77e0b9c00f672"
+            ]
+          },
+          "hints": [
+            "Read the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "By Hand",
+      "gist": "With a bare connection you can type a request yourself. A server needs very little: the first line, the host and a clear end.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Now without a browser and without curl. `nc` (netcat) opens a bare TCP connection. What you send is what the server gets."
+        },
+        {
+          "type": "p",
+          "text": "HTTP separates lines with two characters: carriage return and line feed, written `\\r\\n`. `printf` can produce them:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ printf 'GET / HTTP/1.1\\r\\nHost: cafe.lab\\r\\n\\r\\n' | nc cafe.lab 80",
+          "caption": "A complete request in one line"
+        },
+        {
+          "type": "p",
+          "text": "Look at the end: one `\\r\\n` finishes the last header, the second one is the empty line."
+        },
+        {
+          "type": "p",
+          "text": "The page `/by-hand.txt` is waiting for you."
+        },
+        {
+          "type": "p",
+          "text": "This is more than a game. When a web server behaves strangely, a request by hand shows whether the server or the browser is to blame. And all tests for web security begin with a request that no browser would send."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Everything you saw here travelled in plain text, readable for everybody on the way. The next room adds the S in HTTPS."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Ask for `/by-hand.txt` with `printf` and `nc`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Take the example and change only the path."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which flag is in /by-hand.txt?",
+          "kind": "flag",
+          "format": "THM{*****_****_*****_***_***}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "43954ec6ab8dc8f1392862bec0d2c7dc43b8c548b5dbac08d7cea225b3ce71b8"
+            ]
+          },
+          "hints": [
+            "`printf 'GET /by-hand.txt HTTP/1.1\\r\\n…' | nc cafe.lab 80`"
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "How many bytes does the picture /logo.png have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "37c2392cacedb42a436baf12f9f4e708d8d21bf8f3a820e2560b15a19748de09",
+              "019b7dfb568b4bbc4840d9b8a8131fd04109cbb50e8554b99ae404d99cb77024"
+            ]
+          },
+          "hints": [
+            "You don't have to download it. HEAD is enough."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "You can hold a conversation with a web server, word by word.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

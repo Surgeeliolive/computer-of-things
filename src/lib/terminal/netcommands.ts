@@ -1,7 +1,8 @@
 // Network commands for the simulated lab: ping, nmap, curl, wget, nc, host, nslookup, ifconfig, ip.
 import { sha256 } from '../python/hash'
 import { absPath, errMessage } from './commands'
-import type { CmdContext, CommandFn } from './context'
+import type { NetworkSpec } from '../../types/content'
+import type { CmdContext, CommandFn, Line } from './context'
 import { httpRequest, isUp, latencyMs, resolveTarget, runNmap, type HttpResult, type Resolved } from './network'
 
 function resolve(ctx: CmdContext, target: string): Resolved | null {
@@ -58,10 +59,15 @@ const ping: CommandFn = (ctx) => {
   const times: number[] = []
   if (isUp(r)) {
     const base = latencyMs(r)
+    // Every system starts with its own value, and each router on the way takes one off.
+    const net24 = (ip: string) => ip.split('.').slice(0, 3).join('.')
+    const os = r.host?.os ?? ''
+    const start = /windows/i.test(os) ? 128 : /cisco|router|switch/i.test(os) ? 255 : 64
+    const ttl = start - (r.self || net24(r.ip) === net24(ctx.session.ip) ? 0 : 1 + (r.host?.hops?.length ?? 0))
     for (let i = 1; i <= count; i++) {
       const t = Math.max(0.02, base + jitter(r.ip, i) * Math.max(0.01, base * 0.08))
       times.push(t)
-      ctx.out(`64 bytes from ${from}: icmp_seq=${i} ttl=64 time=${fmtMs(t)} ms\n`, i === 1 ? 250 : 600)
+      ctx.out(`64 bytes from ${from}: icmp_seq=${i} ttl=${ttl} time=${fmtMs(t)} ms\n`, i === 1 ? 250 : 600)
     }
   } else {
     for (let i = 1; i <= count; i++) ctx.out(`From ${ctx.session.ip} icmp_seq=${i} Destination Host Unreachable\n`, i % 3 === 1 ? 900 : 50)
@@ -120,28 +126,83 @@ type FetchOutcome =
   | { ok: true; url: ParsedUrl; resolved: Resolved; response: Extract<HttpResult, { kind: 'response' }>; redirects: number }
   | { ok: false; code: number; message: string }
 
-function fetchUrl(ctx: CmdContext, raw: string, method: string, follow: boolean): FetchOutcome {
+interface Sent {
+  method: string
+  headers?: [string, string][]
+  body?: string
+  follow?: boolean
+  /** Cookies set by redirects are sent along on the next hop. */
+  cookies?: Map<string, string>
+}
+
+function fetchFrom(net: NetworkSpec, self: string, raw: string, sent: Sent): FetchOutcome {
   let current = raw
+  let method = sent.method
   for (let redirects = 0; redirects <= 10; redirects++) {
     const url = parseUrl(current)
     if ('error' in url) return { ok: false, code: url.error.startsWith('Protocol') ? 1 : 3, message: url.error }
-    const r = resolve(ctx, url.host)
+    const r = resolveTarget(net, self, url.host)
     if (!r) return { ok: false, code: 6, message: `Could not resolve host: ${url.host}` }
     if (!isUp(r)) return { ok: false, code: 7, message: `Failed to connect to ${url.host} port ${url.port} after 3071 ms: No route to host` }
+    const headers = [...(sent.headers ?? [])]
+    if (!headers.some(([k]) => k.toLowerCase() === 'host')) headers.unshift(['Host', url.host + (url.port === (url.scheme === 'https' ? 443 : 80) ? '' : `:${url.port}`)])
+    if (sent.cookies?.size) headers.push(['Cookie', [...sent.cookies].map(([k, v]) => `${k}=${v}`).join('; ')])
     const result = httpRequest(r, url.port, url.path, method)
     if (result.kind === 'refused') return { ok: false, code: 7, message: `Failed to connect to ${url.host} port ${url.port} after 0 ms: Couldn't connect to server` }
     if (result.kind === 'not-http') return { ok: false, code: 1, message: 'Received HTTP/0.9 when not allowed' }
-    if (url.scheme === 'https' && !r.host?.http?.[String(url.port)]?.['/']?.headers?.['Strict-Transport-Security'] && url.port !== 443) {
+    if (url.scheme === 'https' && !/https|ssl|tls/i.test(r.host?.ports.find((p) => p.port === url.port)?.service ?? '') && !r.host?.http?.[String(url.port)]?.['/']?.headers?.['Strict-Transport-Security'] && url.port !== 443) {
       return { ok: false, code: 35, message: 'OpenSSL/3.0.13: error:0A00010B:SSL routines::wrong version number' }
     }
+    for (const [k, v] of result.headers) {
+      const c = k.toLowerCase() === 'set-cookie' ? /^([^=;]+)=([^;]*)/.exec(v) : null
+      if (c && sent.cookies) sent.cookies.set(c[1], c[2])
+    }
     const location = result.headers.find(([k]) => k.toLowerCase() === 'location')?.[1]
-    if (follow && location && [301, 302, 303, 307, 308].includes(result.status)) {
+    if (sent.follow && location && [301, 302, 303, 307, 308].includes(result.status)) {
       current = /^https?:\/\//i.test(location) ? location : `${url.scheme}://${url.host}:${url.port}${location.startsWith('/') ? location : url.path.replace(/[^/]*$/, '') + location}`
+      if (result.status < 307 && method !== 'HEAD') method = 'GET'
       continue
     }
     return { ok: true, url, resolved: r, response: result, redirects }
   }
   return { ok: false, code: 47, message: 'Maximum (10) redirects followed' }
+}
+
+function fetchUrl(ctx: CmdContext, raw: string, method: string, follow: boolean, more: Partial<Sent> = {}): FetchOutcome {
+  return fetchFrom(ctx.net, ctx.session.hostname, raw, { method, follow, ...more })
+}
+
+/** A TCP connection as a conversation. Web servers answer when the request is complete. */
+export function openLine(net: NetworkSpec, self: string, target: string, port: number): Line | { error: string } {
+  const r = resolveTarget(net, self, target)
+  if (!r) return { error: 'Name or service not known' }
+  if (!isUp(r)) return { error: 'No route to host' }
+  const svc = r.host?.ports.find((p) => p.port === port && p.proto === 'tcp')
+  if (!r.host || !svc) return { error: 'Connection refused' }
+  if (r.host.http?.[String(port)]) {
+    let sofar = ''
+    return {
+      banner: '',
+      send: (text) => {
+        sofar += text.replace(/\r\n/g, '\n')
+        const end = sofar.indexOf('\n\n')
+        if (end < 0) return ''
+        const [first, ...rows] = sofar.slice(0, end).split('\n')
+        const headers = rows.map((h): [string, string] => [h.slice(0, h.indexOf(':')), h.slice(h.indexOf(':') + 1).trim()])
+        const length = Number(headers.find(([k]) => k.toLowerCase() === 'content-length')?.[1] ?? 0)
+        const body = sofar.slice(end + 2).replace(/\n$/, '')
+        if (body.length < length) return ''
+        sofar = ''
+        const m = /^([A-Z]+) (\S+) HTTP\/1\.[01]$/.exec(first)
+        const bad = !m ? 'Bad Request' : /1\.1$/.test(first) && !headers.some(([k]) => k.toLowerCase() === 'host') ? 'Bad Request' : null
+        if (!m || bad) return 'HTTP/1.1 400 Bad Request\nContent-Type: text/plain\nConnection: close\n\n400 Bad Request\n'
+        const a = httpRequest(r, port, m[2], m[1])
+        return a.kind !== 'response' ? null : `HTTP/1.1 ${a.status} ${a.statusText}\n${a.headers.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${m[1] === 'HEAD' ? '' : a.body}`
+      },
+    }
+  }
+  if (svc.service === 'ssh') return { banner: `SSH-2.0-${(svc.version ?? 'OpenSSH').replace(/^OpenSSH ([^ ]+) ?(\S*).*$/, 'OpenSSH_$1 $2').trim()}\n`, send: () => null }
+  return { banner: '', send: () => null }
 }
 
 const curl: CommandFn = (ctx) => {
@@ -155,6 +216,52 @@ const curl: CommandFn = (ctx) => {
   let method: string | null = null
   let url: string | undefined
   let data: string | null = null
+  let asQuery = false
+  let json = false
+  let format = ''
+  let jar: string | null = null
+  const headers: [string, string][] = []
+  const parts: { name: string; value: string; file?: string }[] = []
+  const cookies = new Map<string, string>()
+  const vfs = ctx.session.vfs
+  const addData = (v: string, encode = false, raw = false) => {
+    if (!raw && v.startsWith('@')) v = vfs.readFile(absPath(ctx, v.slice(1))).replace(/\n/g, '')
+    if (encode) {
+      const eq = v.indexOf('=')
+      v = eq >= 0 ? `${v.slice(0, eq)}${eq > 0 ? '=' : ''}${encodeURIComponent(v.slice(eq + 1))}` : encodeURIComponent(v)
+    }
+    data = data === null ? v : `${data}&${v}`
+  }
+  const addHeader = (h: string) => {
+    const colon = h.indexOf(':')
+    if (colon > 0) headers.push([h.slice(0, colon).trim(), h.slice(colon + 1).trim()])
+  }
+  const addCookies = (v: string) => {
+    if (!v.includes('=')) {
+      try {
+        for (const row of vfs.readFile(absPath(ctx, v)).split('\n')) {
+          const f = row.split('\t')
+          if (f.length >= 7) cookies.set(f[5], f[6])
+        }
+      } catch {
+        /* curl starts with an empty jar when the file isn't there */
+      }
+      return
+    }
+    for (const p of v.split(';')) if (p.includes('=')) cookies.set(p.slice(0, p.indexOf('=')).trim(), p.slice(p.indexOf('=') + 1).trim())
+  }
+  const addPart = (v: string) => {
+    const eq = v.indexOf('=')
+    const value = v.slice(eq + 1)
+    if (value[0] !== '@') {
+      parts.push({ name: v.slice(0, eq), value })
+      return
+    }
+    const [path, ...opts] = value.slice(1).split(';')
+    const name = opts.find((o) => o.startsWith('filename='))?.slice(9) ?? path.split('/').pop() ?? path
+    parts.push({ name: v.slice(0, eq), value: vfs.readFile(absPath(ctx, path)), file: `${name}\n${opts.find((o) => o.startsWith('type='))?.slice(5) ?? (/\.(png|jpe?g|gif)$/.exec(name) ? `image/${/\.(\w+)$/.exec(name)?.[1].replace('jpg', 'jpeg')}` : 'application/octet-stream')}` })
+  }
+  const login = (v: string) => headers.push(['Authorization', `Basic ${btoa(v)}`])
   const args = ctx.args
   for (let i = 0; i < args.length; i++) {
     const a = args[i]
@@ -170,8 +277,23 @@ const curl: CommandFn = (ctx) => {
       else if (name === '--insecure') continue
       else if (name === '--output') output = val() ?? null
       else if (name === '--request') method = (val() ?? 'GET').toUpperCase()
-      else if (name === '--data' || name === '--data-raw') data = val() ?? ''
-      else if (name === '--user-agent' || name === '--header' || name === '--cookie' || name === '--max-time') val()
+      else if (name === '--data' || name === '--data-binary' || name === '--data-ascii') addData(val() ?? '')
+      else if (name === '--data-raw') addData(val() ?? '', false, true)
+      else if (name === '--data-urlencode') addData(val() ?? '', true)
+      else if (name === '--json') {
+        json = true
+        addData(val() ?? '')
+      } else if (name === '--get') asQuery = true
+      else if (name === '--header') addHeader(val() ?? '')
+      else if (name === '--user-agent') headers.push(['User-Agent', val() ?? ''])
+      else if (name === '--referer') headers.push(['Referer', val() ?? ''])
+      else if (name === '--cookie') addCookies(val() ?? '')
+      else if (name === '--cookie-jar') jar = val() ?? null
+      else if (name === '--user') login(val() ?? '')
+      else if (name === '--form') addPart(val() ?? '')
+      else if (name === '--write-out') format = val() ?? ''
+      else if (['--compressed', '--http1.1', '--http2', '--fail', '--path-as-is', '--globoff'].includes(name)) continue
+      else if (['--max-time', '--connect-timeout', '--proxy', '--resolve', '--cacert', '--retry'].includes(name)) val()
       else if (name === '--help') {
         ctx.out('Usage: curl [options...] <url>\n -d, --data <data>        HTTP POST data\n -i, --include            Include response headers in output\n -I, --head               Show document info only\n -L, --location           Follow redirects\n -o, --output <file>      Write to file instead of stdout\n -s, --silent             Silent mode\n -v, --verbose            Make the operation more talkative\n -X, --request <method>   Specify request method to use\n')
         return 0
@@ -199,8 +321,18 @@ const curl: CommandFn = (ctx) => {
         else if (c === 'o') output = takeValue() ?? null
         else if (c === 'O') output = '__remote_name__'
         else if (c === 'X') method = (takeValue() ?? 'GET').toUpperCase()
-        else if (c === 'd') data = takeValue() ?? ''
-        else if (c === 'A' || c === 'H' || c === 'b' || c === 'm' || c === 'u') takeValue()
+        else if (c === 'd') addData(takeValue() ?? '')
+        else if (c === 'H') addHeader(takeValue() ?? '')
+        else if (c === 'A') headers.push(['User-Agent', takeValue() ?? ''])
+        else if (c === 'e') headers.push(['Referer', takeValue() ?? ''])
+        else if (c === 'b') addCookies(takeValue() ?? '')
+        else if (c === 'c') jar = takeValue() ?? null
+        else if (c === 'u') login(takeValue() ?? '')
+        else if (c === 'F') addPart(takeValue() ?? '')
+        else if (c === 'w') format = takeValue() ?? ''
+        else if (c === 'G') asQuery = true
+        else if (c === 'f' || c === 'g' || c === 'N') continue
+        else if (c === 'm' || c === 'x') takeValue()
         else {
           ctx.err(`curl: option -${c}: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n`)
           return 2
@@ -214,8 +346,24 @@ const curl: CommandFn = (ctx) => {
     ctx.err("curl: try 'curl --help' or 'curl --manual' for more information\n")
     return 2
   }
-  const verb = method ?? (head ? 'HEAD' : data !== null ? 'POST' : 'GET')
-  const result = fetchUrl(ctx, url, verb, follow)
+  if (asQuery && data !== null) {
+    url += (url.includes('?') ? '&' : '?') + data
+    data = null
+  }
+  const has = (name: string) => headers.some(([k]) => k.toLowerCase() === name)
+  let body: string = data ?? ''
+  if (parts.length) {
+    const edge = '------------------------d74496d66958873e'
+    body = parts.map((p) => `--${edge}\r\nContent-Disposition: form-data; name="${p.name}"${p.file ? `; filename="${p.file.split('\n')[0]}"\r\nContent-Type: ${p.file.split('\n')[1]}` : ''}\r\n\r\n${p.value}\r\n`).join('') + `--${edge}--\r\n`
+    headers.push(['Content-Type', `multipart/form-data; boundary=${edge}`])
+  } else if (data !== null && !has('content-type')) headers.push(['Content-Type', json ? 'application/json' : 'application/x-www-form-urlencoded'])
+  if (json && !has('accept')) headers.push(['Accept', 'application/json'])
+  if (!has('user-agent')) headers.unshift(['User-Agent', 'curl/8.5.0'])
+  if (!has('accept')) headers.push(['Accept', '*/*'])
+  if (body) headers.push(['Content-Length', String(new TextEncoder().encode(body).length)])
+  const verb = method ?? (head ? 'HEAD' : body || data !== null ? 'POST' : 'GET')
+  const shownCookies = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ')
+  const result = fetchUrl(ctx, url, verb, follow, { headers, body, cookies })
   if (!result.ok) {
     if (!silent || showErrors) ctx.err(`curl: (${result.code}) ${result.message}\n`)
     return result.code
@@ -228,8 +376,8 @@ const curl: CommandFn = (ctx) => {
       `* Connected to ${final.host} (${resolved.ip}) port ${final.port}`,
       `> ${verb} ${final.path} HTTP/1.1`,
       `> Host: ${final.host}${final.port === 80 ? '' : `:${final.port}`}`,
-      '> User-Agent: curl/8.5.0',
-      '> Accept: */*',
+      ...headers.map(([k, v]) => `> ${k}: ${v}`),
+      ...(shownCookies ? [`> Cookie: ${shownCookies}`] : []),
       '>',
       `< HTTP/1.1 ${response.status} ${response.statusText}`,
       ...response.headers.map(([k, v]) => `< ${k}: ${v}`),
@@ -238,27 +386,36 @@ const curl: CommandFn = (ctx) => {
     ctx.err(lines.join('\n') + '\n')
   }
   const headerText = `HTTP/1.1 ${response.status} ${response.statusText}\n${response.headers.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n`
-  const body = verb === 'HEAD' ? '' : response.body
+  const answer = verb === 'HEAD' ? '' : response.body
+  if (jar) {
+    vfs.writeFile(absPath(ctx, jar), `# Netscape HTTP Cookie File\n\n${[...cookies].map(([k, v]) => `${final.host}\tFALSE\t/\tFALSE\t0\t${k}\t${v}\n`).join('')}`)
+  }
+  const report = format.replace(/\\n/g, '\n').replace(/%\{(\w+)\}/g, (_, k: string) => ({ http_code: String(response.status), response_code: String(response.status), size_download: String(answer.length), url_effective: url ?? '', time_total: (delay / 1000).toFixed(6), content_type: response.headers.find(([h]) => h === 'Content-Type')?.[1] ?? '' })[k] ?? '')
+  if (output === '/dev/null' || output === '-') {
+    ctx.out((output === '-' ? answer : '') + report, delay)
+    return 0
+  }
   if (output) {
     const name = output === '__remote_name__' ? final.path.split('/').filter(Boolean).pop() || 'index.html' : output
     try {
-      ctx.session.vfs.writeFile(absPath(ctx, name), (include ? headerText : '') + body)
+      ctx.session.vfs.writeFile(absPath(ctx, name), (include ? headerText : '') + answer)
     } catch (e) {
       ctx.err(`curl: (23) Failure writing output to destination: ${errMessage(e)}\n`)
       return 23
     }
     if (!silent) {
-      const size = new TextEncoder().encode(body).length
+      const size = new TextEncoder().encode(answer).length
       ctx.err(
         '  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n' +
           '                                 Dload  Upload   Total   Spent    Left  Speed\n' +
           `100${String(size).padStart(6)}  100${String(size).padStart(6)}    0     0  ${String(size * 40).padStart(5)}      0 --:--:-- --:--:-- --:--:-- ${String(size * 40).padStart(5)}\n`,
       )
     }
+    if (report) ctx.out(report)
     if (verbose) ctx.err(`* Connection #0 to host ${final.host} left intact\n`)
     return 0
   }
-  ctx.out((include || head ? headerText : '') + body, delay)
+  ctx.out((include || head ? headerText : '') + answer + report, delay)
   if (verbose) ctx.err(`* Connection #0 to host ${final.host} left intact\n`)
   return 0
 }
@@ -324,8 +481,18 @@ const wget: CommandFn = (ctx) => {
 /* ------------------------------------------------------------------ */
 
 const nc: CommandFn = (ctx) => {
-  const flags = ctx.args.filter((a) => a.startsWith('-')).join('')
-  const [host, portSpec] = ctx.args.filter((a) => !a.startsWith('-'))
+  const flags = ctx.args.filter((a) => /^-[a-z]+$/i.test(a)).join('')
+  const words: string[] = []
+  for (let i = 0; i < ctx.args.length; i++) {
+    const a = ctx.args[i]
+    if (/^-(\w*p|[wqi])$/.test(a)) i++
+    else if (!a.startsWith('-')) words.push(a)
+  }
+  if (flags.includes('l')) {
+    ctx.err("(simulator) listening for connections isn't simulated.\n")
+    return 1
+  }
+  const [host, portSpec] = words
   if (!host || !portSpec) {
     ctx.err('usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n')
     return 1
@@ -346,51 +513,29 @@ const nc: CommandFn = (ctx) => {
   let anyOpen = false
   for (let port = lo; port <= Math.min(hi, lo + 2000); port++) {
     const svc = r.host?.ports.find((p) => p.port === port && p.proto === 'tcp')
-    if (svc) {
-      anyOpen = true
-      if (!flags.includes('z')) {
-        if (svc.service === 'ssh') ctx.out(`SSH-2.0-${(svc.version ?? 'OpenSSH').replace(/^OpenSSH ([^ ]+) ?(\S*).*$/, 'OpenSSH_$1 $2').trim()}\n`, 300)
-        ctx.err(`(simulator) interactive connections aren't simulated. For web servers use curl; for SSH use ssh.\n`)
-        return 0
-      }
-      if (flags.includes('v')) ctx.err(`Connection to ${label} ${port} port [tcp/${svc.service}] succeeded!\n`)
-    } else if (flags.includes('v') && (lo === hi || hi - lo < 30)) {
-      ctx.err(`nc: connect to ${label} port ${port} (tcp) failed: ${isUp(r) ? 'Connection refused' : 'No route to host'}\n`)
+    if (!svc) {
+      if (flags.includes('v') && (lo === hi || hi - lo < 30)) ctx.err(`nc: connect to ${label} port ${port} (tcp) failed: ${isUp(r) ? 'Connection refused' : 'No route to host'}\n`)
+      continue
     }
+    anyOpen = true
+    if (flags.includes('v')) ctx.err(`Connection to ${label} ${port} port [tcp/${svc.service}] succeeded!\n`)
+    if (flags.includes('z')) continue
+    const line = openLine(ctx.net, ctx.session.hostname, host, port)
+    if ('error' in line) return 1
+    if (ctx.interactive && ctx.stdin === null) {
+      ctx.shell.connect(line)
+      return 0
+    }
+    ctx.out(line.banner, 200)
+    const input = ctx.stdin ?? ''
+    for (const l of input.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+      const answer = line.send(l)
+      if (answer === null) break
+      ctx.out(answer)
+    }
+    return 0
   }
   return anyOpen ? 0 : 1
-}
-
-const host: CommandFn = (ctx) => {
-  const name = ctx.args.find((a) => !a.startsWith('-'))
-  if (!name) {
-    ctx.err('Usage: host [-aCdilrTvVw] [-c class] [-N ndots] [-t type] [-W time]\n            [-R number] [-m flag] [-p port] hostname [server]\n')
-    return 1
-  }
-  const r = resolve(ctx, name)
-  if (!r || (!r.hostname && !r.host)) {
-    ctx.out(`Host ${name} not found: 3(NXDOMAIN)\n`, 200)
-    return 1
-  }
-  if (name === r.ip) ctx.out(`${r.ip.split('.').reverse().join('.')}.in-addr.arpa domain name pointer ${r.hostname}.\n`, 200)
-  else ctx.out(`${name} has address ${r.ip}\n`, 200)
-  return 0
-}
-
-const nslookup: CommandFn = (ctx) => {
-  const name = ctx.args.find((a) => !a.startsWith('-'))
-  if (!name) {
-    ctx.err('nslookup: interactive mode is not simulated; use: nslookup <name>\n')
-    return 1
-  }
-  const header = `Server:\t\t${ctx.net.gateway}\nAddress:\t${ctx.net.gateway}#53\n\n`
-  const r = resolve(ctx, name)
-  if (!r || (!r.hostname && !r.host)) {
-    ctx.out(`${header}** server can't find ${name}: NXDOMAIN\n\n`, 200)
-    return 1
-  }
-  ctx.out(`${header}Name:\t${r.hostname}\nAddress: ${r.ip}\n\n`, 200)
-  return 0
 }
 
 /* ------------------------------------------------------------------ */
@@ -486,16 +631,6 @@ const ipCmd: CommandFn = (ctx) => {
   return sub ? 1 : 255
 }
 
-const netstat: CommandFn = (ctx) => {
-  const remote = ctx.session.remote?.host
-  const rows = remote ? remote.ports.filter((p) => p.proto === 'tcp') : []
-  const lines = ['Active Internet connections (only servers)', 'Proto Recv-Q Send-Q Local Address           Foreign Address         State      ']
-  for (const p of rows) lines.push(`tcp        0      0 0.0.0.0:${String(p.port).padEnd(16)}0.0.0.0:*               LISTEN     `)
-  lines.push('tcp        0      0 127.0.0.53:53           0.0.0.0:*               LISTEN     ')
-  ctx.out(lines.join('\n') + '\n')
-  return 0
-}
-
 export const NET_COMMANDS: Record<string, CommandFn> = {
   ping,
   nmap,
@@ -503,11 +638,7 @@ export const NET_COMMANDS: Record<string, CommandFn> = {
   wget,
   nc,
   netcat: nc,
-  host,
-  nslookup,
   ifconfig,
   ip: ipCmd,
-  netstat,
-  ss: netstat,
 }
 

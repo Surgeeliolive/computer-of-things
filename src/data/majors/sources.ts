@@ -15,7 +15,7 @@ const OCW = 'https://ocw.mit.edu/courses'
 const NICE = 'https://niccs.cisa.gov/tools/nice-framework/work-role'
 
 export const SOURCES = {
-  // Free courses. The Free rooms follow these.
+  // Free courses. The introductions follow these.
   'ol-computing-it': { label: 'OpenLearn: Computing and IT', title: 'Introducing computing and IT', url: `${OPENLEARN}/digital-computing/introducing-computing-and-it/content-section-0` },
   'ol-computers': {
     label: 'OpenLearn: Computers',
@@ -35,7 +35,7 @@ export const SOURCES = {
     url: `${OPENLEARN}/science-maths-technology/an-introduction-web-applications-architecture/content-section-0`,
   },
 
-  // Degree modules. The Pro rooms follow these. TM358, TM359 and TM470 are listed on the degree page.
+  // Degree modules. The rooms after the introduction follow these. TM358, TM359 and TM470 are listed on the degree page.
   'ou-tm110': { label: 'OU TM110', title: 'Computing fundamentals 1: concepts and Python programming', url: `${OU}/tm110/` },
   'ou-tm112': { label: 'OU TM112', title: 'Introduction to Computing and IT 2', url: `${OU}/tm112/` },
   'ou-m250': { label: 'OU M250', title: 'Object-oriented Java programming', url: `${OU}/m250/` },

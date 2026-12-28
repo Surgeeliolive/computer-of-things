@@ -1,0 +1,546 @@
+{
+  "id": "cce-p3-m1-r1",
+  "code": "CCE 19",
+  "title": "Instruction Set Architectures: RISC vs CISC",
+  "subtitle": "The contract between software and silicon",
+  "description": "Find out what a processor promises to a program, take an instruction word apart bit by bit, and compare the same function on two very different machines.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Architecture",
+    "RISC-V",
+    "x86-64"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "arch-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to arch-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "arch-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "sum-x86.s": "# adds up numbers: rdi = address, rsi = how many\nmain:\n    lea  rdi, [rip+nums]\n    mov  esi, 6\nsum:\n    xor  eax, eax\nagain:\n    add  eax, dword ptr [rdi]\n    add  rdi, 4\n    dec  esi\n    jnz  again\n    ret\n.data\nnums: .int 4, 8, 15, 16, 23, 42\n",
+          "sum-rv.s": "# adds up numbers: a0 = address, a1 = how many\nmain:\n    la   a0, nums\n    li   a1, 6\nsum:\n    li   t1, 0\nagain:\n    lw   t0, 0(a0)\n    add  t1, t1, t0\n    addi a0, a0, 4\n    addi a1, a1, -1\n    bnez a1, again\n    mv   a0, t1\n    ret\n.data\nnums: .word 4, 8, 15, 16, 23, 42\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "objdump -d -M intel sum-x86.o": "\nsum-x86.o:     file format elf64-x86-64\n\n0000000000000000 <sum>:\n   0:   31 c0                   xor    eax,eax\n   2:   03 07                   add    eax,DWORD PTR [rdi]\n   4:   48 83 c7 04             add    rdi,0x4\n   8:   ff ce                   dec    esi\n   a:   75 f6                   jne    2 <sum+0x2>\n   c:   c3                      ret\n",
+      "objdump -d sum-x86.o": "\nsum-x86.o:     file format elf64-x86-64\n\n0000000000000000 <sum>:\n   0:   31 c0                   xor    eax,eax\n   2:   03 07                   add    eax,DWORD PTR [rdi]\n   4:   48 83 c7 04             add    rdi,0x4\n   8:   ff ce                   dec    esi\n   a:   75 f6                   jne    2 <sum+0x2>\n   c:   c3                      ret\n",
+      "objdump -d sum-rv.o": "\nsum-rv.o:     file format elf32-littleriscv\n\n00000000 <sum>:\n   0:   00000313                li      t1,0\n   4:   00052283                lw      t0,0(a0)\n   8:   00530333                add     t1,t1,t0\n   c:   00450513                addi    a0,a0,4\n  10:   fff58593                addi    a1,a1,-1\n  14:   fe0598e3                bnez    a1,4 <sum+0x4>\n  18:   00030513                mv      a0,t1\n  1c:   00008067                ret\n",
+      "file sum-x86.o": "sum-x86.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped\n",
+      "file sum-rv.o": "sum-rv.o: ELF 32-bit LSB relocatable, UCB RISC-V, version 1 (SYSV), not stripped\n"
+    },
+    "tools": {
+      "x86": "import sys, re\nR = {}; NAME = {}; MEM = {}; LAB = {}; CODE = []; FL = {}; OUT = []\nfor q, d, w, b in [('rax', 'eax', 'ax', 'al'), ('rbx', 'ebx', 'bx', 'bl'), ('rcx', 'ecx', 'cx', 'cl'), ('rdx', 'edx', 'dx', 'dl'), ('rsi', 'esi', 'si', 'sil'), ('rdi', 'edi', 'di', 'dil'), ('rbp', 'ebp', 'bp', 'bpl'), ('rsp', 'esp', 'sp', 'spl')] + [(f'r{i}', f'r{i}d', f'r{i}w', f'r{i}b') for i in range(8, 16)]:\n    NAME[q] = (q, 64); NAME[d] = (q, 32); NAME[w] = (q, 16); NAME[b] = (q, 8); R[q] = 0\nNAME['rip'] = ('rip', 64); R['rip'] = 0\nSIZE = {'byte': 8, 'word': 16, 'dword': 32, 'qword': 64}; END = 0xdeadbeef\nclass Bad(Exception): pass\ndef mask(n): return (1 << n) - 1\ndef sgn(v, n): return v - (1 << n) if v >> (n - 1) & 1 else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-').strip()\n    if len(t) == 3 and t[0] == \"'\" and t[2] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no register, number or label')\n    return -v if s.startswith('-') else v\ndef addr(e):\n    total = 0\n    for sign, part in re.findall(r'([+-]?)([^+-]+)', e.replace(' ', '')):\n        v = 1\n        for x in part.split('*'): v *= R[NAME[x][0]] if x in NAME else num(x)\n        total += -v if sign == '-' else v\n    return total & mask(64)\ndef opnd(s):\n    s = s.strip(); m = re.fullmatch(r'(?:(byte|word|dword|qword)\\s+(?:ptr\\s+)?)?\\[(.+)\\]', s)\n    if m: return ('m', addr(m[2]), SIZE[m[1]] if m[1] else 0)\n    if s in NAME: return ('r', NAME[s][0], NAME[s][1])\n    return ('i', num(s), 0)\ndef get(o, n):\n    k, v, z = o; z = z or n\n    if k == 'i': return v & mask(n)\n    if k == 'r': return R[v] & mask(z)\n    return sum(MEM.get(v + i, 0) << 8 * i for i in range(z // 8))\ndef put(o, x, n):\n    k, v, z = o; z = z or n; x &= mask(z)\n    if k == 'i': raise Bad('the first operand must be a register or memory, not a number')\n    if k == 'r': R[v] = x if z >= 32 else (R[v] & ~mask(z)) | x\n    else:\n        for i in range(z // 8): MEM[v + i] = x >> 8 * i & 255\ndef store(a, x, n=64): put(('m', a, n), x, n)\ndef load(a, n=64): return get(('m', a, n), n)\ndef fl(r, n, c=0, o=0):\n    r &= mask(n); FL.update(z=int(r == 0), s=r >> (n - 1), c=int(c), o=int(o)); return r\ndef cond(c):\n    z, s, k, o = FL['z'], FL['s'], FL['c'], FL['o']; t = {'e': z, 'z': z, 'l': s != o, 'nge': s != o, 'le': z or s != o, 'ng': z or s != o, 'b': k, 'c': k, 'be': k or z, 's': s, 'o': o, 'g': not (z or s != o), 'ge': s == o, 'a': not (k or z), 'ae': not k}\n    if c in t: return bool(t[c])\n    if c[:1] == 'n' and c[1:] in t: return not t[c[1:]]\n    raise Bad(f'unknown condition \"{c}\"')\ndef text_at(a):\n    s = ''\n    while MEM.get(a, 0): s += chr(MEM[a]); a += 1\n    return s\ndef assemble(src):\n    for d in (MEM, LAB): d.clear()\n    CODE.clear(); OUT.clear(); FL.update(z=0, s=0, c=0, o=0); data = 0x404000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:;|#|//).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|word|long|int|quad|zero|space|skip)\\s+(.*)', line)\n        if m:\n            for l in pend: LAB[l] = data\n            pend = []; kind, rest = m[1], m[2]\n            if kind in ('asciz', 'string', 'ascii'):\n                s = re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n').replace('\\\\t', '\\t').replace('\\\\0', '\\0') + ('' if kind == 'ascii' else '\\0')\n                for ch in s: MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space', 'skip'): data += num(rest)\n            else:\n                z = {'byte': 1, 'word': 2, 'long': 4, 'int': 4, 'quad': 8}[kind]\n                for x in re.sub(r'[;#].*', '', rest).split(','):\n                    v = num(x); data += z\n                    for i in range(z): MEM[data - z + i] = v >> 8 * i & 255\n            continue\n        if line.startswith('.') or re.match(r'(global|section|extern)\\b', line): continue\n        for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); args = [a.strip() for a in re.split(r',(?![^\\[]*\\])', rest)] if rest.strip() else []\n        CODE.append((op.lower(), [a if \"'\" in a else a.lower() if a.lower() in NAME or '[' in a and not any(l in a for l in ()) else a for a in args], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\ndef step(op, a, pc):\n    nxt = pc + 4\n    if op in ('nop', 'endbr64'): return nxt\n    if op == 'ret': t = load(R['rsp']); R['rsp'] += 8; return t\n    if op == 'leave': R['rsp'] = R['rbp']; R['rbp'] = load(R['rsp']); R['rsp'] += 8; return nxt\n    if op in ('cqo', 'cdq'): n = 64 if op == 'cqo' else 32; put(('r', 'rdx', n), mask(n) if R['rax'] >> (n - 1) & 1 else 0, n); return nxt\n    if op == 'syscall':\n        if R['rax'] == 1: OUT.append(''.join(chr(MEM.get(R['rsi'] + i, 0)) for i in range(R['rdx']))); R['rax'] = R['rdx']; return nxt\n        if R['rax'] == 60: return END\n        raise Bad(f'system call {R[\"rax\"]} is not part of this simulator (1 = write, 60 = exit)')\n    if op == 'call' and a[0] in ('puts', 'print_str', 'print_int') and a[0] not in LAB:\n        OUT.append(str(sgn(R['rdi'], 64)) + '\\n' if a[0] == 'print_int' else text_at(R['rdi']) + ('\\n' if a[0] == 'puts' else '')); return nxt\n    if op == 'jmp' or op == 'call':\n        t = get(opnd(a[0]), 64)\n        if op == 'call': R['rsp'] -= 8; store(R['rsp'], nxt)\n        return t\n    if op[0] == 'j': return num(a[0]) if cond(op[1:]) else nxt\n    o = [opnd(x) for x in a]; sizes = [x[2] for x in o if x[2]]\n    if op == 'push': R['rsp'] = (R['rsp'] - 8) & mask(64); store(R['rsp'], get(o[0], 64) if o[0][0] != 'i' else o[0][1]); return nxt\n    if op == 'pop': put(o[0], load(R['rsp']), 64); R['rsp'] += 8; return nxt\n    if not sizes: raise Bad('how many bytes? Write byte ptr, dword ptr or qword ptr before the [ ]')\n    n = sizes[0]; x = get(o[0], n)\n    if op in ('mov', 'movabs'):\n        if len(o) == 2 and o[0][0] == 'm' and o[1][0] == 'm': raise Bad('mov can not copy from memory to memory. Go through a register')\n        put(o[0], get(o[1], n), n)\n    elif op == 'lea': put(o[0], o[1][1], n)\n    elif op == 'movzx': put(o[0], get(o[1], o[1][2]), n)\n    elif op in ('movsx', 'movsxd'): put(o[0], sgn(get(o[1], o[1][2]), o[1][2]), n)\n    elif op in ('add', 'sub', 'cmp'):\n        y = get(o[1], n); r = x + y if op == 'add' else x - y; s = sgn(x, n) + sgn(y, n) if op == 'add' else sgn(x, n) - sgn(y, n)\n        r2 = fl(r, n, r < 0 or r > mask(n), s != sgn(r & mask(n), n))\n        if op != 'cmp': put(o[0], r2, n)\n    elif op in ('and', 'or', 'xor', 'test'):\n        y = get(o[1], n); r = fl(x | y if op == 'or' else x ^ y if op == 'xor' else x & y, n)\n        if op != 'test': put(o[0], r, n)\n    elif op in ('inc', 'dec'): c = FL['c']; r = x + 1 if op == 'inc' else x - 1; put(o[0], fl(r, n, c, sgn(x, n) + (1 if op == 'inc' else -1) != sgn(r & mask(n), n)), n)\n    elif op == 'neg': put(o[0], fl(-x, n, x != 0), n)\n    elif op == 'not': put(o[0], ~x, n)\n    elif op == 'imul' and len(o) > 1: put(o[0], fl(sgn(get(o[-2], n), n) * sgn(get(o[-1], n), n), n), n)\n    elif op in ('mul', 'imul'): v = (R['rax'] & mask(n)) * x if op == 'mul' else sgn(R['rax'] & mask(n), n) * sgn(x, n); put(('r', 'rax', n), v, n); put(('r', 'rdx', n), v >> n, n)\n    elif op in ('div', 'idiv'):\n        if x == 0: raise Bad('division by zero: the processor stops the program here')\n        v = (R['rdx'] & mask(n)) << n | R['rax'] & mask(n)\n        if op == 'idiv': v = sgn(v, 2 * n); d = sgn(x, n); q_ = abs(v) // abs(d) * (1 if (v < 0) == (d < 0) else -1); r = v - q_ * d\n        else: q_ = v // x; r = v % x\n        put(('r', 'rax', n), q_, n); put(('r', 'rdx', n), r, n)\n    elif op in ('shl', 'sal', 'shr', 'sar'):\n        k = get(o[1], 8) & (63 if n == 64 else 31) if len(o) > 1 else 1; r = x << k if op in ('shl', 'sal') else x >> k if op == 'shr' else sgn(x, n) >> k\n        put(o[0], fl(r, n, k and (x << k >> n & 1 if op in ('shl', 'sal') else x >> (k - 1) & 1)), n)\n    elif op.startswith('set'): put(o[0], int(cond(op[3:])), 8)\n    elif op.startswith('cmov'): put(o[0], get(o[1], n) if cond(op[4:]) else x, n)\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt\ndef run(src, regs=(), trace=0, limit=20000, entry=None, stop=None):\n    \"\"\"Runs a program and returns the number of instructions.\"\"\"\n    for r in R: R[r] = 0\n    assemble(src); R['rsp'] = 0x7fffffffe000; R['rsp'] -= 8; store(R['rsp'], END)\n    for r, v in dict(regs).items(): R[NAME[r][0]] = v & mask(64)\n    pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x401000); n = 0\n    while pc != END:\n        i = (pc - 0x401000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code (crash: segmentation fault)')\n        op, a, no, line = CODE[i]\n        if stop == n: return n\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = dict(R)\n        try: pc = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        n += 1\n        if trace: print(f'{n:>4}  {line:<30} ' + '  '.join(f'{r}={R[r]:#x}' for r in R if R[r] != before[r] and r != 'rip'))\n    return n\ndef main():\n    args = sys.argv[1:]; files = [a for a in args if not a.startswith('-') and '=' not in a]; regs = {}\n    if not files: print('usage: x86 FILE.s [rdi=5 rsi=0x10 ...] [--trace] [--regs] [--stop N] [--stack N]'); sys.exit(1)\n    opt = lambda k, d=None: int(args[args.index(k) + 1]) if k in args and args.index(k) + 1 < len(args) and args[args.index(k) + 1].isdigit() else d\n    files = [f for f in files if not f.isdigit()]\n    try:\n        src = open(files[0]).read()\n        for a in args:\n            if '=' in a:\n                k, v = a.split('=', 1)\n                if k not in NAME: raise Bad(f'there is no register \"{k}\"')\n                regs[k] = int(v, 0)\n        n = run(src, regs, '--trace' in args, stop=opt('--stop'))\n    except OSError: print(f'x86: {files[0]}: No such file or directory'); sys.exit(1)\n    except ValueError: print('x86: give registers a number, for example rdi=5'); sys.exit(1)\n    except Bad as e: print(''.join(OUT), end=''); print(f'x86: {e}'); sys.exit(1)\n    print(''.join(OUT), end='' if ''.join(OUT).endswith('\\n') or not OUT else '\\n')\n    if '--regs' in args or opt('--stop') is not None:\n        for i in range(0, 16, 2): print('   '.join(f'{r:<4}{R[r]:#018x}' for r in list(R)[i:i + 2]))\n    if '--stack' in args:\n        for i in range(opt('--stack', 4)): print(f'{R[\"rsp\"] + 8 * i:#x}  {load(R[\"rsp\"] + 8 * i):#018x}' + ('   <- rsp' if i == 0 else '   <- rbp' if R['rsp'] + 8 * i == R['rbp'] else ''))\n    print(f'rax = {sgn(R[\"rax\"], 64)} ({R[\"rax\"]:#x})   {n} instructions')\nmain()\n",
+      "rv": "import sys, re\nABI = 'zero ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6'.split()\nNUM = {n: i for i, n in enumerate(ABI)}\nfor i in range(32): NUM[f'x{i}'] = i\nNUM['fp'] = 8\nX = [0] * 32; MEM = {}; LAB = {}; CODE = []; OUT = []; HIST = []; M = 0xffffffff; END = 0xdeadbee0\nclass Bad(Exception): pass\ndef sgn(v, n=32): v &= (1 << n) - 1; return v - (1 << n) if v >> (n - 1) else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-')\n    if len(t) == 3 and t[0] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no number and no label')\n    return -v if s.startswith('-') else v\ndef reg(s):\n    if s.strip() not in NUM: raise Bad(f'\"{s.strip()}\" is not a register')\n    return NUM[s.strip()]\ndef load(a, n): return sum(MEM.get(a + i, 0) << 8 * i for i in range(n))\ndef save(a, v, n):\n    for i in range(n): MEM[a + i] = v >> 8 * i & 255\nALU = {'add': lambda a, b: a + b, 'sub': lambda a, b: a - b, 'and': lambda a, b: a & b, 'or': lambda a, b: a | b, 'xor': lambda a, b: a ^ b, 'sll': lambda a, b: a << (b & 31), 'srl': lambda a, b: (a & M) >> (b & 31), 'sra': lambda a, b: sgn(a) >> (b & 31), 'slt': lambda a, b: int(sgn(a) < sgn(b)), 'sltu': lambda a, b: int(a & M < b & M), 'mul': lambda a, b: a * b, 'div': lambda a, b: -1 if sgn(b) == 0 else abs(sgn(a)) // abs(sgn(b)) * (1 if (sgn(a) < 0) == (sgn(b) < 0) else -1), 'rem': lambda a, b: a if sgn(b) == 0 else abs(sgn(a)) % abs(sgn(b)) * (-1 if sgn(a) < 0 else 1), 'divu': lambda a, b: M if not b else a // b, 'remu': lambda a, b: a if not b else a % b}\nCMP = {'beq': lambda a, b: a == b, 'bne': lambda a, b: a != b, 'blt': lambda a, b: sgn(a) < sgn(b), 'bge': lambda a, b: sgn(a) >= sgn(b), 'bltu': lambda a, b: a < b, 'bgeu': lambda a, b: a >= b}\ndef assemble(src):\n    MEM.clear(); LAB.clear(); CODE.clear(); OUT.clear(); HIST.clear(); data = 0x10000000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:#|//|;).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|half|word|zero|space)\\s+(.*)', line)\n        if m:\n            kind, rest = m[1], m[2]\n            for l in pend: LAB[l] = data\n            pend = []\n            if kind in ('asciz', 'string', 'ascii'):\n                for ch in re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n') + ('' if kind == 'ascii' else '\\0'): MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space'): data += num(rest)\n            else:\n                z = {'byte': 1, 'half': 2, 'word': 4}[kind]\n                for x in rest.split(','): save(data, num(x), z); data += z\n            continue\n        if line.startswith('.'): continue\n        for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); CODE.append((op.lower(), [a.strip() for a in rest.split(',')] if rest.strip() else [], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x400000 + 4 * len(CODE)\ndef step(op, a, pc):\n    \"\"\"Runs one instruction. Returns next pc, target register, source registers, is it a load.\"\"\"\n    nxt = pc + 4; rd = 0; src = []; ld = False\n    def w(r, v): X[r] = v & M if r else 0\n    if op == 'nop': pass\n    elif op in ('li', 'la'): rd = reg(a[0]); w(rd, num(a[1]))\n    elif op == 'lui': rd = reg(a[0]); w(rd, num(a[1]) << 12)\n    elif op in ('mv', 'neg', 'not', 'seqz', 'snez'):\n        rd = reg(a[0]); src = [reg(a[1])]; v = X[src[0]]; w(rd, {'mv': v, 'neg': -v, 'not': ~v, 'seqz': int(v == 0), 'snez': int(v != 0)}[op])\n    elif op in ALU or op[:-1] in ALU and op[-1] == 'i' or op == 'sltiu':\n        imm = op not in ALU; f = 'sltu' if op == 'sltiu' else op[:-1] if imm else op\n        if imm and f in ('sub', 'mul', 'div', 'rem'): raise Bad(f'\"{op}\" does not exist. ' + ('Add a negative number with addi' if f == 'sub' else 'Put the number into a register first'))\n        rd = reg(a[0]); src = [reg(a[1])] + ([] if imm else [reg(a[2])]); b = num(a[2]) if imm else X[src[1]]\n        if imm and not -2048 <= b <= 2047: raise Bad(f'{b} does not fit into 12 bits (-2048 to 2047). Use li')\n        w(rd, ALU[f](X[src[0]], b & M if imm and f in ('and', 'or', 'xor', 'sltu') else b))\n    elif op in ('lw', 'lh', 'lb', 'lhu', 'lbu', 'sw', 'sh', 'sb'):\n        m = re.fullmatch(r'(.*)\\((\\w+)\\)', a[1]); base = reg(m[2]); ad = (X[base] + (num(m[1]) if m[1].strip() else 0)) & M; z = {'w': 4, 'h': 2, 'b': 1}[op[1]]\n        if ad % z: raise Bad(f'address {ad:#x} is not a multiple of {z}')\n        if op[0] == 'l': rd = reg(a[0]); src = [base]; ld = True; v = load(ad, z); w(rd, v if op.endswith('u') else sgn(v, 8 * z))\n        else: src = [base, reg(a[0])]; save(ad, X[src[1]], z)\n    elif op[0] == 'b' and op != 'break':\n        t = {'beqz': 'beq', 'bnez': 'bne', 'bltz': 'blt', 'bgez': 'bge'}\n        if op in t: src = [reg(a[0]), 0]; go = CMP[t[op]](X[src[0]], 0)\n        elif op in ('bgtz', 'blez'): src = [0, reg(a[0])]; go = CMP['blt' if op == 'bgtz' else 'bge'](0, X[src[1]])\n        elif op in ('bgt', 'ble', 'bgtu', 'bleu'): src = [reg(a[1]), reg(a[0])]; go = CMP[{'bgt': 'blt', 'ble': 'bge', 'bgtu': 'bltu', 'bleu': 'bgeu'}[op]](X[src[0]], X[src[1]])\n        elif op in CMP: src = [reg(a[0]), reg(a[1])]; go = CMP[op](X[src[0]], X[src[1]])\n        else: raise Bad(f'\"{op}\" is not part of this simulator')\n        if go: nxt = num(a[-1])\n    elif op == 'j': nxt = num(a[0])\n    elif op == 'jal' or op == 'call': rd = 1 if len(a) == 1 else reg(a[0]); w(rd, nxt); nxt = num(a[-1])\n    elif op == 'ret': src = [1]; nxt = X[1]\n    elif op == 'jr': src = [reg(a[0])]; nxt = X[src[0]]\n    elif op == 'jalr': src = [reg(a[-1])]; t = X[src[0]]; rd = 1; w(1, nxt); nxt = t\n    elif op == 'ecall':\n        s = X[17]; src = [10, 17]\n        if s == 1: OUT.append(str(sgn(X[10])))\n        elif s == 4:\n            p = X[10]\n            while MEM.get(p, 0): OUT.append(chr(MEM[p])); p += 1\n        elif s == 11: OUT.append(chr(X[10] & 127))\n        elif s in (10, 93): nxt = END\n        else: raise Bad(f'system call {s} is not part of this simulator (1 print number, 4 print text, 10 exit, 11 print character)')\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt, rd, [r for r in src if r], ld\ndef run(src, regs=(), trace=0, limit=8000, entry=None):\n    for i in range(32): X[i] = 0\n    assemble(src); X[2] = 0x7ffffff0; X[1] = END; pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x400000); n = 0\n    for r, v in dict(regs).items(): X[reg(r)] = v & M\n    while pc != END:\n        i = (pc - 0x400000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code')\n        op, a, no, line = CODE[i]\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = X[:]\n        try: nxt, rd, sr, ld = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        HIST.append((line, rd, sr, ld, nxt != pc + 4)); pc = nxt; n += 1\n        if trace: print(f'{n:>4}  {line:<26} ' + '  '.join(f'{ABI[r]}={sgn(X[r])}' for r in range(32) if X[r] != before[r]))\n    return n\ndef timing(forward=True):\n    \"\"\"Cycle of the ID stage of every instruction that ran, in a five-stage pipeline.\"\"\"\n    ids = []; made = {}\n    for k, (line, rd, src, ld, taken) in enumerate(HIST):\n        t = ids[-1] + 1 if ids else 2\n        if k and HIST[k - 1][4]: t = max(t, ids[-1] + 3)\n        base = t\n        for r in src:\n            if r in made: p, was_load = made[r]; t = max(t, p + (2 if was_load else 1) if forward else p + 3)\n        ids.append(t)\n        if rd: made[rd] = (t, ld)\n    return ids\ndef pipe(forward=True, rows=14):\n    ids = timing(forward); print(' ' * 24 + ''.join(f'{c:<3}' for c in range(1, min(ids[min(rows, len(ids)) - 1] + 3, 26) + 1)))\n    for k in range(min(rows, len(ids))):\n        first = 1 if k == 0 else ids[k - 1] if not HIST[k - 1][4] else ids[k - 1] + 2\n        print(f'{HIST[k][0]:<24}' + '   ' * (first - 1) + 'IF ' + '-- ' * (ids[k] - first - 1) + 'ID EX ME WB')\n    if len(ids) > rows: print(f'... {len(ids) - rows} more')\n    return ids[-1] + 3\ndef main():\n    args = sys.argv[1:]; files = [a for a in args if not a.startswith('-') and '=' not in a]\n    if not files: print('usage: rv FILE.s [a0=5 a1=7 ...] [--trace] [--pipe] [--no-forward]'); sys.exit(1)\n    try: src = open(files[0]).read(); n = run(src, {k: int(v, 0) for k, v in (a.split('=', 1) for a in args if '=' in a)}, '--trace' in args)\n    except OSError: print(f'rv: {files[0]}: No such file or directory'); sys.exit(1)\n    except ValueError: print('rv: give registers a number, for example a0=5'); sys.exit(1)\n    except Bad as e: print(''.join(OUT), end=''); print(f'rv: {e}'); sys.exit(1)\n    print(''.join(OUT), end='' if ''.join(OUT).endswith('\\n') or not OUT else '\\n')\n    if '--pipe' in args or '--no-forward' in args: c = pipe('--no-forward' not in args); print(f'{n} instructions in {c} cycles, CPI {c / n:.2f}')\n    print(f'a0 = {sgn(X[10])} ({X[10]:#x})   {n} instructions')\nmain()\n",
+      "compare": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Same function, two machines':\n    print('Same function, two machines')\nfor ask, want in [('Size of sum on x86-64, in bytes?', '13'), ('Size of sum on RISC-V, in bytes?', '32'), ('Shortest x86 instruction in the listing, in bytes?', '1'), ('Which RISC-V instruction reads memory?', 'lw')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{same_job_two_dialects}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "The Contract",
+      "gist": "The instruction set says what a program may ask of a processor. How the chip does it inside is its own business, and that is why old programs run on new chips.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain what an instruction set is",
+            "Tell the two design schools apart",
+            "Decode a RISC-V instruction by hand",
+            "Compare code size and work on two machines"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every processor understands a fixed list of commands. The list, together with the registers, the memory rules and the way commands are written as bits, is the **instruction set architecture**, or **ISA**."
+        },
+        {
+          "type": "p",
+          "text": "Think of it as a contract. The program says: \"I only use these commands.\" The chip answers: \"And I do exactly what they say.\" How the chip manages that inside is its **microarchitecture**, and it may change every year. That is why a program from 2005 still runs on a PC you buy today."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "ISA",
+            "Where you meet it"
+          ],
+          "rows": [
+            [
+              "x86-64",
+              "most PCs and servers"
+            ],
+            [
+              "ARM (AArch64)",
+              "phones, tablets, Macs, many cloud servers"
+            ],
+            [
+              "ARM Cortex-M (Thumb)",
+              "microcontrollers"
+            ],
+            [
+              "RISC-V",
+              "open standard: anybody may build a chip without paying for the ISA"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A program compiled for one ISA means nothing to another one. It is like handing a French recipe to somebody who reads only Greek."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Two chips from different companies both run your x86-64 program, and one is twice as fast. What is the same, and what is different?",
+          "answer": "The ISA is the same. The microarchitecture differs: clock, caches, number of units."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the short name for the list of commands and rules that a processor promises to follow?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3e158a2507b2072dd8213bd36b8e3b76fa50ac9d461dd9430c819e1f8b283290",
+              "4eb78723992240c4c098aa1e25471bd9cb87525d2ef58475dee464f5b6525c6b",
+              "b62773646f13118bd9c7e282bdd23a8cbd986952ed8db1b4dc533e0b49a7bcba"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which ISA is an open standard that anybody may use without license fees?",
+          "kind": "answer",
+          "format": "****-*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "58e13885ac983c0327cc8e83f454dd690ea8f721585193dbf1e7d5f81baa9480",
+              "3da422100b8d082a064317e392dd0bb26d1c6004098dfd094b706e23a18357b6"
+            ]
+          },
+          "hints": [
+            "It is the last row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Two Schools",
+      "gist": "One school offers many powerful commands of different lengths. The other keeps commands few, simple and equally long, and only two kinds of them touch memory.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**CISC** (complex instruction set computer) grew up when memory was expensive. One command should do a lot, and programs should be short. x86 is the famous example."
+        },
+        {
+          "type": "p",
+          "text": "**RISC** (reduced instruction set computer) turned this around: simple commands that a fast, simple machine can work through like an assembly line."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "CISC (x86-64)",
+            "RISC (RISC-V, ARM)"
+          ],
+          "rows": [
+            [
+              "Length of a command",
+              "1 to 15 bytes",
+              "4 bytes (2 in the compact form)"
+            ],
+            [
+              "Who touches memory?",
+              "almost any command",
+              "only **load** and **store**"
+            ],
+            [
+              "Registers",
+              "16 general ones",
+              "31"
+            ],
+            [
+              "Example",
+              "`add eax, [rdi]` reads memory **and** adds",
+              "`lw`, then `add`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Because only loads and stores touch memory, RISC is also called a **load/store architecture**."
+        },
+        {
+          "type": "p",
+          "text": "Look at both:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ objdump -d -M intel sum-x86.o\n$ objdump -d sum-rv.o"
+        },
+        {
+          "type": "p",
+          "text": "The left column is the position, then come the bytes, then the command as text. This view is called a **disassembly**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Fixed length makes a chip simpler. Why?",
+          "answer": "It knows where the next command starts without reading the current one, so it can fetch and decode several at once."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What kind of architecture is it if only two sorts of commands may access memory?",
+          "kind": "answer",
+          "format": "****/*****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "32c49dab3e3a495a899fe8e5990fa9539b44ff0f445d6318be82ef529a06d396",
+              "b27b03d22c04355547e8eb98ad0eb67013a312ce780137a3ec276f15ad99f32b"
+            ]
+          },
+          "hints": [
+            "It is named after these two sorts."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "How long is the longest possible x86-64 command, in bytes?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c47363a5b4f4f50c8f01d5f8e8188b34db27f39b81527b7edc6f2f0fc018fa48",
+              "334e147d289eadc7fa5b23353b8f4e5d67be9983e901e4ce3a10a2b6d0717309"
+            ]
+          },
+          "hints": [
+            "First row of the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Taking a Command Apart",
+      "gist": "A command is one 32-bit number, cut into fields. Shift the field to the right end and mask off the rest.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`00530333` in the listing is one command: `add t1, t1, t0`. The 32 bits are cut into fields:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bits",
+            "31–25",
+            "24–20",
+            "19–15",
+            "14–12",
+            "11–7",
+            "6–0"
+          ],
+          "rows": [
+            [
+              "Name",
+              "funct7",
+              "rs2",
+              "rs1",
+              "funct3",
+              "rd",
+              "opcode"
+            ],
+            [
+              "Here",
+              "0000000",
+              "00101",
+              "00110",
+              "000",
+              "00110",
+              "0110011"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The **opcode** says \"this is arithmetic between registers\", and funct3 with funct7 says which. **rs1** and **rs2** are the sources, **rd** is the destination. Register 5 is called `t0`, register 6 is `t1`, and `a0` to `a7` are 10 to 17."
+        },
+        {
+          "type": "p",
+          "text": "You get a field out by shifting and masking. This reads rd, five bits starting at bit 7:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ echo $(( 0x00530333 >> 7 & 31 ))\n$ echo $(( 0x00530333 >> 15 & 31 )) $(( 0x00530333 >> 20 & 31 ))"
+        },
+        {
+          "type": "p",
+          "text": "`31` is `11111` in binary and keeps five bits."
+        },
+        {
+          "type": "p",
+          "text": "Subtraction has the same opcode as addition. Only one bit differs: bit 30 is 1."
+        },
+        {
+          "type": "p",
+          "text": "Now decode this command yourself: `0x40b50633`"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why are there 32 registers and not 40?",
+          "answer": "A field of 5 bits can name 32 of them. A sixth bit in three fields would cost 3 of the 32 bits."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the number of the destination register in `0x40b50633`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0603bc5c48fcdeef0a728b6938b55b601ad19136d5356aba69db76b0248ba9da"
+            ]
+          },
+          "hints": [
+            "Shift by 7 and mask with 31, as in the example."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does `0x40b50633` do? Use names like in `sub t0, t1, t2`.",
+          "kind": "answer",
+          "format": "*** **, **, **",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a9ae767f50ebcb0a889ad48054c8ffe38788a4d42d8bf6626424afac3e3a8033",
+              "5a51337c6ba2edd433b36dec73e04664207dda510746d123be94388387fa3b89"
+            ]
+          },
+          "hints": [
+            "Find rs1 and rs2 in the same way, and look at bit 30.",
+            "Register 10 is a0, 11 is a1, 12 is a2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: One Job, Two Machines",
+      "gist": "Compare the two listings: sizes in bytes and what each command does. Then run both programs and compare how many commands were carried out.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Both programs add up six numbers. You have the source, the disassembly, and a simulator for each machine:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ x86 sum-x86.s\n$ rv sum-rv.s"
+        },
+        {
+          "type": "p",
+          "text": "The simulators print the result and how many commands were carried out. With `--trace` they show each step."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare the disassemblies with `objdump`",
+          "Run both programs with `x86` and `rv`",
+          "Hand in your comparison with `compare`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The size of a function is the position of its last command plus the length of that command. Positions are hexadecimal.",
+          "`rv sum-rv.s --trace | head -12` shows the first loop."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How many commands does the x86-64 program carry out?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c4b8b0c15db14dab92a570bb31aebcf5c69c764b7b41cf79ef12b332a6abd94"
+            ]
+          },
+          "hints": [
+            "It is the number at the end of the output."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "And the RISC-V program?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f932ebde5927853e5876912f9090c834ca0110f7768ac04a704559221edab0d1"
+            ]
+          },
+          "hints": [
+            "The same with the other simulator."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Hand in your comparison. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_***_***_********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "97dd79235a09a236863cf3a262c92a384bdd7d5aa7ad1716470e29b17cd767ba"
+            ]
+          },
+          "hints": [
+            "On x86 the last command is at `c` and has one byte.",
+            "On RISC-V each command has four bytes, and there are eight."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Who Won?",
+      "gist": "The line between the schools has blurred. Big chips translate complex commands into simple steps inside, and small ones offer a compact form to save memory.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Neither, and both."
+        },
+        {
+          "type": "list",
+          "items": [
+            "An x86 chip today cuts its complex commands into simple steps, the **micro-operations**. Inside, it works like a RISC machine.",
+            "RISC has learned from CISC: ARM's **Thumb** and RISC-V's **C** extension offer 2-byte commands, because small programs need less memory and fewer fetches."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "More commands don't mean slower, either. Your RISC-V program carried out more of them, but each one is simpler. What counts is the time for the whole job: commands × cycles per command × length of a cycle."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "On x86 the length varies, so the meaning of bytes depends on where you start reading. Jump into the middle of a command and you get a completely different one. Attackers use such hidden pieces, and disassemblers can be fooled by them. With fixed 4-byte commands this game is much harder to play."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A chip runs 20 % more commands for the same job, but its clock is 50 % faster at the same number of cycles per command. Is it faster?",
+          "answer": "Yes. The time is 1.2 / 1.5 = 0.8, so 20 % less."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "How a processor works on five commands at the same time."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What are the simple internal steps of an x86 chip called?",
+          "kind": "answer",
+          "format": "*****-**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "514fae0d7539d4214d1cb8c3ef64018a11427e925daab22979eda78dde50325a",
+              "5d94ae8773db6ceadc78bbc0b2de5b1b43761192aa95855b439be1cebe16193b",
+              "2b1705fc05d96e87d7cc3f18dca16254a46fc458d3b02212ab311aa0315aaa54",
+              "eed03942991e8f5945621cb46e997465c27a249842c511ae77568d90d1ba45a5"
+            ]
+          },
+          "hints": [
+            "It is in the first point of the list."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "A program carries out 2,000,000 commands at 1.5 cycles each on a 1 GHz processor. How many milliseconds does it take?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b7b57f2d85f6e39bad84a130b1106972363afddc260ba974ec2663f814389d80",
+              "7a1455d0498852f2d8046f5269f866cb075ffa3331872a1c31b4c0d891c9402c"
+            ]
+          },
+          "hints": [
+            "First the number of cycles: commands × cycles per command. Each cycle takes a billionth of a second."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I took a command apart with my own hands.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

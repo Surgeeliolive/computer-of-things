@@ -5,24 +5,30 @@ import { formatValue } from './format'
 import { getAttr, setAttr } from './methods'
 import { createModule } from './modules'
 import { binop, compare, delItem, delSlice, err, getItem, getSlice, iterate, materialize, setItem, setSlice, unaryop } from './ops'
-import { parseProgram } from './parser'
+import { hasYield, parseProgram } from './parser'
 import type { PyHost, Runtime } from './runtime'
 import {
+  EXCEPTION_PARENTS,
   PyBuiltin,
   PyBytes,
+  PyClass,
   PyDict,
   PyDictView,
-  PyException,
   PyExc,
+  PyException,
   PyFunction,
+  PyInstance,
   PyIterator,
   PyList,
+  PyMethod,
   PyModule,
   PyObject,
   PySet,
+  PySuper,
   PyTuple,
   SandboxLimitError,
   Scope,
+  dunder,
   excIsSubclass,
   isExceptionType,
   reprOf,
@@ -103,6 +109,7 @@ export class Interpreter implements Runtime {
   private frames: string[] = ['<module>']
   private retval: PyValue = null
   private handling: PyException[] = []
+  private callees: { fn: PyFunction; self: PyValue }[] = []
   private stdinPos = 0
   private maxSteps: number
   private maxOutput: number
@@ -119,6 +126,15 @@ export class Interpreter implements Runtime {
     this.builtins = builtins
     this.types = types
     this.globals.vars.set('__name__', '__main__')
+    builtins.set(
+      'super',
+      new PyBuiltin('super', () => {
+        const callee = this.callees[this.callees.length - 1]
+        const self = callee?.self
+        if (!callee?.fn.owner || !(self instanceof PyInstance || (self instanceof PyExc && self.cls))) err('RuntimeError', 'super(): no arguments')
+        return new PySuper(self as PyInstance, callee.fn.owner)
+      }),
+    )
   }
 
   /** Runs a whole program. Throws PyException for uncaught errors (including SystemExit). */
@@ -254,6 +270,19 @@ export class Interpreter implements Runtime {
   call(fn: PyValue, args: PyValue[], kwargs: Map<string, PyValue> = NO_KWARGS): PyValue {
     if (fn instanceof PyBuiltin) return fn.fn(args, kwargs)
     if (fn instanceof PyFunction) return this.callFunction(fn, args, kwargs)
+    if (fn instanceof PyMethod) return this.call(fn.fn, [fn.self, ...args], kwargs)
+    if (fn instanceof PyClass) {
+      this.tick()
+      const obj = new PyInstance(fn)
+      const init = fn.find('__init__')
+      if (init !== undefined) this.call(init, [obj, ...args], kwargs)
+      else if (args.length || kwargs.size) err('TypeError', `${fn.name}() takes no arguments`)
+      return obj
+    }
+    if (fn instanceof PyInstance) {
+      const own = fn.cls.find('__call__')
+      if (own !== undefined) return this.call(own, [fn, ...args], kwargs)
+    }
     err('TypeError', `'${typeName(fn)}' object is not callable`)
   }
 
@@ -265,6 +294,12 @@ export class Interpreter implements Runtime {
     let ai = 0
     for (let pi = 0; pi < params.length; pi++) {
       const p = params[pi]
+      if (p.dstar) {
+        const extra = new PyDict()
+        for (const [k, v] of kwargs) if (!params.some((q) => q.name === k && !q.star && !q.dstar)) extra.set(k, v)
+        local.vars.set(p.name, extra)
+        continue
+      }
       if (p.star) {
         local.vars.set(p.name, new PyTuple(args.slice(ai)))
         ai = args.length
@@ -278,20 +313,22 @@ export class Interpreter implements Runtime {
       } else if (fn.defaults[pi] !== undefined) {
         local.vars.set(p.name, fn.defaults[pi] as PyValue)
       } else {
-        const missing = params.filter((q, i) => !q.star && i >= pi && fn.defaults[i] === undefined && !kwargs.has(q.name)).map((q) => `'${q.name}'`)
+        const missing = params.filter((q, i) => !q.star && !q.dstar && i >= pi && fn.defaults[i] === undefined && !kwargs.has(q.name)).map((q) => `'${q.name}'`)
         const list = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]
         err('TypeError', `${fn.name}() missing ${missing.length} required positional argument${missing.length > 1 ? 's' : ''}: ${list}`)
       }
     }
     if (ai < args.length) {
-      const max = params.filter((p) => !p.star).length
+      const max = params.filter((p) => !p.star && !p.dstar).length
       err('TypeError', `${fn.name}() takes ${max} positional argument${max === 1 ? '' : 's'} but ${args.length} ${args.length === 1 ? 'was' : 'were'} given`)
     }
     for (const key of kwargs.keys()) {
-      if (!params.some((p) => p.name === key && !p.star)) err('TypeError', `${fn.name}() got an unexpected keyword argument '${key}'`)
+      if (!params.some((p) => p.dstar || (p.name === key && !p.star))) err('TypeError', `${fn.name}() got an unexpected keyword argument '${key}'`)
     }
+    if (fn.gen) return new PyIterator('generator', this.genBody(fn.body as Stmt[], local))
     this.depth++
     this.frames.push(fn.name)
+    this.callees.push({ fn, self: args[0] ?? null })
     try {
       if (!Array.isArray(fn.body)) return this.evalExpr(fn.body, local)
       const c = this.execBlock(fn.body, local)
@@ -304,6 +341,7 @@ export class Interpreter implements Runtime {
     } finally {
       this.depth--
       this.frames.pop()
+      this.callees.pop()
     }
   }
 
@@ -362,9 +400,17 @@ export class Interpreter implements Runtime {
       }
       case 'def': {
         const defaults = s.params.map((p) => (p.default ? this.evalExpr(p.default, scope) : undefined))
-        scope.assign(s.name, new PyFunction(s.name, s.params, defaults, s.body, scope))
+        const fn = new PyFunction(s.name, s.params, defaults, s.body, scope.isClass && scope.parent ? scope.parent : scope)
+        fn.gen = s.gen
+        scope.assign(s.name, this.decorate(fn, s.decorators, scope))
         return NORMAL
       }
+      case 'class':
+        scope.assign(s.name, this.decorate(this.defineClass(s, scope), s.decorators, scope))
+        return NORMAL
+      case 'yield':
+        err('SyntaxError', "'yield' outside function")
+        break
       case 'return':
         this.retval = s.e ? this.evalExpr(s.e, scope) : null
         return RETURN
@@ -404,7 +450,7 @@ export class Interpreter implements Runtime {
           throw current
         }
         let v = this.evalExpr(s.e, scope)
-        if (v instanceof PyBuiltin && v.typeName && isExceptionType(v.typeName)) v = new PyExc(v.typeName, [])
+        if (v instanceof PyBuiltin && v.typeName && isExceptionType(v.typeName)) v = this.call(v, [])
         if (!(v instanceof PyExc)) err('TypeError', 'exceptions must derive from BaseException')
         const e = new PyException(v.type, strOf(v))
         e.pyValue = v
@@ -433,6 +479,12 @@ export class Interpreter implements Runtime {
         try {
           for (const item of s.items) {
             const v = this.evalExpr(item.expr, scope)
+            if (v instanceof PyInstance && v.cls.find('__exit__') !== undefined) {
+              const entered = dunder(v, '__enter__')
+              opened.push(v)
+              if (item.target) this.assignTarget(item.target, entered === undefined ? v : entered, scope)
+              continue
+            }
             if (!(v instanceof PyObject) || !(v.attrs.get('close') instanceof PyBuiltin)) {
               err('TypeError', `'${typeName(v)}' object does not support the context manager protocol`)
             }
@@ -441,9 +493,117 @@ export class Interpreter implements Runtime {
           }
           return this.execBlock(s.body, scope)
         } finally {
-          for (const v of opened.reverse()) ((v as PyObject).attrs.get('close') as PyBuiltin).fn([], NO_KWARGS)
+          const kept = this.retval // calls made while closing must not replace a pending return value
+          for (const v of opened.reverse()) if (v instanceof PyInstance) dunder(v, '__exit__', null, null, null)
+          else ((v as PyObject).attrs.get('close') as PyBuiltin).fn([], NO_KWARGS)
+          this.retval = kept
         }
       }
+    }
+  }
+
+  private decorate(value: PyValue, decorators: Expr[] | undefined, scope: Scope): PyValue {
+    return (decorators ?? []).reduceRight((v, d) => this.call(this.evalExpr(d, scope), [v]), value)
+  }
+
+  private defineClass(s: Extract<Stmt, { k: 'class' }>, scope: Scope): PyValue {
+    const bases = s.bases.map((b) => this.evalExpr(b, scope))
+    const body = new Scope(scope)
+    body.isClass = true
+    this.execBlock(s.body, body)
+    const exception = bases.find((b): b is PyBuiltin => b instanceof PyBuiltin && !!b.typeName && isExceptionType(b.typeName))
+    if (exception) {
+      // Exceptions are matched by name, so except and isinstance() only need to know the parent.
+      EXCEPTION_PARENTS[s.name] = exception.typeName as string
+      const cls = this.fillClass(new PyClass(s.name, exception.cls ? [exception.cls] : [], this), body)
+      const type = new PyBuiltin(
+        s.name,
+        (a, kw) => {
+          const e = new PyExc(s.name, a)
+          e.cls = cls
+          const init = cls.find('__init__')
+          if (init !== undefined) this.call(init, [e, ...a], kw)
+          else if (kw.size) err('TypeError', `${s.name}() takes no keyword arguments`)
+          return e
+        },
+        s.name,
+      )
+      type.cls = cls
+      return type
+    }
+    const odd = bases.find((b) => !(b instanceof PyClass) && !(b instanceof PyBuiltin && b.typeName === 'object'))
+    if (odd !== undefined) err('TypeError', `this sandbox can't inherit from ${reprOf(odd)}`)
+    return this.fillClass(new PyClass(s.name, bases.filter((b): b is PyClass => b instanceof PyClass), this), body)
+  }
+
+  private fillClass(cls: PyClass, body: Scope): PyClass {
+    for (const [name, v] of body.vars) {
+      cls.attrs.set(name, v)
+      for (const f of v instanceof PyObject ? v.attrs.values() : [v]) if (f instanceof PyFunction) f.owner = cls
+    }
+    return cls
+  }
+
+  /* ------------------------------ generators ------------------------------ */
+
+  private *genBody(body: Stmt[], scope: Scope): Generator<PyValue> {
+    yield* this.genBlock(body, scope)
+  }
+
+  /** execBlock for bodies that yield: runs until the next value is asked for. */
+  private *genBlock(stmts: Stmt[], scope: Scope): Generator<PyValue, number> {
+    for (const s of stmts) {
+      const c = hasYield([s]) ? yield* this.genStmt(s, scope) : this.execStmt(s, scope)
+      if (c !== NORMAL) return c
+    }
+    return NORMAL
+  }
+
+  private *genStmt(s: Stmt, scope: Scope): Generator<PyValue, number> {
+    this.tick()
+    switch (s.k) {
+      case 'yield':
+        if (s.from && s.e) {
+          const it = iterate(this.evalExpr(s.e, scope))
+          for (let r = it.next(); !r.done; r = it.next()) yield r.value
+        } else yield this.evalOpt(s.e, scope)
+        if (s.target) this.assignTarget(s.target, null, scope)
+        return NORMAL
+      case 'if':
+        return yield* this.genBlock(truthy(this.evalExpr(s.cond, scope)) ? s.body : s.orelse, scope)
+      case 'while':
+        while (truthy(this.evalExpr(s.cond, scope))) {
+          this.tick()
+          const c = yield* this.genBlock(s.body, scope)
+          if (c === BREAK) return NORMAL
+          if (c === RETURN) return RETURN
+        }
+        return yield* this.genBlock(s.orelse, scope)
+      case 'for': {
+        const it = iterate(this.evalExpr(s.iter, scope))
+        for (let r = it.next(); !r.done; r = it.next()) {
+          this.tick()
+          this.assignTarget(s.target, r.value, scope)
+          const c = yield* this.genBlock(s.body, scope)
+          if (c === BREAK) return NORMAL
+          if (c === RETURN) return RETURN
+        }
+        return yield* this.genBlock(s.orelse, scope)
+      }
+      case 'try':
+        try {
+          return yield* this.genBlock(s.body, scope)
+        } catch (e) {
+          const raised = this.toPyException(e)
+          const handler = raised instanceof SandboxLimitError ? undefined : s.handlers.find((h) => this.handlerMatches(h, raised, scope))
+          if (!handler) throw raised
+          if (handler.name) scope.assign(handler.name, this.excValue(raised))
+          return yield* this.genBlock(handler.body, scope)
+        } finally {
+          this.execBlock(s.final, scope)
+        }
+      default:
+        err('SyntaxError', `'yield' inside '${s.k}' is not supported in this sandbox`)
     }
   }
 
@@ -472,10 +632,12 @@ export class Interpreter implements Runtime {
       return this.execBlock(orelse, scope)
     } finally {
       if (final.length) {
+        const kept = this.retval
         const c = this.execBlock(final, scope)
         // A return/break inside `finally` overrides the pending result or exception, as in Python.
         // eslint-disable-next-line no-unsafe-finally
         if (c !== NORMAL) return c
+        this.retval = kept
       }
     }
   }
@@ -542,12 +704,22 @@ export class Interpreter implements Runtime {
         return
       case 'tuple': {
         const items = materialize(value)
+        const star = t.items.findIndex((x) => x.k === 'star')
+        if (star >= 0) {
+          const after = t.items.length - star - 1
+          if (items.length < star + after) err('ValueError', `not enough values to unpack (expected at least ${star + after}, got ${items.length})`)
+          const rest = items.splice(star, items.length - star - after)
+          items.splice(star, 0, new PyList(rest))
+        }
         if (items.length < t.items.length) {
           err('ValueError', `not enough values to unpack (expected ${t.items.length}, got ${items.length})`)
         }
         if (items.length > t.items.length) err('ValueError', `too many values to unpack (expected ${t.items.length})`)
         t.items.forEach((sub, i) => this.assignTarget(sub, items[i], scope))
+        return
       }
+      case 'star':
+        this.assignTarget(t.target, value, scope)
     }
   }
 
@@ -569,10 +741,28 @@ export class Interpreter implements Runtime {
         break
       case 'tuple':
         for (const sub of t.items) this.deleteTarget(sub, scope)
+        return
+      case 'star':
+        err('SyntaxError', 'cannot delete starred')
     }
   }
 
   /* ------------------------------ expressions ------------------------------ */
+
+  /** The items of a list, tuple, set or call, with every `*x` spread out. */
+  private evalItems(items: Expr[], scope: Scope): PyValue[] {
+    const out: PyValue[] = []
+    for (const x of items) {
+      if (x.k === 'star') for (const v of materialize(this.evalExpr(x.e, scope))) out.push(v)
+      else out.push(this.evalExpr(x, scope))
+    }
+    return out
+  }
+
+  private mapping(v: PyValue): [PyValue, PyValue][] {
+    if (!(v instanceof PyDict)) err('TypeError', `'${typeName(v)}' object is not a mapping`)
+    return v.entries()
+  }
 
   private lookup(id: string, scope: Scope): PyValue {
     const v = scope.lookup(id)
@@ -615,16 +805,22 @@ export class Interpreter implements Runtime {
       case 'name':
         return this.lookup(e.id, scope)
       case 'list':
-        return new PyList(e.items.map((x) => this.evalExpr(x, scope)))
+        return new PyList(this.evalItems(e.items, scope))
       case 'tuple':
-        return new PyTuple(e.items.map((x) => this.evalExpr(x, scope)))
+        return new PyTuple(this.evalItems(e.items, scope))
       case 'set':
-        return new PySet(e.items.map((x) => this.evalExpr(x, scope)))
+        return new PySet(this.evalItems(e.items, scope))
       case 'dict': {
         const d = new PyDict()
-        for (const [k, v] of e.entries) d.set(this.evalExpr(k, scope), this.evalExpr(v, scope))
+        for (const [k, v] of e.entries) {
+          if (k) d.set(this.evalExpr(k, scope), this.evalExpr(v, scope))
+          else for (const [k2, v2] of this.mapping(this.evalExpr(v, scope))) d.set(k2, v2)
+        }
         return d
       }
+      case 'star':
+        err('SyntaxError', "can't use starred expression here")
+        break
       case 'bin':
         return binop(e.op, this.evalExpr(e.l, scope), this.evalExpr(e.r, scope))
       case 'unary':
@@ -647,12 +843,15 @@ export class Interpreter implements Runtime {
       }
       case 'call': {
         const fn = this.evalExpr(e.fn, scope)
-        const args = e.args.map((a) => this.evalExpr(a, scope))
-        if (e.starArgs) args.push(...materialize(this.evalExpr(e.starArgs, scope)))
+        const args = this.evalItems(e.args, scope)
         let kwargs = NO_KWARGS
         if (e.kwargs.length) {
           kwargs = new Map()
-          for (const [k, x] of e.kwargs) kwargs.set(k, this.evalExpr(x, scope))
+          for (const [k, x] of e.kwargs) {
+            const val = this.evalExpr(x, scope)
+            if (k !== null) kwargs.set(k, val)
+            else for (const [k2, v2] of this.mapping(val)) kwargs.set(strOf(k2), v2)
+          }
         }
         return this.call(fn, args, kwargs)
       }
@@ -672,7 +871,7 @@ export class Interpreter implements Runtime {
         return truthy(this.evalExpr(e.cond, scope)) ? this.evalExpr(e.then, scope) : this.evalExpr(e.orelse, scope)
       case 'lambda': {
         const defaults = e.params.map((p) => (p.default ? this.evalExpr(p.default, scope) : undefined))
-        return new PyFunction('<lambda>', e.params, defaults, e.body, scope)
+        return new PyFunction('<lambda>', e.params, defaults, e.body, scope.isClass && scope.parent ? scope.parent : scope)
       }
       case 'comp':
         return this.comprehension(e, scope)

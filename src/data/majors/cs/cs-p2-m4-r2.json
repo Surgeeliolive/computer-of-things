@@ -1,0 +1,508 @@
+{
+  "id": "cs-p2-m4-r2",
+  "code": "CS 17",
+  "title": "Linux CLI & Shell Scripting",
+  "subtitle": "Turn commands into tools",
+  "description": "Everything you type can become a script. Learn variables, conditions and loops, the options that keep a script safe, and rebuild a broken download with ten lines of shell.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Shell",
+    "Scripting",
+    "Automation"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "script-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to script-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "script-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "download/       24 pieces of a file. Only 8 of them belong to it.\norder.txt       their names, in the right order\ngreet.sh        a first script\n\nWrite a script that joins the right pieces.\n",
+          "download": {
+            "chunk01": "en_li\n",
+            "chunk02": "eplac\n",
+            "chunk03": "after\n",
+            "chunk04": "nes_r\n",
+            "chunk05": "hcadn\n",
+            "chunk06": "xunnf\n",
+            "chunk07": "5wzwr\n",
+            "chunk08": "e_an_\n",
+            "chunk09": "pphmu\n",
+            "chunk10": "q19_1\n",
+            "chunk11": "qhbj8\n",
+            "chunk12": "noon}\n",
+            "chunk13": "5496a\n",
+            "chunk14": "\n",
+            "chunk15": "d21_q\n",
+            "chunk16": "s3k4f\n",
+            "chunk17": "THM{t\n",
+            "chunk18": "jccv1\n",
+            "chunk19": "rmh_s\n",
+            "chunk20": "bfgmu\n",
+            "chunk21": "x35gu\n",
+            "chunk22": "4pyw6\n",
+            "chunk23": "ny06q\n",
+            "chunk24": "ddtdx\n"
+          },
+          "order.txt": "chunk17\nchunk01\nchunk04\nchunk02\nchunk08\nchunk03\nchunk12\nchunk14\n",
+          "greet.sh": "#!/bin/bash\nname=$1\nif [ -z \"$name\" ]; then\n    echo \"usage: ./greet.sh NAME\"\n    exit 1\nfi\nfor i in 1 2 3; do\n    echo \"Hello $name, number $i\"\ndone\n",
+          "logs": {
+            "app one.log": "start\nERROR disk\nERROR disk\nstop\n",
+            "web.log": "start\nstop\n",
+            "mail.log": "start\nERROR queue\nstop\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Your First Script",
+      "gist": "A script is a text file with commands. The first line says which program runs it, and the file needs permission to be executed.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Turn commands into a script",
+            "Use variables, conditions and loops",
+            "Handle names with spaces",
+            "Make a script stop when something goes wrong"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If you have typed the same three commands twice, write them down in a file. That is a **script**."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@script-lab:~$ cat greet.sh\nstudent@script-lab:~$ bash greet.sh Mia"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The first line, `#!/bin/bash`, says which program should run the file. It is called the **shebang**.",
+            "`$1` is the first word after the name of the script, `$2` the second, `$#` their number and `$@` all of them.",
+            "`chmod +x greet.sh` makes it executable. After that `./greet.sh Mia` works."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Every command ends with a number, its **exit code**: 0 means success, everything else means a problem. `$?` holds the last one."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@script-lab:~$ bash greet.sh ; echo \"exit code: $?\""
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is 0 the good result, although 0 usually means \"false\"?",
+          "answer": "There is only one way to succeed and many ways to fail. Each failure can have its own number."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What do you call the first line of a script, `#!/bin/bash`?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "27c9ea386039225e837e167587466dd9c12f6948ce042b3716ac62bd67cab441",
+              "d6ec7e5cf7bb76d4dada733d7bf25cd99d2173d0d604c233d86a8d32df4602e2",
+              "29bf820bd758c4de6e3eb4f5e84525cf22398164afb2a9d9a0f0b9e7907a1e3e",
+              "fe805c511e65745ef99ceb8252ca263ffe21d0bfea59fb52d4c260e4d1fdaf01"
+            ]
+          },
+          "hints": [
+            "A sharp and a bang."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which exit code does `greet.sh` give when you forget the name?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "71092d575f6775517d52d800316647aca5b5e9496b2c5e5b4969aaf78b40b0ff",
+              "a35e5a40d714c69c62464345fc69b3999edae04f482d82f11cf0e7bf9948fa3c"
+            ]
+          },
+          "hints": [
+            "Look at the `exit` line, or try it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Variables, Conditions, Loops",
+      "gist": "No spaces around the equals sign, quotes around every variable, and a loop that goes through files. That covers most scripts.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "count=0                          # no spaces around =\nfor file in logs/*.log; do       # all files that fit the pattern\n    if grep -q ERROR \"$file\"; then\n        echo \"$file has errors\"\n        count=$((count + 1))     # calculating\n    fi\ndone\necho \"$count files\""
+        },
+        {
+          "type": "p",
+          "text": "`if` runs a command and looks at its exit code. `[ ... ]` is a command as well, the tester:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Test",
+            "True if"
+          ],
+          "rows": [
+            [
+              "`[ -f \"$x\" ]`",
+              "the file exists"
+            ],
+            [
+              "`[ -z \"$x\" ]`",
+              "the text is empty"
+            ],
+            [
+              "`[ \"$a\" = \"$b\" ]`",
+              "the texts are equal"
+            ],
+            [
+              "`[ \"$n\" -gt 5 ]`",
+              "the number is greater than 5"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "To put the **output** of a command into a variable, use `$( )`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@script-lab:~$ today=$(date +%Y); echo \"It is $today\""
+        },
+        {
+          "type": "p",
+          "text": "Type the loop from above into the terminal. You can write it in several lines: the prompt changes to `>` until `done`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Look into `logs` with `ls`",
+          "Count lines with `grep`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`for f in logs/*.log; do grep -q ERROR \"$f\" && echo \"$f\"; done`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many of the log files contain ERROR?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "31377ebd1ef41347638bad550d1cc2fdf47ae248aacbe9c7565ad63249e9425b",
+              "79ed6ca0119952207c43cabc5b7a27f50fbf60241a4e368cf32d54df13b62a12"
+            ]
+          },
+          "hints": [
+            "Run the loop, or use `grep -l`."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What does `echo $((7 * 6))` print?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39c26f67086c68542ec1f5bfd2437ee6bc7b7cb86253773cd9a871c75b09d187"
+            ]
+          },
+          "hints": [
+            "Two pairs of brackets mean: calculate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Quotes Save Lives",
+      "gist": "Without quotes the shell cuts a value at every space. A file name with a space becomes two names, and a delete command can hit the wrong target.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "One of the log files is called `app one.log`, with a space. Look what happens without quotes:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@script-lab:~$ f=\"logs/app one.log\"; wc -l \"$f\""
+        },
+        {
+          "type": "p",
+          "text": "Now try `wc -l $f` without the quotes. The shell cuts the value at the space, and `wc` looks for two files that don't exist."
+        },
+        {
+          "type": "p",
+          "text": "With `rm` this is worse. A script once deleted a user's whole home folder because of one unquoted path with a space in it."
+        },
+        {
+          "type": "list",
+          "items": [
+            "`\"double quotes\"`: variables are replaced, spaces are kept. **Your default.**",
+            "`'single quotes'`: everything stays exactly as it is, including `$`."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Never build a command from the input of strangers. `eval \"ping $host\"` with the host `x; rm -rf ~` runs both commands. Hand the value over as one argument in quotes, and check it before you use it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What does `echo '$HOME'` print, and what does `echo \"$HOME\"` print?",
+          "answer": "The first prints the word $HOME, and the second the path of your home folder."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which quotes keep `$` as a plain character: single or double?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1aaa8b99f744dcb17075e496c808ee43b52bbfbd0efe564ebbb2c025b81e4faa",
+              "2b1cc3a66faa73a928b30728c4f2538794bb97fdd1eeed81b74957e7061a2e88"
+            ]
+          },
+          "hints": [
+            "One of them replaces variables, and the other one doesn't."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "How many lines does `logs/app one.log` have?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "def01445c5f6b40dce2703de47eb35dfb0008ec07ccaa970a7f8f26aa08e3727",
+              "b32e268e2fea72f38c1af642eb81b7e06c0c27ad780bfaf3e33059f975cfa167"
+            ]
+          },
+          "hints": [
+            "Put the name in quotes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Join the Pieces",
+      "gist": "Read the names from order.txt one by one, print each piece without a line break, and collect everything. A while loop with read does it.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A download arrived in 24 pieces, and only 8 belong to the file. `order.txt` has their names in the right order."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@script-lab:~$ cat README.txt\nstudent@script-lab:~$ head -3 order.txt"
+        },
+        {
+          "type": "p",
+          "text": "Reading a file line by line looks like this:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "while read name; do\n    echo \"next: $name\"\ndone < order.txt"
+        },
+        {
+          "type": "p",
+          "text": "Write a script `join.sh` that prints the pieces one after another. `tr -d '\\n'` removes line breaks. You can create the file with `cat > join.sh <<'END'`, type the lines, and finish with `END` on a line of its own."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `order.txt`",
+          "Create a script `join.sh`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The loop body is `cat \"download/$name\"`.",
+          "The whole thing without a script: `while read name; do cat \"download/$name\"; done < order.txt | tr -d '\\n'`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which piece comes first?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c3429f8db08fceef4ce8a812dfaf28ba564dfa2d02cc257dd38de94444e78582",
+              "72c12a6514e42a65eefa1c37bcb8a5005ad8c55d0f1d706df658ead3f16186c0"
+            ]
+          },
+          "hints": [
+            "The first line of `order.txt`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Join the pieces in the right order. What is the flag?",
+          "kind": "flag",
+          "format": "THM{***_*****_*******_**_*********}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "c4e53a77cb76d075fb921c897518f581f7b20ff4237e2a59f302005536b27051"
+            ]
+          },
+          "hints": [
+            "`cat \"download/$name\"` inside the loop."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Scripts That Fail Safely",
+      "gist": "One line at the top makes a script stop at the first error, at unknown variables, and at errors inside a pipe.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "By default, a script carries on after an error. If `cd /backup` fails, the `rm *` on the next line runs in the wrong folder. Start each serious script like this:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "#!/bin/bash\nset -euo pipefail"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Option",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "`-e`",
+              "stop at the first command that fails"
+            ],
+            [
+              "`-u`",
+              "a variable that doesn't exist is an error"
+            ],
+            [
+              "`-o pipefail`",
+              "a pipe fails if any part of it fails"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Then: check the arguments at the start, print a usage line, and test with `echo` in front of dangerous commands before you let them loose."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`rm -rf \"$folder/\"*` with an empty `folder`. What happens without `-u`?",
+          "answer": "The path becomes `/*`, the whole system. With `-u` an unset variable stops the script before that. An empty one still gets through, so check it with `-z` too."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Let a machine build and test your code after every change."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "Which option makes a script stop when a variable doesn't exist?",
+          "kind": "answer",
+          "format": "-*",
+          "xp": 10,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "583c4e9d3bb8c7552bc2d12fb68135a78000380151df5678366443b461d2806a",
+              "4e89be63aedd544596b7bf1273a70272d0f4df7c252a1c1da620f22689febf2c"
+            ]
+          },
+          "hints": [
+            "It stands for \"unset\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "I put my variables in quotes.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

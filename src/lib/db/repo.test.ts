@@ -7,7 +7,6 @@ import * as repo from './repo'
 import type { DbDriver, SqlValue } from './types'
 
 const TODAY = '2026-12-22'
-const YESTERDAY = '2026-12-21'
 const ROOM = 'room-01'
 
 async function memoryDb(): Promise<DbDriver> {
@@ -37,22 +36,6 @@ beforeEach(async () => {
   db = await memoryDb()
   const { rows, fingerprint } = buildRoomSeed()
   await repo.seedRooms(db, rows, fingerprint)
-})
-
-describe('daily moves', () => {
-  it('counts per day, so a new day starts at zero', async () => {
-    await repo.recordMove(db, YESTERDAY, 'submit_answer', 'a', 1)
-    await repo.recordMove(db, YESTERDAY, 'unlock_task', 'b', 1)
-    expect(await repo.getMovesUsed(db, YESTERDAY)).toBe(2)
-    expect(await repo.getMovesUsed(db, TODAY)).toBe(0)
-  })
-
-  it('remembers a lab launch for the day, even a free one on Pro', async () => {
-    await repo.recordMove(db, TODAY, 'launch_lab', ROOM, 0)
-    expect(await repo.getMovesUsed(db, TODAY)).toBe(0)
-    expect(await repo.hasMoveEvent(db, TODAY, 'launch_lab', ROOM)).toBe(true)
-    expect(await repo.hasMoveEvent(db, YESTERDAY, 'launch_lab', ROOM)).toBe(false)
-  })
 })
 
 describe('progress', () => {
@@ -103,17 +86,14 @@ describe('the room catalogue', () => {
 
 describe('reset progress', () => {
   beforeEach(async () => {
-    await repo.updateUser(db, { display_name: 'Sam', active_track: 'cce', onboarded: 1, tier: 'pro', license_key: 'k' })
+    await repo.updateUser(db, { display_name: 'Sam', active_track: 'cce', onboarded: 1 })
     await repo.setSetting(db, 'ai.provider', 'ollama')
     await repo.startRoom(db, ROOM)
     await repo.markSolved(db, ROOM, 't1', 't1-q1', 10)
     await repo.addXp(db, TODAY, 10)
     await repo.saveStreak(db, { current: 3, longest: 9, lastActiveDay: TODAY })
     await repo.saveMatcherResult(db, 'cce', {}, {})
-    await repo.recordMove(db, YESTERDAY, 'submit_answer', 'a', 1)
-    for (let i = 0; i < 5; i++) await repo.recordMove(db, TODAY, 'submit_answer', `q${i}`, 1)
-    await repo.incrementAiUsage(db, TODAY)
-    await repo.resetProgress(db, TODAY)
+    await repo.resetProgress(db)
   })
 
   it('clears what was learned', async () => {
@@ -122,17 +102,10 @@ describe('reset progress', () => {
     expect(await repo.listRoomProgress(db)).toEqual([])
     expect(await repo.countSolvedByRoom(db)).toEqual({})
     expect(await repo.getLatestMatcherResult(db)).toBeNull()
-    expect(await repo.getMovesUsed(db, YESTERDAY)).toBe(0)
   })
 
-  it('keeps the name, license and AI settings', async () => {
-    expect(await repo.getUser(db)).toMatchObject({ display_name: 'Sam', tier: 'pro', license_key: 'k' })
+  it('keeps the name and AI settings', async () => {
+    expect(await repo.getUser(db)).toMatchObject({ display_name: 'Sam' })
     expect(await repo.getSettings(db)).toMatchObject({ 'ai.provider': 'ollama' })
-  })
-
-  it("is no way around the daily limits: today's moves and AI messages still count", async () => {
-    expect(await repo.getMovesUsed(db, TODAY)).toBe(5)
-    expect(await repo.hasMoveEvent(db, TODAY, 'submit_answer', 'q0')).toBe(true)
-    expect(await repo.getAiUsage(db, TODAY)).toBe(1)
   })
 })

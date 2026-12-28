@@ -1,0 +1,498 @@
+{
+  "id": "cs-p3-m3-r1",
+  "code": "CS 28",
+  "title": "Processes, Threads & Scheduling",
+  "subtitle": "Who gets the processor next?",
+  "description": "Your computer runs hundreds of programs on a handful of processor cores. See how processes are born, what threads share, how the scheduler decides, and find the process that pretends to be somebody else.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Operating systems",
+    "Linux",
+    "Processes"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "proc-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to proc-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "proc-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "jobs.txt            four jobs and the milliseconds they need\nsched POLICY FILE   shows who runs when (fifo, sjf, rr)\nps -ef              all processes of this server\n/proc/PID/          details of one process\n",
+          "jobs.txt": "backup 30\nmail 4\nkey 1\nphoto 9\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      },
+      "proc": {
+        "2290": {
+          "status": "Name:\tkworker/u8:3\nState:\tR (running)\nPid:\t2290\nPPid:\t634\nThreads:\t8\n",
+          "cmdline": "[kworker/u8:3]",
+          "environ": "HOME=/tmp/.cache\nPOOL=stratum.example:3333\nNOTE=THM{every_process_has_a_parent}\n"
+        },
+        "57": {
+          "status": "Name:\tkworker/u8:2\nState:\tI (idle)\nPid:\t57\nPPid:\t2\nThreads:\t1\n",
+          "cmdline": "",
+          "environ": ""
+        },
+        "1903": {
+          "status": "Name:\tvim-helper\nState:\tZ (zombie)\nPid:\t1903\nPPid:\t1877\nThreads:\t1\n",
+          "cmdline": "",
+          "environ": ""
+        },
+        "634": {
+          "status": "Name:\tnginx\nState:\tS (sleeping)\nPid:\t634\nPPid:\t633\nThreads:\t1\n",
+          "cmdline": "nginx: worker process",
+          "environ": "LANG=C\n"
+        }
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "commands": {
+      "ps -ef": "UID          PID    PPID  C STIME TTY          TIME CMD\nroot           1       0  0 09:12 ?        00:00:02 /sbin/init\nroot           2       0  0 09:12 ?        00:00:00 [kthreadd]\nroot          14       2  0 09:12 ?        00:00:01 [ksoftirqd/0]\nroot          31       2  0 09:12 ?        00:00:00 [kworker/0:1]\nroot          57       2  0 09:12 ?        00:00:03 [kworker/u8:2]\nroot         412       1  0 09:12 ?        00:00:00 /usr/sbin/sshd -D\nroot         633       1  0 09:12 ?        00:00:00 nginx: master process\nwww-data     634     633  0 09:12 ?        00:00:09 nginx: worker process\nwww-data    2290     634 97 11:40 ?        01:52:41 [kworker/u8:3]\nmia         1210     412  0 09:14 pts/0    00:00:00 -bash\nmia         1877    1210  0 10:02 pts/0    00:00:00 vim notes.txt\nmia         1903    1877  0 10:05 ?        00:00:00 [vim-helper] <defunct>\n",
+      "pstree": "init-+-kthreadd---{ksoftirqd, kworker}\n     |-nginx---nginx---kworker/u8:3\n     `-sshd---bash---vim---vim-helper\n",
+      "ls -l /proc/2290/exe": "lrwxrwxrwx 1 www-data www-data 0 Nov  3 11:41 /proc/2290/exe -> /tmp/.cache/worker (deleted)\n",
+      "ls -l /proc/57/exe": "ls: cannot read symbolic link: a kernel thread has no program file\n"
+    },
+    "tools": {
+      "sched": "import sys\n\ndef plan(policy, jobs, q=4):\n    left = {n: b for n, b in jobs}; order = [n for n, b in jobs]; t = 0; blocks = []; end = {}\n    if policy == 'sjf': order.sort(key=lambda n: left[n])\n    while order:\n        n = order.pop(0); run = left[n] if policy != 'rr' else min(q, left[n])\n        if blocks and blocks[-1][0] == n: blocks[-1][2] += run\n        else: blocks.append([n, t, t + run])\n        t += run; left[n] -= run\n        if left[n]: order.append(n)\n        else: end[n] = t\n    return blocks, end\n\na = sys.argv[1:]\nif len(a) < 2 or a[0] not in ('fifo', 'sjf', 'rr'): print('usage: sched fifo|sjf|rr FILE [QUANTUM]'); sys.exit(1)\ntry: jobs = [(l.split()[0], int(l.split()[1])) for l in open(a[1]).read().split('\\n') if l.strip()]\nexcept OSError: print('sched: cannot open ' + a[1]); sys.exit(1)\nblocks, end = plan(a[0], jobs, int(a[2]) if len(a) > 2 else 4)\nprint('  '.join(f'{n} {s}-{e}' for n, s, e in blocks))\nfor n, b in jobs: print(f'{n:<8} needs {b:>3} ms   waits {end[n] - b:>3} ms')\nv = sum(end[n] - b for n, b in jobs) / len(jobs)\nprint(f'average waiting time: {f\"{v:.2f}\".rstrip(\"0\").rstrip(\".\")} ms')\n",
+      "tune": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Scheduler report':\n    print('Scheduler report')\nfor ask, want in [('Average waiting time with fifo?', '24.75'), ('Average waiting time with sjf?', '5'), ('Which of the two can keep a long job waiting forever?', 'sjf')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{short_jobs_first}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Program Is a File, a Process Is Alive",
+      "gist": "A process is a running program with its own memory, open files and number. New ones are made by copying an existing one and then loading another program into the copy.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain how processes are created and how they end",
+            "Say what threads share and what they don't",
+            "Calculate waiting times for simple schedulers",
+            "Read a process list with a suspicious eye"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A program is a file on the disk. A **process** is that program at work. Start the same program three times, and you have three processes."
+        },
+        {
+          "type": "p",
+          "text": "Each process has its own memory, its own open files, an owner, a number (the **PID**) and a parent (the **PPID**)."
+        },
+        {
+          "type": "p",
+          "text": "On Linux, a new process is born in two steps:"
+        },
+        {
+          "type": "code",
+          "lang": "c",
+          "code": "pid_t pid = fork();                 // now there are two almost identical processes\nif (pid == 0) {\n    execlp(\"ls\", \"ls\", \"-l\", NULL); // the child loads a different program\n} else {\n    wait(NULL);                     // the parent waits for the end of the child\n}",
+          "caption": "How a shell starts a program"
+        },
+        {
+          "type": "p",
+          "text": "**fork** copies the calling process. It returns twice: 0 in the child, the PID of the child in the parent. **exec** replaces the program inside a process. **wait** collects the result of a child that has ended."
+        },
+        {
+          "type": "p",
+          "text": "A child that has ended, but whose result nobody has collected, stays in the list as a **zombie**. It uses no memory, only an entry in the table. If the parent ends first, the child becomes an **orphan**, and process 1 adopts it."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "fork() in a loop without an end: what happens?",
+          "answer": "Each process makes more processes until the system is full. That is a fork bomb. The setting `ulimit -u` limits the number of processes per user."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A program calls fork() three times in a row, without any if. How many processes exist afterwards, counting the first?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "8d5620cc87751a058b90cdb44e50d1c12e7f438959eade9be3fd250d8e69bb58",
+              "812ee95bfffd75cdb9d65215aef5c2aebfee6ffdeed24fdbaa27e97a3d1073a8"
+            ]
+          },
+          "hints": [
+            "Each call doubles the number."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call a process that has ended but is still in the list?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "371f0a795858aa65bf0145c47e1fc8d2db97166387fccc44e5ef3930f72116a1",
+              "b8ed1d9676dd62df7c244ea6faeff64e49089e4ef12311544637bb4240abcc6e",
+              "efd860a14ca92e0904aa1949b1be854500894acf889cca725bf088f907d961b2",
+              "861e9bddfbcde59226cd40803b13b0136d083196ec5d299238ab5c02740d5aa0"
+            ]
+          },
+          "hints": [
+            "It is dead, but it still walks through the process table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Threads: Several Hands, One Memory",
+      "gist": "Threads run inside one process and see the same memory. That makes sharing easy and mistakes easy too, because one thread can disturb all others.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A process can have several **threads**. They run at the same time, on several cores if there are any."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Processes",
+            "Threads of one process"
+          ],
+          "rows": [
+            [
+              "Memory",
+              "separate",
+              "shared"
+            ],
+            [
+              "Open files",
+              "separate",
+              "shared"
+            ],
+            [
+              "Local variables",
+              "separate",
+              "separate, each has its own stack"
+            ],
+            [
+              "Cost to create",
+              "high",
+              "low"
+            ],
+            [
+              "One crashes",
+              "the others go on",
+              "all of them end"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A browser uses both. Each website gets its own process, so that a bad page can't read the data of another one. Inside a process, threads load pictures and draw."
+        },
+        {
+          "type": "p",
+          "text": "Sharing memory is fast, but dangerous. If two threads change the same value at the same moment, one change can get lost. The last room of this module is about exactly that."
+        },
+        {
+          "type": "p",
+          "text": "The processor can hold only a few threads at a time. To change from one to the next, the system stores all registers and loads the others. This is a **context switch**. It takes about a microsecond, plus the time until the caches are warm again."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Threads in Python",
+          "text": "The standard Python runs only one thread at a time inside the interpreter. For heavy calculations, use several processes. For waiting (network, files), threads work well."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Your program waits for 200 web servers. Threads or processes?",
+          "answer": "Threads, or asynchronous code. It mostly waits, and 200 processes would need a lot of memory."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "What has each thread for itself: the heap or the stack?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "1c17a64c3534688e2e88b01119e1a435add91af14992770fcb5642026687062e",
+              "3745715b633996f8c864b7084ee96df4116a3036592ce2680c1a79522f08a52f"
+            ]
+          },
+          "hints": [
+            "Local variables and return addresses live there."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is it called when the system stores one thread's registers and loads those of another?",
+          "kind": "answer",
+          "format": "******* ******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c79d9adb14cd8474d19453506e93602050a07750ef9ac82c3d87d1cde5428cc1",
+              "6e3827ebcf9fae50e9c3120bfdc69086c4fb325ea94939f53dd1923edc836645",
+              "d963a6fc29ac2d5a609e0fd4230466d219064cb3e7db7137a9a50ff758fb9b7a"
+            ]
+          },
+          "hints": [
+            "Two words. The first one is what surrounds a sentence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "The Scheduler",
+      "gist": "The order in which waiting jobs run changes how long they wait, even if the total work is the same. Every policy favours somebody.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "When more threads want to run than there are cores, the **scheduler** decides. Three classic policies:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**FIFO**: first come, first served. Simple, but one long job blocks everybody behind it.",
+            "**SJF**, shortest job first: the average waiting time is as small as possible. But you must know the length in advance, and a long job may wait forever if short ones keep coming. That is **starvation**.",
+            "**Round robin**: everybody gets a short time slice, the **quantum**, then the next one. Nobody waits long for the first reaction."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ sched fifo jobs.txt\n$ sched rr jobs.txt 4",
+          "caption": "Four jobs, two policies"
+        },
+        {
+          "type": "p",
+          "text": "The waiting time of a job is the time it spends in the queue: its end, minus the time it needs."
+        },
+        {
+          "type": "p",
+          "text": "Linux uses a relative of round robin. Each thread has a counter for the time it already had. The one with the least time runs next. With `nice` you make a program more modest: `nice -n 10 backup` lets others go first."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Compare `sched fifo jobs.txt` and `sched sjf jobs.txt`",
+          "Report the results to `tune`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the average waiting time with fifo, in ms?",
+          "kind": "answer",
+          "format": "**.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7c196fbb06920526d0744e43819d0220422d76d3249faffb395353168b6536eb"
+            ]
+          },
+          "hints": [
+            "The last line of `sched` shows it."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "And with round robin and a quantum of 4 ms?",
+          "kind": "answer",
+          "format": "**.**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e8cebdda8336eb7ead73c23ade9d0783356939eda2d24223a8edef1e437bc8f2"
+            ]
+          },
+          "hints": [
+            "`sched rr jobs.txt 4`"
+          ]
+        },
+        {
+          "id": "t3-q3",
+          "prompt": "Which flag does `tune` print?",
+          "kind": "flag",
+          "format": "THM{*****_****_*****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "4d9f151ac5a5bb85db6805dd1206708c3fa3dc4d356d7b1f79f45243918b0426"
+            ]
+          },
+          "hints": [
+            "Run both policies first. Starvation is described above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Reading the Process List",
+      "gist": "A process list shows owner, number, parent and age. Names can lie, but the family tree and the program file behind a process are harder to fake.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`ps -ef` shows every process with its parent. `pstree` draws the family tree."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ps -ef",
+          "caption": "Everything that runs here"
+        },
+        {
+          "type": "p",
+          "text": "Names in square brackets, such as [kworker/0:1], are **kernel threads**. They belong to the kernel itself. Three things are true for all of them:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "They run as **root**.",
+            "Their parent is **kthreadd**, process 2.",
+            "They have no program file on the disk."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A process can choose the name it shows in this list. So attackers like to hide behind a name in brackets. The folder `/proc` tells more: for each process, it has a subfolder with facts from the kernel."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat /proc/57/status",
+          "caption": "What a real one looks like"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Stolen computing time is a business. A hidden **crypto miner** on a web server needs one weak web application to get in, and then it uses the processor day and night. High load at night is a typical first sign."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is the program file marked as \"(deleted)\"?",
+          "answer": "The process deleted it after the start. It goes on running from memory, and a scanner that looks only at files finds nothing."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Each process believes that it has the whole memory for itself. The next room shows how this illusion works."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the kernel thread in `ps -ef` that isn't one",
+          "Look at its files in `/proc`, above all `environ`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Compare UID, PPID and the column C (processor use) of all names in brackets.",
+          "`cat /proc/2290/environ` shows the variables the process was started with."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which PID has the false kernel thread?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "7e52543cb818df78255b5f04ec52892d7eac8665593dd9345f5d1896139632ff"
+            ]
+          },
+          "hints": [
+            "Its parent isn't process 2."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the name of the program that started it?",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "422d742fa37975ed335f7727d31704a249108e3d1697ec4eaa7a2457689e20e3",
+              "57e746d6c0bd5bd86b63c927d98dd1fc5ce7a0f282d2303791ab7c50423604fa",
+              "7f0e6dd3d147637e7da75d0e217a7d64f7176908192a01ae998f97eacb22eff3"
+            ]
+          },
+          "hints": [
+            "Look up its PPID in the same list."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Which flag is hidden in its environment?",
+          "kind": "flag",
+          "format": "THM{*****_*******_***_*_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "bf2bad35de2f99be79825f87f97e72f62849f7aa4d24c3ba851c7a0486186cbe"
+            ]
+          },
+          "hints": [
+            "Each process has a file `environ` in its folder."
+          ]
+        },
+        {
+          "id": "t4-q4",
+          "prompt": "You can follow a process back to its parent, and you know who decides what runs next.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

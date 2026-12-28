@@ -1,0 +1,513 @@
+{
+  "id": "it-p2-m1-r2",
+  "code": "IT 4",
+  "title": "Hardware Troubleshooting Lab",
+  "subtitle": "Find the broken part",
+  "description": "Three PCs came back from their desks with three different complaints. Learn to narrow a fault down step by step, read the measurements, and name the broken part.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Hardware",
+    "Troubleshooting",
+    "SMART"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "repair-shop",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to repair-shop, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "repair-shop\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "pc-17": {
+            "ticket.txt": "Gets slow after about ten minutes, then switches off. In the morning it is fine again.\n",
+            "sensors.log": "time      cpu_c  fan_rpm  mhz\n09:00:00     43        0  4400\n09:01:00     45        0  4400\n09:02:00     49        0  4400\n09:03:00     51        0  4400\n09:04:00     53        0  4400\n09:05:00     55        0  4400\n09:06:00     58        0  4400\n09:07:00     60        0  4400\n09:08:00     62        0  4400\n09:09:00     66        0  4400\n09:10:00     68        0  4400\n09:11:00     70        0  4400\n09:12:00     72        0  4400\n09:13:00     76        0  4400\n09:14:00     80        0  4400\n09:15:00     82        0  4400\n09:16:00     86        0  4400\n09:17:00     90        0  4400\n09:18:00     94        0  4400\n09:19:00     96        0  4400\n09:20:00    104        0  800\n09:21:00    104        0  800\n"
+          },
+          "pc-22": {
+            "ticket.txt": "Saving takes minutes. Two files can no longer be opened. It makes a clicking noise.\n",
+            "smart.txt": "SMART overall-health self-assessment test result: PASSED\n\nID# ATTRIBUTE_NAME          VALUE WORST THRESH RAW_VALUE\n  1 Raw_Read_Error_Rate       082   064   006   178291\n  5 Reallocated_Sector_Ct     041   041   010   1824\n  9 Power_On_Hours            052   052   000   42318\n194 Temperature_Celsius       036   048   000   36\n197 Current_Pending_Sector    088   088   000   312\n198 Offline_Uncorrectable     097   097   000   57\n199 UDMA_CRC_Error_Count      200   200   000   0\n"
+          },
+          "pc-31": {
+            "ticket.txt": "Blue screen two or three times a day, and every time with another code. Windows was already reinstalled.\n",
+            "memtest.txt": "memory test, one full pass each\n\nrun  module    slot  errors\n1    1 and 2   A2+B2   2147\n2    1         A2         0\n3    2         A2      2139\n4    1         B2         0\n5    2         B2      2151\n"
+          },
+          "README.txt": "Three PCs, one folder each. Read the ticket first, then the measurement.\nWhen you know all three broken parts, run:  verdict\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "verdict": "import re\ndef same(a, b):\n    a, b = a.strip().lower(), b.lower()\n    n = r\"[-+]?\\d*\\.?\\d+\"\n    if re.fullmatch(n, a) and re.fullmatch(n, b):\n        return abs(float(a) - float(b)) <= abs(float(b)) * 0.02\n    return re.sub(r\"[\\W_]+\", \" \", a).strip() == re.sub(r\"[\\W_]+\", \" \", b).strip()\nif 'Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board':\n    print('Which part do you order for each PC?\\nChoose from: fan, paste, disk, cable, module-1, module-2, slot-a2, slot-b2, psu, board')\nfor ask, want in [('pc-17:', 'fan'), ('pc-22:', 'disk'), ('pc-31:', 'module-2')]:\n    if not any(same(input(ask + \" \"), w) for w in want.split(\" | \")[:1]) :\n        print('Not yet. Look at that one again.')\n        raise SystemExit(1)\n    print(\"  correct\")\nprint('THM{swap_one_thing_at_a_time}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Symptoms and Suspects",
+      "gist": "A symptom points to a few likely parts. Start with whatever is cheap and quick to check.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Connect typical symptoms with likely parts",
+            "Narrow a fault down by changing one thing at a time",
+            "Read temperatures, drive health and memory tests",
+            "Work safely with other people's data"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A fault rarely tells you its name. It shows a **symptom**, and each symptom has a few usual suspects:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Symptom",
+            "Look here first"
+          ],
+          "rows": [
+            [
+              "Nothing happens at all",
+              "wall socket, cable, switch on the supply, power button"
+            ],
+            [
+              "Fans turn, screen stays dark",
+              "screen cable in the right socket, memory, graphics card"
+            ],
+            [
+              "Slow or off after some minutes",
+              "cooling: fan, dust, dried paste"
+            ],
+            [
+              "Off under heavy load, temperature normal",
+              "power supply"
+            ],
+            [
+              "Different blue screens each time",
+              "memory"
+            ],
+            [
+              "Files disappear, clicking, long pauses",
+              "drive: back it up **now**"
+            ],
+            [
+              "Clock wrong after every night",
+              "the small battery on the board"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Notice the order: cable before memory, memory before board. The cheap and quick checks come first, because they solve most cases."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A user says \"the PC is dead\". What is your first question?",
+          "answer": "What exactly do you see and hear? \"Dead\" can mean no power, no picture or no network. These are three very different faults."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "A PC switches itself off whenever a game or CAD program runs. All temperatures are normal. Which part do you suspect?",
+          "kind": "answer",
+          "format": "***** ******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f6d89637b0209524348c9d78c6847e439bf82874e124367b6d5dd1f41b2abdc2",
+              "d4ab6f4cd7e8e7881f8499a55d2ad40b9c462db1a1591bf89e060230f07af345",
+              "59c04dcfcf03fe11f037378094c727de9955797f29090af335d8e0000af7ca1d",
+              "d375ca500f63733267d67ed97c5e4fb20f1ffb54c6f7011f37571c1a680b8a7f"
+            ]
+          },
+          "hints": [
+            "Under load the parts need far more watts."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "After every night without mains power, a PC believes it is the year 2009. Which small part do you replace?",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5aee12a363b2fd3362a1071024a7801ae42bed083527391aa811d9959d138b06",
+              "36376d14eda24b37e6753a80cc6aae9e5e55d41fcecabe28a29e9bae8b5e37be",
+              "d62628886bee96801cdbf74ea71bb1ca4ac3a8879b876bdfefa138f191ce4807",
+              "b9c9d7ac59d757e4ff1bca5f63d4f6efb0ad3535ec46d7b9c62bae7909a06a6a",
+              "7869b09e2528320ab2582b8d1e061cbc6809ec56a667ef063f6afe72dc513b8e"
+            ]
+          },
+          "hints": [
+            "It looks like a coin and sits on the board."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Narrow It Down",
+      "gist": "Change a single thing, test, and write the result down. A part that takes its fault along to another machine is guilty.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Three habits turn guessing into finding:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Change one thing at a time.** If you replace the cable and the memory together and it works, you still don't know which of them was broken.",
+            "**Take away what isn't needed.** Start with the board, the processor, one memory module and nothing else. Then add parts until the fault is back.",
+            "**Swap.** Put the suspect into a PC that works. Does the fault move along? Then the part is broken. Does it stay behind? Then look at the place where the part was."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "module 1 in slot A2   no errors\nmodule 2 in slot A2   errors          → module 2 or slot A2?\nmodule 1 in slot A2   no errors       → the slot is fine\nmodule 2 in slot B2   errors          → the fault moves with module 2",
+          "caption": "a swap test with two memory modules and two slots"
+        },
+        {
+          "type": "p",
+          "text": "Write each test down, even the boring ones. After ten tests nobody remembers which combination was the third."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A mouse doesn't work. You plug it into another PC, and there it works. What do you know now?",
+          "answer": "The mouse is fine. The fault is in the first PC: the USB port, the driver or the settings."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many things do you change between two tests?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "504c57969a0b05034d3f144451af870a7794ab5d372cde729e298014b0204060",
+              "53a6988b1017e5ba6f60c52c89146b2ffcb2993fcb1799b08fd1983f1cd3eaad",
+              "ed107c75a38d8682bcde14722f33ce3c8818104c88e66e19a046ccf81b6cd2e1",
+              "50be627d9e4af3eeadb3f77279dc0275e048827198f2528a16a4dced1e7f5a9a"
+            ]
+          },
+          "hints": [
+            "Otherwise you can't tell what helped."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "A screen flickers. With a different cable it still flickers. On another PC the same screen flickers too. Which part is broken: cable, screen or PC?",
+          "kind": "answer",
+          "format": "******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "abb0bdaf60aeb2bbe41d33336c100e26b7dd3980d879cf4e90cc92c378bb3c8e",
+              "0375eda16163a8daac05454f56514c628a71e61964f2db4b27b25227282b8a73",
+              "9f6e9d1b72c2bce979fa57111b9ffb45e969527ea72c754eaafa29c90e7c22a3",
+              "0c8c7e28127e6a4f79640e3b3bc4f824caa76d4cd0e345ba13b2915a7bbd0b1e"
+            ]
+          },
+          "hints": [
+            "The fault moved along with it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Reading the Measurements",
+      "gist": "Sensors, the drive's own statistics and a memory test turn a feeling into numbers. Look at how the values change over time.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**Temperatures.** A processor may reach 80 or 90 °C under load. At about 100 °C it slows itself down to stay alive: **throttling**. If that isn't enough, the PC switches off. A fan at 0 turns per minute explains a lot."
+        },
+        {
+          "type": "p",
+          "text": "**Drives** keep statistics about themselves, called **SMART**. Three rows matter most:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Attribute",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Reallocated_Sector_Ct",
+              "broken places that were replaced with spare ones"
+            ],
+            [
+              "Current_Pending_Sector",
+              "places that couldn't be read and wait for a decision"
+            ],
+            [
+              "UDMA_CRC_Error_Count",
+              "errors on the way: usually the cable"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Don't rely on the word PASSED at the top. Many drives died with it. Any growing number in the first two rows means: copy the data and replace the drive."
+        },
+        {
+          "type": "p",
+          "text": "**Memory** is tested by writing patterns and reading them back, for hours if necessary. Good memory has exactly **zero** errors. A handful isn't \"nearly fine\", it is broken."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The CRC error count of a drive rises, and all other rows are at zero. Do you order a new drive?",
+          "answer": "Not yet. Replace the data cable first. The drive itself is probably fine."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A processor gets too hot and lowers its own clock. What is this called?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e6db7aae6cf9b84c92d1b018d19b5092f8b0feb029f4d87c0554a174a9dd7def",
+              "d15da7630d4fa2061e2b5035c96cd68c32c05ec704a5abecec30accc3509eb18"
+            ]
+          },
+          "hints": [
+            "Think of a valve that lets less through."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which SMART row counts places that could not be read and still wait? (full name from the table)",
+          "kind": "answer",
+          "format": "*******_*******_******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "afeb0fdba69a120f0d58b64f0b3ee9fe9465a95493cfd4ebaf80ad85a66f8ffa",
+              "fadc05c07150dcb018bf1b0a5b095564484490634254d8965a5d7e329afaf465",
+              "4306cfb5b29963df9d91019d4cf3313df78184ba90979665107ab8223d3376ec"
+            ]
+          },
+          "hints": [
+            "\"Waiting\" in more official English."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Three PCs on the Bench",
+      "gist": "Each folder holds a complaint and a measurement. The numbers name the part, and in the third case the table of swaps does.",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@repair-shop:~$ cat README.txt\nstudent@repair-shop:~$ head pc-*/ticket.txt"
+        },
+        {
+          "type": "p",
+          "text": "Go through the folders one by one. Say to yourself what you expect **before** you open the measurement."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `pc-17/ticket.txt` and look at `pc-17/sensors.log`",
+          "Look at `pc-22/smart.txt`",
+          "Look at `pc-31/memtest.txt`",
+          "Order the parts with `verdict`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "pc-17: the third column never changes. Something that should turn doesn't.",
+          "pc-22: two of the rows you just learned are far above zero, and the cable row is zero.",
+          "pc-31: compare the runs in which a single module was in the PC."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "How hot does the processor of pc-17 get, in °C?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "47d85284d56a2b619621cde15af4747e594ff4beb1bde5c4215fd42e857b0230"
+            ]
+          },
+          "hints": [
+            "`sort -k2,2n pc-17/sensors.log | tail -1`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many broken places has the drive of pc-22 already replaced with spare ones?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e8a729427fdae4c0d316f123a01943aaf9ec19436ef5a6db182d2621ba8b2af1",
+              "a45f6ad194c96ae490e635e1233cbad98cf05072641b2a7f49b437d84423803d"
+            ]
+          },
+          "hints": [
+            "It is the row with the ID 5."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Name the broken part of all three PCs. What is the flag?",
+          "kind": "flag",
+          "format": "THM{****_***_*****_**_*_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "9c5555d8308773240114d79a97fcba8c06f1532873599ed6a7f05945a63583d6"
+            ]
+          },
+          "hints": [
+            "The hint for the first one is in the column fan_rpm.",
+            "In the memory test, look at which number appears in every run with errors."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Before You Open a Case",
+      "gist": "Protect yourself, the hardware and above all the data. A drive that leaves the house must not contain anything readable.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Broken hardware is replaced within a day. Lost data may never come back. So before you repair anything:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Ask for a backup.** If there is none, make one first, as long as the drive still answers.",
+            "**Unplug it**, press the power button once, and touch bare metal.",
+            "**Label** cables or take a photo.",
+            "**A swollen battery** is a fire hazard. Don't press it, don't charge it, put it in a safe place and have it collected."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Old drives are a treasure for data thieves. Deleting files or formatting quickly leaves nearly everything in place. Overwrite the drive, use its built-in erase function, or have it shredded. Write down which drive went where."
+        },
+        {
+          "type": "p",
+          "text": "There is an elegant way for **encrypted** drives: delete the one small secret that opens them, and the whole content is random noise from one second to the next. This is called crypto-erase."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A customer's drive no longer answers and is under warranty. The maker wants it back. What is the problem?",
+          "answer": "You can't erase it any more, and somebody could repair it and read the data. If it wasn't encrypted, a company often keeps the drive and pays for a new one."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "The hardware works. Now it gets a system."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What do you have to delete so that an encrypted drive becomes unreadable at once?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f432fc3c96a543624882faaa0e658e990151ca4995c024b4ae1dd6ea42859d8e",
+              "140372bedf82ab798b1cb1e775e4b58fd0b753d51e7b783ea5b9c52483b12db5",
+              "b4186535a148ce326071a8c66218daec5e9dca152db157d012fe9485bf46b49e",
+              "836027256ecaf7ee692451a31722e520c413f0de1c7f563add3d2ca88ae78438",
+              "8aedb053411e59808feb6a09c199e67c7f3dadca9432324180e01aaf3b7dc813"
+            ]
+          },
+          "hints": [
+            "Whoever has it can open the drive."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which kind of battery is a fire hazard and may not be charged any more? (one adjective)",
+          "kind": "answer",
+          "format": "*******",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "bec4d86bfe091ab9481974914645499fdbf8e5a4dc0852d1446be70ff68bc9e5",
+              "57245686e904b07150dfd88c761381b7d37d5d9b5721994ce75cb966452901d3",
+              "fd37673bf41c07a4ee3ac2743b6df90feb85a6a075b2b317200ed53aff20a139",
+              "0d84a2a010d8b62ed7422a1011a250a22c0114405c77596b4567036b6fe07e72"
+            ]
+          },
+          "hints": [
+            "Look at its shape."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I can name the broken part from the measurements.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -71,6 +71,19 @@ describe('python basics', () => {
     expect(run('print(sum(x for x in range(101)), list(map(str, [1, 2])), any(c.isdigit() for c in "ab3"))')).toBe("5050 ['1', '2'] True\n")
   })
 
+  it('unpacks with * and ** in lists, tuples, sets, dicts, calls and targets', () => {
+    expect(run('a = [1, 2]\nprint([*a, 3], (0, *a), {*a, 2}, [*a, *"xy"])')).toBe("[1, 2, 3] (0, 1, 2) {1, 2} [1, 2, 'x', 'y']\n")
+    expect(run('t = *[1, 2], 3\nprint(t, (*t,))')).toBe('(1, 2, 3) (1, 2, 3)\n')
+    expect(run('print(*[1, 2], *[3], 4, sep="-")')).toBe('1-2-3-4\n')
+    expect(run('d = {"a": 1}\nprint({**d, "b": 2}, {"a": 0, **d})')).toBe("{'a': 1, 'b': 2} {'a': 1}\n")
+    expect(run('def f(**k):\n    return k\nprint(f(**{"a": 1}, b=2, **{"c": 3}))')).toBe("{'a': 1, 'b': 2, 'c': 3}\n")
+    expect(run('a, *b = [1, 2, 3]\n*c, d = "xyz"\ne, *f, g = 1, 2\nprint(a, b, c, d, f)')).toBe("1 [2, 3] ['x', 'y'] z []\n")
+    expect(run('for x, *y in [(1, 2, 3), (4,)]:\n    print(x, y)')).toBe('1 [2, 3]\n4 []\n')
+    expect(run('[a, b] = [1, 2]\nprint(a + b)')).toBe('3\n')
+    expect(run('a, *b, c = [1]')).toContain('ValueError: not enough values to unpack (expected at least 2, got 1)')
+    expect(run('x = *[1]')).toContain("SyntaxError: can't use starred expression here")
+  })
+
   it('supports functions, closures, globals and nonlocal', () => {
     expect(run('def fact(n):\n    return 1 if n <= 1 else n * fact(n - 1)\nprint(fact(20))')).toBe('2432902008176640000\n')
     expect(run('def f(a, b=2, *rest):\n    return a + b + sum(rest)\nprint(f(1), f(1, 3), f(1, 2, 3, 4), f(a=5))')).toBe('3 4 10 7\n')
@@ -134,6 +147,67 @@ describe('python modules', () => {
     expect(run('import hashlib\nhashlib.md5("x")')).toContain('TypeError: Strings must be encoded before hashing')
     expect(run('import binascii\nprint(binascii.hexlify(b"AB"), binascii.unhexlify("4142"))')).toBe("b'4142' b'AB'\n")
     expect(run('import base64\nbase64.b64decode("abc")')).toContain('binascii.Error: Incorrect padding')
+  })
+
+  it('reads octal and long unicode escapes', () => {
+    expect(run(String.raw`print(list(b'\0\1\177\0002'), len('\033[1m'), '\101\x42', '\U0001F600' == chr(128512), '\d')`)).toBe('[0, 1, 127, 0, 50] 4 AB True \\d\n')
+  })
+
+  it('keeps a returned value while finally and __exit__ run', () => {
+    const code = `
+def note(x): return 'other'
+def f():
+    try: return 'mine'
+    finally: note(1)
+class Door:
+    def __enter__(self): return self
+    def __exit__(self, *a): note(2)
+def g():
+    with Door(): return 'inside'
+def h():
+    try: raise ValueError('x')
+    except ValueError as e: return f'caught {e}'
+    finally: note(3)
+def k():
+    for i in range(3):
+        try: return i
+        finally: note(4)
+print(f(), g(), h(), k())
+`
+    expect(run(code)).toBe('mine inside caught x 0\n')
+  })
+
+  it('gives exception classes their own values and methods', () => {
+    const code = `
+class Low(Exception):
+    limit = 10
+    def __init__(self, amount, who='me'):
+        super().__init__(f'{who} asked for {amount}')
+        self.amount = amount
+    def missing(self): return self.amount - self.limit
+class Lower(Low):
+    def __str__(self): return 'even lower'
+class Plain(ValueError): pass
+class Quiet(Exception):
+    def __init__(self, v): self.v = v
+try: raise Low(12, who='Ada')
+except Low as e: print(e.amount, e.missing(), e, e.args)
+try: raise Lower(11)
+except Low as e: print(type(e).__name__, e, e.missing(), isinstance(e, Exception))
+try: raise Plain('p')
+except ValueError as e: print(e, e.args)
+try: raise Quiet(5)
+except Exception as e: print(e.v, e.args, hasattr(e, 'x'))
+x = Plain('q'); x.code = 3; print(x.code)
+`
+    expect(run(code)).toBe("12 2 Ada asked for 12 ('Ada asked for 12',)\nLower even lower 1 True\np ('p',)\n5 (5,) False\n3\n")
+  })
+
+  it('json reads and writes open files', () => {
+    const files: Record<string, string> = { 'a.json': '{"n": [1, 2]}' }
+    const host = { readFile: (p: string) => files[p], writeFile: (p: string, t: string) => void (files[p] = t) }
+    expect(run('import json\nd = json.load(open("a.json"))\nd["n"].append(3)\nwith open("b.json", "w") as f:\n    json.dump(d, f)\nprint(open("b.json").read())', host)).toBe('{"n": [1, 2, 3]}\n')
+    expect(run('import json\njson.load("a.json")', host)).toContain("'str' object has no attribute 'read'")
   })
 
   it('math, json, re, itertools', () => {
@@ -261,5 +335,117 @@ describe('interactive input()', () => {
     repl.cancel()
     expect(out).toContain('KeyboardInterrupt')
     expect(repl.prompt).toBe('>>> ')
+  })
+})
+
+describe('classes, generators and decorators', () => {
+  const out = (source: string) => {
+    let text = ''
+    runPythonScript(source, { write: (t) => (text += t) })
+    return text
+  }
+
+  it('runs classes with inheritance, super() and special methods', () => {
+    expect(
+      out(`
+class Animal:
+    count = 0
+    def __init__(self, name):
+        self.name = name
+        Animal.count += 1
+    def speak(self):
+        return "..."
+    def __str__(self):
+        return f"{self.name} says {self.speak()}"
+
+class Dog(Animal):
+    def __init__(self, name, age=1):
+        super().__init__(name)
+        self.age = age
+    def speak(self):
+        return "woof"
+    def __eq__(self, other):
+        return self.name == other.name
+    def __lt__(self, other):
+        return self.age < other.age
+
+a, b = Dog("Rex", 5), Dog("Ada")
+print(a, Animal.count, isinstance(a, Animal), a == Dog("Rex"))
+print([d.name for d in sorted([a, b])], type(a).__name__)
+`),
+    ).toBe("Rex says woof 2 True True\n['Ada', 'Rex'] Dog\n")
+  })
+
+  it('supports properties, static methods and the container methods', () => {
+    expect(
+      out(`
+class Box:
+    def __init__(self):
+        self._items = {}
+    @property
+    def size(self):
+        return len(self._items)
+    @staticmethod
+    def key(k):
+        return k.lower()
+    def __setitem__(self, k, v):
+        self._items[Box.key(k)] = v
+    def __getitem__(self, k):
+        return self._items[self.key(k)]
+    def __contains__(self, k):
+        return self.key(k) in self._items
+    def __iter__(self):
+        return iter(self._items)
+    def __len__(self):
+        return self.size
+
+b = Box()
+b["A"] = 1
+b["b"] = 2
+print(b["a"], "B" in b, "z" in b, list(b), len(b), b.size)
+`),
+    ).toBe("1 True False ['a', 'b'] 2 2\n")
+  })
+
+  it('runs generators lazily and passes keyword arguments on', () => {
+    expect(
+      out(`
+def evens():
+    n = 0
+    while True:
+        yield n
+        n += 2
+
+def shout(f):
+    def wrapper(*args, **kwargs):
+        return f(*args, **kwargs).upper()
+    return wrapper
+
+@shout
+def greet(name, greeting="hi"):
+    return f"{greeting} {name}"
+
+for v in evens():
+    if v > 6:
+        break
+    print(v, end=" ")
+print(greet("ada", greeting="hello"))
+`),
+    ).toBe('0 2 4 6 HELLO ADA\n')
+  })
+
+  it('catches the learner\'s own exceptions by their parents', () => {
+    expect(
+      out(`
+class ShopError(Exception):
+    pass
+class NoStock(ShopError):
+    pass
+try:
+    raise NoStock("pears")
+except ShopError as e:
+    print(type(e).__name__, e)
+`),
+    ).toBe('NoStock pears\n')
   })
 })

@@ -1,0 +1,559 @@
+{
+  "id": "it-p3-m1-r4",
+  "code": "IT 23",
+  "title": "IPv6 Essentials",
+  "subtitle": "The addresses that never run out",
+  "description": "IPv6 is already active on almost every device around you, whether anybody planned it or not. Read its addresses without fear, understand how devices number themselves, and find the router that shouldn't be there.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "IPv6",
+    "SLAAC",
+    "Neighbour discovery"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "web-07",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to web-07, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "web-07\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "README.txt": "ip6             shortens, expands and explains IPv6 addresses\nlan6.pcap       four minutes of IPv6 traffic in the office\nfirewall/       the firewall rules of this server\n",
+          "lan6.pcap": "{\"pcap\": 1, \"macs\": {\"fe80::1\": \"00:16:3e:10:00:01\", \"fe80::216:3eff:fe66:666\": \"00:16:3e:66:06:66\", \"fe80::216:3eff:fe4a:bc1\": \"00:16:3e:4a:0b:c1\", \"2001:db8:40:1:216:3eff:fe4a:bc1\": \"00:16:3e:4a:0b:c1\", \"2001:db8:bad:1:216:3eff:fe4a:bc1\": \"00:16:3e:4a:0b:c1\", \"*\": \"00:16:3e:10:00:01\"}}\n[0.02,\"ICMPv6\",\"fe80::216:3eff:fe4a:bc1\",\"ff02::2\",null,null,null,null,\"Router Solicitation from 00:16:3e:4a:0b:c1\",{\"icmpv6.type\":133,\"ipv6.hlim\":255}]\n[0.024,\"ICMPv6\",\"fe80::1\",\"ff02::1\",null,null,null,null,\"Router Advertisement from 00:16:3e:10:00:01\",{\"icmpv6.type\":134,\"ipv6.hlim\":255,\"icmpv6.opt.prefix\":\"2001:db8:40:1::\",\"icmpv6.nd.ra.router_lifetime\":1800}]\n[0.324,\"ICMPv6\",\"::\",\"ff02::1:ff4a:bc1\",null,null,null,null,\"Neighbor Solicitation for 2001:db8:40:1:216:3eff:fe4a:bc1\",{\"icmpv6.type\":135,\"ipv6.hlim\":255}]\n[1.324,\"ICMPv6\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"ff02::1:ff00:25\",null,null,null,null,\"Neighbor Solicitation for 2001:db8:40:1::25 from 00:16:3e:4a:0b:c1\",{\"icmpv6.type\":135,\"ipv6.hlim\":255}]\n[1.3246,\"ICMPv6\",\"2001:db8:40:1::25\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",null,null,null,null,\"Neighbor Advertisement 2001:db8:40:1::25 (sol) is at 00:16:3e:10:00:25\",{\"icmpv6.type\":136,\"ipv6.hlim\":255}]\n[1.3746,\"TCP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"S\"]\n[1.3946,\"TCP\",\"2001:db8:40:1::25\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",80,50110,\"SA\"]\n[1.3949,\"TCP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"A\"]\n[1.3959,\"HTTP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"PA\",\"GET / HTTP/1.1\\nHost: wiki.lab\\nUser-Agent: Mozilla/5.0\\n\\n\",\"GET / HTTP/1.1\",{\"http.request\":1,\"http.request.method\":\"GET\",\"http.request.uri\":\"/\",\"http.host\":\"wiki.lab\",\"http.user_agent\":\"Mozilla/5.0\"}]\n[1.4109,\"TCP\",\"2001:db8:40:1::25\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",80,50110,\"A\"]\n[1.4259,\"HTTP\",\"2001:db8:40:1::25\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",80,50110,\"PA\",\"HTTP/1.1 200 OK\\nContent-Type: text/html\\nContent-Length: 14\\n\\n<h1>Wiki</h1>\\n\",\"HTTP/1.1 200 OK  (text/html)\",{\"http.response\":1,\"http.response.code\":200,\"http.file_data\":\"<h1>Wiki</h1>\\n\"}]\n[1.4263,\"TCP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"A\"]\n[1.4363,\"TCP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"FA\"]\n[1.4563,\"TCP\",\"2001:db8:40:1::25\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",80,50110,\"FA\"]\n[1.4566,\"TCP\",\"2001:db8:40:1:216:3eff:fe4a:bc1\",\"2001:db8:40:1::25\",50110,80,\"A\"]\n[61.4566,\"ICMPv6\",\"fe80::1\",\"ff02::1\",null,null,null,null,\"Router Advertisement from 00:16:3e:10:00:01\",{\"icmpv6.type\":134,\"ipv6.hlim\":255,\"icmpv6.opt.prefix\":\"2001:db8:40:1::\",\"icmpv6.nd.ra.router_lifetime\":1800}]\n[72.4566,\"ICMPv6\",\"fe80::216:3eff:fe66:666\",\"ff02::1\",null,null,null,null,\"Router Advertisement from 00:16:3e:66:06:66\",{\"icmpv6.type\":134,\"ipv6.hlim\":255,\"icmpv6.opt.prefix\":\"2001:db8:bad:1::\",\"icmpv6.nd.ra.router_lifetime\":9000}]\n[72.6566,\"ICMPv6\",\"::\",\"ff02::1:ff4a:bc1\",null,null,null,null,\"Neighbor Solicitation for 2001:db8:bad:1:216:3eff:fe4a:bc1\",{\"icmpv6.type\":135,\"ipv6.hlim\":255}]\n[72.7066,\"TCP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"S\"]\n[72.7266,\"TCP\",\"2001:db8:900::80\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",80,50118,\"SA\"]\n[72.7269,\"TCP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"A\"]\n[72.7279,\"HTTP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"PA\",\"GET /news HTTP/1.1\\nHost: news.example\\nUser-Agent: Mozilla/5.0\\nCookie: visitor=anna; note=THM{the_second_router_was_not_ours}\\n\\n\",\"GET /news HTTP/1.1\",{\"http.request\":1,\"http.request.method\":\"GET\",\"http.request.uri\":\"/news\",\"http.host\":\"news.example\",\"http.user_agent\":\"Mozilla/5.0\",\"http.cookie\":\"visitor=anna; note=THM{the_second_router_was_not_ours}\"}]\n[72.7429,\"TCP\",\"2001:db8:900::80\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",80,50118,\"A\"]\n[72.7579,\"HTTP\",\"2001:db8:900::80\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",80,50118,\"PA\",\"HTTP/1.1 200 OK\\nContent-Type: text/html\\nContent-Length: 14\\n\\n<h1>News</h1>\\n\",\"HTTP/1.1 200 OK  (text/html)\",{\"http.response\":1,\"http.response.code\":200,\"http.file_data\":\"<h1>News</h1>\\n\"}]\n[72.7583,\"TCP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"A\"]\n[72.7683,\"TCP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"FA\"]\n[72.7883,\"TCP\",\"2001:db8:900::80\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",80,50118,\"FA\"]\n[72.7886,\"TCP\",\"2001:db8:bad:1:216:3eff:fe4a:bc1\",\"2001:db8:900::80\",50118,80,\"A\"]\n[92.7886,\"ICMPv6\",\"fe80::216:3eff:fe66:666\",\"ff02::1\",null,null,null,null,\"Router Advertisement from 00:16:3e:66:06:66\",{\"icmpv6.type\":134,\"ipv6.hlim\":255,\"icmpv6.opt.prefix\":\"2001:db8:bad:1::\",\"icmpv6.nd.ra.router_lifetime\":9000}]\n[121.7886,\"ICMPv6\",\"fe80::1\",\"ff02::1\",null,null,null,null,\"Router Advertisement from 00:16:3e:10:00:01\",{\"icmpv6.type\":134,\"ipv6.hlim\":255,\"icmpv6.opt.prefix\":\"2001:db8:40:1::\",\"icmpv6.nd.ra.router_lifetime\":1800}]\n",
+          "firewall": {
+            "rules.v4": "-P INPUT DROP\n-A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT\n-A INPUT -p tcp --dport 443 -j ACCEPT\n-A INPUT -s 10.40.0.0/16 -p tcp --dport 22 -j ACCEPT\n",
+            "rules.v6": "-P INPUT ACCEPT\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.40.0.60",
+      "gateway": "10.40.0.1",
+      "hosts": [],
+      "self": {
+        "ip": "10.40.0.60",
+        "hostname": "web-07",
+        "os": "Linux",
+        "latencyMs": 1.2,
+        "ports": [
+          {
+            "port": 443,
+            "proto": "tcp",
+            "service": "https",
+            "version": "nginx"
+          },
+          {
+            "port": 22,
+            "proto": "tcp",
+            "service": "ssh",
+            "version": "OpenSSH 9.6"
+          },
+          {
+            "port": 5432,
+            "proto": "tcp",
+            "service": "postgresql"
+          }
+        ]
+      }
+    },
+    "tools": {
+      "ip6": "import sys, re\ndef full(s):\n    s = s.split('/')[0].split('%')[0].lower()\n    if s.count('::') > 1 or not re.fullmatch(r'[0-9a-f:]+', s): return None\n    if '::' in s:\n        a, b = s.split('::'); a = a.split(':') if a else []; b = b.split(':') if b else []\n        if len(a) + len(b) > 7: return None\n        g = a + ['0'] * (8 - len(a) - len(b)) + b\n    else: g = s.split(':')\n    return [x.zfill(4) for x in g] if len(g) == 8 and all(x and len(x) <= 4 for x in g) else None\ndef short(g):\n    g = [format(int(x, 16), 'x') for x in g]; best = (0, 0); i = 0\n    while i < 8:\n        j = i\n        while j < 8 and g[j] == '0': j += 1\n        if j - i > best[1]: best = (i, j - i)\n        i = max(j, i + 1)\n    if best[1] < 2: return ':'.join(g)\n    return ':'.join(g[:best[0]]) + '::' + ':'.join(g[best[0] + best[1]:])\ndef kind(g):\n    n = int(g[0], 16); z = ''.join(g)\n    if z == '0' * 31 + '1': return 'loopback (this device)'\n    if n >> 8 == 0xff: return 'multicast'\n    if n >> 6 == 0xfe80 >> 6: return 'link-local'\n    if n >> 9 == 0xfc00 >> 9: return 'unique local (private)'\n    if g[0] == '2001' and g[1] == '0db8': return 'documentation (global unicast range)'\n    return 'global unicast' if n >> 13 == 1 else 'other'\na = sys.argv[1:]\nif len(a) != 2 or a[0] not in ('short', 'full', 'type', 'eui64'): print('usage: ip6 short ADDRESS | full ADDRESS | type ADDRESS | eui64 MAC'); raise SystemExit(1)\nif a[0] == 'eui64':\n    m = re.findall(r'[0-9a-f]{2}', a[1].lower())\n    if len(m) != 6: print('ip6: a MAC address has six pairs, such as 02:00:5e:10:00:01'); raise SystemExit(1)\n    m[0] = format(int(m[0], 16) ^ 2, '02x'); m = m[:3] + ['ff', 'fe'] + m[3:]\n    print('interface part: ' + ':'.join(m[i] + m[i + 1] for i in range(0, 8, 2))); print('link-local:     ' + short(['fe80', '0', '0', '0'] + [m[i] + m[i + 1] for i in range(0, 8, 2)]))\nelse:\n    g = full(a[1])\n    if not g: print('ip6: this is not a valid IPv6 address'); raise SystemExit(1)\n    print(short(g) if a[0] == 'short' else ':'.join(g) if a[0] == 'full' else kind(g))\n",
+      "tshark": "import sys, json, re\nA = sys.argv[1:]\ndef die(m): print('tshark: ' + m); sys.exit(1)\ndef opts(k): return [A[i + 1] for i, x in enumerate(A[:-1]) if x == k]\nif not opts('-r'): die('usage: tshark -r FILE [-Y \"FILTER\"] [-T fields -e FIELD ...] [-V] [-c N] [-q -z STATISTIC]\\n        statistics: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\ntry: LINES = open(opts('-r')[0]).read().split('\\n')\nexcept OSError: die(f'The file \"{opts(\"-r\")[0]}\" doesn\\'t exist.')\nif not LINES[0].startswith('{\"pcap\"'): die(f'The file \"{opts(\"-r\")[0]}\" isn\\'t a capture file in a format TShark understands.')\nHEAD = json.loads(LINES[0]); PK = []; STREAM = {}; NEXT = {}; SIDE = {}\ndef mac(ip): return HEAD['macs'].get(ip) or HEAD['macs'].get('*', '02:00:00:00:00:01')\nfor line in LINES[1:]:\n    if not line: continue\n    t, proto, src, dst, sp, dp, fl, data, info, ex = (json.loads(line) + [None] * 10)[:10]\n    data = data or ''; raw = data if isinstance(data, int) else 0; data = '' if raw else data; ex = ex or {}; low = re.sub(r'v1.*', '', proto.lower()); n = len(PK) + 1\n    f = {'frame.number': [n], 'frame.time_relative': [f'{t:.6f}'], 'frame': [1], 'eth': [1]}; lay = ['eth']\n    if low == 'arp':\n        lay.append('arp'); f.update({'arp': [1], 'eth.type': ['0x0806']}); size = 42\n    elif sp is None and low not in ('icmp', 'icmpv6', 'ospf', 'esp', 'igmp'):\n        lay.append(low); f[low] = [1]; size = 60 + len(data)\n    else:\n        v6 = ':' in src; lay.append('ipv6' if v6 else 'ip'); k = 'ipv6' if v6 else 'ip'\n        f.update({k: [1], 'eth.type': ['0x86dd' if v6 else '0x0800'], k + '.src': [src], k + '.dst': [dst], 'eth.src': [mac(src)], 'eth.dst': [mac(dst)], 'ip.ttl' if not v6 else 'ipv6.hlim': [ex.get('ip.ttl', 64)]})\n        if fl is not None:\n            lay.append('tcp'); key = (src, sp, dst, dp); back = (dst, dp, src, sp)\n            if key not in STREAM and back not in STREAM or (fl == 'S' and 'tcp.analysis.retransmission' not in ex and NEXT.get(key, 0) > 1): STREAM[key] = STREAM[back] = len(SIDE); SIDE[len(SIDE)] = key\n            if fl == 'S' and 'tcp.analysis.retransmission' not in ex: NEXT[key] = 0\n            sq = NEXT.get(key, 0) if 'S' not in fl else 0; seg = raw or len(data)\n            if 'tcp.analysis.retransmission' in ex: sq = max(0, sq - max(seg, 1))\n            NEXT[key] = sq + seg + (1 if 'S' in fl or 'F' in fl else 0); size = 74 if 'S' in fl else 54 if 'R' in fl else 66 + seg\n            f.update({'tcp': [1], 'tcp.srcport': [sp], 'tcp.dstport': [dp], 'tcp.stream': [STREAM[key]], 'tcp.seq': [sq], 'tcp.ack': [NEXT.get(back, 0) if 'A' in fl else 0], 'tcp.len': [seg], 'tcp.window_size': [ex.get('tcp.window_size', 64240)], 'ip.proto': [6]})\n            for ch, name in (('S', 'syn'), ('A', 'ack'), ('F', 'fin'), ('R', 'reset'), ('P', 'push'), ('U', 'urg')): f['tcp.flags.' + name] = [1 if ch in fl else 0]\n            names = ', '.join(nm for ch, nm in (('F', 'FIN'), ('S', 'SYN'), ('R', 'RST'), ('P', 'PSH'), ('A', 'ACK'), ('U', 'URG')) if ch in fl); f['tcp.flags.str'] = [names or '<None>']\n            note = '[TCP Retransmission] ' if 'tcp.analysis.retransmission' in ex else ''\n            if proto == 'TCP' and info is None: info = f'{note}{sp} → {dp} [{names or \"<None>\"}] Seq={sq}' + (f' Ack={f[\"tcp.ack\"][0]}' if 'A' in fl else '') + f' Win={f[\"tcp.window_size\"][0]} Len={seg}'\n        elif sp is not None: lay.append('udp'); f.update({'udp': [1], 'udp.srcport': [sp], 'udp.dstport': [dp], 'udp.length': [8 + (raw or len(data))], 'ip.proto': [17]}); size = 42 + max(raw or len(data), 18); info = f'{sp} → {dp} Len={raw or len(data)}' if info is None else info\n        else: lay.append(low); f['ip.proto'] = [{'icmp': 1, 'ospf': 89, 'esp': 50, 'icmpv6': 58, 'igmp': 2}[low]]; size = 98 if low == 'icmp' else 86; f[low] = [1]\n        if low not in lay and low not in ('tcp', 'udp'): lay.append(low); f[low] = [1]\n        if data or raw: f['data.text'] = [data]; f['data.len'] = [raw or len(data)]\n    for k, v in ex.items(): f[k] = v if isinstance(v, list) else [v]\n    for both, a, b in (('ip.addr', 'ip.src', 'ip.dst'), ('tcp.port', 'tcp.srcport', 'tcp.dstport'), ('udp.port', 'udp.srcport', 'udp.dstport'), ('eth.addr', 'eth.src', 'eth.dst'), ('ipv6.addr', 'ipv6.src', 'ipv6.dst')):\n        if a in f: f[both] = f[a] + f[b]\n    f.setdefault('frame.len', [size]); f['frame.protocols'] = [':'.join(lay)]; f['_ws.col.Protocol'] = [proto]; f['_ws.col.Info'] = [info or '']\n    PK.append({'f': f, 'src': src, 'dst': dst, 'proto': proto, 'info': info or '', 'lay': lay, 'data': data or (f'[{raw} bytes that are not text]' if raw else ''), 't': t})\nKNOWN = {'http', 'dns', 'tls', 'tcp', 'udp', 'icmp', 'arp', 'ip', 'ipv6', 'eth', 'ssh', 'dhcp', 'mqtt', 'smb', 'ftp', 'smtp', 'telnet', 'frame', 'coap', 'modbus', 'http.request', 'http.response', 'dns.flags.response', 'tcp.analysis.retransmission', 'http.authorization', 'http.cookie', 'http.user_agent', 'http.host', 'http.request.method', 'http.request.uri', 'http.response.code', 'dns.qry.name', 'dns.a', 'vlan', 'stp'}\nfor p in PK: KNOWN.update(p['f'])\ndef lex(s):\n    out = []; i = 0; R = re.compile(r'\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|==|!=|>=|<=|&&|\\|\\||[()!<>{},~]|[^\\s()!<>={},&|~\"]+)')\n    while i < len(s.rstrip()):\n        m = R.match(s[i:])\n        if not m: die(f'Invalid filter: \"{s[i:]}\" was unexpected.')\n        out.append(m[1]); i += m.end()\n    return out\ndef cidr(ip, net):\n    if ip.count('.') != 3: return False\n    base, bits = net.split('/'); v = lambda x: sum(int(p) << 8 * (3 - i) for i, p in enumerate(x.split('.'))); s = 32 - int(bits)\n    return v(ip) >> s == v(base) >> s\ndef same(x, y):\n    if str(x).lower() == y.lower(): return True\n    try: return float(str(x)) == float(int(y, 0) if y.startswith('0x') else y)\n    except ValueError: return '/' in y and re.fullmatch(r'[\\d.]+/\\d+', y) is not None and cidr(str(x), y)\nclass Filter:\n    def __init__(self, text): self.t = lex(text); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else ''\n    def take(self): self.i += 1; return self.t[self.i - 1] if self.i <= len(self.t) else ''\n    def either(self):\n        v = self.both()\n        while self.peek() in ('||', 'or'): self.take(); a, b = v, self.both(); v = (lambda a, b: lambda f: a(f) or b(f))(a, b)\n        return v\n    def both(self):\n        v = self.one()\n        while self.peek() in ('&&', 'and'): self.take(); a, b = v, self.one(); v = (lambda a, b: lambda f: a(f) and b(f))(a, b)\n        return v\n    def one(self):\n        w = self.take()\n        if w in ('!', 'not'): v = self.one(); return lambda f: not v(f)\n        if w == '(':\n            v = self.either()\n            if self.take() != ')': die('Invalid filter: a closing bracket is missing.')\n            return v\n        if not re.fullmatch(r'[\\w.]+', w): die(f'Invalid filter: \"{w}\" was unexpected.' if w else 'Invalid filter: something is missing at the end.')\n        if w not in KNOWN: die(f'Invalid filter: \"{w}\" is neither a field nor a protocol name.')\n        op = self.peek()\n        if op == '=': die('Invalid filter: use == to compare.')\n        if op not in ('==', '!=', '>', '<', '>=', '<=', 'eq', 'ne', 'gt', 'lt', 'ge', 'le', 'contains', 'matches', '~', 'in'): return lambda f: w in f\n        self.take(); op = {'eq': '==', 'ne': '!=', 'gt': '>', 'lt': '<', 'ge': '>=', 'le': '<=', '~': 'matches'}.get(op, op)\n        if op == 'in':\n            vals = []; self.take()\n            while self.peek() not in ('}', ''):\n                x = self.take()\n                if x != ',': vals.append(x.strip('\"'))\n            self.take(); return lambda f: any(same(x, y) for x in f.get(w, []) for y in vals)\n        y = self.take()\n        if not y: die('Invalid filter: a value is missing at the end.')\n        y = {'true': '1', 'false': '0'}.get(y.lower(), y[1:-1] if y[0] == '\"' else y)\n        if op == '==': return lambda f: any(same(x, y) for x in f.get(w, []))\n        if op == '!=': return lambda f: w in f and not any(same(x, y) for x in f[w])\n        if op == 'contains': return lambda f: any(y in str(x) for x in f.get(w, [])) or (w in ('tcp', 'udp', 'frame', 'http') and w in f and y in f.get('data.text', [''])[0])\n        if op == 'matches': return lambda f: any(re.search(y, str(x), re.I) for x in f.get(w, []))\n        try: lim = float(int(y, 0) if y.startswith('0x') else y)\n        except ValueError: die(f'Invalid filter: \"{y}\" is no number.')\n        return {'>': lambda f: any(float(x) > lim for x in f.get(w, [])), '<': lambda f: any(float(x) < lim for x in f.get(w, [])), '>=': lambda f: any(float(x) >= lim for x in f.get(w, [])), '<=': lambda f: any(float(x) <= lim for x in f.get(w, []))}[op]\nSEL = PK\nfor text in opts('-Y') + opts('-2R'):\n    fl = Filter(text); test = fl.either()\n    if fl.i < len(fl.t): die(f'Invalid filter: \"{fl.peek()}\" was unexpected.')\n    SEL = [p for p in SEL if test(p['f'])]\nif opts('-c'): SEL = SEL[:int(opts('-c')[0])]\ndef conv(kind):\n    rows = {}\n    for p in SEL:\n        f = p['f']\n        if kind != 'ip' and kind not in f or 'ip.src' not in f: continue\n        a, b = (p['src'], p['dst']) if kind == 'ip' else (f'{p[\"src\"]}:{f[kind + \".srcport\"][0]}', f'{p[\"dst\"]}:{f[kind + \".dstport\"][0]}')\n        k = (b, a) if (b, a) in rows else (a, b); r = rows.setdefault(k, [0, 0, p['t'], p['t']]); r[0] += 1; r[1] += f['frame.len'][0]; r[3] = p['t']\n    print(f'{kind.upper()} conversations\\n{\"\":<48}| Frames |  Bytes | Start (s) | Duration')\n    for (a, b), r in sorted(rows.items(), key=lambda x: -x[1][1]): print(f'{a:<21} <-> {b:<22}| {r[0]:>6} | {r[1]:>6} | {r[2]:>9.3f} | {r[3] - r[2]:>8.3f}')\ndef stat(z):\n    w = z.split(',')\n    if w[0] == 'conv' and len(w) > 1 and w[1] in ('ip', 'tcp', 'udp'): conv(w[1])\n    elif w[:2] == ['io', 'phs']:\n        tree = {}\n        for p in SEL:\n            for i in range(len(p['lay'])): r = tree.setdefault(tuple(p['lay'][:i + 1]), [0, 0]); r[0] += 1; r[1] += p['f']['frame.len'][0]\n        print('Protocol Hierarchy Statistics\\n')\n        for k in sorted(tree): print(f'{\"  \" * (len(k) - 1) + k[-1]:<28} frames:{tree[k][0]} bytes:{tree[k][1]}')\n    elif w[0] == 'endpoints':\n        e = {}\n        for p in SEL:\n            if 'ip.src' in p['f']:\n                for x, side in ((p['src'], 0), (p['dst'], 1)): r = e.setdefault(x, [0, 0, 0]); r[0] += 1; r[1 + side] += p['f']['frame.len'][0]\n        print(f'IPv4 endpoints\\n{\"\":<20}| Packets | Tx bytes | Rx bytes')\n        for k, r in sorted(e.items(), key=lambda x: -x[1][1] - x[1][2]): print(f'{k:<20}| {r[0]:>7} | {r[1]:>8} | {r[2]:>8}')\n    elif w[0] == 'follow' and len(w) == 4 and w[3].isdigit():\n        ps = [p for p in PK if p['f'].get('tcp.stream' if w[1] != 'udp' else 'udp.stream') == [int(w[3])]]\n        if not ps: die(f'there is no stream number {w[3]}')\n        c = ps[0]['src']; f = ps[0]['f']; print(f'{\"=\" * 67}\\nFollow: tcp,ascii\\nNode 0: {c}:{f[\"tcp.srcport\"][0]}\\nNode 1: {ps[0][\"dst\"]}:{f[\"tcp.dstport\"][0]}')\n        for p in ps:\n            if p['data'] and 'tcp.analysis.retransmission' not in p['f']: print(''.join(('' if p['src'] == c else '\\t') + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')), end='')\n        print('=' * 67)\n    else: die(f'unknown statistic \"{z}\". Known: io,phs  conv,ip  conv,tcp  conv,udp  endpoints,ip  follow,tcp,ascii,N')\nif opts('-z'):\n    for z in opts('-z'): stat(z)\nelif opts('-T') == ['fields']:\n    fs = opts('-e'); sep = next((x.split('=')[1] for x in opts('-E') if x.startswith('separator=')), '\\t')\n    if not fs: die('\"-T fields\" was specified, but no fields were specified with \"-e\".')\n    for x in fs:\n        if x not in KNOWN and not x.startswith('_ws'): die(f'Some fields aren\\'t valid: {x}')\n    for p in SEL: print(sep.join(','.join(str(v) for v in p['f'].get(x, [])) for x in fs))\nelif '-V' in A:\n    for p in SEL:\n        f = p['f']; print(f'Frame {f[\"frame.number\"][0]}: {f[\"frame.len\"][0]} bytes, {f[\"frame.time_relative\"][0]} s, {f[\"frame.protocols\"][0]}'); seen = set()\n        for l in p['lay']:\n            print({'eth': 'Ethernet II', 'ip': 'Internet Protocol Version 4', 'ipv6': 'Internet Protocol Version 6', 'tcp': 'Transmission Control Protocol', 'udp': 'User Datagram Protocol', 'http': 'Hypertext Transfer Protocol', 'dns': 'Domain Name System', 'arp': 'Address Resolution Protocol', 'tls': 'Transport Layer Security', 'icmp': 'Internet Control Message Protocol'}.get(l, l.upper()))\n            for k, v in f.items():\n                if k.startswith(l + '.') and k not in ('ip.addr', 'tcp.port', 'udp.port', 'eth.addr'): print(f'    {k}: {\", \".join(str(x) for x in v)}')\n        if p['data']: print('Payload\\n' + ''.join('    ' + l + '\\n' for l in p['data'].rstrip('\\n').split('\\n')))\nelse:\n    for p in SEL: print(f'{p[\"f\"][\"frame.number\"][0]:>5} {p[\"f\"][\"frame.time_relative\"][0]:>11} {p[\"src\"]:>15} → {p[\"dst\"]:<15} {p[\"proto\"]:<7} {p[\"f\"][\"frame.len\"][0]:>4} {p[\"info\"]}')\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Eight Groups of Four",
+      "gist": "An address is much longer than before and written in hexadecimal. Two simple rules make it short again, and one of them may be used only once.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Shorten and expand addresses",
+            "Recognise the important kinds",
+            "Explain how a device gets its address without a server",
+            "Close the hole that a forgotten IPv6 leaves"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "IPv4 has about four billion addresses. They ran out years ago. **IPv6** has 340 undecillion, a number with 39 digits. Instead of 32 bits, an address has **128**. It is written in hexadecimal, in eight groups:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "2001:0db8:0040:0001:0000:0000:0000:0025"
+        },
+        {
+          "type": "p",
+          "text": "Nobody wants to type that. Two rules shorten it:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Leading zeros** in a group may go: `0db8` becomes `db8`, `0000` becomes `0`.",
+            "**One** run of zero groups may become `::`, the longest one."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The result is `2001:db8:40:1::25`. The `::` may appear only **once**, otherwise nobody could tell how many groups are missing in which place."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ip6 full 2001:db8:40:1::25\n$ ip6 short 2001:0db8:0000:0000:0000:0000:0000:0001",
+          "caption": "Try both directions"
+        },
+        {
+          "type": "p",
+          "text": "In a web address, an IPv6 address stands in square brackets, so that the port stays clear: `http://[2001:db8:40:1::25]:8080/`."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why is `2001:db8::1::5` not allowed?",
+          "answer": "There are two places with `::`. Nobody can know how many zero groups belong to each of them."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Write `2001:0db8:0000:0000:0000:00ff:0000:0042` as short as possible.",
+          "kind": "answer",
+          "format": "****:***::**:*:**",
+          "xp": 15,
+          "answer": {
+            "mode": "ci",
+            "hashes": [
+              "635cc88daa21152a69d242afcdc75bb440ede859e240c9dc704051635766dfab"
+            ]
+          },
+          "hints": [
+            "The longest run has three zero groups. The single zero group further back stays as 0."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "How many bits does an IPv6 address have?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "87fb9b898504ff0789a5e0668e4ae46a7a3efafd37a8191a57c814c74fc2c8fd",
+              "bba55e2e1a52e9a24e112fd951e7089fc2e373747de3b178723e524a657baaf1"
+            ]
+          },
+          "hints": [
+            "Eight groups of 16."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Which Kind Is It?",
+      "gist": "The first digits tell what an address is for. Every interface has at least one that works only inside its own network, and there is no broadcast any more.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An interface normally has **several** IPv6 addresses at the same time. You recognise them by their beginning:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Begins with",
+            "Name",
+            "Reaches"
+          ],
+          "rows": [
+            [
+              "`2` or `3`",
+              "global unicast",
+              "the whole internet"
+            ],
+            [
+              "`fe80`",
+              "link-local",
+              "only the own network, never beyond a router"
+            ],
+            [
+              "`fc` or `fd`",
+              "unique local",
+              "only inside the company, like 10.x.x.x"
+            ],
+            [
+              "`ff`",
+              "multicast",
+              "a group of devices"
+            ],
+            [
+              "`::1`",
+              "loopback",
+              "the device itself"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "There is **no broadcast**. Messages to everybody go to the group `ff02::1` (all devices) or `ff02::2` (all routers)."
+        },
+        {
+          "type": "p",
+          "text": "Sizes are easy, because every normal network is a **/64**: the first 64 bits name the network, the last 64 bits the device. A company usually gets a /48. That is enough for 65,536 networks."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ip6 type fe80::1\n$ ip6 type fd12:3456:789a::10",
+          "caption": "What is this address for?"
+        },
+        {
+          "type": "p",
+          "text": "NAT isn't needed any more. That also means that every device with a global address can be reached from outside, **unless a firewall prevents it**."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "You see the address `fe80::1c2b:3aff:fe11:2233` on your laptop, but no page opens. Why does this address not help?",
+          "answer": "It works only up to the router. For the internet the laptop needs a global address as well."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "Of which kind is the address `fd42:77::5`?",
+          "kind": "answer",
+          "format": "****** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "74cf3fa04ead6cedd74cc378582d1517a7df1c110938d919c1187e7149dabb7a",
+              "ee91690288085aadae6aeb46c063b32327a3d0fb41d64de47520d895748a10f9",
+              "2bdd23128444d1e1b04afc3caba1a2f4ad0dc378b7f9bc294c5b4ab8d0de7204",
+              "39f9c616c32b3b5fd15473f14840c2b6670e75832e420a7d67bdb7fbaff7320e"
+            ]
+          },
+          "hints": [
+            "It is the counterpart of 10.x.x.x."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which prefix does a normal IPv6 network have?",
+          "kind": "answer",
+          "format": "/**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d3e727d953e72122070ad211f5cde6eb163530a5280ab2a52b13ae585a8446da"
+            ]
+          },
+          "hints": [
+            "Half of the address."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Addresses Without a Server",
+      "gist": "The router announces the network part to everybody, and each device adds the second half itself. Questions about hardware addresses travel in ICMPv6 messages.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "IPv4 devices ask a DHCP server for an address. IPv6 devices usually don't need one. This is called **SLAAC**, and it works in three steps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The device asks all routers: **Router Solicitation**.",
+            "The router answers, and it also announces this regularly to everybody: \"This network is `2001:db8:40:1::/64`, and I am your way out.\"",
+            "The device adds its own 64 bits and checks that nobody else has the address."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "p",
+          "text": "The message in step 2 is a **Router Advertisement**, or **RA** for short."
+        },
+        {
+          "type": "p",
+          "text": "Where do the last 64 bits come from? The old way is called **EUI-64** and builds them from the MAC address: `ff:fe` goes into the middle, and the second digit from the left changes. Your hardware number would then be visible to every website. So modern systems use random numbers and change them daily (**privacy extensions**)."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ip6 eui64 00:16:3e:10:00:25",
+          "caption": "From a MAC address to an interface part"
+        },
+        {
+          "type": "p",
+          "text": "There is no ARP either. **Neighbour Discovery** does its job, with ICMPv6 messages: \"Neighbor Solicitation\" is the question, \"Neighbor Advertisement\" the answer."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Never block all ICMPv6",
+          "text": "Without it, devices find neither neighbours nor routers. IPv6 simply stops working."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "An old laptop appears in three cafés with the same last 64 bits. What does it mean for its owner?",
+          "answer": "Websites can recognise the device in every network. Switch on privacy extensions."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "A server has the MAC address `00:16:3e:4a:0b:c1`. What are the last 64 bits of its address according to EUI-64?",
+          "kind": "answer",
+          "format": "****:****:****:****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "403c454d2602f229b06fc47b6a3243524785c2f124d64442f9d64600bda3e188",
+              "e43d4daead10682a8567e2d76e47c30ff36a717d7077651ddd51d4132b77e5d9",
+              "b32eae803282706122c9d4d44d7ca77145817b110caa26633d9fd70b7059f755"
+            ]
+          },
+          "hints": [
+            "Let `ip6 eui64` do the work."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which message tells a device the network part? (full name or short form)",
+          "kind": "answer",
+          "format": "****** *************",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "96aa61cc6ef83a8124c1adb952c1d47a77b659c6c538ba5156466965f1640446",
+              "c036424524455a91074858dd63122b5d80ab626f3ea878dbbf532e7f5f4166a4"
+            ]
+          },
+          "hints": [
+            "The router advertises itself."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: The Second Router",
+      "gist": "Look at who announces himself as a router. A device believes every one of them, so a single false message can redirect a whole office.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Devices believe **every** Router Advertisement. If somebody plugs in a box that sends them, all PCs take an address from the wrong network and send their traffic to that box. Sometimes it is an attack, sometimes just a phone with a shared connection."
+        },
+        {
+          "type": "p",
+          "text": "`lan6.pcap` holds four minutes from the office. The real router is `fe80::1`, and the real network is `2001:db8:40:1::/64`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ tshark -r lan6.pcap -Y 'icmpv6.type == 134'",
+          "caption": "All announcements of routers"
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Find the second router in `lan6.pcap` with `tshark`",
+          "See with `tshark` what the PC did after the false announcement"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "The announced network is in a field of its own: `-T fields -e ipv6.src -e icmpv6.opt.prefix`",
+          "Look for web requests: `tshark -r lan6.pcap -Y http.request -T fields -e ipv6.src -e http.host -e http.cookie`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which link-local address does the false router have?",
+          "kind": "answer",
+          "format": "****::***:****:****:***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c744e656db5f56c6e8de7aa93399a5899a8faea0b708070ca583edbbea43ad0d"
+            ]
+          },
+          "hints": [
+            "Two different senders announce themselves. One of them is `fe80::1`."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "Which network does it announce? (without the prefix length)",
+          "kind": "answer",
+          "format": "****:***:***:*::",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "93e445bdae11d07f66920160f6c907aa2ad81753ac13049f087d9b47fbb85cc1"
+            ]
+          },
+          "hints": [
+            "The field is called `icmpv6.opt.prefix`."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "The PC then opened an unencrypted page through the false router. Which flag is in its cookie?",
+          "kind": "flag",
+          "format": "THM{***_******_******_***_***_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "d673f2dbb0c0ddf86bae7d481b5757e6b9e444e5be5788335e41146922802010"
+            ]
+          },
+          "hints": [
+            "Look at the request to `news.example`."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "The Forgotten Half",
+      "gist": "A device with both protocols has two front doors. Rules for one of them don't protect the other, so check both, or attackers will.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Most devices run both protocols side by side (**dual stack**) and even prefer IPv6. Many administrators only think of IPv4. That leaves gaps:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The firewall has careful rules for IPv4, and none at all for IPv6.",
+            "The monitoring shows only IPv4 addresses.",
+            "The VPN protects only IPv4, and the rest passes by outside of it."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "On Linux, `iptables` and `ip6tables` are **two separate lists**. This server has both:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat firewall/rules.v4\n$ cat firewall/rules.v6\n$ ss -tln",
+          "caption": "Two front doors"
+        },
+        {
+          "type": "p",
+          "text": "**RA Guard** is the answer to the last task. A switch with this feature lets Router Advertisements through only on the port where the real router is connected."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "\"We don't use IPv6, so we can ignore it.\" What do you answer?",
+          "answer": "Every Windows, macOS and Linux machine has it switched on. In a network without planning, the first attacker who sends an RA becomes the planner."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read both rule files with `cat` and compare them with the output of `ss -tln`"
+        ]
+      },
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does the server do with a packet over IPv6 that no rule mentions? (one word from the file)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ff62bcd14ceacb8a718a0e0acd50b0033b148dd0f25bb2b17384b178a3f41cc6"
+            ]
+          },
+          "hints": [
+            "`-P` sets the policy, the default for everything else."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which listening port should nobody reach from outside, but is open over IPv6?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5f197728cdd4b061eed1dd8247212caf097a7582788343988c8b6c6d2aa38d3c"
+            ]
+          },
+          "hints": [
+            "The rules for IPv4 name two ports. A third program is listening as well."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "Which switch feature drops false Router Advertisements?",
+          "kind": "answer",
+          "format": "** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a3ebc8cabbd3a7efd15c7dde60d3a9e551509993ee69e180a8339bff09131cc8",
+              "27328cae66faefdfb9de88bc147e659fb1a8828c6a349d6e930a007ae930124b"
+            ]
+          },
+          "hints": [
+            "It guards the short form of the message."
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "You can read the new addresses, and you check both front doors from now on.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

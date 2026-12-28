@@ -1,0 +1,583 @@
+{
+  "id": "cce-p3-m2-r1",
+  "code": "CCE 23",
+  "title": "x86-64 Assembly Basics",
+  "subtitle": "Speak to the processor directly",
+  "description": "Learn the few commands that most x86-64 programs are made of, run them step by step in a simulator, and write your first function.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Assembly",
+    "x86-64",
+    "Reverse engineering"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "asm-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to asm-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "asm-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "first.s": "main:\n    mov  rax, 10\n    mov  rbx, 4\n    add  rax, rbx\n    sub  rax, 1\n    imul rax, rax, 3\n    ret\n",
+          "memory.s": ".data\nprices: .quad 12, 7, 30, 5\n.text\nmain:\n    lea  rdi, [rip+prices]        # address of the table\n    mov  rcx, 2                   # index\n    mov  rax, [rdi + rcx*8]       # value number 2\n    add  qword ptr [rdi], 100     # changes the first value\n    lea  rdx, [rdi + rcx*8 + 8]   # only calculates an address\n    ret\n",
+          "mystery.s": "# rdi = a number\nmystery:\n    xor  eax, eax\nnext:\n    test rdi, rdi\n    jz   done\n    mov  rcx, rdi\n    and  rcx, 1\n    add  rax, rcx\n    shr  rdi, 1\n    jmp  next\ndone:\n    ret\n",
+          "max3.s": "# returns the largest of rdi, rsi and rdx in rax\nmax3:\n    mov  rax, rdi\n    # your code here\n    ret\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "x86": "import sys, re\nR = {}; NAME = {}; MEM = {}; LAB = {}; CODE = []; FL = {}; OUT = []\nfor q, d, w, b in [('rax', 'eax', 'ax', 'al'), ('rbx', 'ebx', 'bx', 'bl'), ('rcx', 'ecx', 'cx', 'cl'), ('rdx', 'edx', 'dx', 'dl'), ('rsi', 'esi', 'si', 'sil'), ('rdi', 'edi', 'di', 'dil'), ('rbp', 'ebp', 'bp', 'bpl'), ('rsp', 'esp', 'sp', 'spl')] + [(f'r{i}', f'r{i}d', f'r{i}w', f'r{i}b') for i in range(8, 16)]:\n    NAME[q] = (q, 64); NAME[d] = (q, 32); NAME[w] = (q, 16); NAME[b] = (q, 8); R[q] = 0\nNAME['rip'] = ('rip', 64); R['rip'] = 0\nSIZE = {'byte': 8, 'word': 16, 'dword': 32, 'qword': 64}; END = 0xdeadbeef\nclass Bad(Exception): pass\ndef mask(n): return (1 << n) - 1\ndef sgn(v, n): return v - (1 << n) if v >> (n - 1) & 1 else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-').strip()\n    if len(t) == 3 and t[0] == \"'\" and t[2] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no register, number or label')\n    return -v if s.startswith('-') else v\ndef addr(e):\n    total = 0\n    for sign, part in re.findall(r'([+-]?)([^+-]+)', e.replace(' ', '')):\n        v = 1\n        for x in part.split('*'): v *= R[NAME[x][0]] if x in NAME else num(x)\n        total += -v if sign == '-' else v\n    return total & mask(64)\ndef opnd(s):\n    s = s.strip(); m = re.fullmatch(r'(?:(byte|word|dword|qword)\\s+(?:ptr\\s+)?)?\\[(.+)\\]', s)\n    if m: return ('m', addr(m[2]), SIZE[m[1]] if m[1] else 0)\n    if s in NAME: return ('r', NAME[s][0], NAME[s][1])\n    return ('i', num(s), 0)\ndef get(o, n):\n    k, v, z = o; z = z or n\n    if k == 'i': return v & mask(n)\n    if k == 'r': return R[v] & mask(z)\n    return sum(MEM.get(v + i, 0) << 8 * i for i in range(z // 8))\ndef put(o, x, n):\n    k, v, z = o; z = z or n; x &= mask(z)\n    if k == 'i': raise Bad('the first operand must be a register or memory, not a number')\n    if k == 'r': R[v] = x if z >= 32 else (R[v] & ~mask(z)) | x\n    else:\n        for i in range(z // 8): MEM[v + i] = x >> 8 * i & 255\ndef store(a, x, n=64): put(('m', a, n), x, n)\ndef load(a, n=64): return get(('m', a, n), n)\ndef fl(r, n, c=0, o=0):\n    r &= mask(n); FL.update(z=int(r == 0), s=r >> (n - 1), c=int(c), o=int(o)); return r\ndef cond(c):\n    z, s, k, o = FL['z'], FL['s'], FL['c'], FL['o']; t = {'e': z, 'z': z, 'l': s != o, 'nge': s != o, 'le': z or s != o, 'ng': z or s != o, 'b': k, 'c': k, 'be': k or z, 's': s, 'o': o, 'g': not (z or s != o), 'ge': s == o, 'a': not (k or z), 'ae': not k}\n    if c in t: return bool(t[c])\n    if c[:1] == 'n' and c[1:] in t: return not t[c[1:]]\n    raise Bad(f'unknown condition \"{c}\"')\ndef text_at(a):\n    s = ''\n    while MEM.get(a, 0): s += chr(MEM[a]); a += 1\n    return s\ndef assemble(src):\n    for d in (MEM, LAB): d.clear()\n    CODE.clear(); OUT.clear(); FL.update(z=0, s=0, c=0, o=0); data = 0x404000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:;|#|//).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|word|long|int|quad|zero|space|skip)\\s+(.*)', line)\n        if m:\n            for l in pend: LAB[l] = data\n            pend = []; kind, rest = m[1], m[2]\n            if kind in ('asciz', 'string', 'ascii'):\n                s = re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n').replace('\\\\t', '\\t').replace('\\\\0', '\\0') + ('' if kind == 'ascii' else '\\0')\n                for ch in s: MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space', 'skip'): data += num(rest)\n            else:\n                z = {'byte': 1, 'word': 2, 'long': 4, 'int': 4, 'quad': 8}[kind]\n                for x in re.sub(r'[;#].*', '', rest).split(','):\n                    v = num(x); data += z\n                    for i in range(z): MEM[data - z + i] = v >> 8 * i & 255\n            continue\n        if line.startswith('.') or re.match(r'(global|section|extern)\\b', line): continue\n        for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); args = [a.strip() for a in re.split(r',(?![^\\[]*\\])', rest)] if rest.strip() else []\n        CODE.append((op.lower(), [a if \"'\" in a else a.lower() if a.lower() in NAME or '[' in a and not any(l in a for l in ()) else a for a in args], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\ndef step(op, a, pc):\n    nxt = pc + 4\n    if op in ('nop', 'endbr64'): return nxt\n    if op == 'ret': t = load(R['rsp']); R['rsp'] += 8; return t\n    if op == 'leave': R['rsp'] = R['rbp']; R['rbp'] = load(R['rsp']); R['rsp'] += 8; return nxt\n    if op in ('cqo', 'cdq'): n = 64 if op == 'cqo' else 32; put(('r', 'rdx', n), mask(n) if R['rax'] >> (n - 1) & 1 else 0, n); return nxt\n    if op == 'syscall':\n        if R['rax'] == 1: OUT.append(''.join(chr(MEM.get(R['rsi'] + i, 0)) for i in range(R['rdx']))); R['rax'] = R['rdx']; return nxt\n        if R['rax'] == 60: return END\n        raise Bad(f'system call {R[\"rax\"]} is not part of this simulator (1 = write, 60 = exit)')\n    if op == 'call' and a[0] in ('puts', 'print_str', 'print_int') and a[0] not in LAB:\n        OUT.append(str(sgn(R['rdi'], 64)) + '\\n' if a[0] == 'print_int' else text_at(R['rdi']) + ('\\n' if a[0] == 'puts' else '')); return nxt\n    if op == 'jmp' or op == 'call':\n        t = get(opnd(a[0]), 64)\n        if op == 'call': R['rsp'] -= 8; store(R['rsp'], nxt)\n        return t\n    if op[0] == 'j': return num(a[0]) if cond(op[1:]) else nxt\n    o = [opnd(x) for x in a]; sizes = [x[2] for x in o if x[2]]\n    if op == 'push': R['rsp'] = (R['rsp'] - 8) & mask(64); store(R['rsp'], get(o[0], 64) if o[0][0] != 'i' else o[0][1]); return nxt\n    if op == 'pop': put(o[0], load(R['rsp']), 64); R['rsp'] += 8; return nxt\n    if not sizes: raise Bad('how many bytes? Write byte ptr, dword ptr or qword ptr before the [ ]')\n    n = sizes[0]; x = get(o[0], n)\n    if op in ('mov', 'movabs'):\n        if len(o) == 2 and o[0][0] == 'm' and o[1][0] == 'm': raise Bad('mov can not copy from memory to memory. Go through a register')\n        put(o[0], get(o[1], n), n)\n    elif op == 'lea': put(o[0], o[1][1], n)\n    elif op == 'movzx': put(o[0], get(o[1], o[1][2]), n)\n    elif op in ('movsx', 'movsxd'): put(o[0], sgn(get(o[1], o[1][2]), o[1][2]), n)\n    elif op in ('add', 'sub', 'cmp'):\n        y = get(o[1], n); r = x + y if op == 'add' else x - y; s = sgn(x, n) + sgn(y, n) if op == 'add' else sgn(x, n) - sgn(y, n)\n        r2 = fl(r, n, r < 0 or r > mask(n), s != sgn(r & mask(n), n))\n        if op != 'cmp': put(o[0], r2, n)\n    elif op in ('and', 'or', 'xor', 'test'):\n        y = get(o[1], n); r = fl(x | y if op == 'or' else x ^ y if op == 'xor' else x & y, n)\n        if op != 'test': put(o[0], r, n)\n    elif op in ('inc', 'dec'): c = FL['c']; r = x + 1 if op == 'inc' else x - 1; put(o[0], fl(r, n, c, sgn(x, n) + (1 if op == 'inc' else -1) != sgn(r & mask(n), n)), n)\n    elif op == 'neg': put(o[0], fl(-x, n, x != 0), n)\n    elif op == 'not': put(o[0], ~x, n)\n    elif op == 'imul' and len(o) > 1: put(o[0], fl(sgn(get(o[-2], n), n) * sgn(get(o[-1], n), n), n), n)\n    elif op in ('mul', 'imul'): v = (R['rax'] & mask(n)) * x if op == 'mul' else sgn(R['rax'] & mask(n), n) * sgn(x, n); put(('r', 'rax', n), v, n); put(('r', 'rdx', n), v >> n, n)\n    elif op in ('div', 'idiv'):\n        if x == 0: raise Bad('division by zero: the processor stops the program here')\n        v = (R['rdx'] & mask(n)) << n | R['rax'] & mask(n)\n        if op == 'idiv': v = sgn(v, 2 * n); d = sgn(x, n); q_ = abs(v) // abs(d) * (1 if (v < 0) == (d < 0) else -1); r = v - q_ * d\n        else: q_ = v // x; r = v % x\n        put(('r', 'rax', n), q_, n); put(('r', 'rdx', n), r, n)\n    elif op in ('shl', 'sal', 'shr', 'sar'):\n        k = get(o[1], 8) & (63 if n == 64 else 31) if len(o) > 1 else 1; r = x << k if op in ('shl', 'sal') else x >> k if op == 'shr' else sgn(x, n) >> k\n        put(o[0], fl(r, n, k and (x << k >> n & 1 if op in ('shl', 'sal') else x >> (k - 1) & 1)), n)\n    elif op.startswith('set'): put(o[0], int(cond(op[3:])), 8)\n    elif op.startswith('cmov'): put(o[0], get(o[1], n) if cond(op[4:]) else x, n)\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt\ndef run(src, regs=(), trace=0, limit=20000, entry=None, stop=None):\n    \"\"\"Runs a program and returns the number of instructions.\"\"\"\n    for r in R: R[r] = 0\n    assemble(src); R['rsp'] = 0x7fffffffe000; R['rsp'] -= 8; store(R['rsp'], END)\n    for r, v in dict(regs).items(): R[NAME[r][0]] = v & mask(64)\n    pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x401000); n = 0\n    while pc != END:\n        i = (pc - 0x401000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code (crash: segmentation fault)')\n        op, a, no, line = CODE[i]\n        if stop == n: return n\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = dict(R)\n        try: pc = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        n += 1\n        if trace: print(f'{n:>4}  {line:<30} ' + '  '.join(f'{r}={R[r]:#x}' for r in R if R[r] != before[r] and r != 'rip'))\n    return n\ndef main():\n    args = sys.argv[1:]; files = [a for a in args if not a.startswith('-') and '=' not in a]; regs = {}\n    if not files: print('usage: x86 FILE.s [rdi=5 rsi=0x10 ...] [--trace] [--regs] [--stop N] [--stack N]'); sys.exit(1)\n    opt = lambda k, d=None: int(args[args.index(k) + 1]) if k in args and args.index(k) + 1 < len(args) and args[args.index(k) + 1].isdigit() else d\n    files = [f for f in files if not f.isdigit()]\n    try:\n        src = open(files[0]).read()\n        for a in args:\n            if '=' in a:\n                k, v = a.split('=', 1)\n                if k not in NAME: raise Bad(f'there is no register \"{k}\"')\n                regs[k] = int(v, 0)\n        n = run(src, regs, '--trace' in args, stop=opt('--stop'))\n    except OSError: print(f'x86: {files[0]}: No such file or directory'); sys.exit(1)\n    except ValueError: print('x86: give registers a number, for example rdi=5'); sys.exit(1)\n    except Bad as e: print(''.join(OUT), end=''); print(f'x86: {e}'); sys.exit(1)\n    print(''.join(OUT), end='' if ''.join(OUT).endswith('\\n') or not OUT else '\\n')\n    if '--regs' in args or opt('--stop') is not None:\n        for i in range(0, 16, 2): print('   '.join(f'{r:<4}{R[r]:#018x}' for r in list(R)[i:i + 2]))\n    if '--stack' in args:\n        for i in range(opt('--stack', 4)): print(f'{R[\"rsp\"] + 8 * i:#x}  {load(R[\"rsp\"] + 8 * i):#018x}' + ('   <- rsp' if i == 0 else '   <- rbp' if R['rsp'] + 8 * i == R['rbp'] else ''))\n    print(f'rax = {sgn(R[\"rax\"], 64)} ({R[\"rax\"]:#x})   {n} instructions')\nmain()\n",
+      "check": "import sys, re\nR = {}; NAME = {}; MEM = {}; LAB = {}; CODE = []; FL = {}; OUT = []\nfor q, d, w, b in [('rax', 'eax', 'ax', 'al'), ('rbx', 'ebx', 'bx', 'bl'), ('rcx', 'ecx', 'cx', 'cl'), ('rdx', 'edx', 'dx', 'dl'), ('rsi', 'esi', 'si', 'sil'), ('rdi', 'edi', 'di', 'dil'), ('rbp', 'ebp', 'bp', 'bpl'), ('rsp', 'esp', 'sp', 'spl')] + [(f'r{i}', f'r{i}d', f'r{i}w', f'r{i}b') for i in range(8, 16)]:\n    NAME[q] = (q, 64); NAME[d] = (q, 32); NAME[w] = (q, 16); NAME[b] = (q, 8); R[q] = 0\nNAME['rip'] = ('rip', 64); R['rip'] = 0\nSIZE = {'byte': 8, 'word': 16, 'dword': 32, 'qword': 64}; END = 0xdeadbeef\nclass Bad(Exception): pass\ndef mask(n): return (1 << n) - 1\ndef sgn(v, n): return v - (1 << n) if v >> (n - 1) & 1 else v\ndef num(s):\n    s = s.strip(); t = s.lstrip('+-').strip()\n    if len(t) == 3 and t[0] == \"'\" and t[2] == \"'\": v = ord(t[1])\n    elif re.fullmatch(r'0x[0-9a-fA-F]+', t): v = int(t, 16)\n    elif re.fullmatch(r'\\d+', t): v = int(t)\n    elif t in LAB: v = LAB[t]\n    else: raise Bad(f'what is \"{s}\"? It is no register, number or label')\n    return -v if s.startswith('-') else v\ndef addr(e):\n    total = 0\n    for sign, part in re.findall(r'([+-]?)([^+-]+)', e.replace(' ', '')):\n        v = 1\n        for x in part.split('*'): v *= R[NAME[x][0]] if x in NAME else num(x)\n        total += -v if sign == '-' else v\n    return total & mask(64)\ndef opnd(s):\n    s = s.strip(); m = re.fullmatch(r'(?:(byte|word|dword|qword)\\s+(?:ptr\\s+)?)?\\[(.+)\\]', s)\n    if m: return ('m', addr(m[2]), SIZE[m[1]] if m[1] else 0)\n    if s in NAME: return ('r', NAME[s][0], NAME[s][1])\n    return ('i', num(s), 0)\ndef get(o, n):\n    k, v, z = o; z = z or n\n    if k == 'i': return v & mask(n)\n    if k == 'r': return R[v] & mask(z)\n    return sum(MEM.get(v + i, 0) << 8 * i for i in range(z // 8))\ndef put(o, x, n):\n    k, v, z = o; z = z or n; x &= mask(z)\n    if k == 'i': raise Bad('the first operand must be a register or memory, not a number')\n    if k == 'r': R[v] = x if z >= 32 else (R[v] & ~mask(z)) | x\n    else:\n        for i in range(z // 8): MEM[v + i] = x >> 8 * i & 255\ndef store(a, x, n=64): put(('m', a, n), x, n)\ndef load(a, n=64): return get(('m', a, n), n)\ndef fl(r, n, c=0, o=0):\n    r &= mask(n); FL.update(z=int(r == 0), s=r >> (n - 1), c=int(c), o=int(o)); return r\ndef cond(c):\n    z, s, k, o = FL['z'], FL['s'], FL['c'], FL['o']; t = {'e': z, 'z': z, 'l': s != o, 'nge': s != o, 'le': z or s != o, 'ng': z or s != o, 'b': k, 'c': k, 'be': k or z, 's': s, 'o': o, 'g': not (z or s != o), 'ge': s == o, 'a': not (k or z), 'ae': not k}\n    if c in t: return bool(t[c])\n    if c[:1] == 'n' and c[1:] in t: return not t[c[1:]]\n    raise Bad(f'unknown condition \"{c}\"')\ndef text_at(a):\n    s = ''\n    while MEM.get(a, 0): s += chr(MEM[a]); a += 1\n    return s\ndef assemble(src):\n    for d in (MEM, LAB): d.clear()\n    CODE.clear(); OUT.clear(); FL.update(z=0, s=0, c=0, o=0); data = 0x404000; pend = []\n    for no, raw in enumerate(src.split('\\n'), 1):\n        line = re.sub(r'(?:;|#|//).*', '', raw).strip() if '\"' not in raw else raw.strip()\n        m = re.match(r'([.\\w$]+):\\s*', line)\n        while m: pend.append(m[1]); line = line[m.end():]; m = re.match(r'([.\\w$]+):\\s*', line)\n        if not line: continue\n        m = re.match(r'\\.(asciz|string|ascii|byte|word|long|int|quad|zero|space|skip)\\s+(.*)', line)\n        if m:\n            for l in pend: LAB[l] = data\n            pend = []; kind, rest = m[1], m[2]\n            if kind in ('asciz', 'string', 'ascii'):\n                s = re.search(r'\"((?:[^\"\\\\]|\\\\.)*)\"', rest)[1].replace('\\\\n', '\\n').replace('\\\\t', '\\t').replace('\\\\0', '\\0') + ('' if kind == 'ascii' else '\\0')\n                for ch in s: MEM[data] = ord(ch); data += 1\n            elif kind in ('zero', 'space', 'skip'): data += num(rest)\n            else:\n                z = {'byte': 1, 'word': 2, 'long': 4, 'int': 4, 'quad': 8}[kind]\n                for x in re.sub(r'[;#].*', '', rest).split(','):\n                    v = num(x); data += z\n                    for i in range(z): MEM[data - z + i] = v >> 8 * i & 255\n            continue\n        if line.startswith('.') or re.match(r'(global|section|extern)\\b', line): continue\n        for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\n        pend = []; op, _, rest = line.partition(' '); args = [a.strip() for a in re.split(r',(?![^\\[]*\\])', rest)] if rest.strip() else []\n        CODE.append((op.lower(), [a if \"'\" in a else a.lower() if a.lower() in NAME or '[' in a and not any(l in a for l in ()) else a for a in args], no, re.sub(r'\\s+', ' ', line)))\n    for l in pend: LAB[l] = 0x401000 + 4 * len(CODE)\ndef step(op, a, pc):\n    nxt = pc + 4\n    if op in ('nop', 'endbr64'): return nxt\n    if op == 'ret': t = load(R['rsp']); R['rsp'] += 8; return t\n    if op == 'leave': R['rsp'] = R['rbp']; R['rbp'] = load(R['rsp']); R['rsp'] += 8; return nxt\n    if op in ('cqo', 'cdq'): n = 64 if op == 'cqo' else 32; put(('r', 'rdx', n), mask(n) if R['rax'] >> (n - 1) & 1 else 0, n); return nxt\n    if op == 'syscall':\n        if R['rax'] == 1: OUT.append(''.join(chr(MEM.get(R['rsi'] + i, 0)) for i in range(R['rdx']))); R['rax'] = R['rdx']; return nxt\n        if R['rax'] == 60: return END\n        raise Bad(f'system call {R[\"rax\"]} is not part of this simulator (1 = write, 60 = exit)')\n    if op == 'call' and a[0] in ('puts', 'print_str', 'print_int') and a[0] not in LAB:\n        OUT.append(str(sgn(R['rdi'], 64)) + '\\n' if a[0] == 'print_int' else text_at(R['rdi']) + ('\\n' if a[0] == 'puts' else '')); return nxt\n    if op == 'jmp' or op == 'call':\n        t = get(opnd(a[0]), 64)\n        if op == 'call': R['rsp'] -= 8; store(R['rsp'], nxt)\n        return t\n    if op[0] == 'j': return num(a[0]) if cond(op[1:]) else nxt\n    o = [opnd(x) for x in a]; sizes = [x[2] for x in o if x[2]]\n    if op == 'push': R['rsp'] = (R['rsp'] - 8) & mask(64); store(R['rsp'], get(o[0], 64) if o[0][0] != 'i' else o[0][1]); return nxt\n    if op == 'pop': put(o[0], load(R['rsp']), 64); R['rsp'] += 8; return nxt\n    if not sizes: raise Bad('how many bytes? Write byte ptr, dword ptr or qword ptr before the [ ]')\n    n = sizes[0]; x = get(o[0], n)\n    if op in ('mov', 'movabs'):\n        if len(o) == 2 and o[0][0] == 'm' and o[1][0] == 'm': raise Bad('mov can not copy from memory to memory. Go through a register')\n        put(o[0], get(o[1], n), n)\n    elif op == 'lea': put(o[0], o[1][1], n)\n    elif op == 'movzx': put(o[0], get(o[1], o[1][2]), n)\n    elif op in ('movsx', 'movsxd'): put(o[0], sgn(get(o[1], o[1][2]), o[1][2]), n)\n    elif op in ('add', 'sub', 'cmp'):\n        y = get(o[1], n); r = x + y if op == 'add' else x - y; s = sgn(x, n) + sgn(y, n) if op == 'add' else sgn(x, n) - sgn(y, n)\n        r2 = fl(r, n, r < 0 or r > mask(n), s != sgn(r & mask(n), n))\n        if op != 'cmp': put(o[0], r2, n)\n    elif op in ('and', 'or', 'xor', 'test'):\n        y = get(o[1], n); r = fl(x | y if op == 'or' else x ^ y if op == 'xor' else x & y, n)\n        if op != 'test': put(o[0], r, n)\n    elif op in ('inc', 'dec'): c = FL['c']; r = x + 1 if op == 'inc' else x - 1; put(o[0], fl(r, n, c, sgn(x, n) + (1 if op == 'inc' else -1) != sgn(r & mask(n), n)), n)\n    elif op == 'neg': put(o[0], fl(-x, n, x != 0), n)\n    elif op == 'not': put(o[0], ~x, n)\n    elif op == 'imul' and len(o) > 1: put(o[0], fl(sgn(get(o[-2], n), n) * sgn(get(o[-1], n), n), n), n)\n    elif op in ('mul', 'imul'): v = (R['rax'] & mask(n)) * x if op == 'mul' else sgn(R['rax'] & mask(n), n) * sgn(x, n); put(('r', 'rax', n), v, n); put(('r', 'rdx', n), v >> n, n)\n    elif op in ('div', 'idiv'):\n        if x == 0: raise Bad('division by zero: the processor stops the program here')\n        v = (R['rdx'] & mask(n)) << n | R['rax'] & mask(n)\n        if op == 'idiv': v = sgn(v, 2 * n); d = sgn(x, n); q_ = abs(v) // abs(d) * (1 if (v < 0) == (d < 0) else -1); r = v - q_ * d\n        else: q_ = v // x; r = v % x\n        put(('r', 'rax', n), q_, n); put(('r', 'rdx', n), r, n)\n    elif op in ('shl', 'sal', 'shr', 'sar'):\n        k = get(o[1], 8) & (63 if n == 64 else 31) if len(o) > 1 else 1; r = x << k if op in ('shl', 'sal') else x >> k if op == 'shr' else sgn(x, n) >> k\n        put(o[0], fl(r, n, k and (x << k >> n & 1 if op in ('shl', 'sal') else x >> (k - 1) & 1)), n)\n    elif op.startswith('set'): put(o[0], int(cond(op[3:])), 8)\n    elif op.startswith('cmov'): put(o[0], get(o[1], n) if cond(op[4:]) else x, n)\n    else: raise Bad(f'\"{op}\" is not part of this simulator')\n    return nxt\ndef run(src, regs=(), trace=0, limit=20000, entry=None, stop=None):\n    \"\"\"Runs a program and returns the number of instructions.\"\"\"\n    for r in R: R[r] = 0\n    assemble(src); R['rsp'] = 0x7fffffffe000; R['rsp'] -= 8; store(R['rsp'], END)\n    for r, v in dict(regs).items(): R[NAME[r][0]] = v & mask(64)\n    pc = LAB.get(entry or next((l for l in ('_start', 'main') if l in LAB), ''), 0x401000); n = 0\n    while pc != END:\n        i = (pc - 0x401000) // 4\n        if not 0 <= i < len(CODE): raise Bad('the program ran past its last line. Is a ret or an exit missing?' if i == len(CODE) else f'jumped to {pc:#x}, where there is no code (crash: segmentation fault)')\n        op, a, no, line = CODE[i]\n        if stop == n: return n\n        if n >= limit: raise Bad(f'stopped after {limit} instructions. An endless loop?')\n        before = dict(R)\n        try: pc = step(op, a, pc)\n        except Bad as e: raise Bad(f'line {no}: {line}\\n  {e}')\n        except (IndexError, KeyError, ValueError, TypeError): raise Bad(f'line {no}: {line}\\n  I can not read this instruction')\n        n += 1\n        if trace: print(f'{n:>4}  {line:<30} ' + '  '.join(f'{r}={R[r]:#x}' for r in R if R[r] != before[r] and r != 'rip'))\n    return n\n\ndef judge():\n    if len(sys.argv) < 2: print('usage: check FILE.s'); return\n    try: src = open(sys.argv[1]).read()\n    except OSError: print(f'{sys.argv[1]}: No such file or directory'); return\n    why = ''\n    for regs, want in [({'rdi': 3, 'rsi': 9, 'rdx': 5}, 9), ({'rdi': 8, 'rsi': 2, 'rdx': 1}, 8), ({'rdi': 1, 'rsi': 2, 'rdx': 70}, 70), ({'rdi': -5, 'rsi': -2, 'rdx': -9}, -2)]:\n        shown = ', '.join(f'{k} = {v}' for k, v in regs.items() if not isinstance(v, list))\n        try: n = run(src, regs, entry='max3' if 'max3' in src else None)\n        except Bad as e: print(e); return\n        got = sgn(R[\"rax\"], 64)\n        if got != want: print(f'{shown}: expected {want}, but your code gives {got}'); return\n        print(f'{shown}: {got}  ok')\n\n    if why: print(why); return\n    print('All tests passed. THM{cmp_jump_done}')\njudge()\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Registers",
+      "gist": "Registers are the processor's own tiny store. Each has a name for the whole and for its lower parts, and most commands put their result into the operand on the left.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Move and calculate with registers",
+            "Read and write memory",
+            "Turn conditions into jumps",
+            "Write and test a function"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Assembly** is machine code in readable form: one line, one command. Compilers translate C into it, and disassemblers turn finished programs back into it."
+        },
+        {
+          "type": "p",
+          "text": "You don't need all of the thousand and more x86 commands. About twenty cover most of what you will ever read."
+        },
+        {
+          "type": "p",
+          "text": "The processor calculates in **registers**. There are 16 for general use, each 64 bits wide. The lower part has its own names:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "64 bits",
+            "32 bits",
+            "16 bits",
+            "8 bits"
+          ],
+          "rows": [
+            [
+              "rax",
+              "eax",
+              "ax",
+              "al"
+            ],
+            [
+              "rbx",
+              "ebx",
+              "bx",
+              "bl"
+            ],
+            [
+              "rdi",
+              "edi",
+              "di",
+              "dil"
+            ],
+            [
+              "r8",
+              "r8d",
+              "r8w",
+              "r8b"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`rsp` points to the stack. The others are `rcx`, `rdx`, `rsi`, `rbp` and `r9` to `r15`."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ x86 first.s --trace"
+        },
+        {
+          "type": "p",
+          "text": "`mov` copies, `add` and `sub` calculate. **The target is on the left**: `add rax, rbx` means rax = rax + rbx. This is the Intel way of writing. The other one, AT&T, has the target on the right and `%` before each register."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "A trap",
+          "text": "Writing to a 32-bit part clears the upper half of the register. Writing to the 16- or 8-bit part leaves the rest alone."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "`mov rax, 5`, then `mov rbx, rax`. What is in rax?",
+          "answer": "Still 5. `mov` copies, it doesn't move."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "What is the name of the lowest 8 bits of rax?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "41f7d119a1506e9fb9941265b7c22078fb15bb133f9a5618f87cf7ca4e678133"
+            ]
+          },
+          "hints": [
+            "Last column, first row."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "rax holds 0x1111222233334444. Then the program runs `mov eax, 7`. What is in rax?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "05b9ef1d1693bc2436e836805d1a6b08ff54e7966649e9382e90c096b8034731",
+              "243a36dd15c9efa2cafdf24b23a8b2f86840b5be9fb490fb5839b28ea24e33d9"
+            ]
+          },
+          "hints": [
+            "Read the trap once more."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Memory",
+      "gist": "Square brackets mean \"the value at this address\". The address can be put together from a base, an index with a factor and a fixed distance.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Square brackets mean: the content **at** this address."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Command",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`mov rax, rdi`",
+              "copy the register"
+            ],
+            [
+              "`mov rax, [rdi]`",
+              "load 8 bytes from the address in rdi"
+            ],
+            [
+              "`mov [rdi], rax`",
+              "store rax there"
+            ],
+            [
+              "`mov byte ptr [rdi], 65`",
+              "store one single byte"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The address may be a small calculation: `[base + index*scale + distance]`, with a scale of 1, 2, 4 or 8. That fits arrays perfectly: `[rdi + rcx*8]` is element number rcx in a table of 8-byte values."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat memory.s\n$ x86 memory.s --trace"
+        },
+        {
+          "type": "p",
+          "text": "`lea` (load effective address) looks like a load, but it only **calculates** the address and never touches memory. Compilers like it for quick arithmetic: `lea rax, [rdi + rdi*4]` is rax = rdi × 5."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "What is the difference between `mov rax, [rdi+8]` and `lea rax, [rdi+8]`?",
+          "answer": "The first loads the value at that address, the second just puts rdi + 8 into rax."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "rdi = 0x1000 and rcx = 3. Which address does `[rdi + rcx*8 + 16]` mean? (hexadecimal)",
+          "kind": "answer",
+          "format": "******",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9db0683117e3b3a6d138f97d02da6f76bd647ad41f6b4b75de0e89ca5dc26d26",
+              "3258e7cb6d8cad0b4410c8d3b80440d64375296794b8bfbe45e430c6ddc46da8",
+              "4ef67e8394e19f3683487d8b320afcf1ea23053c092d49321b03ec09a2eca71d"
+            ]
+          },
+          "hints": [
+            "3 × 8 is 24, plus 16 is 40. In hexadecimal that is 0x28."
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Which command calculates an address without accessing memory?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "01901be711e968bdbc97a13bce2a7b97db084c8c2e6a4938291217510665df96"
+            ]
+          },
+          "hints": [
+            "Three letters: \"load effective address\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Decisions",
+      "gist": "A comparison only sets a few flags. The jump after it reads them. There are different jumps for numbers with and without a sign.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The processor has no `if`. It has two steps instead. A comparison sets **flags**, and a conditional jump reads them."
+        },
+        {
+          "type": "p",
+          "text": "`cmp a, b` calculates a − b, throws the result away and keeps the flags:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**ZF** (zero flag): the result was 0, so both were equal,",
+            "**SF** (sign flag): the result was negative,",
+            "**CF** (carry flag): there was a borrow, for numbers without a sign."
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Jump",
+            "Signed",
+            "Unsigned"
+          ],
+          "rows": [
+            [
+              "equal, not equal",
+              "`je`, `jne`",
+              "`je`, `jne`"
+            ],
+            [
+              "less, less or equal",
+              "`jl`, `jle`",
+              "`jb`, `jbe`"
+            ],
+            [
+              "greater, greater or equal",
+              "`jg`, `jge`",
+              "`ja`, `jae`"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`test rax, rax` followed by `jz` asks: is rax zero? You will see it everywhere."
+        },
+        {
+          "type": "p",
+          "text": "Here is an `if` as a compiler writes it:"
+        },
+        {
+          "type": "code",
+          "lang": "asm",
+          "code": "    cmp  rdi, 10\n    jle  no          ; the opposite condition jumps over the block\n    mov  rax, 1\n    jmp  end\nno:\n    mov  rax, 0\nend:",
+          "caption": "if (rdi > 10) rax = 1; else rax = 0;"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "`jl` and `jb` differ by one letter and one idea: is there a sign? If a length is checked with the signed jump, −1 is \"less than 100\" and passes. Used as an unsigned length later, it is gigantic. Mixing the two has caused many security holes."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "After `cmp rax, rbx` the zero flag is set. What do you know?",
+          "answer": "rax and rbx are equal."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "Which conditional jump means \"less than\" for signed numbers?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0ef8ff2c7ffe68b7dbdfe0d0c5580cc36938c5543c04b5fb6742511d81138282",
+              "792be2f9651e118c9c67f888c3e2e3ae1785b29a35044af2726e1203371dd54c"
+            ]
+          },
+          "hints": [
+            "Second row, second column."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "Which flag is set when both values of a comparison are equal? (two letters)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "518c48c5d310da6da6a950c306fe22c5dbd2380e7b380474c67821caa0c5e4b3",
+              "256672898afabe75aa090006a0d3cd4a408f36c05c6d74a7fd9d2b926cc2aea5"
+            ]
+          },
+          "hints": [
+            "The difference is 0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Read One, Write One",
+      "gist": "Run the unknown function with different numbers until you see the pattern. Then write a function that keeps the larger value after each comparison.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`mystery.s` takes a number in `rdi` and returns one in `rax`. Read it, and try it with different values:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ cat mystery.s\n$ x86 mystery.s rdi=8\n$ x86 mystery.s rdi=7"
+        },
+        {
+          "type": "p",
+          "text": "Then write your own function. `max3.s` should return the largest of `rdi`, `rsi` and `rdx`. `check` tests it with several inputs, also negative ones."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Test `mystery.s` with `x86`",
+          "Finish `max3.s` with `nano` and test it with `check`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "`--trace` shows what mystery does with each bit of the number.",
+          "For max3: compare rsi with rax. If it isn't larger, jump over the next command. If it is, copy it to rax. Then the same with rdx.",
+          "Each label needs its own name and a colon."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "What does `mystery.s` return for rdi=1000?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "0c9eea7c3f6aca59f0fda23cb484de0987511bc688c6568fcdd037bf1d40185c"
+            ]
+          },
+          "hints": [
+            "Give the value on the command line."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What does it count? The … in the number",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "9cdad498286293413463e8079247680891235a05e4aca9a8669b467715aae66d",
+              "466a9e28d56bc7f4970ecfdbe36e63926f8575af820e7bb742d5915c60125c3d",
+              "0322d661cb404f19fbfe8b6c41c66cc4a0f6d7080d443edc1b07212858206f38",
+              "2843136ce90902bb2195bea7f898ff4d55fe73f481cb3ac2270e71edb39e35a2",
+              "74352f93d50d0432c48a2b0b9a3ec23d5ab8d39f547bcdab6d0c948bc4516aa9",
+              "daeea2120d34d723a6809dfd455261ed4b8a23798016ce791ce4534ddd1e7fe3",
+              "925b808a6e91926cab2b63dd05ab1daf7e22df735da19a9ce0012b7d17f4a555",
+              "be4688f52ae26a619b0fbba71dad154a5178f326f72ef4ec8d731a0c74f15ca5",
+              "9676d1ed898b63f1b61fadc20cd217b62a90602d3b7b0ff33dd2e1cd7b2963c2"
+            ]
+          },
+          "hints": [
+            "Write 7, 8 and 1000 in binary."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What flag does `check max3.s` print?",
+          "kind": "flag",
+          "format": "THM{***_****_****}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "afe309d2f730b85badd55b1d54175a7bf5c879b713910afd12c6f33d29f82f89"
+            ]
+          },
+          "hints": [
+            "You need `cmp`, a signed jump and `mov`, twice.",
+            "`jle` jumps over the `mov` if the new value isn't larger."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Reading Compiler Style",
+      "gist": "Compilers have favourite tricks: clearing with an exclusive or, testing against itself, multiplying by adding up addresses. Learn to recognise them as fixed phrases.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You will read far more assembly than you write. Compilers use certain phrases again and again:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "You see",
+            "It means"
+          ],
+          "rows": [
+            [
+              "`xor eax, eax`",
+              "rax = 0, in only two bytes"
+            ],
+            [
+              "`test rax, rax`",
+              "is rax zero (or negative)?"
+            ],
+            [
+              "`lea rax, [rdi+rdi*2]`",
+              "rax = rdi × 3"
+            ],
+            [
+              "`shl rax, 4`",
+              "rax × 16"
+            ],
+            [
+              "`movzx eax, byte ptr [rdi]`",
+              "load one byte, fill up with zeros"
+            ],
+            [
+              "`movsx`",
+              "the same, but keep the sign"
+            ],
+            [
+              "`cmovg rax, rdi`",
+              "copy only if \"greater\". No jump needed"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Reading strategy: first find the **calls** and the **strings**, then the **loops** (jumps upwards), then the comparisons with constants. Leave the details for last."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why do compilers like `cmov` instead of a jump?",
+          "answer": "A wrong guess at a jump costs 10 to 20 cycles. With `cmov` there is nothing to guess."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "Two other dialects run most of the devices around you."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "What does `xor eax, eax` leave in rax?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "39df0db1c19897aab57feaeaad6d7a0362ac10331459f35e0a0065a935761d31",
+              "ad9b29c36ed4dae3288118e28063b221f281d8ccb78a624b865bcb3c8d847e3b"
+            ]
+          },
+          "hints": [
+            "Anything combined with itself by exclusive or."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "rdi holds 5. What is in rax after `lea rax, [rdi+rdi*8]`?",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a51091a5c9c4d772031f0e9ce68ba3e767f3cb6c929e6afa3df336af82b92fc6"
+            ]
+          },
+          "hints": [
+            "5 + 5 × 8"
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I wrote a function in assembly, and it passed all tests.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,33 +1,18 @@
-// App-wide state: the database handle, the learner, daily moves, streak, XP, license, navigation and modals.
+// App-wide state: the database handle, the learner, streak, XP, navigation and toasts.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { DAILY_MOVES, MOVE_COSTS, type MoveAction } from '../config/economy'
 import { buildRoomSeed } from '../data/curriculum'
 import { TRACK_ORDER, isIncluded } from '../data/majors'
 import { getDb, type DbDriver } from '../lib/db'
 import * as repo from '../lib/db/repo'
-import { applyActivity, computeDiscount, effectiveStreak, localDay, movesRemaining } from '../lib/gamification'
-import { verifyLicense } from '../lib/license'
-import { AppContext, type AppContextValue, type LoadedData, type ModalState, type Route, type Toast } from './context'
+import { applyActivity, effectiveStreak, localDay } from '../lib/gamification'
+import { AppContext, type AppContextValue, type LoadedData, type Route, type Toast } from './context'
 
 async function load(db: DbDriver, today: string): Promise<LoadedData> {
   const { rows, fingerprint } = buildRoomSeed()
   await repo.seedRooms(db, rows, fingerprint)
   let user = await repo.getUser(db)
-  // Re-check a stored license on every start, so expired or tampered keys drop back to Free.
-  if (user.license_key) {
-    const res = await verifyLicense(user.license_key)
-    const tier = res.ok ? 'pro' : 'free'
-    if (tier !== user.tier) {
-      await repo.updateUser(db, { tier })
-      user = { ...user, tier }
-    }
-  } else if (user.tier !== 'free') {
-    await repo.updateUser(db, { tier: 'free' })
-    user = { ...user, tier: 'free' }
-  }
-  const [settings, movesUsed, streak, rooms, solvedByRoom, matcher] = await Promise.all([
+  const [settings, streak, rooms, solvedByRoom, matcher] = await Promise.all([
     repo.getSettings(db),
-    repo.getMovesUsed(db, today),
     repo.getStreak(db),
     repo.listRoomProgress(db),
     repo.countSolvedByRoom(db),
@@ -35,14 +20,13 @@ async function load(db: DbDriver, today: string): Promise<LoadedData> {
   ])
   // Saved choices can name a major that this build leaves out. They stay in the database, untouched.
   if (!isIncluded(user.active_track)) user = { ...user, active_track: TRACK_ORDER.length === 1 ? TRACK_ORDER[0] : null }
-  return { db, user, settings, today, movesUsed, streak, rooms, solvedByRoom, matcher: matcher && isIncluded(matcher.recommended) ? matcher : null }
+  return { db, user, settings, today, streak, rooms, solvedByRoom, matcher: matcher && isIncluded(matcher.recommended) ? matcher : null }
 }
 
 export function AppProvider({ children, fallback }: { children: ReactNode; fallback: (error: string | null) => ReactNode }) {
   const [data, setData] = useState<LoadedData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [route, setRoute] = useState<Route>({ name: 'dashboard' })
-  const [modal, setModal] = useState<ModalState>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
   const dataRef = useRef<LoadedData | null>(null)
@@ -70,7 +54,7 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     setData(await load(current.db, localDay()))
   }, [])
 
-  // Moves reset at the learner's local midnight. A one-second check catches the change on time, and
+  // Streaks follow the learner's local midnight. A one-second check catches the change on time, and
   // the focus check covers a laptop that slept through midnight.
   useEffect(() => {
     let reloading = false
@@ -99,50 +83,18 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
   const value = useMemo<AppContextValue | null>(() => {
     if (!data) return null
     const { db } = data
-    const isPro = data.user.tier === 'pro'
     const streakDays = effectiveStreak(data.streak, data.today)
     const completedRoomIds = new Set(data.rooms.filter((r) => r.completed_at).map((r) => r.room_id))
     const patch = (fn: (d: LoadedData) => LoadedData) => setData((d) => (d ? fn(d) : d))
 
-    const spendMove = async (action: MoveAction, ref: string) => {
-      const d = dataRef.current
-      if (!d) return false
-      if (d.user.tier === 'pro') {
-        await repo.recordMove(db, d.today, action, ref, 0)
-        return true
-      }
-      const cost = MOVE_COSTS[action]
-      if (d.movesUsed + cost > DAILY_MOVES) {
-        setModal({ kind: 'out-of-moves', action })
-        return false
-      }
-      await repo.recordMove(db, d.today, action, ref, cost)
-      patch((x) => ({ ...x, movesUsed: x.movesUsed + cost }))
-      return true
-    }
-
     return {
       ...data,
-      isPro,
-      movesLeft: movesRemaining(data.movesUsed, isPro),
       streakDays,
       completedRoomIds,
-      discount: computeDiscount({ streak: streakDays, xp: data.user.total_xp, roomsCompleted: completedRoomIds.size }),
       route,
-      modal,
       toasts,
-      navigate: (r) => {
-        setRoute(r)
-        setModal(null)
-      },
+      navigate: setRoute,
       refresh,
-      spendMove,
-      chargeLabLaunch: async (roomId) => {
-        const d = dataRef.current
-        if (!d) return false
-        if (await repo.hasMoveEvent(db, d.today, 'launch_lab', roomId)) return true
-        return spendMove('launch_lab', roomId)
-      },
       awardXp: async (amount) => {
         const d = dataRef.current
         if (!d || amount <= 0) return
@@ -168,37 +120,9 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
         await repo.setSetting(db, key, val)
         patch((x) => ({ ...x, settings: { ...x.settings, [key]: val } }))
       },
-      activateLicense: async (key) => {
-        const res = await verifyLicense(key)
-        if (res.ok) {
-          const p = { tier: 'pro' as const, license_key: key.trim(), license_holder: res.payload.holder, license_expires_at: res.payload.expires }
-          await repo.updateUser(db, p)
-          patch((x) => ({ ...x, user: { ...x.user, ...p } }))
-          setModal(null)
-          toast(`Pro Mentor unlocked for ${res.payload.holder}.`, 'success')
-        }
-        return res
-      },
-      deactivateLicense: async () => {
-        const p = { tier: 'free' as const, license_key: null, license_holder: null, license_expires_at: null }
-        await repo.updateUser(db, p)
-        patch((x) => ({ ...x, user: { ...x.user, ...p } }))
-        toast('License removed from this computer. You are on the Free plan.')
-      },
-      openUpgrade: (reason) => setModal({ kind: 'upgrade', reason }),
-      closeModal: () => setModal(null),
       toast,
     }
-  }, [data, route, modal, toasts, refresh, toast])
-
-  // Streaks, XP and finished rooms can all raise the discount, so watch the result instead of each cause.
-  const discountPercent = value && !value.isPro ? value.discount.percent : null
-  const lastDiscount = useRef<number | null>(null)
-  useEffect(() => {
-    const before = lastDiscount.current
-    lastDiscount.current = discountPercent
-    if (before !== null && discountPercent !== null && discountPercent > before) toast(`You've earned ${discountPercent}% off Pro Mentor.`, 'success')
-  }, [discountPercent, toast])
+  }, [data, route, toasts, refresh, toast])
 
   if (!value) return <>{fallback(error)}</>
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

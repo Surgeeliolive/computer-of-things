@@ -1,0 +1,591 @@
+{
+  "id": "it-p2-m1-r1",
+  "code": "IT 3",
+  "title": "Hardware Components & Building a PC",
+  "subtitle": "Inside the case",
+  "description": "Meet every part of a computer, find out which parts fit together, and plan a PC on paper that really works and stays within a budget.",
+  "difficulty": "Easy",
+  "minutes": 60,
+  "tags": [
+    "Hardware",
+    "PC building",
+    "UEFI"
+  ],
+  "completionXp": 40,
+  "lab": {
+    "hostname": "workbench",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to workbench, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "workbench\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "order.txt": "Order 5517, front desk\n\n- one PC, 850 EUR at most, everything included\n- NVMe drive\n- a graphics card (two screens, some CAD)\n- quiet power supply with at least 30 % reserve\n",
+          "parts.csv": "id,type,socket,ram,size,watts,price\ncpu-a,cpu,AM5,,,120,240\ncpu-b,cpu,LGA1700,,,125,210\ncpu-c,cpu,LGA1851,,,125,260\nboard-1,board,AM5,DDR5,ATX,45,180\nboard-2,board,LGA1700,DDR4,mATX,40,110\nboard-3,board,LGA1700,DDR5,ATX,45,190\nram-1,ram,-,DDR4,,10,70\nram-2,ram,-,DDR5,,10,110\ndisk-1,disk,-,-,SATA,5,65\ndisk-2,disk,-,-,NVMe,8,80\ngpu-1,gpu,-,-,,160,250\npsu-1,psu,-,-,,300,45\npsu-2,psu,-,-,,550,75\npsu-3,psu,-,-,,750,110\ncase-1,case,-,-,mATX,0,55\ncase-2,case,-,-,ATX,0,80\n"
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "fit": "import sys\nrows = [l.strip().split(\",\") for l in open(\"/home/student/parts.csv\") if l.strip()][1:]\nparts = {r[0]: r for r in rows}\nwant = sys.argv[1:]\nif not want:\n    print(\"usage: fit PART PART ...   (one of each type: cpu board ram disk gpu psu case)\")\n    raise SystemExit(1)\nbad = []\nfor w in want:\n    if w not in parts:\n        print(\"unknown part: \" + w)\n        raise SystemExit(1)\nkind = {}\nfor w in want:\n    t = parts[w][1]\n    if t in kind:\n        bad.append(\"two parts of the type \" + t)\n    kind[t] = parts[w]\nmissing = [t for t in (\"cpu\", \"board\", \"ram\", \"disk\", \"gpu\", \"psu\", \"case\") if t not in kind]\nif missing:\n    print(\"still missing: \" + \", \".join(missing))\n    raise SystemExit(1)\nif kind[\"cpu\"][2] != kind[\"board\"][2]:\n    bad.append(\"the processor needs \" + kind[\"cpu\"][2] + \", the board has \" + kind[\"board\"][2])\nif kind[\"ram\"][3] != kind[\"board\"][3]:\n    bad.append(\"the board takes \" + kind[\"board\"][3] + \", the memory is \" + kind[\"ram\"][3])\nif kind[\"board\"][4] == \"ATX\" and kind[\"case\"][4] != \"ATX\":\n    bad.append(\"the board is too large for this case\")\nif kind[\"disk\"][4] != \"NVMe\":\n    bad.append(\"the customer ordered an NVMe drive\")\nneed = sum(int(p[5]) for t, p in kind.items() if t != \"psu\")\nsupply = int(kind[\"psu\"][5])\nprice = sum(int(p[6]) for p in kind.values())\nprint(\"power: the parts need \" + str(need) + \" W, the supply delivers \" + str(supply) + \" W\")\nprint(\"price: \" + str(price) + \" EUR\")\nif supply < need * 1.3:\n    bad.append(\"the supply has less than 30 % reserve\")\nif price > 850:\n    bad.append(\"over budget by \" + str(price - 850) + \" EUR\")\nfor b in bad:\n    print(\"PROBLEM: \" + b)\nif not bad:\n    print(\"Everything fits. THM{it_all_fits_in_one_case}\")\n"
+    },
+    "sudo": [
+      "(ALL) NOPASSWD: ALL"
+    ],
+    "commands": {
+      "dmidecode -t memory": "Physical Memory Array\n\tMaximum Capacity: 128 GB\n\tNumber Of Devices: 4\n\nMemory Device\n\tLocator: DIMM_A1\n\tSize: No Module Installed\n\tType: Unknown\n\nMemory Device\n\tLocator: DIMM_A2\n\tSize: 16 GB\n\tType: DDR4\n\tSpeed: 3200 MT/s\n\nMemory Device\n\tLocator: DIMM_B1\n\tSize: No Module Installed\n\tType: Unknown\n\nMemory Device\n\tLocator: DIMM_B2\n\tSize: 16 GB\n\tType: DDR4\n\tSpeed: 3200 MT/s\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "What Is in the Box",
+      "gist": "Each part has one job. The processor calculates, fast short-term memory holds what is in use, the drive keeps everything, and the board connects them all.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Name the parts of a PC and what each one does",
+            "Check whether parts fit together",
+            "Put a PC together in a safe order",
+            "Find your way around the firmware settings"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Open any PC and you find the same eight parts:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "Its job",
+            "What to look at"
+          ],
+          "rows": [
+            [
+              "Processor (CPU)",
+              "calculates",
+              "cores, clock, socket"
+            ],
+            [
+              "Motherboard",
+              "connects everything",
+              "socket, memory type, size"
+            ],
+            [
+              "RAM",
+              "holds what is in use right now",
+              "size in GB, DDR4 or DDR5"
+            ],
+            [
+              "SSD",
+              "keeps files without power",
+              "size, SATA or NVMe"
+            ],
+            [
+              "Graphics card (GPU)",
+              "draws the picture",
+              "power draw, length"
+            ],
+            [
+              "Power supply (PSU)",
+              "turns mains voltage into 12, 5 and 3.3 V",
+              "watts, efficiency"
+            ],
+            [
+              "Cooler",
+              "carries the heat away",
+              "height, fits the socket"
+            ],
+            [
+              "Case",
+              "holds and protects it all",
+              "size, airflow"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "An **SSD** has no moving parts. A SATA model reads about 550 MB per second. An **NVMe** model sits directly on the board and reads several thousand. An old hard disk with spinning platters manages about 150."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A PC has a fast processor, but it takes four minutes to start. It has 16 GB of RAM and an old hard disk. What would you replace first?",
+          "answer": "The hard disk. Starting means reading thousands of small files, and a spinning disk is very slow at that."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which part loses its contents as soon as the power goes off?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "3daaeb212325b12775c7c24dedb9bd7c89b5b44d80a6d5d4d4bb4b9b7ad94b58",
+              "6139b81ac0ac332208899d9ef9572576d09e1e85175eb067d536108edd1dcb11",
+              "63bd30b91319b18935b68e4334993818119a26f87d39e9c5f480f9166de09b62"
+            ]
+          },
+          "hints": [
+            "It is the short-term memory."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "Which part is the slowest in the list: an NVMe SSD, a SATA SSD or a hard disk?",
+          "kind": "answer",
+          "format": "**** ****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ef68814ae65adf474629f9e44882ca7d2747e5229cf0f8d234f18b8d5cb764e7",
+              "47654847f1ebefbd9bc5618bddbf9e9e4578564fe1400803fc5fff89cdbbacb3",
+              "5aec327ab1ffa27a31055d012a62848c921933b88c40b1a09b7ad22d816056f3",
+              "70bad33a7c208e8049aa036b0278e59b01b77c5a2c6bf42d14a2cd7ad30c6737",
+              "7f0cfc9f37cac13fd5e982ff9d39b4a09bc0fd8e4fdffdb2c0b4fb0d6c73e5ef"
+            ]
+          },
+          "hints": [
+            "Its platters have to turn first."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "What Fits Together",
+      "gist": "Four checks decide whether parts fit: the socket, the memory generation, the size of the board and the power.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Four questions decide whether a list of parts works:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Socket.** Processor and board need the same one, for example AM5 or LGA1700. A processor from another series doesn't even go in.",
+            "**Memory.** DDR4 and DDR5 have their notch in different places. A board takes one of the two, never both.",
+            "**Size.** The board must fit the case.",
+            "**Power.** Add up the watts of all parts and leave about 30 % reserve."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Board size",
+            "Measures",
+            "Fits into"
+          ],
+          "rows": [
+            [
+              "ATX",
+              "305 × 244 mm",
+              "ATX cases"
+            ],
+            [
+              "microATX",
+              "244 × 244 mm",
+              "microATX and ATX cases"
+            ],
+            [
+              "Mini-ITX",
+              "170 × 170 mm",
+              "nearly every case"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Why the reserve? Processors and graphics cards pull short peaks far above their normal draw. And a supply runs most quietly and efficiently at about half load."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "title": "Don't trust your memory",
+          "text": "Every board maker publishes a list of processors and memory modules that were tested. Look there before you order."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A board has the right socket, but the new processor doesn't start. The maker's list says \"from firmware 2.10\". What do you do?",
+          "answer": "Update the firmware first, with an older processor or with the board's update button. The board doesn't know the new chip yet."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "All parts of a PC together need 400 W. You want 30 % reserve. How many watts must the supply deliver at least?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "a466e5ae3da174e0456c2e8d352945872becb0bc2214e4fd5a4021421575b20b"
+            ]
+          },
+          "hints": [
+            "400 × 1.3"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "Boards with the AM5 socket never take DDR4. Which memory do they need?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c26cf9238c3475f0d03a59838f00dea9b21b1c86f192bb583abf90a80bdf874a"
+            ]
+          },
+          "hints": [
+            "It is the next generation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Building Step by Step",
+      "gist": "Touch metal first so that no spark hits a chip, and build the board outside the case. The cooler needs a thin layer that fills the tiny gaps between two metal surfaces.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your body can carry several thousand volts of static electricity. You feel a small spark. A chip may die from it, sometimes weeks later. This is an **electrostatic discharge**, ESD for short. Touch bare metal of the case before you start, or wear a wrist strap that is connected to it."
+        },
+        {
+          "type": "p",
+          "text": "A good order:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Put the board on its box. Open the socket, lay the processor in so that the **triangle** marks match, and close it. No force.",
+            "Press the memory in until both clips snap. With two modules, use the slots the manual names (usually the second and the fourth).",
+            "Screw the NVMe drive to the board.",
+            "Put a pea-sized dot of **thermal paste** on the processor and mount the cooler. Connect its fan to `CPU_FAN`.",
+            "Place the board in the case, on all its spacers.",
+            "Add the supply, the large board connector, the processor connector, then the graphics card and its cable.",
+            "Connect the power button and start it once **before** you close the case."
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Never open a power supply",
+          "text": "It holds a dangerous charge even when it is unplugged. A broken supply is replaced, not repaired."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "The PC starts, runs for a few seconds and switches off, again and again. You have just built it. What do you check first?",
+          "answer": "The cooler: is its protective film removed, is it tight, is the fan plugged in? A processor without cooling shuts itself down."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is a spark of static electricity called that can destroy a chip? (three letters)",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5e643e097304ffe03f0cb0d640a9cdb7ccc96c66dc31ec7a8664ac4b45a63da3",
+              "97b3da06e1997b3b03a5e51a0bbc3429f9d66dc384d5385cd34ca7f69313de2f"
+            ]
+          },
+          "hints": [
+            "The first letters of the two long words above, and a middle one from inside the first."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What fills the tiny gaps between processor and cooler?",
+          "kind": "answer",
+          "format": "******* *****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "56526411eef510843ed618b0cdcf631a44f94d1edec739d66c02920a30e46b52",
+              "e0748c1c386a6ff7478cae5b4485997e006827de6d217f271f3c8d5a363d0f6b",
+              "d50db58792c22e0f40a9449ac8b56ed6d2113022573902f084797db1f0431106",
+              "31fe02d307388d7f39959dc08020fb23fe14e704cd3e3a7650b62d9602ebd257",
+              "2548374c2a533698d3c75a7d3db9827248e0b57231bc956adcd922e5c40b9c8d"
+            ]
+          },
+          "hints": [
+            "A dot the size of a pea is enough."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Plan a PC",
+      "gist": "Read the order, filter the price list, and try combinations until the checker has nothing to complain about.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A colleague needs a new PC, and the shelf holds the parts in `parts.csv`. The program `fit` checks a list of parts for you."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@workbench:~$ cat order.txt\nstudent@workbench:~$ column -s, -t parts.csv"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fit cpu-a board-2 ram-1 disk-1 gpu-1 psu-1 case-1",
+          "caption": "how to use the checker"
+        },
+        {
+          "type": "p",
+          "text": "It prints every problem it finds. The column `watts` is what a part needs. For the three supplies it is what they deliver."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Read `order.txt`",
+          "Look at `parts.csv`",
+          "Try a list of parts with `fit`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Start with the budget: the newest generation of processor, board and memory is too expensive here.",
+          "`awk -F, '$2==\"board\"' parts.csv` shows only the boards. Look for the cheap one and what it takes.",
+          "Then choose the smallest supply with enough reserve."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which board has the socket LGA1700 and takes DDR4?",
+          "kind": "answer",
+          "format": "*****-*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ddcccc9224518c6e8240427eba6155beb49fbabbbb3cf38cb4204272864b2205"
+            ]
+          },
+          "hints": [
+            "`awk -F, '$3==\"LGA1700\" && $4==\"DDR4\"' parts.csv`"
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "How many watts do the parts of your finished PC need together?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "5a5329c076f4386cd6d8bed5ad513a9181d88d47b02b0c473233a2ae91ec5671"
+            ]
+          },
+          "hints": [
+            "The checker prints it, even if something else doesn't fit yet."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "Plan a PC that fits the order. What is the flag?",
+          "kind": "flag",
+          "format": "THM{**_***_****_**_***_****}",
+          "xp": 20,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "aa65afcd74fb631df8e83379d343cb31d99021718ab36320be1c5515f1252e5f"
+            ]
+          },
+          "hints": [
+            "`fit` wants one part of each type.",
+            "The small board also fits the small case."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "First Start: the Firmware",
+      "gist": "The first program that runs is stored on the board. It tests the hardware, looks for a drive to start from, and can refuse systems that nobody signed.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "When you press the power button, no Windows and no Linux is running yet. A small program on the board starts first: the **firmware**. The old kind was called BIOS, today's is **UEFI**. It"
+        },
+        {
+          "type": "list",
+          "items": [
+            "runs the **POST**, the power-on self-test: are processor, memory and graphics there?",
+            "looks through the **boot order** for a drive with a system,",
+            "hands over to the start program of that system."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "You open its settings with a key right after switching on, usually Del or F2. On a new PC look at these:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Setting",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Memory profile",
+              "without it, fast memory runs at the slow standard speed"
+            ],
+            [
+              "Boot order",
+              "the internal drive first, USB only when you need it"
+            ],
+            [
+              "Secure Boot",
+              "on: only signed systems may start"
+            ],
+            [
+              "TPM",
+              "on: this chip keeps the keys for disk encryption"
+            ],
+            [
+              "Firmware password",
+              "so that nobody changes all this in a coffee break"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "Whoever can start a PC from their own USB stick can read an unencrypted drive without any password. Secure Boot, a firmware password and disk encryption belong together."
+        },
+        {
+          "type": "p",
+          "text": "You can ask a running system about its hardware, without a screwdriver. On Linux `dmidecode` reads what the firmware knows:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "student@workbench:~$ sudo dmidecode -t memory"
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A PC beeps three times and the screen stays dark. Which part of the start are you in?",
+          "answer": "In the POST. The beeps are an error code of the firmware. The manual of the board explains them; often it is the memory."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "What to do when one of these parts lets you down."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "How many memory slots of this machine are still empty?",
+          "kind": "answer",
+          "format": "*",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c43e58fc547d10b8f4f948198f0b4b0dda3ec074940a7d8fb9ede88c650deef1",
+              "0c0a7bc842133cba6d1804f34df66aa76b2a814dc4831ce13f175fedd7e813a6"
+            ]
+          },
+          "hints": [
+            "Look at the output of `sudo dmidecode -t memory`.",
+            "An empty slot says \"No Module Installed\"."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "Which chip keeps the keys, so that an encrypted drive is worthless in another PC?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "71906da6d356833eb277434929321fae70505e8fef9544d05f613f963764db77",
+              "bad7118369e60d61f89d62ad0676978e93ba77c8eaa9c369038f5f0e04e6714a",
+              "2bcf3f08dbde3da1d8f1fdd232d3eac9022b3834ab7c2a1a607b6ef17f6a3430"
+            ]
+          },
+          "hints": [
+            "Three letters. You find it in the table of settings."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "What do you call the test that runs before any system starts?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 10,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "f8d05b7bf28a6d21d2a8a1416486739ee373c5e9245e7ed31c8655b08478b240",
+              "ef4f272c5649ffb242377d8238036c1a5042b7269226138931fefc2070101993"
+            ]
+          },
+          "hints": [
+            "Power-on …"
+          ]
+        },
+        {
+          "id": "t5-q4",
+          "prompt": "I can check whether a list of parts fits together.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

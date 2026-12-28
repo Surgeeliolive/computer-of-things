@@ -1,0 +1,514 @@
+{
+  "id": "cce-p3-m1-r4",
+  "code": "CCE 22",
+  "title": "Virtual Memory & the MMU",
+  "subtitle": "Everybody gets their own memory",
+  "description": "See how the processor turns the addresses of a program into real ones, walk through the page tables yourself, and learn how this keeps programs apart.",
+  "difficulty": "Medium",
+  "minutes": 75,
+  "tags": [
+    "Architecture",
+    "Memory",
+    "MMU"
+  ],
+  "completionXp": 60,
+  "lab": {
+    "hostname": "arch-lab",
+    "user": "student",
+    "home": "/home/student",
+    "motd": "Welcome to arch-lab, a simulated practice machine.\n * Type `help` to see every command.\n * Nothing here can touch your real computer.\n",
+    "denied": [
+      "/root",
+      "/etc/shadow"
+    ],
+    "filesystem": {
+      "bin": {
+        "bash": "ELF (binary data)",
+        "cat": "ELF (binary data)",
+        "grep": "ELF (binary data)",
+        "ls": "ELF (binary data)",
+        "python3": "ELF (binary data)"
+      },
+      "etc": {
+        "hostname": "arch-lab\n",
+        "os-release": "PRETTY_NAME=\"CoT Linux 1.0 (Simulated)\"\nNAME=\"CoT Linux\"\nVERSION_ID=\"1.0\"\nID=cot\nID_LIKE=debian\n",
+        "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n",
+        "shadow": "root:$y$j9T$3xampleHashOnly$Q1:20000:0:99999:7:::\n"
+      },
+      "home": {
+        "student": {
+          "tables": {
+            "directory.txt": "# entry table-frame flags\n1 00085 P RWX US\n2 00091 P RWX US\n767 000a0 P RWX US\n768 00002 P RWX S-\n",
+            "table_00085.txt": "# entry frame flags\n0 1a003 P R-X US\n1 1a004 P R-X US\n3 1f2c4 P RW- US\n4 00000 - --- --  (on disk)\n",
+            "table_00091.txt": "# entry frame flags\n16 20711 P RW- US\n17 20712 P RWX US\n18 20713 P RW- US\n",
+            "table_000a0.txt": "# entry frame flags\n1022 1ff01 P RW- US\n1023 1ff02 P RW- US\n",
+            "table_00002.txt": "# entry frame flags\n0 00100 P R-X S-\n1 00101 P RW- S-\n"
+          }
+        }
+      },
+      "tmp": {},
+      "var": {
+        "log": {}
+      },
+      "root": {
+        ".keep": ""
+      }
+    },
+    "network": {
+      "localIp": "10.10.20.5",
+      "gateway": "10.10.20.1",
+      "hosts": []
+    },
+    "tools": {
+      "physmem": "import sys\nM = {522996240: 'THM{two_steps_and_an_offset}', 436219904: 'machine code of the program', 544284672: 'machine code that nobody compiled', 1048576: 'the kernel'}\nif len(sys.argv) < 2: print('usage: physmem ADDRESS   (a physical address, for example 0x1a003000)'); sys.exit(1)\ntry: a = int(sys.argv[1], 16)\nexcept ValueError: print('physmem: give a hexadecimal address'); sys.exit(1)\nprint(f'{a:#010x}: ' + M.get(a, 'nothing readable here'))\n"
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "A Private World",
+      "gist": "Programs use addresses that are only valid for themselves. Hardware translates each one on the fly, so that no program can even name the memory of another one.",
+      "blocks": [
+        {
+          "type": "outcomes",
+          "items": [
+            "Explain why programs use virtual addresses",
+            "Split a virtual address into its parts",
+            "Walk through a two-level page table",
+            "Read the permission bits of a page"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Start the same program twice. Both copies keep a variable at address `0x403A10`, with different content, and nothing goes wrong. How can that be?"
+        },
+        {
+          "type": "p",
+          "text": "The addresses in a program aren't real. They are **virtual addresses**. For each access, a part of the processor, the **memory management unit (MMU)**, translates them into **physical addresses**, the real places in the memory chips. Each program has its own translation."
+        },
+        {
+          "type": "p",
+          "text": "This solves three problems at once:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Protection**: a program can't touch what isn't in its translation. It can't even name it.",
+            "**Freedom**: the pieces may lie anywhere in the real memory.",
+            "**Room**: rarely used pieces can move to the disk."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Small microcontrollers don't have an MMU. All their code shares one memory, and one wrong pointer can overwrite anything."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Program A writes to address 0x5000. Can that change the data of program B at 0x5000?",
+          "answer": "No. The two addresses are translated to different places."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t1-q1",
+          "prompt": "Which part of the processor translates virtual addresses?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ba8dc6b26853963b0d6e916ffbedcbf19235edf0051c44336fd6929511ee93ce",
+              "7d3f58bf4e6b41bfe50cf8f3c06c45029805a004494b3ab894b78a2e35fa8eed"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t1-q2",
+          "prompt": "What do you call the addresses of the real memory chips?",
+          "kind": "answer",
+          "format": "********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b2fd9b834654b04e2a9f2b53e91272e75cd4f56c874df9374ec99a1c41e201d4",
+              "ffd78ae387c6c1874939561d07ecabd9789dbe0a2fc6cdf8ed632e2db29ceaba",
+              "3e4872dd3dfd995a5f885c4bc79cdfa1433e527cbcd06fe9a0389f74682b4951"
+            ]
+          },
+          "hints": [
+            "The opposite of virtual."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Pages",
+      "gist": "Memory is translated in blocks of equal size. The lower bits of an address stay as they are, and only the upper ones are looked up in tables.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nobody could keep a list for each single byte. So memory is cut into **pages** of 4096 bytes (4 KB). The real memory is cut into **frames** of the same size. The translation only says: page number → frame number."
+        },
+        {
+          "type": "p",
+          "text": "The position inside the page, the **offset**, stays the same. 4096 is 2¹², so the offset takes the lowest 12 bits, or three hexadecimal digits."
+        },
+        {
+          "type": "p",
+          "text": "The rest is the page number. A flat list for all pages of a 32-bit address space would have over a million entries per program, most of them empty. So the list is split into two levels. The first 10 bits choose an entry in the **page directory**, which leads to a **page table**. The next 10 bits choose the entry in that table."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bits",
+            "31–22",
+            "21–12",
+            "11–0"
+          ],
+          "rows": [
+            [
+              "Name",
+              "directory index",
+              "table index",
+              "offset"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Try it with `0x00403A10`:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ echo $(( 0x00403A10 >> 22 )) $(( 0x00403A10 >> 12 & 1023 ))\n$ printf '%x\\n' $(( 0x00403A10 & 4095 ))"
+        },
+        {
+          "type": "p",
+          "text": "64-bit processors work the same way, just with four levels of 9 bits each."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why must the offset not be translated?",
+          "answer": "A page and its frame have the same size and are mapped as a whole. The byte at position 100 of the page is at position 100 of the frame."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t2-q1",
+          "prompt": "How many bytes does a usual page have?",
+          "kind": "answer",
+          "format": "****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d8113b201a525d487372f79953d2bcb282321332c12566599d25277acc014755",
+              "10c8b0cd3daa0def8f673353ce48959e1d051e23e5b670e1844be18cf5f6309a",
+              "3803a7b933e94d657a7c03c054190344b6276ddb473052e92a0a5215b6930173",
+              "0e9847d07aa00354da8e379c0e8edb07b66f63d588460e2dc3c3cd5921b45885",
+              "9353c251726454bc5749098763bfc459675ff083f56c70a51e3d1ce2ae01d0bf"
+            ]
+          },
+          "hints": [
+            "2¹²"
+          ]
+        },
+        {
+          "id": "t2-q2",
+          "prompt": "What is the table index of the address `0x0080F123`? (decimal)",
+          "kind": "answer",
+          "format": "**",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "c47363a5b4f4f50c8f01d5f8e8188b34db27f39b81527b7edc6f2f0fc018fa48"
+            ]
+          },
+          "hints": [
+            "Shift by 12, then mask with 1023."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Fast Enough, and What if It Fails?",
+      "gist": "A little memory for recent translations saves the walk almost every time. If a page isn't there, the processor calls the operating system, which either brings it or ends the program.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "With two levels, each access would need three: directory, table, data. With four levels it would be five. That would be terribly slow."
+        },
+        {
+          "type": "p",
+          "text": "So the MMU remembers the latest translations in a tiny, very fast cache, the **TLB** (translation lookaside buffer). It answers in about a cycle, and it is right in well over 99 % of all cases."
+        },
+        {
+          "type": "p",
+          "text": "Each entry has a **present** bit. If it is off, or if a rule is broken, the MMU stops the command and calls the operating system. This is a **page fault**. The system looks at the reason:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "The page is on the disk or was never used so far: fetch it, enter it, continue. The program notices nothing.",
+            "The access was forbidden: end the program. You know the message: **segmentation fault**."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Switching from one program to the next means switching to another page directory. The old translations in the TLB are then useless. That is one reason why switching costs time."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "A program asks for 1 GB of memory and gets it at once, although only 500 MB are free. How?",
+          "answer": "The system just promises it. Real frames are assigned at the first access, page fault by page fault."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t3-q1",
+          "prompt": "What is the small cache for translations called?",
+          "kind": "answer",
+          "format": "***",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "b53d9991b1f8fa8894d4b086ca612d437a18c682673f602e0e2b1abbcd6c0667",
+              "3044e00706126d25a01b90340be0218f2c8a1ba61dac71ba4df7a751fd5a92ae"
+            ]
+          },
+          "hints": [
+            "Three letters."
+          ]
+        },
+        {
+          "id": "t3-q2",
+          "prompt": "What does the processor raise when the present bit of a page is off?",
+          "kind": "answer",
+          "format": "**** *****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ddc1141c9b9a28873d6148b0e5c8292d00f434da497415ac025435628aca2ebf",
+              "d00ac524fafa661b8814609545c5d794957d435fa2c67d2b86d23c21a81a1acf"
+            ]
+          },
+          "hints": [
+            "Two words."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Lab: Walk the Tables",
+      "gist": "Split the virtual address, look up the first index in the directory, open the table it names, look up the second index, and put frame and offset together.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You have a copy of the tables of a running program. In them, everything is as on a real machine: frame numbers are hexadecimal, indexes decimal."
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ ls tables\n$ cat tables/directory.txt"
+        },
+        {
+          "type": "p",
+          "text": "The program keeps a text at the virtual address `0x00403A10`. Find the physical address, and read it with `physmem`."
+        }
+      ],
+      "lab": {
+        "objectives": [
+          "Follow the address through `tables/`",
+          "Read the text with `physmem`"
+        ]
+      },
+      "walkthrough": {
+        "steps": [
+          "Directory index 1. Which table does it name?",
+          "Open this table and look for the table index.",
+          "The physical address is the frame number followed by the three digits of the offset."
+        ]
+      },
+      "questions": [
+        {
+          "id": "t4-q1",
+          "prompt": "Which frame belongs to this page? (five hexadecimal digits)",
+          "kind": "answer",
+          "format": "*****",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "ac30f1e2c2a718e4a3e7d59d3274a026f890e358182fdceccff900314575b82c",
+              "5258addcaf17864ca763e0fe04c55b238159d98399887c0713ff7d783b736d19"
+            ]
+          },
+          "hints": [
+            "Table 00085, entry 3."
+          ]
+        },
+        {
+          "id": "t4-q2",
+          "prompt": "What is the physical address?",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "494925b9ca33b5c1c28c411393f5d778ea599081c1b00aeb2606c955988990ce",
+              "6bce68c6046f44b3f3942543e39dd932b53bdf9c2a031d4047e7d25c88dd5a87"
+            ]
+          },
+          "hints": [
+            "Write the frame, and append the offset."
+          ]
+        },
+        {
+          "id": "t4-q3",
+          "prompt": "What text lies there (a flag)?",
+          "kind": "flag",
+          "format": "THM{***_*****_***_**_******}",
+          "xp": 30,
+          "answer": {
+            "mode": "exact",
+            "hashes": [
+              "6cb7a14c9360b0184a602c346fc256eaa5a1b6afe021581153ce87b43de50aa8"
+            ]
+          },
+          "hints": [
+            "`physmem` followed by the physical address."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Rules on Every Page",
+      "gist": "Each page says whether it may be read, written or executed, and whether normal programs may use it. A page that is writable and executable at the same time deserves a closer look.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The entries hold more than a frame number:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Flag",
+            "Means"
+          ],
+          "rows": [
+            [
+              "P",
+              "present in memory"
+            ],
+            [
+              "R, W, X",
+              "may be read, written, executed"
+            ],
+            [
+              "US",
+              "normal programs (user) may use it"
+            ],
+            [
+              "S-",
+              "only the operating system (supervisor) may"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The rule of thumb is **W^X**: a page is either writable or executable, never both. Data that comes from outside must not run as code. The bit that forbids execution is called **NX** (no execute)."
+        },
+        {
+          "type": "p",
+          "text": "The kernel lies in the same address space, protected by the supervisor flag. In 2018 **Meltdown** showed that some processors ignored this flag for a moment during speculative execution. Since then, many systems remove the kernel from the tables while a normal program runs."
+        },
+        {
+          "type": "p",
+          "text": "Now search all tables at once:"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "$ grep -r US tables | head -4"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Security angle",
+          "text": "A page with `RWX` in a normal program is rare and suspicious. Some language runtimes need it for a moment, because they create code while running. Malware needs it too, for the same reason. Tools that check the memory of a computer look for such pages first."
+        },
+        {
+          "type": "selfcheck",
+          "prompt": "Why does the stack get no X?",
+          "answer": "Attackers may be able to place bytes there through a buffer overflow. Without X the processor refuses to run them."
+        },
+        {
+          "type": "callout",
+          "variant": "success",
+          "title": "What's next",
+          "text": "You have seen a few commands already. Now you learn the language."
+        }
+      ],
+      "questions": [
+        {
+          "id": "t5-q1",
+          "prompt": "One page of the program is writable and executable at the same time. What is its virtual address? (0x and 8 digits)",
+          "kind": "answer",
+          "format": "**********",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "e666a3937c7dd6379d211fda25b7d4bf02ade390e2adea595ff3d49580972f71",
+              "4c7f820d1e8585c7d76e8f97f04b6891f07de3230298a6ef17413e60e72e70a0"
+            ]
+          },
+          "hints": [
+            "Find the entry with `grep -r RWX tables`. Which directory entry leads to this table?",
+            "Put it back together: directory index × 2²² + table index × 2¹²."
+          ]
+        },
+        {
+          "id": "t5-q2",
+          "prompt": "What is the rule called that a page must not be writable and executable together? (short form)",
+          "kind": "answer",
+          "format": "*^*",
+          "xp": 15,
+          "answer": {
+            "mode": "loose",
+            "hashes": [
+              "d45bab0dc8ae92f6a968060bf06d0a8aaf815f72595b016260fb1c8e8336565c",
+              "a49964321b54dc0056d1d37ae37b8bee724e4bff6a4fb49c63ee570d03d07ea9",
+              "dfbe53ee8311aa44a48d9029605706dd4f0f8fbbafe7ffea11fb51113d417626",
+              "caa6e39cd2f70f604a9f9b57cea50dcece5c331a66305d3aa1bb7e860c5b1748",
+              "8ae9e511b30c2470639459d43e964efada7f0680681d27914a69512d66e570cd"
+            ]
+          },
+          "hints": [
+            "It is in bold in the text."
+          ]
+        },
+        {
+          "id": "t5-q3",
+          "prompt": "I followed an address from the program to the chip.",
+          "kind": "none",
+          "xp": 5
+        }
+      ]
+    }
+  ]
+}

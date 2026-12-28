@@ -57,5 +57,1216 @@
         "23500"
       ]
     }
+  },
+  "cce-p2-m1-r2": {
+    "t3-q1": {
+      "code": "import math\nprint(round(1 / (2 * math.pi * 10000 * 10e-9)))\n"
+    },
+    "t4-q1": {
+      "run": [
+        "awk -F, 'NR > 1 && $2 >= 3.16 {print; exit}' charge.csv"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "check",
+        "47",
+        "10",
+        "3.4"
+      ]
+    }
+  },
+  "cce-p2-m1-r3": {
+    "t4-q3": {
+      "run": [
+        "review",
+        "300",
+        "diode",
+        "30",
+        "10",
+        "2.5"
+      ]
+    }
+  },
+  "cce-p2-m1-r4": {
+    "t4-q1": {
+      "run": [
+        "awk -F, 'NR > 2 {print $1 - last} {last = $1}' capture.csv | sort -n | head -1"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "python3 uart.py 9600"
+      ]
+    }
+  },
+  "cce-p2-m2-r1": {
+    "t1-q2": {
+      "run": [
+        "truth \"A'B + C\" | grep \"1 1 0\" | tail -c 3"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "grep -c \"|  1\" spec.txt"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "alarm",
+        "AB + A'C"
+      ]
+    }
+  },
+  "cce-p2-m2-r2": {
+    "t3-q3": {
+      "run": [
+        "grep \"^10\" mux.txt"
+      ]
+    },
+    "t4-q1": {
+      "code": "print(format(3 ^ 1, \"08b\"))\n"
+    },
+    "t4-q2": {
+      "code": "def add(x, y):\n    result = \"\"\n    carry = 0\n    for i in range(7, -1, -1):\n        a, b = int(x[i]), int(y[i])\n        result = str(a ^ b ^ carry) + result\n        carry = (a & b) | (a & carry) | (b & carry)\n    return result\nprint(\"\".join(chr(int(add(*line.split()), 2)) for line in open(\"pairs.txt\")))\n"
+    }
+  },
+  "cce-p2-m2-r3": {
+    "t3-q3": {
+      "run": [
+        "awk '{print $4 + 1}' counter.log | sort -n | tail -1"
+      ]
+    },
+    "t4-q1": {
+      "code": "last, n = 0, 0\nfor line in open(\"wave.txt\").read().split(\"\\n\")[1:]:\n    if line:\n        clk = int(line.split()[0])\n        n += last == 0 and clk == 1\n        last = clk\nprint(n)\n"
+    },
+    "t4-q2": {
+      "code": "last, bits = 0, \"\"\nfor line in open(\"wave.txt\").read().split(\"\\n\")[1:]:\n    if line:\n        clk, d = line.split()\n        if last == 0 and int(clk) == 1:\n            bits += d\n        last = int(clk)\nprint(\"\".join(chr(int(bits[i:i + 8], 2)) for i in range(0, len(bits), 8)))\n"
+    }
+  },
+  "cce-p2-m2-r4": {
+    "t1-q3": {
+      "run": [
+        "awk 'NR > 1 {s += $3} END {print s}' light.txt"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "lock 10110"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep \"? TEST : OPEN\" lock.v | head -1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "lock 101110"
+      ]
+    }
+  },
+  "cce-p2-m3-r1": {
+    "t2-q3": {
+      "run": [
+        "gcc sizes.c -o sizes",
+        "./sizes"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "gcc average.c -o average",
+        "./average"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -i 's/uint8_t sum/uint16_t sum/' average.c",
+        "gcc average.c -o average",
+        "./average"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "sed -i 's/uint8_t sum/uint16_t sum/' average.c",
+        "gcc average.c -o average",
+        "./average"
+      ]
+    }
+  },
+  "cce-p2-m3-r2": {
+    "t1-q3": {
+      "run": [
+        "gcc peek.c -o peek",
+        "./peek"
+      ]
+    },
+    "t3-q1": {
+      "code": "print((0x2C45 >> 8) & 0x3F)\n"
+    },
+    "t3-q2": {
+      "run": [
+        "regcheck",
+        "no",
+        "4",
+        "44",
+        "0x2c41"
+      ]
+    },
+    "t4-q2": {
+      "code": "text = \"\"\nfor line in open(\"words.txt\"):\n    word = int(line, 16)\n    for i in range(4):\n        text += chr((word >> (8 * i)) & 0xFF)\nprint(text)\n"
+    }
+  },
+  "cce-p2-m3-r3": {
+    "t2-q2": {
+      "run": [
+        "tail -n +2 boards.csv | wc -l"
+      ]
+    },
+    "t4-q1": {
+      "code": "good, bad = [], []\nfor line in open(\"boards.csv\").read().split(\"\\n\")[1:]:\n    if line == \"\":\n        continue\n    serial, volt, mA, temp = line.split(\",\")\n    volt = float(volt)\n    if 3.201 <= volt <= 3.399:\n        good.append(volt)\n    else:\n        bad.append((abs(volt - 3.3), serial))\nprint(len(bad), max(bad)[1], round(sum(good) / len(good), 3))\n"
+    },
+    "t4-q2": {
+      "run": [
+        "submit",
+        "4",
+        "CB-028",
+        "3.302"
+      ]
+    }
+  },
+  "cce-p2-m3-r4": {
+    "t2-q2": {
+      "run": [
+        "echo 0010101000101110011 > frame.txt",
+        "chip frame.txt"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "echo 0010101000101110011 > frame.txt",
+        "chip frame.txt",
+        "wc -l < reply.txt"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "echo 0010101000101110011 > frame.txt",
+        "chip frame.txt"
+      ],
+      "code": "text = \"\"\nfor line in open(\"reply.txt\").read().split():\n    if line[1:18].count(\"1\") % 2 == 0:\n        text += chr(int(line[9:17], 2))\nprint(text)\n"
+    }
+  },
+  "cce-p2-m4-r1": {
+    "t1-q1": {
+      "run": [
+        "grep -c warning build.log"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "grep warning build.log | cut -d: -f1 | sort | uniq -c | sort -rn | head -1 | cut -d/ -f2"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "grep warning build.log | awk '{print $NF}' | sort | uniq -c | sort -rn | head -1 | tr -d '[]'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep -r \"NOTE 2/3\" src | cut -d: -f1 | cut -d/ -f2"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep -rh NOTE src | sort | awk '{print $4}' | tr -d '\\n'"
+      ]
+    }
+  },
+  "cce-p2-m4-r2": {
+    "t2-q3": {
+      "run": [
+        "ls -l keys | grep rw-rw-rw-"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "ls -l /dev/ttyUSB0"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "ps aux | grep ttyUSB0"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "ps aux | grep ttyUSB0"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "chmod +x flash.sh",
+        "kill 1733",
+        "./flash.sh"
+      ]
+    }
+  },
+  "cce-p2-m4-r3": {
+    "t2-q3": {
+      "run": [
+        "make",
+        "make"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "make",
+        "gdb ./sensor",
+        "run"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "make",
+        "gdb ./sensor",
+        "run",
+        "print cfg"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "sed -i 's/= NULL/= \\&defaults/' main.c",
+        "make",
+        "./sensor"
+      ]
+    }
+  },
+  "cce-p2-m4-r4": {
+    "t1-q1": {
+      "run": [
+        "grep \"PID 1\" boot.log"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "lsblk | grep /boot/efi | tr -d '├─'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "mokutil --sb-state"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "efibootmgr"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "efibootmgr -v"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "strings /boot/efi/EFI/tools/updater.efi"
+      ]
+    }
+  },
+  "cce-p3-m1-r1": {
+    "t3-q1": {
+      "run": [
+        "echo $(( 0x40b50633 >> 7 & 31 ))"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "x86 sum-x86.s | grep -o '[0-9]* instructions'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "rv sum-rv.s | grep -o '[0-9]* instructions'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "compare",
+        "13",
+        "32",
+        "1",
+        "lw"
+      ]
+    }
+  },
+  "cce-p3-m1-r2": {
+    "t2-q1": {
+      "run": [
+        "rv demo.s --no-forward | grep -o 'in [0-9]* cycles' | grep -o '[0-9]*'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "rv loop.s --pipe | grep -o 'in [0-9]* cycles' | grep -o '[0-9]*'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "rv sensor.s --pipe | grep -o 'in [0-9]* cycles' | grep -o '[0-9]*'"
+      ]
+    },
+    "t5-q3": {
+      "run": [
+        "cat > fast.s <<'E'",
+        "# adds up four readings of a sensor",
+        ".data",
+        "values: .word 21, 24, 19, 36",
+        ".text",
+        "main:",
+        "    la   a1, values",
+        "    lw   t0, 0(a1)",
+        "    lw   t1, 4(a1)",
+        "    lw   t2, 8(a1)",
+        "    lw   t3, 12(a1)",
+        "    add  a0, t0, t1",
+        "    add  a0, a0, t2",
+        "    add  a0, a0, t3",
+        "    ret",
+        "E",
+        "race fast.s"
+      ]
+    }
+  },
+  "cce-p3-m1-r3": {
+    "t2-q1": {
+      "run": [
+        "echo $(( 0x1A80 >> 6 & 7 ))"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "cache pingpong.trace | grep -o '[0-9]* misses'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "cache pingpong.trace --ways 2 | grep -o '[0-9]* misses'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "python3 matrix.py row > row.trace",
+        "cache row.trace | grep -o 'rate [0-9.]*' | grep -o '[0-9.]*'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "python3 matrix.py col > col.trace",
+        "cache col.trace | grep -o '[0-9]* misses'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "python3 matrix.py col > col.trace",
+        "cache col.trace --size 1024 | grep -o '[0-9]* misses'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "awk '$3 < 100 {printf \"%s\", $2} END {print \"\"}' probe.log"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "safe",
+        "1525ed7c"
+      ]
+    }
+  },
+  "cce-p3-m1-r4": {
+    "t2-q2": {
+      "run": [
+        "echo $(( 0x0080F123 >> 12 & 1023 ))"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep '^3 ' tables/table_00085.txt | cut -d ' ' -f 2"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "physmem 0x1f2c4a10"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "printf '0x%08x\\n' $(( 2 << 22 | 17 << 12 ))"
+      ]
+    }
+  },
+  "cce-p3-m2-r1": {
+    "t4-q1": {
+      "run": [
+        "x86 mystery.s rdi=1000 | cut -d ' ' -f 3"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cat > max3.s <<'E'",
+        "max3:",
+        " mov rax, rdi",
+        " cmp rsi, rax",
+        " jle b",
+        " mov rax, rsi",
+        "b:",
+        " cmp rdx, rax",
+        " jle c",
+        " mov rax, rdx",
+        "c:",
+        " ret",
+        "E",
+        "check max3.s"
+      ]
+    }
+  },
+  "cce-p3-m2-r2": {
+    "t2-q2": {
+      "run": [
+        "rv countdown.s | tail -1 | grep -o '[0-9]* instructions'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "cat > gcd.s <<'E'",
+        "gcd:",
+        " beqz a1, end",
+        " rem t0, a0, a1",
+        " mv a0, a1",
+        " mv a1, t0",
+        " j gcd",
+        "end:",
+        " ret",
+        "E",
+        "check gcd.s"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "cat > gcd.s <<'E'",
+        "gcd:",
+        " beqz a1, end",
+        " rem t0, a0, a1",
+        " mv a0, a1",
+        " mv a1, t0",
+        " j gcd",
+        "end:",
+        " ret",
+        "E",
+        "rv gcd.s a0=3553 a1=1615 | cut -d ' ' -f 3"
+      ]
+    }
+  },
+  "cce-p3-m2-r3": {
+    "t4-q1": {
+      "run": [
+        "x86 total.s | cut -d ' ' -f 3"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cat > total.s <<'E'",
+        "# total = square(a) + square(b) + square(c)",
+        ".data",
+        "nums: .quad 3, 4, 5",
+        ".text",
+        "main:",
+        "    push rbx",
+        "    xor  ebx, ebx                 # total, kept in rbx",
+        "    mov  rdi, [rip+nums]",
+        "    call square",
+        "    add  rbx, rax",
+        "    mov  rdi, [rip+nums+8]",
+        "    call square",
+        "    add  rbx, rax",
+        "    mov  rdi, [rip+nums+16]",
+        "    call square",
+        "    add  rbx, rax",
+        "    mov  rax, rbx",
+        "    pop  rbx",
+        "    ret",
+        "square:",
+        "    push rbx",
+        "    mov  rbx, rdi                 # needs a second register",
+        "    imul rbx, rdi",
+        "    mov  rax, rbx",
+        "    pop  rbx",
+        "    ret",
+        "E",
+        "check total.s"
+      ]
+    }
+  },
+  "cce-p3-m2-r4": {
+    "t1-q1": {
+      "run": [
+        "x86 f1.s rdi=10000 | cut -d ' ' -f 3"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "x86 f2.s rdi=1 | cut -d ' ' -f 3"
+      ]
+    },
+    "t1-q3": {
+      "run": [
+        "x86 f3.s rdi=3 | cut -d ' ' -f 3"
+      ]
+    },
+    "t2-q3": {
+      "run": [
+        "python3 -c \"import re; d = re.findall(r'0x[0-9a-f]+', open('door.s').read().split('.byte')[1]); print(''.join(chr(int(b, 16) ^ (3*i + 0x1f)) for i, b in enumerate(d)))\""
+      ]
+    }
+  },
+  "cce-p3-m3-r1": {
+    "t3-q2": {
+      "run": [
+        "scope 1300 --rate 1000 | tail -1"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "grep 'sensor A' readings.txt | grep -o '[0-9]* Hz'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "python3 -c \"print([f for f in range(1, 501) if all(min(f % r, r - f % r) == a for r, a in ((80, 36), (110, 46), (130, 24)))][0])\""
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "pump",
+        "284"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "echo $(( 2 ** 14 ))"
+      ]
+    }
+  },
+  "cce-p3-m3-r2": {
+    "t2-q1": {
+      "run": [
+        "python3 dft.py heart.txt 1000 | head -1"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "python3 -c \"print(150 // 50)\""
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "python3 dft.py lock/key1.txt 8000 | head -2 | sort -n | head -1 | awk '{print int($1)}'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "door",
+        "35016"
+      ]
+    }
+  },
+  "cce-p3-m3-r3": {
+    "t4-q2": {
+      "run": [
+        "wc -l < message.iq"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "awk '{printf \"%d%d\", $1 < 0, $2 < 0}' message.iq > bits.txt",
+        "python3 -c \"b = open('bits.txt').read(); print(''.join(chr(int(b[i:i+8], 2)) for i in range(0, len(b), 8)))\""
+      ]
+    }
+  },
+  "cce-p3-m3-r4": {
+    "t3-q2": {
+      "run": [
+        "python3 -c \"import math; r = [l.split(',') for l in open('links.csv').read().split()[1:]]; print(max(r, key=lambda x: float(x[1]) * math.log2(1 + 10 ** (float(x[2]) / 10)))[0])\""
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "wc -l < probe.txt"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "python3 -c \"r = [list(map(int, l.split())) for l in open('probe.txt')]; b = ''.join('1' if sum(c) > 0 else '0' for c in zip(*r)); print(''.join(chr(int(b[i:i+8], 2)) for i in range(0, 32, 8)))\""
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "station",
+        "KITE"
+      ]
+    }
+  },
+  "cce-p3-m4-r1": {
+    "t4-q1": {
+      "run": [
+        "h=$(cat frame.hex); echo $((16#${h:44:2}))"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "h=$(cat frame.hex); echo $((16#${h:72:4}))"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "h=$(cat frame.hex); printf '%d.%d.%d.%d\\n' 0x${h:52:2} 0x${h:54:2} 0x${h:56:2} 0x${h:58:2}"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "h=$(cat frame.hex); echo ${h:108} | xxd -r -p | grep Note"
+      ]
+    }
+  },
+  "cce-p3-m4-r2": {
+    "t2-q2": {
+      "run": [
+        "awk '$2 ~ /0a:03/ {print $1}' switch.log"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "awk '$1 == 2 {print $3}' frames.txt"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "python3 -c \"import binascii; r = [l.split() for l in open('frames.txt') if l[0] != '#']; print(*[n for n, d, c in r if binascii.crc32(bytes.fromhex(d)) != int(c, 16)])\""
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cable",
+        "3 9 11"
+      ]
+    }
+  },
+  "cce-p3-m4-r3": {
+    "t4-q1": {
+      "run": [
+        "sudo iw dev wlan0 scan | grep -o 'channel .*' | sort | uniq -c | sort -n | head -1 | awk '{print $3}'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sudo iw dev wlan0 scan | grep -B 3 Privacy | grep SSID"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "sudo iw dev wlan0 scan | grep -B 3 'SSID: *$' | grep BSS | grep -o '..:..:..:..:..:..'"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "tail -1 adverts.txt | awk '{print $4}' | cut -c 11- | xxd -r -p"
+      ]
+    }
+  },
+  "cce-p3-m4-r4": {
+    "t1-q2": {
+      "run": [
+        "tshark -r camera.pcap | wc -l"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "tshark -r camera.pcap -Y 'dns.flags.rcode == 3' -T fields -e dns.qry.name | sort -u"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "tshark -r camera.pcap -Y 'ip.addr == 192.168.60.21' -q -z conv,ip | sed -n 3p"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "tshark -r camera.pcap -Y 'http.request.method == \"POST\"' -T fields -e http.file_data | cut -d = -f 3"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "tshark -r camera.pcap -Y 'ip.src == 192.168.60.21 && tcp.flags.syn == 1 && tcp.flags.ack == 0' -T fields -e tcp.dstport"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "tshark -r camera.pcap -Y 'tcp.port == 8090 && tcp.flags.syn == 1' -T fields -e tcp.stream | head -1",
+        "tshark -r camera.pcap -q -z follow,tcp,ascii,2 | grep NOTE"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "tshark -r camera.pcap -q -z follow,tcp,ascii,2 | grep -o 'EC2-[0-9]*'"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "tshark -r camera.pcap -Y 'tls.handshake.type == 1' -T fields -e tls.handshake.extensions_server_name"
+      ]
+    }
+  },
+  "cce-p4-m1-r1": {
+    "t1-q1": {
+      "run": [
+        "printf '0x%x\\n' $(( 1 << 10 ))"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "cat > setup.conf <<'E'",
+        "# LED on pin PA5. Order: it blinks at exactly 2 Hz (on and off, twice per second)",
+        "RCC_AHB1ENR = 1 << 0        # clock for GPIOA",
+        "RCC_APB1ENR = 1             # clock for TIM2 (bit 0)",
+        "GPIOA_MODER = 1 << 10             # mode of the pins, 2 bits each",
+        "TIM2_PSC    = 15999             # prescaler",
+        "TIM2_ARR    = 249        # auto-reload value",
+        "TIM2_DIER   = 1             # bit 0: interrupt at overflow",
+        "TIM2_CR1    = 1 << 0        # bit 0: timer on",
+        "NVIC_ISER0  = 1 << 28       # interrupt number 28 = TIM2",
+        "E",
+        "board setup.conf"
+      ]
+    }
+  },
+  "cce-p4-m1-r2": {
+    "t2-q1": {
+      "run": [
+        "arm-none-eabi-nm -n firmware.elf | grep Reset | awk '{print \"0x\" $1}'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "echo $(( 0x18000 / 1024 ))"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "arm-none-eabi-nm -n firmware.elf | awk '$1 <= \"08001a5e\" {f = $3} END {print f}'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "arm-none-eabi-nm -n firmware.elf | awk '$1 <= \"08001ae0\" {f = $3} END {print f}'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "report",
+        "sensor_read",
+        "sensor_average",
+        "0x3ff00010"
+      ]
+    }
+  },
+  "cce-p4-m1-r3": {
+    "t4-q1": {
+      "run": [
+        "rtos tasks.conf | grep -o 'done after [0-9]* ms  TOO' | grep -o '[0-9]*'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "sed -i 's/inherit = off/inherit = on/' tasks.conf",
+        "rtos tasks.conf"
+      ]
+    }
+  },
+  "cce-p4-m1-r4": {
+    "t3-q1": {
+      "run": [
+        "arm-none-eabi-objdump -h firmware.elf | awk '$2 == \".data\" {print \"0x\" $5}'"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "echo $(( 20 * 1024 - 1180 - 19000 ))"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep bss firmware.map | sort -n -k3 | tail -1 | awk '{print $4}'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "grep rodata firmware.map | awk '{print $4}'"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "arm-none-eabi-objdump -s -j .rodata firmware.elf | grep '^ 08' | cut -c 48- | tr -d '\\n'"
+      ]
+    }
+  },
+  "cce-p4-m2-r1": {
+    "t4-q1": {
+      "run": [
+        "for b in 9600 38400 115200; do uart trace.txt --baud $b | grep -q BOOT && echo $b; done"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "uart trace.txt --baud 38400 | grep flash | grep -o '[0-9]*'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "uart trace.txt --baud 38400 | grep unit"
+      ]
+    }
+  },
+  "cce-p4-m2-r2": {
+    "t4-q1": {
+      "run": [
+        "grep -A 1 Address i2c.txt | grep -B 1 NACK | grep -o '[0-9A-F]*$' | head -1"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "sed -n '/read: 50/,$p' i2c.txt | grep 'Data read' | cut -d ' ' -f 3 | xxd -r -p"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "grep -A 3 '^03' spi.txt | tail -3 | cut -d ' ' -f 1 | tr -d '\\n' | sed 's/^/0x/'"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "sed -n '/^03/,$p' spi.txt | grep -v '#' | tail -n +5 | cut -d ' ' -f 2 | xxd -r -p | grep -o 'key=[^;]*' | cut -d = -f 2"
+      ]
+    }
+  },
+  "cce-p4-m2-r3": {
+    "t3-q1": {
+      "run": [
+        "cut -d ' ' -f 3 drive.log | cut -d '#' -f 1 | sort -u | wc -l"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "echo $(( 0x$(grep '0C4#' drive.log | cut -d '#' -f 2 | cut -c 5-8 | sort | tail -1) / 4 ))"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "for i in 1F1 2A0; do echo \"$i $(grep \"$i#\" drive.log | cut -d '#' -f 2 | cut -c 1-2 | sort -u | wc -l)\"; done | awk '$2 == 2 {print $1}'"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep '2A0#' drive.log | cut -d '#' -f 2 | cut -c 1-2 | sort | tail -1"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "(grep '7E8#1' drive.log | cut -d '#' -f 2 | cut -c 11-; grep '7E8#2' drive.log | cut -d '#' -f 2 | cut -c 3-) | tr -d '\\n' | sed 's/A*$//' | xxd -r -p"
+      ]
+    }
+  },
+  "cce-p4-m2-r4": {
+    "t2-q1": {
+      "run": [
+        "awk '{print $12 $11}' device.hex"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "lsusb -v -d 0951:1666 | grep 'Transfer Type' | awk '{print $3}' | sort -u"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "lsusb -v -d 16d0:0b4a | grep bNumInterfaces | awk '{print $2}'"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "cut -d ' ' -f 3- string.hex | sed 's/ 00//g' | xxd -r -p"
+      ]
+    }
+  },
+  "cce-p4-m3-r1": {
+    "t5-q1": {
+      "run": [
+        "awk -F, 'NR > 1 {print $5 * $6, $1}' threats.csv | sort -rn | head -1 | awk '{print $2}'"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "awk -F, 'NR > 1 && $5 * $6 >= 12' threats.csv | wc -l"
+      ]
+    },
+    "t5-q3": {
+      "run": [
+        "review",
+        "T06",
+        "5",
+        "E"
+      ]
+    }
+  },
+  "cce-p4-m3-r2": {
+    "t1-q2": {
+      "run": [
+        "cd downloads; for f in *.bin; do grep -q \"$(sha256sum $f | cut -d ' ' -f 1)\" SHA256SUMS || echo $f; done"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "python3 -c \"print(pow(5, 6, 23))\""
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "cd orders; for i in 1 2 3 4 5; do h=$(head -1 order$i.txt | tr -d '\\n' | sha256sum | cut -c 1-8); s=$(tail -1 order$i.txt | cut -d ' ' -f 2); python3 -c \"print($i) if pow($s, 65537, 623348588209) == int('$h', 16) else None\"; done | grep -v None"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "accept",
+        "5"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "python3 -c \"import hashlib; k = hashlib.sha256(str(pow(1631702609524317917, 8590514149, 2305843009213693951)).encode()).digest(); print(bytes(a ^ b for a, b in zip(bytes.fromhex(open('message.hex').read().strip()), k)).decode())\""
+      ]
+    }
+  },
+  "cce-p4-m3-r3": {
+    "t3-q1": {
+      "run": [
+        "boot | tail -1 | awk '{print $1}'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "sha256sum archive/kernel* | grep $(grep kernel_sha256 flash/bootloader.bin | cut -d = -f 2) | cut -d / -f 2"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "diff flash/app.bin archive/app-2.0.bin | grep -o 'listen [0-9]*' | cut -d ' ' -f 2"
+      ]
+    },
+    "t3-q4": {
+      "run": [
+        "cp archive/kernel-1.5.bin flash/kernel.bin",
+        "cp archive/app-2.0.bin flash/app.bin",
+        "boot"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "python3 -c \"import hashlib; p = bytes(32); L = [hashlib.sha256 for _ in open('measurements.txt')]; M = [bytes.fromhex(l.strip()) for l in open('measurements.txt')]; a = hashlib.sha256(p + M[0]).digest(); b = hashlib.sha256(a + M[1]).digest(); print(hashlib.sha256(b + M[2]).hexdigest()[:8])\""
+      ]
+    }
+  },
+  "cce-p4-m3-r4": {
+    "t4-q1": {
+      "run": [
+        "for f in updates/*.pkg; do python3 check.py $f; done | grep -c signature"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep -l 'TH-300' updates/* | sed 's/.*\\///; s/\\.pkg//'"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "install",
+        "delta"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "python3 -c \"print(sorted(['2.9.3', '2.10.0'])[-1])\""
+      ]
+    }
+  },
+  "cce-p4-m3-r5": {
+    "t3-q2": {
+      "run": [
+        "grep '^192.168.70' targets.txt | grep -vcE '\\.(20|250) '"
+      ]
+    },
+    "t5-q1": {
+      "run": [
+        "curl -s http://lockworks.example/.well-known/security.txt | grep -o 'psirt.*'"
+      ]
+    },
+    "t5-q2": {
+      "run": [
+        "curl -s http://lockworks.example/.well-known/security.txt | grep Expires | grep -o '20[0-9]*'"
+      ]
+    },
+    "t5-q3": {
+      "run": [
+        "coordinate",
+        "4",
+        "psirt@lockworks.example",
+        "3"
+      ]
+    }
+  },
+  "cce-p4-m4-r1": {
+    "t1-q2": {
+      "run": [
+        "echo 'home/+/temperature'"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "coap-client -m get coap://greenhouse.lab/firmware"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "mosquitto_sub -h broker.lab -t 'home/#' | wc -l"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "mosquitto_sub -h broker.lab -t home/alarm/config | jq -r .code"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "mosquitto_pub -h broker.lab -t home/garage/door/set -m OPEN",
+        "mosquitto_sub -h broker.lab -t home/garage/door/state"
+      ]
+    },
+    "t4-q4": {
+      "run": [
+        "mosquitto_sub -h broker.lab -t '$SYS/broker/clients/connected'"
+      ]
+    }
+  },
+  "cce-p4-m4-r2": {
+    "t2-q2": {
+      "run": [
+        "f=$(jq -r '.devices[].fingerprint' fleet.json | sort | uniq -d); jq -r \".devices[] | select(.fingerprint == \\\"$f\\\") | .id\" fleet.json | sort | head -1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "jq '[.devices[] | select(.online == false)] | length' fleet.json"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "jq '[.devices[] | select(.reported.firmware != .desired.firmware)] | length' fleet.json"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "curl -s http://fleet.lab/api/v1/me | jq .devices[0]"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "for i in $(seq 1001 1060); do curl -s http://fleet.lab/api/v1/devices/$i; echo; done | grep note | jq -r .note"
+      ]
+    }
+  },
+  "cce-p4-m4-r3": {
+    "t2-q1": {
+      "run": [
+        "nmap -sV 192.168.90.30 | grep 2323 | awk '{print $3}'"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "curl -s http://192.168.90.30/status | jq -r .built | cut -d - -f 1"
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "grep -rl telnetd rootfs"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "echo $(( 2019 - 2013 ))"
+      ]
+    },
+    "t4-q1": {
+      "run": [
+        "h=$(jq -r .admin.password_md5 rootfs/etc/cam/config.json); for w in $(cat words.txt); do [ \"$(echo -n $w | md5sum | cut -d ' ' -f 1)\" = \"$h\" ] && echo $w; done"
+      ]
+    },
+    "t4-q2": {
+      "run": [
+        "grep key rootfs/etc/cam/upload.conf | cut -d ' ' -f 3 | base64 -d"
+      ]
+    },
+    "t4-q3": {
+      "run": [
+        "grep psk rootfs/var/wifi.txt | cut -d = -f 2"
+      ]
+    }
+  },
+  "cce-p4-m4-r4": {
+    "t1-q1": {
+      "run": [
+        "curl -s http://192.168.50.77/ | grep -o 'PlugOS [0-9.]*'"
+      ]
+    },
+    "t1-q2": {
+      "run": [
+        "curl -s http://192.168.50.77/ | grep -o '/cgi/[a-z]*'"
+      ]
+    },
+    "t2-q1": {
+      "run": [
+        "curl -s http://192.168.50.77/cgi/backup | base64 -d | grep mqtt_user | cut -d = -f 2"
+      ]
+    },
+    "t2-q2": {
+      "run": [
+        "python3 -c \"k = 'SP10-0042-77'; print(bytes(b ^ ord(k[i % len(k)]) for i, b in enumerate(bytes.fromhex('3d615658591d5f435e005b563e20'))).decode())\""
+      ]
+    },
+    "t3-q1": {
+      "run": [
+        "mosquitto_sub -h 192.168.50.10 -u plug77 -P n1ght-owl-lamp -v -t 'plug/+/state' | wc -l"
+      ]
+    },
+    "t3-q2": {
+      "run": [
+        "mosquitto_sub -h 192.168.50.10 -u plug77 -P n1ght-owl-lamp -t 'plug/12/log' | grep -o '[0-9]\\{4\\}'"
+      ]
+    },
+    "t3-q3": {
+      "run": [
+        "mosquitto_pub -h 192.168.50.10 -u plug77 -P n1ght-owl-lamp -t plug/77/cmd -m 'diag 3011'",
+        "mosquitto_sub -h 192.168.50.10 -u plug77 -P n1ght-owl-lamp -t plug/77/out"
+      ]
+    }
   }
 }
