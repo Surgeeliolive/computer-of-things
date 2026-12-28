@@ -1,5 +1,5 @@
 // All SQL lives here. Every function takes the driver so it works on desktop and in the browser.
-// Version 1.0.0 had a paid plan and daily limits. The app has neither now, but their columns and tables
+// Early builds had a paid plan and daily limits. The app has neither now, but their columns and tables
 // (tier, license_*, daily_moves, move_events, ai_usage) stay: a migration that has shipped can't change.
 import type { Pace, TrackId } from '../../types/content'
 import type { StreakState } from '../gamification'

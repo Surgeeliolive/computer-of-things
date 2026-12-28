@@ -17,7 +17,7 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 | Roadmaps | A full syllabus for each major: 7 phases in 3 stages, over 1 to 3 years |
 | Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
-| Windows installer | Version 1.0.0 on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases) is older than this code. It still has the paid plan and daily limits that were removed, and far fewer rooms. Until the next release, run the app from the source code |
+| Windows installer | Version 1.0.0 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
 
 ## Run it in a browser
 
