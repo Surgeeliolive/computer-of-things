@@ -9,8 +9,8 @@ Thank you for helping. You don't have to be a programmer: reports of wrong answe
 ## Change something
 
 1. Fork the repository and make a branch.
-2. Run `npm install`, then `npm run dev` to see the app in your browser.
-3. Make your change. For a new room, follow [Add a room](README.md#add-a-room).
+2. In the `windows` folder, run `npm install`, then `npm run dev` to see the app in your browser.
+3. Make your change. For a new room, follow [Add a room](../README.md#add-a-room).
 4. Run `npm run typecheck` and `npm test`. Both have to pass.
 5. Open a pull request and say what changed and why.
 
@@ -26,6 +26,6 @@ For something big, open an issue first, so nobody does the same work twice.
 
 ## License of your contribution
 
-By opening a pull request you agree that your contribution is released under the project's license, [GPL-3.0](LICENSE), and you confirm that it is yours to give.
+By opening a pull request you agree that your contribution is released under the project's license, [GPL-3.0](../LICENSE), and you confirm that it is yours to give.
 
 Please be kind to each other. The [code of conduct](CODE_OF_CONDUCT.md) applies everywhere in this project.

@@ -49,7 +49,7 @@
     "active": true,
     "targets": ["nsis", "msi"],
     "resources": {
-      "../LICENSE": "LICENSE.txt",
+      "../../LICENSE": "LICENSE.txt",
       "../PRIVACY.md": "PRIVACY.md",
       "../TERMS.md": "TERMS.md",
       "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"

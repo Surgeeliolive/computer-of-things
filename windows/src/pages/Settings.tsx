@@ -326,7 +326,7 @@ function About() {
       </p>
       <p className="mt-3 text-sm text-ink-dim">
         <LegalLink doc="terms">Terms of use</LegalLink>, <LegalLink doc="privacy">privacy and cookies</LegalLink>,{' '}
-        <Rich text={`[license](${file('LICENSE')}), [licenses of the parts we use](${file('THIRD-PARTY-NOTICES.txt')})`} />
+        <Rich text={`[license](${file('LICENSE')}), [licenses of the parts we use](${file('windows/THIRD-PARTY-NOTICES.txt')})`} />
       </p>
     </Section>
   )

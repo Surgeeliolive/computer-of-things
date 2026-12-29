@@ -3,9 +3,9 @@
 A free, open source Windows app that teaches cybersecurity from "what is a computer?" up to advanced topics, for Computer & Communications Engineering (CCE), Computer Science (CS) and Information Technology (IT) students. The terminal, the network and the Python sandbox are simulated inside the app, so you need no virtual machine.
 
 - **Everything is free.** Every room, lab and walkthrough, with no account, no ads and no daily limits.
-- **Private.** Your progress stays on your computer. See the [privacy policy](PRIVACY.md).
+- **Private.** Your progress stays on your computer. See the [privacy policy](windows/PRIVACY.md).
 - **Yours to change.** The license is [GPL-3.0](LICENSE).
-- **For learning only.** It gives you no degree, certificate or professional title, and promises no job. See the [terms of use](TERMS.md).
+- **For learning only.** It gives you no degree, certificate or professional title, and promises no job. See the [terms of use](windows/TERMS.md).
 - **Made with the help of AI.** The code and the lessons were made by Surgeeliolive with Claude, an AI by Anthropic. Lessons can contain mistakes. If you find one, please [open an issue](https://github.com/Surgeeliolive/computer-of-things/issues).
 
 Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
@@ -20,6 +20,12 @@ Built with Tauri 2, React, TypeScript, Tailwind CSS and SQLite.
 | Major Matcher | 30 questions, plus 6 about how you like to work |
 | AI tutor | Offline hints work without an account. Ollama was tested against a stand-in server. Claude and OpenAI have not been tried with a real key |
 | Windows installer | Version 1.0.0 is on the [Releases page](https://github.com/Surgeeliolive/computer-of-things/releases), with everything listed here. It is not signed yet, so Windows may warn you |
+
+The app is in the `windows` folder. Run every command on this page there, and read every path as starting there:
+
+```powershell
+cd windows
+```
 
 ## Run it in a browser
 
@@ -65,7 +71,7 @@ This builds the installers, with all three majors:
 npm run desktop:build
 ```
 
-[BUILD.md](BUILD.md) shows how to include only one or two.
+[BUILD.md](windows/BUILD.md) shows how to include only one or two.
 
 They land in `src-tauri/target/release/bundle/`, the `.exe` in `nsis` and the `.msi` in `msi`. The first build downloads the Rust packages and takes much longer than later ones. It also downloads the packaging tools: NSIS (2 MB) for the `.exe` and WiX (39 MB) for the `.msi`. To make only the `.exe`:
 
@@ -152,13 +158,13 @@ The `unsafe-headers` feature in `src-tauri/Cargo.toml` lets the app remove the `
 
 ## Help out
 
-Reports of mistakes, new rooms and code are all welcome: [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and the [code of conduct](CODE_OF_CONDUCT.md) applies. Security problems go through [SECURITY.md](SECURITY.md), not a public issue.
+Reports of mistakes, new rooms and code are all welcome: [CONTRIBUTING.md](.github/CONTRIBUTING.md) explains how, and the [code of conduct](.github/CODE_OF_CONDUCT.md) applies. Security problems go through [SECURITY.md](.github/SECURITY.md), not a public issue.
 
 ## License and legal
 
-Computer of Things is free software under the [GNU General Public License, version 3](LICENSE). That covers the code and the rooms. The [terms of use](TERMS.md) and the [privacy policy](PRIVACY.md) apply to the app.
+Computer of Things is free software under the [GNU General Public License, version 3](LICENSE). That covers the code and the rooms. The [terms of use](windows/TERMS.md) and the [privacy policy](windows/PRIVACY.md) apply to the app.
 
-It uses open source libraries under the MIT, Apache 2.0, BSD, ISC and MPL 2.0 licenses, plus the fonts Ubuntu (Ubuntu Font Licence) and JetBrains Mono (SIL Open Font License). [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) lists them all with their licenses. After changing packages, renew it with `node scripts/third-party-notices.mjs`.
+It uses open source libraries under the MIT, Apache 2.0, BSD, ISC and MPL 2.0 licenses, plus the fonts Ubuntu (Ubuntu Font Licence) and JetBrains Mono (SIL Open Font License). [THIRD-PARTY-NOTICES.txt](windows/THIRD-PARTY-NOTICES.txt) lists them all with their licenses. After changing packages, renew it with `node scripts/third-party-notices.mjs`.
 
 This is an independent project. It isn't affiliated with or endorsed by TryHackMe, Hack The Box or any other organisation named in it.
 

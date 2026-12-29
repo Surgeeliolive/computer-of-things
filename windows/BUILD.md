@@ -2,7 +2,7 @@
 
 `VITE_MAJORS` decides which majors are compiled into the app: `CCE`, `CS`, `IT`, or any mix of them. If you don't set it, you get all three.
 
-The README lists what you have to install before the first build. Run the commands below in PowerShell, in the project folder. Each one builds the installers and then clears the setting, so it can't slip into your next build.
+The [README](../README.md) lists what you have to install before the first build. Run the commands below in PowerShell, in the `windows` folder. Each one builds the installers and then clears the setting, so it can't slip into your next build.
 
 ## All 3 majors (the default)
 
@@ -42,7 +42,7 @@ Remove-Item Env:VITE_MAJORS
 
 To test one combination, use `npm test` in the same way.
 
-To keep a choice on this computer, put it in a file called `.env.local` in the project folder. Git ignores that file, and a value set in PowerShell wins over it.
+To keep a choice on this computer, put it in a file called `.env.local` in the `windows` folder. Git ignores that file, and a value set in PowerShell wins over it.
 
 ```text
 VITE_MAJORS=CCE,IT
