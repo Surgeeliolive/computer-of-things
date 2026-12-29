@@ -273,8 +273,8 @@ function BlockView({ block, room }: { block: Block; room: RoomContent }) {
           <table className="w-full text-left text-[15px]">
             <thead>
               <tr className="bg-raised/60 text-sm">
-                {block.headers.map((h) => (
-                  <th key={h} scope="col" className="px-4 py-2.5 font-medium">
+                {block.headers.map((h, i) => (
+                  <th key={i} scope="col" className="px-4 py-2.5 font-medium">
                     {h}
                   </th>
                 ))}

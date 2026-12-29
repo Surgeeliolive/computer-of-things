@@ -32,12 +32,16 @@ pub fn run() {
         // Opens external links (videos, sources, GitHub) in the default browser.
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![secret::seal_key, secret::open_key])
-        .setup(|_app| {
+        .setup(|app| {
+            use tauri::Manager;
+            // Version 1.0.0 kept cookies from AI providers in this file. Nothing uses it any more.
+            if let Ok(dir) = app.path().app_cache_dir() {
+                let _ = std::fs::remove_file(dir.join(".cookies"));
+            }
             #[cfg(windows)]
             {
-                use tauri::Manager;
-                let id = _app.config().identifier.clone();
-                if let Some(window) = _app.get_webview_window("main") {
+                let id = app.config().identifier.clone();
+                if let Some(window) = app.get_webview_window("main") {
                     // If this fails, videos still work with the general address.
                     window.with_webview(move |view| {
                         if let Err(e) = youtube::identify(view, &id) {

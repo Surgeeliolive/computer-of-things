@@ -12,7 +12,7 @@ import { clearConversations } from '../room/conversations'
 import { clearLabSessions } from '../room/labSession'
 import type { Pace, TrackId } from '../types/content'
 
-const APP_VERSION = '1.0.0'
+const APP_VERSION = '1.1.1'
 
 const inputClass =
   'h-10 w-full rounded-md border border-field bg-chrome px-3 text-sm text-ink outline-none placeholder:text-ink-mute focus:border-go disabled:opacity-60'
@@ -321,7 +321,7 @@ function About() {
       </p>
       <p className="max-w-[70ch] text-sm leading-relaxed text-ink-dim">
         <Rich
-          text={`Every room, walkthrough and lab is free, with no daily limits and no account. You can read, change and share the code: it's [on GitHub](${REPO_URL}), and that's also the place to [report a mistake](${REPO_URL}/issues) or suggest a room.`}
+          text={`Every room, walkthrough and lab is free, with no daily limits and no account. You can read, change and share the code: it's [on GitHub](${REPO_URL}), and that's also the place to [report a mistake](${REPO_URL}/issues) or suggest a room. See [what's new and older versions](${REPO_URL}/releases).`}
         />
       </p>
       <p className="mt-3 text-sm text-ink-dim">

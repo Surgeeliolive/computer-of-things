@@ -413,7 +413,8 @@ function NetworkPath({ room }: { room: RoomContent }) {
   const [tool, setTool] = useState(0)
   const [run, setRun] = useState(0)
   const t = TOOLS[tool]
-  const target = room.lab.network.hosts[0]
+  // Some labs have only your own machine. The picture then shows the other one without an address.
+  const target = room.lab.network.hosts.at(0)
   const send = (i: number) => {
     setTool(i)
     setRun((n) => n + 1)
@@ -456,8 +457,8 @@ function NetworkPath({ room }: { room: RoomContent }) {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg border border-line-strong bg-panel">
               <Server size={24} />
             </span>
-            <p className="mt-2 text-sm font-medium">The target</p>
-            <p className="font-mono text-xs text-ink-mute">{target.ip}</p>
+            <p className="mt-2 text-sm font-medium">{target ? 'The target' : 'The other machine'}</p>
+            {target && <p className="font-mono text-xs text-ink-mute">{target.ip}</p>}
             <div className="mt-2 flex justify-center gap-1.5">
               {[22, 80, 443].map((p) => {
                 const used = run > 0 && t.ports.includes(p)
