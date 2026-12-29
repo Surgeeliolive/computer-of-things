@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 29 December 2026
+Last updated: 29 December 2026 (version 2)
 
 Computer of Things runs on your computer. It is made by [Surgeeliolive](https://github.com/Surgeeliolive), a private person, not a company. There is no account, no advertising, no analytics and no server of ours. The people who make the app receive nothing about you from it.
 
@@ -23,7 +23,7 @@ Windows keeps the technical files of the app's window (WebView2) in `%LOCALAPPDA
 
 | When | Who is contacted | What they receive |
 | --- | --- | --- |
-| You press play on a video | YouTube (`youtube-nocookie.com`) | Your IP address, basic browser details and what YouTube collects while a video plays. Nothing is loaded from YouTube before you press play. See [Google's privacy policy](https://policies.google.com/privacy) |
+| You press play on a video | YouTube, a Google service | Your IP address, basic browser details, the ID of this app and what YouTube collects while a video plays. Nothing is loaded from YouTube before you press play. See [Google's privacy policy](https://policies.google.com/privacy) |
 | You choose Claude, OpenAI or a compatible service as your AI tutor and send a message | The provider you chose | Your message, the conversation so far, your major, the room and task you are on with its text and questions, which questions you have solved, any terminal text you attached, and the last lines of the practice terminal. Your API key goes along to identify you |
 | You choose Ollama | A program on your own computer, unless you enter another address | The same content |
 | You click a link | The website behind it, in your browser | Whatever that website collects |
@@ -33,7 +33,7 @@ Windows keeps the technical files of the app's window (WebView2) in `%LOCALAPPDA
 
 **The app sets no cookies of its own** and does no tracking, so there is no cookie banner. It remembers one thing about its window, the width of the lesson, in the app's local storage.
 
-When you press play on a video, YouTube's player loads in its privacy-enhanced mode (`youtube-nocookie.com`). It can then store its own data on your computer, in the folder of the app's window. Each video says so before you press play. If you don't want that, use "Open in browser" or skip the video: no question needs it.
+The app uses YouTube API Services to show videos. When you press play on one, YouTube's player loads. YouTube and Google can then set cookies and store similar data on your computer, in the folder of the app's window, to measure use and choose what they show. [Google's privacy policy](https://policies.google.com/privacy) explains what they collect and how they use it. We don't receive any of it. Each video says so before you press play. If you don't want that, use "Open in browser" or skip the video: no question needs it.
 
 ### Microsoft WebView2
 

@@ -11,7 +11,7 @@ export const LEGAL: Record<LegalDoc, { title: string; text: string }> = {
 
 const updated = (text: string) => /^Last updated: (.+?)\s*$/m.exec(text)?.[1] ?? ''
 
-/** Changes with the "Last updated" date of either text, and then the app asks again. */
+/** Changes with the "Last updated" line of either text, and then the app asks again. Two changes on one day need a "(version 2)". */
 export const LEGAL_VERSION = `terms ${updated(terms)}, privacy ${updated(privacy)}`
 
 export const ACCEPTED_KEY = 'legal.accepted'

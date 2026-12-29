@@ -1,4 +1,6 @@
 mod secret;
+#[cfg(windows)]
+mod youtube;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
@@ -30,6 +32,22 @@ pub fn run() {
         // Opens external links (videos, sources, GitHub) in the default browser.
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![secret::seal_key, secret::open_key])
+        .setup(|_app| {
+            #[cfg(windows)]
+            {
+                use tauri::Manager;
+                let id = _app.config().identifier.clone();
+                if let Some(window) = _app.get_webview_window("main") {
+                    // If this fails, videos still work with the general address.
+                    window.with_webview(move |view| {
+                        if let Err(e) = youtube::identify(view, &id) {
+                            eprintln!("could not set the app ID for YouTube: {e}");
+                        }
+                    })?;
+                }
+            }
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running Computer of Things");
 }

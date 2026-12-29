@@ -22,7 +22,7 @@ describe('terms and privacy policy in the app', () => {
   })
 
   it('asks again only when a text has changed', () => {
-    expect(LEGAL_VERSION).toMatch(/^terms \d+ \w+ \d{4}, privacy \d+ \w+ \d{4}$/)
+    expect(LEGAL_VERSION).toMatch(/^terms \d+ \w+ \d{4}( \(version \d+\))?, privacy \d+ \w+ \d{4}( \(version \d+\))?$/)
     expect(hasAccepted(undefined)).toBe(false)
     expect(hasAccepted('')).toBe(false)
     expect(hasAccepted(acceptance())).toBe(true)

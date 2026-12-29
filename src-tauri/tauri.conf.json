@@ -37,7 +37,7 @@
         "img-src": "'self' data:",
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self' data:",
-        "frame-src": "https://www.youtube-nocookie.com"
+        "frame-src": "https://www.youtube.com"
       },
       "headers": {
         "X-Content-Type-Options": "nosniff",

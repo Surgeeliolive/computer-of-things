@@ -1,6 +1,6 @@
 # Terms of use
 
-Last updated: 29 December 2026
+Last updated: 29 December 2026 (version 2)
 
 Computer of Things is free, open source software for learning. It is made by [Surgeeliolive](https://github.com/Surgeeliolive), a private person, in their spare time. There is no company behind it.
 
@@ -47,7 +47,9 @@ The app has no minimum age. If you are not an adult where you live, ask a parent
 
 ## Other services
 
-Videos come from YouTube and play only when you press play. The AI tutor can use a provider that you choose, with your own account. Their terms apply, and any costs are between you and them. AI replies can be wrong.
+Videos come from YouTube and play only when you press play. The app uses YouTube API Services for this. By using the videos, you agree to be bound by the [YouTube Terms of Service](https://www.youtube.com/t/terms).
+
+The AI tutor can use a provider that you choose, with your own account. Their terms apply, and any costs are between you and them. AI replies can be wrong.
 
 ## Names, trademarks and copyright
 
