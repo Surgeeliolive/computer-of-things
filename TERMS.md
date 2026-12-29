@@ -1,8 +1,10 @@
 # Terms of use
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 Computer of Things is free, open source software for learning. It is made by [Surgeeliolive](https://github.com/Surgeeliolive), a private person, in their spare time. There is no company behind it.
+
+The app asks you to accept these terms before you start, and again if they change. If you don't agree with them, please don't use the app.
 
 The [GNU General Public License, version 3](LICENSE) gives you the right to use, study, change and share the app. Nothing here takes away any right you have under that license, or any right that the law of your country gives you.
 

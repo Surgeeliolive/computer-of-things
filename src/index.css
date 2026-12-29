@@ -149,7 +149,7 @@
     user-select: text;
   }
   ::selection {
-    background: rgb(136 204 20 / 0.32);
+    background: rgb(47 214 181 / 0.32);
     color: inherit;
   }
   :focus-visible {
@@ -182,9 +182,9 @@
     font-size: 0.86em;
     padding: 0.1em 0.38em;
     border-radius: 4px;
-    background: rgb(13 19 31 / 0.75);
+    background: rgb(18 14 29 / 0.75);
     border: 1px solid var(--color-line);
-    color: #c6f06b;
+    color: #8ce8d6;
     white-space: break-spaces;
     /* When a long command wraps, both halves keep a full border. */
     -webkit-box-decoration-break: clone;
@@ -200,10 +200,10 @@
     -webkit-app-region: drag;
   }
   .flag-mark {
-    background: rgb(136 204 20 / 0.18);
-    color: #b5f23a;
+    background: rgb(47 214 181 / 0.18);
+    color: #7df0d8;
     border-radius: 3px;
-    box-shadow: 0 0 0 1px rgb(136 204 20 / 0.45);
+    box-shadow: 0 0 0 1px rgb(47 214 181 / 0.45);
   }
 }
 

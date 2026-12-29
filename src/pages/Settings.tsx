@@ -1,6 +1,7 @@
 import { Bot, CircleCheck, Code, Eye, EyeOff, KeyRound, LoaderCircle, TriangleExclamationPoint, User } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../app/context'
+import { LegalLink } from '../components/Legal'
 import { Button, Modal, Rich, moveWithArrows } from '../components/ui'
 import { PACES } from '../data/curriculum'
 import { TRACK_ORDER, getTrack } from '../data/majors'
@@ -217,9 +218,8 @@ function Tutor() {
 
       {(provider === 'anthropic' || provider === 'openai') && (
         <p className="mt-5 max-w-[75ch] text-sm leading-relaxed text-ink-dim">
-          <Rich
-            text={`**What you share:** each message you send goes to the provider together with the conversation, the room and task you are on, and the last lines of the practice terminal. Your name is not sent. The provider's own terms, minimum age and prices apply. The [privacy policy](${REPO_URL}/blob/main/PRIVACY.md) has the details.`}
-          />
+          <Rich text="**What you share:** each message you send goes to the provider together with the conversation, the room and task you are on, and the last lines of the practice terminal. Your name is not sent. The provider's own terms, minimum age and prices apply." />{' '}
+          The <LegalLink doc="privacy" /> has the details.
         </p>
       )}
 
@@ -325,7 +325,8 @@ function About() {
         />
       </p>
       <p className="mt-3 text-sm text-ink-dim">
-        <Rich text={`[License](${file('LICENSE')}), [privacy and cookies](${file('PRIVACY.md')}), [terms of use](${file('TERMS.md')}), [licenses of the parts we use](${file('THIRD-PARTY-NOTICES.txt')})`} />
+        <LegalLink doc="terms">Terms of use</LegalLink>, <LegalLink doc="privacy">privacy and cookies</LegalLink>,{' '}
+        <Rich text={`[license](${file('LICENSE')}), [licenses of the parts we use](${file('THIRD-PARTY-NOTICES.txt')})`} />
       </p>
     </Section>
   )

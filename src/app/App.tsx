@@ -1,9 +1,11 @@
 import { TriangleExclamationPoint } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import { AcceptTerms } from '../components/Legal'
 import { Toasts } from '../components/Toasts'
 import { Logo, Titlebar, WindowControls } from '../components/Titlebar'
 import { Button } from '../components/ui'
+import { ACCEPTED_KEY, hasAccepted } from '../lib/legal'
 import { Dashboard } from '../pages/Dashboard'
 import { Matcher } from '../pages/Matcher'
 import { Onboarding } from '../pages/Onboarding'
@@ -98,6 +100,27 @@ function Pages() {
   )
 }
 
+/** Nothing else opens before the terms are accepted. */
+function Main() {
+  const app = useApp()
+  if (!hasAccepted(app.settings[ACCEPTED_KEY])) {
+    return (
+      <BareWindow>
+        <AcceptTerms />
+      </BareWindow>
+    )
+  }
+  return (
+    <div className="flex h-full flex-col">
+      <Titlebar />
+      <main className="relative min-h-0 flex-1">
+        <Pages />
+      </main>
+      <Toasts />
+    </div>
+  )
+}
+
 export function App() {
   return (
     <ErrorBoundary
@@ -110,13 +133,7 @@ export function App() {
       )}
     >
       <AppProvider fallback={(error) => <Splash error={error} />}>
-        <div className="flex h-full flex-col">
-          <Titlebar />
-          <main className="relative min-h-0 flex-1">
-            <Pages />
-          </main>
-          <Toasts />
-        </div>
+        <Main />
       </AppProvider>
     </ErrorBoundary>
   )
